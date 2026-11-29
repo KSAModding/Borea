@@ -6189,6 +6189,9 @@
   <data name="LaunchInstanceMissing" xml:space="preserve">
     <value>此实例已不存在。</value>
   </data>
+  <data name="LaunchAlreadyRunning" xml:space="preserve">
+    <value>此实例已在运行，请先关闭游戏。</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>未安装模组加载器 {0}，请在实例页面的“模组加载器”一栏安装。</value>
   </data>
