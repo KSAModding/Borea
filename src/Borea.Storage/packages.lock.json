@@ -4,9 +4,9 @@
     "net10.0": {
       "JsonSchema.Net": {
         "type": "Direct",
-        "requested": "[9.7.0, )",
-        "resolved": "9.7.0",
-        "contentHash": "uzAiT0JPDQcco/+HUxDvAHfq6rnAGgfWvoPKJxwe9M+OBa22lh2AEA/ni0DSVDWy/38cDhFUd7Ea3EQd2NO+fw==",
+        "requested": "[9.7.1, )",
+        "resolved": "9.7.1",
+        "contentHash": "xIELkAgX5JXfmoDbK4EygPzXLC2mIxhIfaqxERZ7a1LvCSOIpnyU5JshI4/Siy3SGH9K4O6GOJOVUosTslYF1Q==",
         "dependencies": {
           "JsonPointer.Net": "7.1.0"
         }
