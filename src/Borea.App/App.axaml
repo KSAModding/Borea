@@ -964,6 +964,18 @@
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Surface}" />
         </Style>
+        <!-- views:SearchBox adds the class itself: the x at the end of a search field, 24px so it sits inside the rounded end of the 38px field -->
+        <Style Selector="Button.icon.search-clear">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Content">
+                <Template>
+                    <Path Classes="icon size-16" Data="{StaticResource Icon.Close}" />
+                </Template>
+            </Setter>
+        </Style>
 
         <!-- the track and the knob of the Fluent switch, without the header and the on and off text it keeps space for; the names let the Fluent states style the parts -->
         <Style Selector="ToggleSwitch.switch">

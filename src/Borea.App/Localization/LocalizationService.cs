@@ -1958,6 +1958,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string DiscoverSearchPlaceholder => Resources.DiscoverSearchPlaceholder;
 
+    public string SearchClear => Resources.SearchClear;
+
     public string DiscoverSearchVehicles => Resources.DiscoverSearchVehicles;
 
     public string DiscoverSearchSaves => Resources.DiscoverSearchSaves;
