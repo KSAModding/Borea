@@ -2703,6 +2703,9 @@
   <data name="DiscoverSearchPlaceholder" xml:space="preserve">
     <value>Search mods...</value>
   </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
   <data name="DiscoverSearchVehicles" xml:space="preserve">
     <value>Search vehicles...</value>
   </data>

@@ -695,11 +695,11 @@
     <DataTemplate x:Key="ListingDependencySearch" x:DataType="vm:MainViewModel">
         <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,8,Auto">
-                <TextBox Classes="field search" Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}">
-                    <TextBox.InnerLeftContent>
+                <views:SearchBox Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" ClearText="{Binding Localization.SearchClear}">
+                    <views:SearchBox.InnerLeftContent>
                         <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
-                    </TextBox.InnerLeftContent>
-                </TextBox>
+                    </views:SearchBox.InnerLeftContent>
+                </views:SearchBox>
                 <Button Grid.Column="2" Classes="text" Content="{Binding Localization.ListingAddMember}" Command="{Binding ListingEditor.AddListedDependencyCommand}" />
             </Grid>
             <ListBox ItemsSource="{Binding ListingEditor.DependencyMatches}" SelectedItem="{Binding ListingEditor.SelectedDependencyMatch}" MaxHeight="240" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" IsVisible="{Binding !!ListingEditor.DependencyMatches.Count}">
