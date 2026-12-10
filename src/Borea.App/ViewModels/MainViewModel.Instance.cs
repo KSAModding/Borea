@@ -1007,6 +1007,7 @@ public partial class MainViewModel
                 SharedProfileLaunchOutcome.WindowsBuild => WindowsBuildText(result.Wine),
                 SharedProfileLaunchOutcome.PathOutsidePrefix => Localization.FormatLaunchPathOutsidePrefix(result.UnmappedPath!, result.Wine!.PrefixRoot),
                 SharedProfileLaunchOutcome.WrapperBusy => Localization.FormatLaunchWrapperBusy(result.Wine!.Wrapper!.BundlePath),
+                SharedProfileLaunchOutcome.BlockedByApplicationControl => Localization.FormatLaunchBlockedByApplicationControl(Path.GetFileName(result.BlockedFile)),
                 _ => result.Message,
             };
             started = result.Started;
@@ -1058,6 +1059,10 @@ public partial class MainViewModel
         {
             LaunchMessage = tooOld;
             LaunchLoaderReleases = new ContentLink(Localization.FormatLaunchLoaderReleases(loaderName), LoaderCrashReport.ReleasesPage(loader));
+        }
+        else if (result.CrashCause == LoaderCrashCause.BlockedByApplicationControl)
+        {
+            LaunchMessage = Localization.FormatLaunchBlockedByApplicationControl(result.BlockedFile);
         }
         else if (result.CrashCause == LoaderCrashCause.GameNotFound)
         {
@@ -1225,6 +1230,7 @@ public partial class MainViewModel
         LaunchOutcome.AlreadyRunning => Localization.LaunchAlreadyRunning,
         LaunchOutcome.LoaderTakesNoGamePath => Localization.FormatLaunchLoaderTakesNoGamePath(loader.Name),
         LaunchOutcome.LoaderConfigurationUnreadable when result.ConfigurationFile is { } file => Localization.FormatLaunchLoaderConfigurationUnreadable(file, loader.Name),
+        LaunchOutcome.BlockedByApplicationControl => Localization.FormatLaunchBlockedByApplicationControl(Path.GetFileName(result.BlockedFile)),
         _ => result.Message,
     };
 

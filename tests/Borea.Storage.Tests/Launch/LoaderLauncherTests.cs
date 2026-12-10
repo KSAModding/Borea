@@ -1277,13 +1277,27 @@ public sealed class LoaderLauncherTests : IDisposable
     public void Launch_SystemRefusesToStart_ReportsStartFailed()
     {
         PlaceStarMap();
-        _starter.Failure = new Win32Exception("Access is denied.");
+        _starter.Failure = new Win32Exception(5, "Access is denied.");
 
         var result = _launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
 
         Assert.Equal(LaunchOutcome.StartFailed, result.Outcome);
         Assert.Contains("Access is denied.", result.Message);
         Assert.Same(Assert.Single(_starter.Plans), result.Plan);
+        Assert.False(_launcher.IsRunning(_instance.InstanceId));
+    }
+
+    [Fact]
+    public void Launch_ApplicationControlBlocksTheLoader_ExplainsTheBlockAndNamesTheFile()
+    {
+        PlaceStarMap();
+        _starter.Failure = new Win32Exception(ApplicationControl.BlockedError);
+
+        var result = _launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
+
+        Assert.Equal(LaunchOutcome.BlockedByApplicationControl, result.Outcome);
+        Assert.Equal(result.Plan!.Executable, result.BlockedFile);
+        Assert.Equal(ApplicationControl.Explanation(result.Plan.Executable), result.Message);
         Assert.False(_launcher.IsRunning(_instance.InstanceId));
     }
 
@@ -1461,6 +1475,24 @@ public sealed class LoaderLauncherTests : IDisposable
         var result = await CrashAsync(instance, 1, KsArmoryCrash);
 
         Assert.Equal("kessler-armory", result.BlamedModId);
+    }
+
+    [Theory]
+    [InlineData("System.DllNotFoundException: Unable to load DLL 'glfw3' or one of its dependencies: An Application Control policy has blocked this file. (0x800711C7)", "glfw3.dll")]
+    [InlineData("System.DllNotFoundException: Unable to load DLL 'glfw3' or one of its dependencies: Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert. (0x800711C7)", "glfw3.dll")]
+    [InlineData("An Application Control policy has blocked this file.", null)]
+    public async Task WatchStart_ApplicationControlBlocksADll_ExplainsTheBlockAndNamesTheDllItFound(string line, string? file)
+    {
+        PlaceStarMap();
+        var instance = InstanceWith("KSArmory");
+
+        var result = await CrashAsync(instance, -532462766, "Unhandled exception. System.TypeInitializationException: The type initializer for 'KSA.Program' threw an exception.", line);
+
+        Assert.Equal(LaunchOutcome.ExitedEarly, result.Outcome);
+        Assert.Equal(LoaderCrashCause.BlockedByApplicationControl, result.CrashCause);
+        Assert.Equal(file, result.BlockedFile);
+        Assert.Equal(ApplicationControl.Explanation(file), result.Message);
+        Assert.Null(result.BlamedModId);
     }
 
     [Fact]
