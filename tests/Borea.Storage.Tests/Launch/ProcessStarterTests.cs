@@ -291,6 +291,24 @@ public sealed class ProcessStarterTests : IDisposable
         Assert.Null(process.ExitCode);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Kill_RunningProbe_EndsIt(bool foundByALaterBorea)
+    {
+        using var started = _starter.Start(ChildPlan(Array.Empty<string>(), new Dictionary<string, string>()));
+        _probeIds.Add(started.Id);
+        Assert.True(WaitFor(() => ChildWrote() || started.HasExited), "The child is stuck on its output.");
+        using var found = foundByALaterBorea ? _starter.Find(started.Id, started.StartedAt!.Value) : null;
+        Assert.Equal(foundByALaterBorea, found is not null);
+        var process = found ?? started;
+
+        process.Kill();
+
+        Assert.True(await process.WaitForExitAsync(Patience), "The probe did not end.");
+        Assert.False(IsAlive(started.Id));
+    }
+
     [Fact]
     public void Start_MissingExecutable_ThrowsWin32Exception()
     {

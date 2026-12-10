@@ -6186,6 +6186,21 @@
   <data name="LaunchAlreadyRunning" xml:space="preserve">
     <value>Diese Instanz läuft schon. Schließe zuerst das Spiel.</value>
   </data>
+  <data name="LaunchAlreadyRunningAfterCrash" xml:space="preserve">
+    <value>Das Spiel ist abgestürzt, aber sein Mod-Loader läuft noch, darum kann die Instanz nicht wieder starten. Beende das Spiel, um sie wieder zu starten.</value>
+  </data>
+  <data name="LaunchEndGame" xml:space="preserve">
+    <value>Spiel beenden</value>
+  </data>
+  <data name="LaunchEndGameConfirm" xml:space="preserve">
+    <value>Borea beendet das Spiel und die Prozesse, die es gestartet hat. Fortschritt, den das Spiel nicht gespeichert hat, geht verloren.</value>
+  </data>
+  <data name="LaunchGameEnded" xml:space="preserve">
+    <value>Das Spiel ist beendet. Du kannst die Instanz wieder starten.</value>
+  </data>
+  <data name="LaunchEndGameFailed" xml:space="preserve">
+    <value>Borea konnte das Spiel nicht beenden. Beende es im Task-Manager deines Systems und starte die Instanz dann wieder.</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>Der Mod-Loader {0} ist nicht installiert. Installiere ihn in der Zeile Mod-Loader auf der Seite der Instanz.</value>
   </data>

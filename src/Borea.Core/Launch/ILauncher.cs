@@ -83,4 +83,19 @@ public interface ILauncher
     /// started by hand are not seen.
     /// </summary>
     bool IsRunning(Guid instanceId);
+
+    /// <summary>
+    /// Whether the game of a launch that still runs for the instance wrote a crash log for the process of that
+    /// launch after it started, so the game crashed and the process did not end. This default sees no crash, so every
+    /// launcher that starts a process or passes a launch on must implement it.
+    /// </summary>
+    bool HasCrashed(Guid instanceId) => false;
+
+    /// <summary>
+    /// Ends the process of the launch that this launcher started for the instance, and every process that it started,
+    /// then waits a short time for the end. It never ends a process that it did not start or that it cannot match by
+    /// its id and start time. True when the instance no longer runs. This default ends nothing, so every launcher that
+    /// starts a process or passes a launch on must implement it.
+    /// </summary>
+    Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default) => Task.FromResult(false);
 }

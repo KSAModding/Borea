@@ -3885,6 +3885,16 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string LaunchAlreadyRunning => Resources.LaunchAlreadyRunning;
 
+    public string LaunchAlreadyRunningAfterCrash => Resources.LaunchAlreadyRunningAfterCrash;
+
+    public string LaunchEndGame => Resources.LaunchEndGame;
+
+    public string LaunchEndGameConfirm => Resources.LaunchEndGameConfirm;
+
+    public string LaunchGameEnded => Resources.LaunchGameEnded;
+
+    public string LaunchEndGameFailed => Resources.LaunchEndGameFailed;
+
     public string ModalGameSettingsLabel => Resources.ModalGameSettingsLabel;
 
     public string ModalGameSettingsHint => Resources.ModalGameSettingsHint;

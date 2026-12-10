@@ -59,6 +59,9 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>How long <see cref="EndAsync"/> waits for an ended process to release its streams.</summary>
+    private static readonly TimeSpan EndWait = TimeSpan.FromSeconds(10);
+
     public LoaderLauncher(IGamePathProvider pathProvider, IProcessStarter starter)
         : this(pathProvider, starter, DefaultStartupWindow)
     {
@@ -838,6 +841,63 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
             _launches.Forget(ended: true, HasEnded);
             return _running.ContainsKey(instanceId);
         }
+    }
+
+    /// <summary>
+    /// A crash log counts when it names the process and was written after the launch, or for a launch that an
+    /// earlier Borea started, after the process started, because a later process can get the same id.
+    /// </summary>
+    public bool HasCrashed(Guid instanceId)
+    {
+        int processId;
+        DateTime? since;
+        lock (_gate)
+        {
+            if (!_running.TryGetValue(instanceId, out var process))
+                return false;
+
+            processId = process.Id;
+            since = _starts.TryGetValue(instanceId, out var start) ? start.CrashLogAtLaunch : process.StartedAt;
+        }
+
+        return GameLogFiles.FindCrashLogs(_pathProvider.GetInstanceGameLogPath(instanceId))
+            .Any(log => log.ProcessId == processId && (since is null || log.File.LastWriteTimeUtc > since));
+    }
+
+    public async Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default)
+    {
+        IStartedProcess? process;
+        lock (_gate)
+        {
+            FindRecordedLaunches();
+            _launches.Forget(ended: true, HasEnded);
+            if (!_running.TryGetValue(instanceId, out process))
+                return false;
+        }
+
+        try
+        {
+            process.Kill();
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or NotSupportedException or AggregateException)
+        {
+            // a process that exited on its own while the player decided also lands here, so the launch decides the answer
+            _log?.Write($"Borea could not end process {process.Id} of instance {instanceId}.", exception);
+            return !IsRunning(instanceId);
+        }
+
+        _log?.Write($"Borea ended process {process.Id} of instance {instanceId} and the processes that it started.");
+        try
+        {
+            // the streams close a moment after the end, and only then is the launch over
+            await process.WaitForExitAsync(EndWait, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // another call saw the end first and released the handle
+        }
+
+        return !IsRunning(instanceId);
     }
 
     /// <summary>
