@@ -155,6 +155,12 @@ public sealed class ProcessStarter : IProcessStarter
             }
         }
 
+        public void Kill()
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _process.Kill(entireProcessTree: true);
+        }
+
         public void Dispose()
         {
             if (_disposed)
@@ -235,6 +241,12 @@ public sealed class ProcessStarter : IProcessStarter
             {
                 return false;
             }
+        }
+
+        public void Kill()
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _process.Kill(entireProcessTree: true);
         }
 
         private void Keep(string? line, bool error)

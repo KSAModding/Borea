@@ -1196,6 +1196,33 @@ public sealed class LoaderLauncherTests : IDisposable
     }
 
     [Fact]
+    public async Task EndAsync_RunningLaunch_EndsItsProcessAndFreesTheInstance()
+    {
+        PlaceStarMap();
+        var listing = LoaderListing(provides: StarMapProvides());
+        _launcher.Launch(_instance, listing);
+        var process = Assert.Single(_starter.Processes);
+
+        Assert.True(await _launcher.EndAsync(_instance.InstanceId));
+
+        Assert.True(process.Killed);
+        Assert.False(_launcher.IsRunning(_instance.InstanceId));
+        Assert.True(_launcher.Launch(_instance, listing).Started);
+    }
+
+    [Fact]
+    public async Task EndAsync_InstanceThatDoesNotRun_EndsNothing()
+    {
+        PlaceStarMap();
+        var other = new Instance("Other", InstanceSource.Custom.Value);
+        _launcher.Launch(other, LoaderListing(provides: StarMapProvides()));
+
+        Assert.False(await _launcher.EndAsync(_instance.InstanceId));
+
+        Assert.False(Assert.Single(_starter.Processes).Killed);
+    }
+
+    [Fact]
     public void Launch_AfterTheProcessExited_StartsAgainAndReleasesTheOldHandle()
     {
         PlaceStarMap();

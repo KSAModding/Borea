@@ -6195,6 +6195,21 @@
   <data name="LaunchAlreadyRunning" xml:space="preserve">
     <value>This instance is already running. Close the game first.</value>
   </data>
+  <data name="LaunchAlreadyRunningAfterCrash" xml:space="preserve">
+    <value>The game crashed, but its mod loader still runs, so the instance cannot start again. End the game to start it again.</value>
+  </data>
+  <data name="LaunchEndGame" xml:space="preserve">
+    <value>End the game</value>
+  </data>
+  <data name="LaunchEndGameConfirm" xml:space="preserve">
+    <value>Borea ends the game and the processes that it started. Progress that the game did not save is lost.</value>
+  </data>
+  <data name="LaunchGameEnded" xml:space="preserve">
+    <value>The game ended. You can start the instance again.</value>
+  </data>
+  <data name="LaunchEndGameFailed" xml:space="preserve">
+    <value>Borea could not end the game. End it in the task manager of your system, then start the instance again.</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>The mod loader {0} is not installed. Install it in the Mod loader row of the instance page.</value>
   </data>

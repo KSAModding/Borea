@@ -54,6 +54,10 @@ public sealed class LastPlayedLauncher : ILauncher, IDisposable
 
     public bool IsRunning(Guid instanceId) => Inner.IsRunning(instanceId);
 
+    public bool HasCrashed(Guid instanceId) => Inner.HasCrashed(instanceId);
+
+    public Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default) => Inner.EndAsync(instanceId, cancellationToken);
+
     public void Dispose()
     {
         if (Inner is IDisposable disposable)

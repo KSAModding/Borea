@@ -113,6 +113,15 @@ internal sealed class FakeStartedProcess : IStartedProcess
         return HasEnded;
     }
 
+    public bool Killed { get; private set; }
+
+    /// <summary>Ends the process with the exit code that Windows gives a process that was ended.</summary>
+    public void Kill()
+    {
+        Killed = true;
+        Exit(-1);
+    }
+
     public bool Disposed { get; private set; }
 
     public void Dispose() => Disposed = true;

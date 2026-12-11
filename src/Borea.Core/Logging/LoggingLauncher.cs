@@ -86,6 +86,11 @@ public sealed class LoggingLauncher : ILauncher, IDisposable
 
     public bool IsRunning(Guid instanceId) => Inner.IsRunning(instanceId);
 
+    public bool HasCrashed(Guid instanceId) => Inner.HasCrashed(instanceId);
+
+    // the launcher logs each end with the id of the process that it ended
+    public Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default) => Inner.EndAsync(instanceId, cancellationToken);
+
     public void Dispose()
     {
         if (Inner is IDisposable disposable)

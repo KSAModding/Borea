@@ -408,6 +408,48 @@ public sealed class LaunchFailureTests
     }
 
     [Fact]
+    public async Task EndRunningGame_AfterTheRefusal_EndsTheGameSoTheInstanceStartsAgain()
+    {
+        var starter = new RunningStarter();
+        using var harness = await CreateAsync(starter);
+        var viewModel = harness.ViewModel;
+        await CreateActiveInstanceAsync(harness, starter);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        Assert.True(viewModel.ShowsEndGame);
+
+        viewModel.BeginEndGameCommand.Execute(null);
+        Assert.True(viewModel.IsConfirmingEndGame);
+        await viewModel.EndRunningGameCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.LaunchGameEnded, viewModel.LaunchMessage);
+        Assert.False(viewModel.HasLaunchFailed);
+        Assert.False(viewModel.ShowsEndGame);
+
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, starter.Plans.Count);
+        Assert.False(viewModel.HasLaunchFailed);
+    }
+
+    [Fact]
+    public async Task PlayActiveInstance_LoaderRunsAfterTheGameCrashed_SaysThatTheGameCrashed()
+    {
+        var starter = new RunningStarter();
+        using var harness = await CreateAsync(starter);
+        var viewModel = harness.ViewModel;
+        var instance = await CreateActiveInstanceAsync(harness, starter);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        var logs = Path.GetDirectoryName(harness.Services.Paths.GetInstanceGameLogPath(instance.InstanceId))!;
+        File.WriteAllText(Path.Combine(logs, $"KittenSpaceAgency.260926-122536.{RunningStarter.ProcessId}.20260926_122557.abnormal-exit.log"), "Unhandled exception");
+
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.LaunchAlreadyRunningAfterCrash, viewModel.LaunchMessage);
+        Assert.True(viewModel.ShowsEndGame);
+    }
+
+    [Fact]
     public async Task PlayActiveInstance_WithoutAnOpenedPage_StartsTheActiveInstance()
     {
         var starter = new RunningStarter();
@@ -1054,6 +1096,8 @@ public sealed class LaunchFailureTests
     /// <summary>Hands out a loader process that keeps running, and writes <see cref="GameLog"/> once the launch is watched and <see cref="Gate"/> is open, like a game that started.</summary>
     private sealed class RunningStarter : IProcessStarter
     {
+        public const int ProcessId = 4243;
+
         public string? GameLog { get; set; }
 
         public TaskCompletionSource? Gate { get; init; }
@@ -1068,18 +1112,26 @@ public sealed class LaunchFailureTests
             return new RunningProcess(this);
         }
 
+        /// <summary>Runs until <see cref="Kill"/>, which ends it with the exit code that Windows gives a process that was ended.</summary>
         private sealed class RunningProcess(RunningStarter owner) : IStartedProcess
         {
-            public int Id => 4243;
+            private bool _killed;
 
-            public bool HasExited => false;
+            public int Id => ProcessId;
 
-            public int? ExitCode => null;
+            public bool HasExited => _killed;
+
+            public int? ExitCode => _killed ? -1 : null;
 
             public IReadOnlyList<string> RecentOutput => [];
 
+            public void Kill() => _killed = true;
+
             public async Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
             {
+                if (_killed)
+                    return true;
+
                 owner.Watched.TrySetResult();
                 if (owner.Gate is { } gate)
                     await gate.Task;
