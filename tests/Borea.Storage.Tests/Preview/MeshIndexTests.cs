@@ -60,6 +60,25 @@ public sealed class MeshIndexTests : IDisposable
     }
 
     [Fact]
+    public void ACollisionMeshName_IsNotRegistered_AndIsNoDuplicate()
+    {
+        const string assets = """
+            <MeshAtlas Path="A.glb" />
+            <MeshAtlas Path="B.glb" />
+            """;
+        var core = _mods.Mod("Core", ["A.xml"], ("A.xml", CatalogTestMods.Assets(assets)));
+        _mods.Write("Core", "A.glb", Glb("_ColMesh_Hull_1", "Hull"));
+        _mods.Write("Core", "B.glb", Glb("_ColMesh_Hull_1", "_ColPrim_Box_1"));
+
+        var catalog = PartCatalog.Build([core], CancellationToken.None);
+        var index = MeshIndex.Build([core], catalog.MeshFiles, CancellationToken.None);
+
+        Assert.Equal(new PreviewMeshRef(new PreviewAssetRef("Core", "A.glb"), 1, "Hull"), Find(index, "Hull"));
+        Assert.Equal(1, index.Count);
+        Assert.Empty(index.DuplicateNames);
+    }
+
+    [Fact]
     public void ATruncatedGlb_GivesANotice_TheNextAtlasStillLoads_AndNoBinByteIsRead()
     {
         const string assets = """
