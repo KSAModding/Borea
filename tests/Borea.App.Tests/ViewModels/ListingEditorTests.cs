@@ -570,6 +570,37 @@ public sealed class ListingEditorTests
     }
 
     [Fact]
+    public async Task ReadSource_TagPrefix_FillsTheFormFromTheNewestReleaseWithThatPrefix()
+    {
+        const string download = "https://github.com/owner/KSA-MyMod/releases/download/";
+        var releases = $$"""
+            [ { "tag_name": "v2.0.0", "draft": false, "published_at": "2026-09-09T00:00:00Z", "assets": [
+                { "name": "Other.zip", "state": "uploaded", "size": 1, "browser_download_url": "{{download}}v2.0.0/Other.zip" } ] },
+              { "tag_name": "mymod-v1.0.0", "draft": false, "published_at": "2026-09-08T00:00:00Z", "assets": [
+                { "name": "MyMod.zip", "state": "uploaded", "size": {{Archive().Length}}, "browser_download_url": "{{download}}mymod-v1.0.0/MyMod.zip" } ] } ]
+            """;
+        var serve = Serve();
+        using var harness = await ViewModelHarness.CreateAsync(respond: request => request.RequestUri!.AbsoluteUri switch
+        {
+            "https://api.github.com/repos/owner/KSA-MyMod/releases?per_page=100" => Json(releases),
+            $"{download}mymod-v1.0.0/MyMod.zip" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Archive()) },
+            _ => serve(request),
+        });
+        var editor = harness.ViewModel.ListingEditor;
+        await harness.ViewModel.OpenListingAsync();
+        editor.SourceText = "owner/KSA-MyMod";
+        editor.SourceTagPrefix = " mymod- ";
+
+        await editor.ReadSourceCommand.ExecuteAsync(null);
+
+        Assert.Null(editor.SourceError);
+        Assert.Equal("MyMod", editor.Id);
+        Assert.Equal("mymod-", editor.ReleasesTagPrefix);
+        Assert.Contains("mymod-v1.0.0", editor.ArchiveText, StringComparison.Ordinal);
+        Assert.Contains("[releases]\ngithub = \"owner/KSA-MyMod\"\ntag_prefix = \"mymod-\"\n", editor.DocumentText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task TagPrefix_NewListing_IsWrittenNextToGitHubAndCheckedAsAnAsciiStringWithoutWhitespace()
     {
         using var harness = await ViewModelHarness.CreateAsync();

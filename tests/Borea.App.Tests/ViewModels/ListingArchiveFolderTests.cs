@@ -178,15 +178,20 @@ public sealed class ListingArchiveFolderTests
         Assert.Equal("releases", issue.Location);
     }
 
-    [Fact]
-    public async Task ReleasesHostChanged_TheSourceReadNoLongerCounts()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReleasesHostOrTagPrefixChanged_TheSourceReadNoLongerCounts(bool changeTagPrefix)
     {
         using var harness = await ViewModelHarness.CreateAsync(respond: Serve);
         var editor = await ReadSourceAsync(harness);
         editor.Id = "MyMod";
         Assert.Contains(editor.Errors, issue => issue.Location == "releases" && issue.Message.StartsWith(NotChecked(harness), StringComparison.Ordinal));
 
-        editor.ReleasesGitHub = "owner/Other";
+        if (changeTagPrefix)
+            editor.ReleasesTagPrefix = "mymod-";
+        else
+            editor.ReleasesGitHub = "owner/Other";
 
         Assert.DoesNotContain(editor.Errors, issue => issue.Message.StartsWith(NotChecked(harness), StringComparison.Ordinal));
     }
