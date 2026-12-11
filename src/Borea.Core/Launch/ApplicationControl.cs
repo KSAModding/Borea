@@ -4,8 +4,9 @@ namespace Borea.Core.Launch;
 
 /// <summary>
 /// Windows Application Control, through which Smart App Control and company
-/// policies stop a program or a DLL before it runs. StarMap, KSA and Borea
-/// have no signature, so Smart App Control can block each of them.
+/// policies stop a program or a DLL before it runs. The file is not broken
+/// then, so the explanation sends the player to the source of the file and
+/// keeps the protection on.
 /// </summary>
 public static partial class ApplicationControl
 {
@@ -26,7 +27,7 @@ public static partial class ApplicationControl
     public static string Explanation(string? file)
     {
         var blocked = file is null ? "Windows blocked a file that the game loads." : $"Windows blocked '{file}'.";
-        return blocked + " The likely cause is Smart App Control, which blocks programs without a signature. StarMap, KSA and Borea have no signature, so the file is not broken, and validating the game files does not help. Look in Windows Security, App & browser control, Smart App Control settings. If it is on, you can turn it off there, but read the text in that dialog first, because some Windows builds cannot turn it on again without a reset of Windows. If it is off, a company policy can be the cause, and event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.";
+        return blocked + " Windows Application Control stopped it, for example Smart App Control or a policy of your organization. The file is not broken, so validating the game files does not help. Keep the protection on. Get the file again from its source: KSA through the Ahwoo client, a mod loader or a mod through Borea. If Windows still blocks it, tell the author of that program. Event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.";
     }
 
     /// <summary>

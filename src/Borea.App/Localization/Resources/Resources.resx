@@ -6289,7 +6289,7 @@
     <value>Windows blocked a file that the game loads.</value>
   </data>
   <data name="LaunchBlockedByApplicationControl" xml:space="preserve">
-    <value>The likely cause is Smart App Control, which blocks programs without a signature. StarMap, KSA and Borea have no signature, so the file is not broken, and validating the game files does not help. Look in Windows Security, App &amp; browser control, Smart App Control settings. If it is on, you can turn it off there, but read the text in that dialog first, because some Windows builds cannot turn it on again without a reset of Windows. If it is off, a company policy can be the cause, and event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.</value>
+    <value>Windows Application Control stopped it, for example Smart App Control or a policy of your organization. The file is not broken, so validating the game files does not help. Keep the protection on. Get the file again from its source: KSA through the Ahwoo client, a mod loader or a mod through Borea. If Windows still blocks it, tell the author of that program. Event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.</value>
   </data>
   <data name="LaunchNotGameFolderFormat" xml:space="preserve">
     <value>The game folder {0} holds no KSA.dll, so the mod loader would find no game there. Borea starts nothing. Choose the KSA folder on the Game tab of Settings.</value>

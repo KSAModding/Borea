@@ -742,8 +742,8 @@ public sealed class LaunchFailureTests
     }
 
     [Theory]
-    [InlineData("en", "Windows blocked StarMap.exe. The likely cause is Smart App Control,")]
-    [InlineData("de", "Windows hat StarMap.exe blockiert. Wahrscheinlich ist die Ursache die intelligente App-Steuerung (Smart App Control),")]
+    [InlineData("en", "Windows blocked StarMap.exe. Windows Application Control stopped it,")]
+    [InlineData("de", "Windows hat StarMap.exe blockiert. Die Windows-Anwendungssteuerung hat sie gestoppt,")]
     public async Task PlayActiveInstance_ApplicationControlBlocksTheLoader_ExplainsTheBlockInTheDisplayLanguage(string culture, string start)
     {
         var plan = new LaunchPlan(Path.Combine(Path.GetTempPath(), "StarMap", "StarMap.exe"), [], Path.GetTempPath(), new Dictionary<string, string>());
@@ -770,7 +770,7 @@ public sealed class LaunchFailureTests
         var viewModel = harness.ViewModel;
         Assert.True(viewModel.IsLaunchFailureOpen);
         Assert.Equal(harness.Localization.FormatLaunchBlockedByApplicationControl("glfw3.dll"), viewModel.LaunchMessage);
-        Assert.StartsWith("Windows blocked glfw3.dll. The likely cause is Smart App Control,", viewModel.LaunchMessage);
+        Assert.StartsWith("Windows blocked glfw3.dll. Windows Application Control stopped it,", viewModel.LaunchMessage);
         Assert.Contains("glfw3", viewModel.LaunchOutputText);
     }
 
@@ -782,7 +782,7 @@ public sealed class LaunchFailureTests
 
         await harness.ViewModel.PlayWithoutModLoaderCommand.ExecuteAsync(null);
 
-        Assert.StartsWith("Windows blocked KSA.exe. The likely cause is Smart App Control,", harness.ViewModel.LaunchMessage);
+        Assert.StartsWith("Windows blocked KSA.exe. Windows Application Control stopped it,", harness.ViewModel.LaunchMessage);
         Assert.True(harness.ViewModel.HasLaunchFailed);
     }
 
