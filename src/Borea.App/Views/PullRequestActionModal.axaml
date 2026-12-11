@@ -5,7 +5,7 @@
              x:Class="Borea.App.Views.PullRequestActionModal"
              x:DataType="vm:MainViewModel">
     <!-- modal: a steward action on the pull request of the review, which names the repository, the pull request and the head commit -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0" DataContext="{Binding StewardAction}" x:DataType="vm:PullRequestActionDialog">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

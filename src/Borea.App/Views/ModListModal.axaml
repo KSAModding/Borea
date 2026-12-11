@@ -5,7 +5,7 @@
              x:Class="Borea.App.Views.ModListModal"
              x:DataType="vm:MainViewModel">
     <!-- the plan of a duplicate, an import or a modlist link, before the new instance exists or the update of an instance runs -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel DataContext="{Binding ModListImport}" x:DataType="vm:ModListImportItem">
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
