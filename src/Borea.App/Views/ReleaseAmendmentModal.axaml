@@ -33,7 +33,7 @@
         </DataTemplate>
     </UserControl.Resources>
     <!-- modal: a steward amendment of release files, which opens a pull request in content-index-releases after a preview -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" MaxWidth="800" HorizontalAlignment="Stretch" Margin="104,32,24,32" DataContext="{Binding StewardAmendment}" x:DataType="vm:ReleaseAmendmentDialog">
             <DockPanel>
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="24,24,24,0">

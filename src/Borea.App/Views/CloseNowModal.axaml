@@ -4,7 +4,7 @@
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.CloseNowModal"
              x:DataType="vm:MainViewModel">
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
