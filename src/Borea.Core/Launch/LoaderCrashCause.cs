@@ -17,4 +17,7 @@ public enum LoaderCrashCause
 
     /// <summary>The loader found no KSA.dll in the game folder it was given, so the game did not start.</summary>
     GameNotFound = 4,
+
+    /// <summary>A Windows Application Control policy, such as Smart App Control, blocked a file that the loader or the game loads.</summary>
+    BlockedByApplicationControl = 5,
 }

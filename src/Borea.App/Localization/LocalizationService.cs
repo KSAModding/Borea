@@ -5032,6 +5032,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatLaunchGameNotFound(string loader)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchGameNotFoundFormat, loader);
 
+    /// <summary>Why Windows blocked the file and where to look. A null file is one that the output did not name.</summary>
+    public string FormatLaunchBlockedByApplicationControl(string? file)
+        => (file is null ? Resources.LaunchBlockedUnnamedFile : string.Format(CultureInfo.CurrentCulture, Resources.LaunchBlockedFileFormat, file))
+            + " " + Resources.LaunchBlockedByApplicationControl;
+
     public string FormatLaunchNotGameFolder(string folder)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchNotGameFolderFormat, folder);
 

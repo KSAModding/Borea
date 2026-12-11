@@ -23,6 +23,9 @@ public sealed class SharedProfileLaunchResult
     /// <summary>The host path that no drive of the Wine prefix holds, when that stopped the launch.</summary>
     public string? UnmappedPath { get; private init; }
 
+    /// <summary>The full path of the executable that a Windows Application Control policy blocked, when that stopped the launch.</summary>
+    public string? BlockedFile { get; private init; }
+
     private SharedProfileLaunchResult(SharedProfileLaunchOutcome outcome, string message, LaunchPlan? plan, int? processId)
     {
         if (string.IsNullOrWhiteSpace(message))
@@ -48,5 +51,12 @@ public sealed class SharedProfileLaunchResult
             throw new ArgumentException("A started launch is a success, not a failure.", nameof(outcome));
 
         return new SharedProfileLaunchResult(outcome, message, plan, processId: null) { Wine = wine, UnmappedPath = unmappedPath };
+    }
+
+    /// <summary>A game that did not start because a Windows Application Control policy blocked its executable.</summary>
+    public static SharedProfileLaunchResult BlockedByApplicationControl(LaunchPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return new SharedProfileLaunchResult(SharedProfileLaunchOutcome.BlockedByApplicationControl, ApplicationControl.Explanation(plan.Executable), plan, processId: null) { BlockedFile = plan.Executable };
     }
 }

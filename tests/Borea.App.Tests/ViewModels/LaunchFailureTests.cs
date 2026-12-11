@@ -783,6 +783,51 @@ public sealed class LaunchFailureTests
         Assert.Equal(expected, harness.ViewModel.LaunchMessage);
     }
 
+    [Theory]
+    [InlineData("en", "Windows blocked StarMap.exe. Windows Application Control stopped it,")]
+    [InlineData("de", "Windows hat StarMap.exe blockiert. Die Windows-Anwendungssteuerung hat sie gestoppt,")]
+    public async Task PlayActiveInstance_ApplicationControlBlocksTheLoader_ExplainsTheBlockInTheDisplayLanguage(string culture, string start)
+    {
+        var plan = new LaunchPlan(Path.Combine(Path.GetTempPath(), "StarMap", "StarMap.exe"), [], Path.GetTempPath(), new Dictionary<string, string>());
+        using var harness = await CreateWithLauncherAsync(new FixedLauncher(LaunchResult.BlockedByApplicationControl(plan)));
+        harness.Localization.TrySetCulture(culture);
+
+        await PlayActiveInstanceAsync(harness);
+
+        Assert.StartsWith(start, harness.ViewModel.LaunchMessage);
+        Assert.Contains("3077", harness.ViewModel.LaunchMessage);
+        Assert.True(harness.ViewModel.HasLaunchFailed);
+        Assert.False(harness.ViewModel.IsLaunchFailureOpen);
+    }
+
+    [Fact]
+    public async Task PlayActiveInstance_ApplicationControlBlocksADllOfTheGame_OpensTheModalThatNamesTheDll()
+    {
+        var started = LaunchResult.Success(WrapperPlan, 4244, "Started.");
+        var stopped = LaunchResult.ExitedEarly(WrapperPlan, -532462766, ["Unable to load DLL 'glfw3'"], blamedModId: null, "English text.", LoaderCrashCause.BlockedByApplicationControl, blockedFile: "glfw3.dll");
+        using var harness = await CreateWithLauncherAsync(new FixedLauncher(started, stopped));
+
+        await PlayActiveInstanceAsync(harness);
+
+        var viewModel = harness.ViewModel;
+        Assert.True(viewModel.IsLaunchFailureOpen);
+        Assert.Equal(harness.Localization.FormatLaunchBlockedByApplicationControl("glfw3.dll"), viewModel.LaunchMessage);
+        Assert.StartsWith("Windows blocked glfw3.dll. Windows Application Control stopped it,", viewModel.LaunchMessage);
+        Assert.Contains("glfw3", viewModel.LaunchOutputText);
+    }
+
+    [Fact]
+    public async Task PlayWithoutModLoader_ApplicationControlBlocksTheGame_ExplainsTheBlock()
+    {
+        var plan = new LaunchPlan(Path.Combine(Path.GetTempPath(), "KSA.exe"), [], Path.GetTempPath(), new Dictionary<string, string>());
+        using var harness = await ViewModelHarness.CreateAsync(sharedProfileLauncher: new FixedSharedProfileLauncher(SharedProfileLaunchResult.BlockedByApplicationControl(plan)));
+
+        await harness.ViewModel.PlayWithoutModLoaderCommand.ExecuteAsync(null);
+
+        Assert.StartsWith("Windows blocked KSA.exe. Windows Application Control stopped it,", harness.ViewModel.LaunchMessage);
+        Assert.True(harness.ViewModel.HasLaunchFailed);
+    }
+
     private static readonly DotnetRuntimeNeed Dotnet10 = DotnetRuntimeNeed.Parse("""{ "runtimeOptions": { "framework": { "name": "Microsoft.NETCore.App", "version": "10.0.0" } } }""")!;
 
     private static LaunchResult RuntimeMissing => LaunchResult.Failed(LaunchOutcome.WrapperRuntimeMissing, "English text.", WrapperPlan, wine: WrapperInstall, missingRuntime: Dotnet10);

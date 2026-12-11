@@ -321,6 +321,9 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
                 if (game.KeptBuild is not null && gamePath is not null)
                     RestoreGameFolder(instance, loader, Path.GetFullPath(loaderDirectory), gamePath, playerGamePath);
 
+                if (exception.NativeErrorCode == ApplicationControl.BlockedError)
+                    return LaunchResult.BlockedByApplicationControl(plan);
+
                 return LaunchResult.Failed(
                     LaunchOutcome.StartFailed,
                     $"The system did not start '{plan.Executable}': {exception.Message}",
@@ -630,6 +633,19 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
                 blamedModId: null,
                 $"{start.LoaderName} found no KSA.dll in the game folder it was given, so the game did not start. Its output names the path it tried. Set the folder that holds KSA.dll with 'borea settings set game <folder>', or on the Game tab of Settings in the desktop App.",
                 LoaderCrashCause.GameNotFound);
+        }
+
+        // a DLL that Windows blocked can look like a mod that did not load, and no mod or update fixes it, so it comes before the blame
+        if (ApplicationControl.Blocked(output, out var blockedFile))
+        {
+            return LaunchResult.ExitedEarly(
+                started.Plan,
+                exitCode.Value,
+                output,
+                blamedModId: null,
+                ApplicationControl.Explanation(blockedFile),
+                LoaderCrashCause.BlockedByApplicationControl,
+                blockedFile: blockedFile);
         }
 
         // a loader can also exit with 0 when it cannot start at all, for example without a game path

@@ -6297,6 +6297,15 @@
   <data name="LaunchGameNotFoundFormat" xml:space="preserve">
     <value>{0} found no KSA.dll in the game folder it was given, so the game did not start. The details show the path it tried. Choose the KSA folder on the Game tab of Settings.</value>
   </data>
+  <data name="LaunchBlockedFileFormat" xml:space="preserve">
+    <value>Windows blocked {0}.</value>
+  </data>
+  <data name="LaunchBlockedUnnamedFile" xml:space="preserve">
+    <value>Windows blocked a file that the game loads.</value>
+  </data>
+  <data name="LaunchBlockedByApplicationControl" xml:space="preserve">
+    <value>Windows Application Control stopped it, for example Smart App Control or a policy of your organization. The file is not broken, so validating the game files does not help. Keep the protection on. Get the file again from its source: KSA through the Ahwoo client, a mod loader or a mod through Borea. If Windows still blocks it, tell the author of that program. Event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.</value>
+  </data>
   <data name="LaunchNotGameFolderFormat" xml:space="preserve">
     <value>The game folder {0} holds no KSA.dll, so the mod loader would find no game there. Borea starts nothing. Choose the KSA folder on the Game tab of Settings.</value>
   </data>

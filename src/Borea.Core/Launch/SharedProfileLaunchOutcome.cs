@@ -28,4 +28,7 @@ public enum SharedProfileLaunchOutcome
 
     /// <summary>A game that Borea started through the same Wine wrapper is still running.</summary>
     WrapperBusy = 8,
+
+    /// <summary>A Windows Application Control policy, such as Smart App Control, blocked the game's executable.</summary>
+    BlockedByApplicationControl = 9,
 }

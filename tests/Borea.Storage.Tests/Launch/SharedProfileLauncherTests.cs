@@ -219,6 +219,20 @@ public sealed class SharedProfileLauncherTests : IDisposable
     }
 
     [Fact]
+    public void Launch_ApplicationControlBlocksTheGame_ExplainsTheBlockAndNamesTheFile()
+    {
+        PlaceGame();
+        _starter.Failure = new Win32Exception(ApplicationControl.BlockedError);
+
+        var result = Launcher().Launch();
+
+        Assert.Equal(SharedProfileLaunchOutcome.BlockedByApplicationControl, result.Outcome);
+        Assert.Equal(ExpectedExecutable, result.BlockedFile);
+        Assert.Equal(ApplicationControl.Explanation(ExpectedExecutable), result.Message);
+        Assert.Null(result.ProcessId);
+    }
+
+    [Fact]
     public void Constructor_NullArguments_Throw()
     {
         Assert.Throws<ArgumentNullException>(() => new SharedProfileLauncher(null!, _starter));
