@@ -389,7 +389,7 @@ public sealed class MiddleClickScrollTests
         {
             Link = new Button { Classes = { "link" }, Content = "Retry" };
             HyperlinkButton = new HyperlinkButton { Content = "Site" };
-            LinkChip = new Button { Classes = { "filter" }, Content = "Forums" };
+            LinkChip = new ActionRow { Text = "Forums" };
             AutomationProperties.SetControlTypeOverride(LinkChip, AutomationControlType.Hyperlink);
             Row = new Button { Height = 40, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Command = new RelayCommand(() => RowClicks++) };
             SwitchedOff = new Button { Content = "Play", IsEnabled = false };

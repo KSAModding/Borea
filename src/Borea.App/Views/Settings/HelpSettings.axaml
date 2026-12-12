@@ -1,17 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Settings.HelpSettings"
              x:DataType="vm:MainViewModel">
     <!-- Help: whom to ask when something goes wrong, and the facts they will ask for -->
     <ScrollViewer>
         <StackPanel Margin="32,32,44,24" Spacing="6">
-            <TextBlock Classes="heading-md" Text="{Binding Localization.HelpAsk}" />
-            <StackPanel Spacing="6" Margin="0,4,0,0">
-                <Button Classes="filter" Content="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
-                <Button Classes="filter" Content="{Binding Localization.HelpForums}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ForumsUrl}" />
-                <Button Classes="filter" Content="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
-            </StackPanel>
+            <!-- the page is far wider than the links, so the list is only as wide as its longest row -->
+            <views:ActionList Header="{Binding Localization.HelpAsk}" HorizontalAlignment="Left">
+                <views:ActionRow Text="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
+                <views:ActionRow Text="{Binding Localization.HelpForums}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ForumsUrl}" />
+                <views:ActionRow Text="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
+            </views:ActionList>
 
             <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,18,0,12" />
 

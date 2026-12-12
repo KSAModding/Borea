@@ -743,91 +743,37 @@
                             </MultiBinding>
                         </Border.IsVisible>
                     </Border>
-                    <StackPanel Spacing="10">
-                        <StackPanel.IsVisible>
+                    <views:ActionList Header="{Binding Localization.ContentLinks}" Description="{Binding ContentShareHostText}">
+                        <views:ActionList.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasContentLinks" />
                                 <Binding Path="ContentShareHostText" Converter="{x:Static ObjectConverters.IsNotNull}" />
                                 <Binding Path="ContentShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </StackPanel.IsVisible>
-                        <TextBlock Classes="heading-md" Text="{Binding Localization.ContentLinks}" />
-                        <TextBlock Classes="body-sm secondary" Text="{Binding ContentShareHostText}" TextWrapping="Wrap" IsVisible="{Binding ContentShareHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </views:ActionList.IsVisible>
                         <ItemsControl ItemsSource="{Binding ContentLinks}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="6" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContentLink">
-                                    <Button Classes="filter" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
+                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Classes="filter" Command="{Binding CopyContentShareLinkCommand}" ToolTip.Tip="{Binding ContentShareUrl}" IsVisible="{Binding ContentShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.Copy}" />
-                                <TextBlock Text="{Binding Localization.ContentCopyLink}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyContentShareLinkCommand}" ToolTip.Tip="{Binding ContentShareUrl}" IsVisible="{Binding ContentShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </views:ActionList>
                     <!-- only for a listing that the record of a share says the player owns -->
                     <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding CanManageContent}" />
-                    <StackPanel Spacing="10" IsVisible="{Binding CanManageContent}">
-                        <TextBlock Classes="heading-md" Text="{Binding Localization.ShareManageHeading}" />
-                        <StackPanel Spacing="6">
-                            <Button Classes="filter" Command="{Binding ShareNewContentVersionCommand}" IsVisible="{Binding CanShareNewContentVersion}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowUp}" />
-                                    <TextBlock Text="{Binding Localization.ShareNewVersionButton}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="filter" Command="{Binding ChangeContentOnHostCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Pencil}" />
-                                    <TextBlock Text="{Binding Localization.ShareManageChange}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="filter" Command="{Binding TakeDownContentVersionCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" />
-                                    <TextBlock Text="{Binding Localization.ShareManageTakeDown}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="filter" Command="{Binding OpenContentManagePageCommand}" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimple}" />
-                                    <TextBlock Text="{Binding ContentManageOnHostText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
+                    <views:ActionList Header="{Binding Localization.ShareManageHeading}" IsVisible="{Binding CanManageContent}">
+                        <views:ActionRow Icon="{StaticResource Icon.ArrowUp}" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" IsVisible="{Binding CanShareNewContentVersion}" />
+                        <views:ActionRow Icon="{StaticResource Icon.Pencil}" Text="{Binding Localization.ShareManageChange}" Command="{Binding ChangeContentOnHostCommand}" />
+                        <views:ActionRow Icon="{StaticResource Icon.Trash}" Text="{Binding Localization.ShareManageTakeDown}" Command="{Binding TakeDownContentVersionCommand}" />
+                        <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink" />
+                    </views:ActionList>
                     <!-- a listing on a share host with no record on this computer, which may still be the player's from another computer or the site of the host -->
                     <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding ShowsContentMaybeYours}" />
-                    <StackPanel Spacing="10" IsVisible="{Binding ShowsContentMaybeYours}">
-                        <TextBlock Classes="heading-md" Text="{Binding Localization.ShareManageMaybeYoursHeading}" />
-                        <TextBlock Classes="body-sm secondary" Text="{Binding ContentMaybeYoursHint}" TextWrapping="Wrap" />
-                        <StackPanel Spacing="6">
-                            <Button Classes="filter" Command="{Binding ShareNewContentVersionCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowUp}" />
-                                    <TextBlock Text="{Binding Localization.ShareNewVersionButton}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="filter" Command="{Binding OpenContentManagePageCommand}" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimple}" />
-                                    <TextBlock Text="{Binding ContentManageOnHostText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
+                    <views:ActionList Header="{Binding Localization.ShareManageMaybeYoursHeading}" Description="{Binding ContentMaybeYoursHint}" IsVisible="{Binding ShowsContentMaybeYours}">
+                        <views:ActionRow Icon="{StaticResource Icon.ArrowUp}" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" />
+                        <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink" />
+                    </views:ActionList>
                     <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding HasContentTags}" />
                     <StackPanel Spacing="10" IsVisible="{Binding HasContentTags}">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentTags}" />
@@ -880,12 +826,9 @@
                             <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" VerticalAlignment="Top" />
                             <SelectableTextBlock Grid.Column="2" Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedContent.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
-                        <Button Classes="filter" Command="{Binding SelectedContent.Icon.OpenSourceCommand}" ToolTip.Tip="{Binding SelectedContent.IconSource}" IsVisible="{Binding SelectedContent.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimple}" />
-                                <TextBlock Text="{Binding Localization.ContentIconSource}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                        <views:ActionList IsVisible="{Binding SelectedContent.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedContent.Icon.OpenSourceCommand}" ToolTip.Tip="{Binding SelectedContent.IconSource}" />
+                        </views:ActionList>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
