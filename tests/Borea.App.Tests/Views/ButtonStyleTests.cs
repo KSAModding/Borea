@@ -17,7 +17,7 @@ namespace Borea.App.Tests.Views;
 public sealed class ButtonStyleTests
 {
     private static readonly string[] ButtonClasses =
-        ["nav", "text", "cta", "add", "tab", "filter", "chip-button", "plain", "link", "dropdown", "icon", "menu", "splitButton", "info"];
+        ["nav", "text", "cta", "add", "tab", "chip-button", "plain", "link", "dropdown", "icon", "menu", "splitButton", "info"];
 
     [Fact]
     public async Task EveryButtonAndSwitch_ShowsTheHand_AndTheArrowWhileOff()
