@@ -348,6 +348,43 @@ public sealed class ActionListTests
         Assert.Equal(seen.ListWidth + 16, seen.Width);
     }
 
+    [Fact]
+    public async Task ListThatWraps_LaysItsRowsSideBySide_AndGoesOnToTheNextLine()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var window = new Window { Width = 400, Height = 300 };
+            var list = new ActionList { Header = "Tags", Wraps = true, Width = 200, ItemsSource = new[] { "Parts", "Audio", "Celestial bodies", "Gameplay", "User interface", "Visual" }, ItemTemplate = RowPerString() };
+            window.Content = new StackPanel { Margin = new Thickness(20), Children = { list } };
+            window.Show();
+            window.UpdateLayout();
+
+            var rows = Rows(list);
+            var header = Part<TextBlock>(list, "PART_Header");
+            var result = (
+                Header: Left(header, window),
+                FirstText: Left(Part<TextBlock>(rows[0], "PART_Text"), window),
+                Tops: rows.Select(row => Top(row, window)).ToArray(),
+                // from the end of the first row's words to the start of the second's
+                Gap: Left(Part<TextBlock>(rows[1], "PART_Text"), window) - Left(Part<TextBlock>(rows[0], "PART_Text"), window) - Part<TextBlock>(rows[0], "PART_Text").Bounds.Width,
+                Rights: rows.Select(row => Left(row, window) + row.Bounds.Width).ToArray(),
+                ListRight: Left(list, window) + list.Bounds.Width);
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        // the first words of the list start at the edge of the heading
+        Assert.Equal(seen.Header, seen.FirstText);
+        // the first two rows share a line, and the list goes on below it, 22px a line as in a list that does not wrap
+        Assert.Equal(seen.Tops[0], seen.Tops[1]);
+        Assert.True(seen.Tops[^1] > seen.Tops[0]);
+        Assert.All(seen.Tops.Zip(seen.Tops.Skip(1), (first, second) => second - first), step => Assert.Contains(step, new[] { 0d, 22d }));
+        // the padding of two rows keeps their words 16px apart
+        Assert.Equal(16, seen.Gap, 0.5);
+        // no row ends past the 8px the rows reach beyond the list
+        Assert.All(seen.Rights, right => Assert.True(right <= seen.ListRight + 8));
+    }
+
     /// <summary>
     /// The lists of the app keep what is selected in their view models, so a
     /// click must leave the rows as they are.

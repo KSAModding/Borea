@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Borea.App.Localization;
 using Borea.App.Tests.ViewModels;
+using Borea.App.Views;
 using Borea.App.Views.Settings;
 
 namespace Borea.App.Tests.Views;
@@ -49,14 +50,14 @@ public sealed class TranslatorCreditsViewTests
                 page.GetVisualDescendants().OfType<ScrollViewer>().First().ScrollToEnd();
                 await HeadlessApp.FramesAsync(2);
                 var controls = page.GetVisualDescendants().ToArray();
-                var linked = controls.OfType<Button>().Single(button => Equals(button.Content, "kuxiaowo"));
+                var linked = controls.OfType<ActionRow>().Single(row => row.Text == "kuxiaowo");
                 Assert.True(linked.IsEffectivelyVisible);
                 Assert.Equal("https://github.com/kuxiaowo", linked.CommandParameter);
                 Assert.Same(viewModel.OpenAboutLinkCommand, linked.Command);
                 var opened = new List<string>();
                 viewModel.OpenWithSystem = opened.Add;
                 linked.Command!.Execute(linked.CommandParameter);
-                var repository = controls.OfType<Button>().Single(button => button.IsEffectivelyVisible && Equals(button.Content, "Borea repository"));
+                var repository = controls.OfType<ActionRow>().Single(row => row.IsEffectivelyVisible && row.Text == "Borea repository");
                 Assert.True(repository.IsEffectivelyVisible);
                 Assert.Equal("https://github.com/KSAModding/Borea", repository.CommandParameter);
                 Assert.Same(viewModel.OpenAboutLinkCommand, repository.Command);
@@ -64,8 +65,12 @@ public sealed class TranslatorCreditsViewTests
                 Assert.Equal(["https://github.com/kuxiaowo", "https://github.com/KSAModding/Borea"], opened);
                 var plain = controls.OfType<TextBlock>().Single(text => text.Text == "Second");
                 Assert.True(plain.IsEffectivelyVisible);
-                Assert.DoesNotContain(controls.OfType<Button>().Where(button => button.IsEffectivelyVisible),
-                    button => Equals(button.Content, "Second"));
+                Assert.DoesNotContain(controls.OfType<ActionRow>().Where(row => row.IsEffectivelyVisible),
+                    row => row.Text == "Second");
+                // a name with no link stands in the line of the rows, at the height of their words
+                var firstWords = controls.OfType<ActionRow>().Single(row => row.Text == "First").GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_Text");
+                Assert.Equal(firstWords.TranslatePoint(default, rows)!.Value.Y, plain.TranslatePoint(default, rows)!.Value.Y, 0.5);
+                Assert.Equal(firstWords.Bounds.Height, plain.Bounds.Height, 0.5);
                 Assert.Contains(controls.OfType<TextBlock>(), text => text.Text == "Translators");
                 Assert.True(linked.Bounds.Width > 0);
                 Assert.True(rows.Bounds.Width <= page.Bounds.Width);
@@ -76,8 +81,8 @@ public sealed class TranslatorCreditsViewTests
                 await HeadlessApp.FramesAsync(1);
                 window.UpdateLayout();
                 Assert.Equal("Heading from a local translation", localization.AboutTranslators);
-                Assert.Equal("kuxiaowo", linked.Content);
-                Assert.Equal("Repository link from a local translation", repository.Content);
+                Assert.Equal("kuxiaowo", linked.Text);
+                Assert.Equal("Repository link from a local translation", repository.Text);
                 Assert.Equal("https://github.com/KSAModding/Borea", repository.CommandParameter);
                 Assert.Contains(page.GetVisualDescendants().OfType<TextBlock>(),
                     text => text.Text == "Heading from a local translation");

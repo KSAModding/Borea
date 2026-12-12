@@ -551,6 +551,50 @@ public sealed class StewardViewsTests
     }
 
     [Fact]
+    public async Task ReviewPage_TheLinksOfADocumentAreRowsThatOpenThem()
+    {
+        const string Listing = "spec_version = 1\nid = \"MyMod\"\nname = \"My Mod\"\nabstract = \"Adds a thing.\"\n\n[links]\nwiki = \"https://example.com/wiki\"\nforums = \"https://example.com/forums\"\n";
+        _queue.Items.Add(FakeStewardQueue.Item(5));
+        using var harness = await CreateAsync();
+        var pull = FakePullRequestReviews.Review(5, headRepository: "alice/content-index");
+        _reviews.Reviews[("KSAModding/content-index", 5)] = pull with
+        {
+            Documents = [new PullRequestDocument("listings/MyMod.toml", StewardQueueKind.Listing, Listing, harness.Services.ListingFormat.Read(Listing), null, new ListingOwnership(ListingOwnershipState.Verified, ListingOwnershipProof.Owner, Repository: "alice/MyMod"))],
+        };
+        var viewModel = harness.ViewModel;
+        var opened = new List<string>();
+        viewModel.OpenWithSystem = opened.Add;
+        viewModel.OpenStewardPageCommand.Execute(null);
+        await viewModel.StewardPage.Queue.WhenLoadedAsync();
+        await viewModel.StewardPage.Queue.Items[0].OpenCommand.ExecuteAsync(null);
+
+        var rows = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var window = new Window { Width = 1280, Height = 832, Content = new StewardPageView(), DataContext = viewModel };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                var links = window.GetVisualDescendants().OfType<ActionRow>().Where(row => row.IsEffectivelyVisible && row.CommandParameter is ContentLink).ToList();
+                foreach (var link in links)
+                    link.Command?.Execute(link.CommandParameter);
+                return Task.FromResult(links.Select(link => (Url: ((ContentLink)link.CommandParameter!).Url, HasCommand: link.Command is not null, HasWords: !string.IsNullOrEmpty(link.Text))).ToList());
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        // the links of the listing, and after them those of the ownership proof
+        Assert.Contains(rows, row => row.Url == "https://example.com/wiki");
+        Assert.Contains(rows, row => row.Url == "https://example.com/forums");
+        Assert.True(rows.Count > 2);
+        Assert.All(rows, row => Assert.True(row.HasCommand && row.HasWords));
+        Assert.Equal(rows.Select(row => row.Url), opened);
+    }
+
+    [Fact]
     public async Task ReviewPage_Vehicle_ShowsItsDependenciesAndTheFolderOfItsNewestRelease()
     {
         const string Vehicle = "spec_version = 1\nid = \"ExampleRover\"\ntype = \"vehicle\"\nname = \"Example Rover\"\n\n[[dependencies]]\nid = \"ExampleParts\"\nkind = \"required\"\n";

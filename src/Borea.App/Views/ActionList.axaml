@@ -14,6 +14,14 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+        <!-- side by side: the padding of the rows keeps their words 16px apart, and the lines are as far apart as the rows of a list that does not wrap -->
+        <Style Selector="^[Wraps=True]">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
     </ControlTheme>
 
     <!-- The words and the icon take their brushes from the row, so no class style may set them: a style with a class outranks a template binding. The trailing text has such a class on purpose and keeps its colour. -->

@@ -9,7 +9,8 @@ namespace Borea.App.Views;
 /// A short list of rows under a heading, where each row does one thing or holds
 /// a choice. The heading and the description show only when they are set. The
 /// rows are <see cref="ActionRow"/>s, given one by one, through an item
-/// template, or in an <see cref="ItemsControl"/> placed among them.
+/// template, or in an <see cref="ItemsControl"/> placed among them. They stand
+/// under each other, or side by side when the list <see cref="Wraps"/>.
 /// </summary>
 public sealed class ActionList : ItemsControl
 {
@@ -19,6 +20,14 @@ public sealed class ActionList : ItemsControl
     /// <summary>A line under the heading that says what the rows are for.</summary>
     public static readonly StyledProperty<string?> DescriptionProperty =
         AvaloniaProperty.Register<ActionList, string?>(nameof(Description));
+
+    /// <summary>
+    /// Lays the rows side by side, each as wide as its words, and goes on to the
+    /// next line when the list is full. For short rows that are many, such as
+    /// tags or names.
+    /// </summary>
+    public static readonly StyledProperty<bool> WrapsProperty =
+        AvaloniaProperty.Register<ActionList, bool>(nameof(Wraps));
 
     public string? Header
     {
@@ -30,6 +39,12 @@ public sealed class ActionList : ItemsControl
     {
         get => GetValue(DescriptionProperty);
         set => SetValue(DescriptionProperty, value);
+    }
+
+    public bool Wraps
+    {
+        get => GetValue(WrapsProperty);
+        set => SetValue(WrapsProperty, value);
     }
 
     /// <summary>
