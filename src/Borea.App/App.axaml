@@ -579,6 +579,8 @@
              because the Fluent theme would otherwise swap them for a grey box and for text that is already faded.
              A style that sets no text colour of its own names the one of the theme, ButtonForeground. -->
         <Style Selector="Button.text">
+            <!-- 32 high with one line of words, which the padding alone leaves at 31; more lines still make it grow -->
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="CornerRadius" Value="100" />
             <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
