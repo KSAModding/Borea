@@ -42,6 +42,72 @@ public sealed class ButtonStyleTests
         Assert.All(cursors[^2..], cursor => Assert.Equal("Arrow", cursor));
     }
 
+    /// <summary>
+    /// The rule for a button that is off: its own look at 40%, and not the grey
+    /// box and the faded text of the Fluent theme, in both themes. A plain button
+    /// is left out, because it only wraps content that carries its own look.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ButtonsThatCanBeOff))]
+    public async Task ButtonThatIsOff_KeepsItsOwnLookAt40Percent(string classes, bool light)
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var original = Application.Current!.RequestedThemeVariant;
+            Application.Current.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+            Button Make(bool enabled)
+            {
+                var button = new Button { Content = "Save", IsEnabled = enabled };
+                button.Classes.AddRange(classes.Split(' '));
+                return button;
+            }
+
+            var on = Make(true);
+            var off = Make(false);
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                // the words of a main button carry their own colour, so its text colour is not compared
+                var comparesText = classes != "cta";
+                ContentPresenter Presenter(Button button) => button.GetVisualDescendants().OfType<ContentPresenter>().First();
+                return Task.FromResult((
+                    Opacity: Presenter(off).Opacity,
+                    On: (Colour(Presenter(on).Background), Colour(Presenter(on).BorderBrush), comparesText ? Colour(Presenter(on).Foreground) : default),
+                    Off: (Colour(Presenter(off).Background), Colour(Presenter(off).BorderBrush), comparesText ? Colour(Presenter(off).Foreground) : default)));
+            }
+            finally
+            {
+                window.Close();
+                Application.Current.RequestedThemeVariant = original;
+            }
+        });
+
+        Assert.Equal(0.4, seen.Opacity);
+        Assert.Equal(seen.On, seen.Off);
+    }
+
+    public static TheoryData<string, bool> ButtonsThatCanBeOff
+    {
+        get
+        {
+            string[] kinds =
+            [
+                "text", "text tall", "text primary", "text danger", "cta", "add", "add installed", "nav", "tab", "tab active", "tab quiet active", "to-top",
+                "chip-button", "chip-button chip-action", "menu", "menu active", "link", "dropdown", "icon", "info", "splitButton",
+            ];
+            var rows = new TheoryData<string, bool>();
+            foreach (var kind in kinds)
+            {
+                rows.Add(kind, false);
+                rows.Add(kind, true);
+            }
+
+            return rows;
+        }
+    }
+
     [Fact]
     public async Task PlainTitle_TurnsToTheAccentUnderThePointer_AndARowKeepsTheHoverOfItsCard()
     {
