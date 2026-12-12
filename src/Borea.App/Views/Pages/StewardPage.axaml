@@ -202,7 +202,7 @@
                 <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="24">
                         <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                            <Button Classes="plain back" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
+                            <Button Classes="plain" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
                                 <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
                             </Button>
                             <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
