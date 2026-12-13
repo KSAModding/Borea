@@ -217,24 +217,24 @@
       },
       "Json.More.Net": {
         "type": "Transitive",
-        "resolved": "3.1.0",
-        "contentHash": "7qGdCuzlojAC0u1a3aPoVyZTEmwnQaEThsTpeeMfMVjj3OmSzXwfY4mHvx8tDJbqr4xB1pMqh9PkjV/Dl7kHzA=="
+        "resolved": "3.1.1",
+        "contentHash": "58cdKvwyIcOaq/hhKcMMmm63mwuNdPtsDtTrEjXdmdBtHMXmDBGdxwTAL7QUdib24Hegg6m+Lb6alR/mukNp4g=="
       },
       "JsonPointer.Net": {
         "type": "Transitive",
-        "resolved": "7.1.0",
-        "contentHash": "wht0EXfuazcdA0CuTaCuzk7Mpv7jOyj+BEdTDMX/FfyGVuoeB/ecnIqPA+IOr9GCcQpdvNt5NmRQ8KJzPBWgQQ==",
+        "resolved": "7.1.1",
+        "contentHash": "wS0JYk/t/lbtHtOidBzrmHT2xofwWJfNUppLM5Bdx14J4tbqlpDhlIZP78mRkLfsqOqH+yzV1nqB17/9TOcBlw==",
         "dependencies": {
           "Humanizer.Core": "3.0.10",
-          "Json.More.Net": "3.1.0"
+          "Json.More.Net": "3.1.1"
         }
       },
       "JsonSchema.Net": {
         "type": "Transitive",
-        "resolved": "9.7.1",
-        "contentHash": "xIELkAgX5JXfmoDbK4EygPzXLC2mIxhIfaqxERZ7a1LvCSOIpnyU5JshI4/Siy3SGH9K4O6GOJOVUosTslYF1Q==",
+        "resolved": "9.7.2",
+        "contentHash": "14Hes99U0CtTuJFYOsif85V0o3m9Uc1Wc1Xov/6hsrIDVe9bpnS/l5Ffg7SFwCoIQPcSOVXsIseOQeTiArepog==",
         "dependencies": {
-          "JsonPointer.Net": "7.1.0"
+          "JsonPointer.Net": "7.1.1"
         }
       },
       "Markdig": {
@@ -425,7 +425,7 @@
         "type": "Project",
         "dependencies": {
           "Borea.Core": "[1.0.0, )",
-          "JsonSchema.Net": "[9.7.1, )",
+          "JsonSchema.Net": "[9.7.2, )",
           "Tomlyn": "[2.11.2, )"
         }
       }
