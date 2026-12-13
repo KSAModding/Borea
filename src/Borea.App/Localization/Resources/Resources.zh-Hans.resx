@@ -2703,6 +2703,9 @@
   <data name="DiscoverSearchPlaceholder" xml:space="preserve">
     <value>搜索模组...</value>
   </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>清除搜索</value>
+  </data>
   <data name="DiscoverSearchVehicles" xml:space="preserve">
     <value>搜索载具…</value>
   </data>
@@ -6192,6 +6195,21 @@
   <data name="LaunchAlreadyRunning" xml:space="preserve">
     <value>此实例已在运行，请先关闭游戏。</value>
   </data>
+  <data name="LaunchAlreadyRunningAfterCrash" xml:space="preserve">
+    <value>游戏已崩溃，但模组加载器仍在运行。请先点击“结束游戏”，再重新启动此实例。</value>
+  </data>
+  <data name="LaunchEndGame" xml:space="preserve">
+    <value>结束游戏</value>
+  </data>
+  <data name="LaunchEndGameConfirm" xml:space="preserve">
+    <value>Borea 将结束游戏及其启动的所有进程。未保存的游戏进度将丢失。</value>
+  </data>
+  <data name="LaunchGameEnded" xml:space="preserve">
+    <value>游戏已结束。现在可以重新启动此实例。</value>
+  </data>
+  <data name="LaunchEndGameFailed" xml:space="preserve">
+    <value>Borea 无法结束游戏。请在系统任务管理器中结束游戏，然后重新启动此实例。</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>未安装模组加载器 {0}，请在实例页面的“模组加载器”一栏安装。</value>
   </data>
@@ -6278,6 +6296,15 @@
   </data>
   <data name="LaunchGameNotFoundFormat" xml:space="preserve">
     <value>{0} 在指定的游戏文件夹中未找到 KSA.dll，因此游戏未能启动。详细信息中显示了尝试访问的路径。请在“设置”的“游戏”选项卡中选择 KSA 游戏文件夹。</value>
+  </data>
+  <data name="LaunchBlockedFileFormat" xml:space="preserve">
+    <value>Windows 已阻止“{0}”。</value>
+  </data>
+  <data name="LaunchBlockedUnnamedFile" xml:space="preserve">
+    <value>Windows 已阻止游戏加载某个文件。</value>
+  </data>
+  <data name="LaunchBlockedByApplicationControl" xml:space="preserve">
+    <value>此次拦截由 Windows 应用程序控制触发，例如“智能应用控制”或你所在组织的策略。文件并未损坏，验证游戏文件无法解决此问题。请保持防护开启，从原渠道重新获取文件。KSA 请通过 Ahwoo 客户端下载，模组加载器或模组请通过 Borea 下载。若 Windows 仍阻止此文件，请联系相应程序的作者。可在 CodeIntegrity/Operational 日志中查看事件 3077 或 3033，了解被阻止的文件和相关策略。</value>
   </data>
   <data name="LaunchNotGameFolderFormat" xml:space="preserve">
     <value>游戏文件夹 {0} 中没有 KSA.dll，因此模组加载器无法在其中找到游戏。Borea 不会启动任何程序。请在“设置”的“游戏”选项卡中选择 KSA 游戏文件夹。</value>
