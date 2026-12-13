@@ -148,6 +148,9 @@
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color.BorderStrong}" />
@@ -907,21 +910,24 @@
             <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <!-- a box that opens a flyout and looks like the combo boxes next to it, for a filter that holds several choices -->
+        <!-- a box that opens a flyout and looks like the selects next to it, for a filter that holds several choices -->
         <Style Selector="Button.select">
             <Setter Property="MinHeight" Value="32" />
             <Setter Property="Padding" Value="12,5,10,7" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
-            <Setter Property="Background" Value="{DynamicResource ComboBoxBackground}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrush}" />
             <Setter Property="BorderThickness" Value="{DynamicResource ComboBoxBorderThemeThickness}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
         </Style>
+        <!-- the theme swaps the fill of a button under the pointer and while it is pressed; the select button keeps its own -->
+        <Style Selector="Button.select /template/ ContentPresenter">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
         <Style Selector="Button.select:pointerover /template/ ContentPresenter, Button.select:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxBackgroundPointerOver}" />
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrushPointerOver}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
         </Style>
@@ -974,6 +980,8 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
+        <!-- Fields: a text field, a select and the select button (Button.select, with the buttons) share one look,
+             a corner of 8 and the page color inside -->
         <Style Selector="TextBox.field">
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,7" />
@@ -981,6 +989,10 @@
             <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="8" />
         </Style>
 
         <Style Selector="TextBox.field.search">
