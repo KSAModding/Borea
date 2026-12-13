@@ -1,3 +1,5 @@
+using System.Xml;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -10,7 +12,8 @@ using Avalonia.VisualTree;
 namespace Borea.App.Tests.Views;
 
 /// <summary>
-/// A text field, a select and the select button share one look: a corner of 8 and the page color inside.
+/// A text field, a select and the select button share one look: a corner of 8 and the page color inside,
+/// 38 high, or 32 when compact.
 /// </summary>
 [Collection(HeadlessCollection.Name)]
 public sealed class FieldStyleTests
@@ -44,6 +47,97 @@ public sealed class FieldStyleTests
             Assert.Equal(seen.Window, look.Fill);
         });
     }
+
+    /// <summary>
+    /// A field is 38 high, like a large button, and 32 when compact, like a regular button. A side panel
+    /// makes its fields compact, and words on several lines still make a field grow.
+    /// </summary>
+    [Fact]
+    public async Task AField_Is38High_Or32WhenCompactOrInASidePanel()
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var regular = Fields();
+            var compact = Fields();
+            foreach (var field in compact)
+                field.Classes.Add("compact");
+            var inPanel = Fields();
+            var panel = new Border { Classes = { "side-panel" }, Child = Column(inPanel) };
+            var lines = new TextBox { Classes = { "field" }, Text = "One\nTwo\nThree", AcceptsReturn = true, Width = 200 };
+            var window = new Window { Width = 800, Height = 600, Content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { Column([.. regular, lines]), Column(compact), panel } } };
+            window.Show();
+            try
+            {
+                await HeadlessApp.FramesAsync(2);
+                double[] Heights(Control[] fields) => fields.Select(field => field.Bounds.Height).ToArray();
+                return (Regular: Heights(regular), Compact: Heights(compact), InPanel: Heights(inPanel), Lines: lines.Bounds.Height);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.All(seen.Regular, height => Assert.Equal(38, height));
+        Assert.All(seen.Compact, height => Assert.Equal(32, height));
+        Assert.All(seen.InPanel, height => Assert.Equal(32, height));
+        Assert.True(seen.Lines > 38, $"three lines are {seen.Lines} high");
+    }
+
+    /// <summary>A field takes its height and its padding from its size. No view types them on the field.</summary>
+    [Fact]
+    public void NoField_SetsItsOwnHeightOrPadding()
+    {
+        string[] own = ["Height", "MinHeight", "MaxHeight", "Padding"];
+        var fields = FieldsInTheViews()
+            // a field for several lines sets how many it shows at first
+            .Where(found => (string?)found.Field.Attribute("AcceptsReturn") != "True")
+            .ToList();
+
+        Assert.NotEmpty(fields);
+        Assert.All(fields, found => Assert.False(found.Field.Attributes().Any(attribute => own.Contains(attribute.Name.LocalName)), found.Where));
+    }
+
+    /// <summary>
+    /// A field on a line with a regular button is compact, so the line has one height. The line is the
+    /// parent of the field, and a row of a grid is a line of its own; a field stacked over its buttons
+    /// keeps the default size.
+    /// </summary>
+    [Fact]
+    public void EveryFieldOnTheLineOfARegularButton_IsCompact()
+    {
+        static bool IsStacked(XElement panel) => panel.Name.LocalName == "StackPanel" && (string?)panel.Attribute("Orientation") != "Horizontal";
+        static string RowOf(XElement element) => (string?)element.Attribute("Grid.Row") ?? "0";
+        static IEnumerable<XElement> ButtonsOn(XElement line) => line.Elements().SelectMany(element =>
+            element.Name.LocalName == "Button" ? [element] : IsStacked(element) || element.Name.LocalName.Contains('.') ? [] : ButtonsOn(element));
+        static bool IsRegular(XElement button) =>
+            ClassesOf(button).Any(name => name is "primary" or "secondary" or "danger") && !ClassesOf(button).Contains("large");
+
+        var onALine = FieldsInTheViews()
+            .Where(found => found.Field.Parent is { } line && !IsStacked(line)
+                && line.Elements().Any(sibling => sibling != found.Field && RowOf(sibling) == RowOf(found.Field)
+                    && (sibling.Name.LocalName == "Button" ? IsRegular(sibling) : ButtonsOn(sibling).Any(IsRegular))))
+            .ToList();
+
+        // Settings, Game: the game folder and the two selects of another loader; the Listing page: the source,
+        // the search of listed mods and of members; the search for a dependency
+        Assert.Equal(7, onALine.Count);
+        Assert.All(onALine, found => Assert.True(ClassesOf(found.Field).Contains("compact"), found.Where));
+    }
+
+    private static IEnumerable<(string Where, XElement Field)> FieldsInTheViews()
+    {
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        return Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName is "TextBox" or "ComboBox" or "SearchBox"
+                    || (element.Name.LocalName == "Button" && ClassesOf(element).Contains("select")))
+                .Select(field => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)field).LineNumber}", Field: field)));
+    }
+
+    private static string[] ClassesOf(XElement element)
+        => ((string?)element.Attribute("Classes") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     private static Control[] Fields() =>
     [

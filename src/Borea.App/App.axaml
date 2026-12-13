@@ -912,8 +912,8 @@
         </Style>
         <!-- a box that opens a flyout and looks like the selects next to it, for a filter that holds several choices -->
         <Style Selector="Button.select">
-            <Setter Property="MinHeight" Value="32" />
-            <Setter Property="Padding" Value="12,5,10,7" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,10,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -984,7 +984,9 @@
              a corner of 8 and the page color inside -->
         <Style Selector="TextBox.field">
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,7" />
+            <!-- 38 high with one line of words, the height of a large button -->
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,12,8" />
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
@@ -993,6 +995,21 @@
 
         <Style Selector="ComboBox">
             <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,0,8" />
+        </Style>
+        <!-- compact: 32 high, the height of a regular button, for a side panel and for a field on a line with regular buttons -->
+        <Style Selector="TextBox.field.compact, Border.side-panel TextBox.field">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,12,5" />
+        </Style>
+        <Style Selector="ComboBox.compact, Border.side-panel ComboBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,0,5" />
+        </Style>
+        <Style Selector="Button.select.compact, Border.side-panel Button.select">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,10,5" />
         </Style>
 
         <!-- a search field: the magnifier, the words and the x sit in the middle -->
