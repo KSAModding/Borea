@@ -21,8 +21,8 @@
                     </ScrollViewer>
                     <SelectableTextBlock Classes="body-md danger" Text="{Binding ToastDetailsError}" TextWrapping="Wrap" IsVisible="{Binding ToastDetailsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="text" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogFromToastCommand}" />
-                        <Button Classes="text" Content="{Binding Localization.ModalClose}" Command="{Binding CloseToastDetailsCommand}" />
+                        <Button Classes="secondary" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogFromToastCommand}" />
+                        <Button Classes="secondary" Content="{Binding Localization.ModalClose}" Command="{Binding CloseToastDetailsCommand}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

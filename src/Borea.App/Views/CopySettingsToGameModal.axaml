@@ -19,8 +19,8 @@
                     <TextBlock Classes="body-md" Text="{Binding CopySettingsToGameText}" TextWrapping="Wrap" />
                     <SelectableTextBlock Classes="body-md danger" Text="{Binding CopySettingsToGameError}" TextWrapping="Wrap" IsVisible="{Binding CopySettingsToGameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelCopySettingsToGameCommand}" />
-                        <Button Classes="text danger" Content="{Binding Localization.CopySettingsToGameConfirm}" Command="{Binding ConfirmCopySettingsToGameCommand}" />
+                        <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelCopySettingsToGameCommand}" />
+                        <Button Classes="danger" Content="{Binding Localization.CopySettingsToGameConfirm}" Command="{Binding ConfirmCopySettingsToGameCommand}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

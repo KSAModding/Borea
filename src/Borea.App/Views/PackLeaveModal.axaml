@@ -16,13 +16,13 @@
                 </Grid>
                 <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="36,16,24,24">
-                    <Button Classes="text tall" Content="{Binding Localization.LibraryCancel}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding !IsOpened}" />
-                    <Button Classes="text tall" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding RetryCommand}" VerticalAlignment="Center" IsVisible="{Binding CanRetry}" />
-                    <Button Classes="cta" Command="{Binding OpenPullRequestCommand}" IsVisible="{Binding !IsOpened}">
+                    <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding !IsOpened}" />
+                    <Button Classes="secondary large" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding RetryCommand}" VerticalAlignment="Center" IsVisible="{Binding CanRetry}" />
+                    <Button Classes="primary large" Command="{Binding OpenPullRequestCommand}" IsVisible="{Binding !IsOpened}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.ListingPublish}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="text tall" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding IsOpened}" />
-                    <Button Classes="cta" Command="{Binding ShowPullRequestCommand}" IsVisible="{Binding IsOpened}">
+                    <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding IsOpened}" />
+                    <Button Classes="primary large" Command="{Binding ShowPullRequestCommand}" IsVisible="{Binding IsOpened}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.ListingOpenPullRequest}" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>
@@ -53,7 +53,7 @@
                             <TextBlock Classes="heading-md heading" Text="{Binding Localization.StewardReviewOwnership}" />
                             <TextBlock Classes="body-md" Classes.positive="{Binding IsProven}" Text="{Binding OwnershipText}" TextWrapping="Wrap" />
                             <TextBlock Classes="body-sm secondary" Text="{Binding OwnershipDetail}" TextWrapping="Wrap" IsVisible="{Binding OwnershipDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <Button Classes="text" HorizontalAlignment="Left" Content="{Binding Localization.StewardReportOpenForums}" Command="{Binding OpenForumsCommand}" IsVisible="{Binding CanOpenForums}" />
+                            <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.StewardReportOpenForums}" Command="{Binding OpenForumsCommand}" IsVisible="{Binding CanOpenForums}" />
                             <CheckBox IsChecked="{Binding ConfirmedByForums}" IsVisible="{Binding NeedsConfirmation}" AutomationProperties.Name="{Binding ConfirmText}">
                                 <TextBlock Classes="body-sm" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
                             </CheckBox>

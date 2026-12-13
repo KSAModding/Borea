@@ -35,8 +35,8 @@
             </Grid>
             <views:Banner Margin="0,12,0,0" Message="{Binding AvailableUpdateText}" ActionText="{Binding Localization.UpdateViewRelease}" ActionCommand="{Binding OpenAboutLinkCommand}" ActionCommandParameter="{Binding AvailableUpdateUrl}" IsVisible="{Binding HasAvailableUpdate}" />
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-                <Button Classes="text" Content="{Binding Localization.AboutCopyDiagnostics}" Click="CopyDiagnostics" />
-                <Button Classes="text" Content="{Binding Localization.AboutWhatsNew}" Command="{Binding OpenWhatsNewCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutCopyDiagnostics}" Click="CopyDiagnostics" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutWhatsNew}" Command="{Binding OpenWhatsNewCommand}" />
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding AboutMessage}" TextWrapping="Wrap" IsVisible="{Binding AboutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <SelectableTextBlock Classes="body-md danger" Text="{Binding AboutError}" TextWrapping="Wrap" IsVisible="{Binding AboutError, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -46,13 +46,13 @@
             <TextBlock Classes="heading-md" Text="{Binding Localization.AboutFolders}" />
             <SelectableTextBlock Classes="body-sm secondary" Text="{Binding BoreaFolderText}" Margin="0,4,0,0" />
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-                <Button Classes="text" Content="{Binding Localization.AboutCopyPath}" Click="CopyBoreaFolder" />
-                <Button Classes="text" Content="{Binding Localization.AboutOpenBoreaFolder}" Command="{Binding OpenBoreaFolderCommand}" />
-                <Button Classes="text" Content="{Binding Localization.AboutOpenInstancesFolder}" Command="{Binding OpenInstancesFolderCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutCopyPath}" Click="CopyBoreaFolder" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenBoreaFolder}" Command="{Binding OpenBoreaFolderCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenInstancesFolder}" Command="{Binding OpenInstancesFolderCommand}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-                <Button Classes="text" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogCommand}" />
-                <Button Classes="text" Content="{Binding Localization.AboutOpenLogFolder}" Command="{Binding OpenLogFolderCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenLogFolder}" Command="{Binding OpenLogFolderCommand}" />
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding FolderMessage}" TextWrapping="Wrap" IsVisible="{Binding FolderMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
@@ -102,7 +102,7 @@
             <TextBlock Classes="heading-md" Text="{Binding Localization.AboutCredits}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.AboutCreditsHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-                <Button Classes="text" Content="{Binding Localization.AboutOpenNotices}" Command="{Binding OpenThirdPartyNoticesCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenNotices}" Command="{Binding OpenThirdPartyNoticesCommand}" />
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding NoticesMessage}" TextWrapping="Wrap" IsVisible="{Binding NoticesMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <SelectableTextBlock Classes="body-md danger" Text="{Binding NoticesError}" TextWrapping="Wrap" IsVisible="{Binding NoticesError, Converter={x:Static ObjectConverters.IsNotNull}}" />

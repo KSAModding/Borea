@@ -16,7 +16,7 @@
 
                 <!-- the left half starts the option last chosen in the menu of the right half -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Classes="splitButton primary" Command="{Binding PlayHomeCommand}" IsEnabled="{Binding EnableHomeLaunch}">
+                    <Button Classes="splitButton main" Command="{Binding PlayHomeCommand}" IsEnabled="{Binding EnableHomeLaunch}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
                             <TextBlock Classes="action-md" Foreground="{StaticResource Brush.SurfaceHeader}" Text="{Binding HomeLaunchText}" VerticalAlignment="Center" />
@@ -56,7 +56,7 @@
                         <!-- the game is not set up: a short line and the way to the Game tab, in place of the version -->
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" IsVisible="{Binding NeedsGameSetup}">
                             <TextBlock Classes="body-md secondary" Text="{Binding HomeSetupText}" VerticalAlignment="Center" />
-                            <Button Classes="link" Command="{Binding OpenGameSetupCommand}" VerticalAlignment="Center">
+                            <Button Classes="tertiary" Command="{Binding OpenGameSetupCommand}" VerticalAlignment="Center">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.SetupBannerAction}" />
                             </Button>
                         </StackPanel>
@@ -91,7 +91,7 @@
                             <Grid ColumnDefinitions="*,Auto" Margin="3,44,3,0">
                                 <TextBlock Classes="heading-sm heading" Text="{Binding Title}" />
                                 <!-- the negative margin keeps the row height and the right edge, and the padding keeps the text inside the hover background -->
-                                <Button Grid.Column="1" Classes="link" Margin="0,-7,-8,-7" Command="{Binding OpenDiscoverCommand}" AutomationProperties.HelpText="{Binding Title}">
+                                <Button Grid.Column="1" Classes="tertiary" Margin="0,-7,-8,-7" Command="{Binding OpenDiscoverCommand}" AutomationProperties.HelpText="{Binding Title}">
                                     <TextBlock Classes="action-md" Text="{Binding LinkText}" />
                                 </Button>
                             </Grid>

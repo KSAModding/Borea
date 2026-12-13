@@ -387,7 +387,7 @@ public sealed class MiddleClickScrollTests
     {
         public TestPage()
         {
-            Link = new Button { Classes = { "link" }, Content = "Retry" };
+            Link = new Button { Classes = { "tertiary" }, Content = "Retry" };
             HyperlinkButton = new HyperlinkButton { Content = "Site" };
             LinkChip = new ActionRow { Text = "Forums", IsLink = true };
             Row = new Button { Height = 40, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Command = new RelayCommand(() => RowClicks++) };

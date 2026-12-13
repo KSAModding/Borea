@@ -33,11 +33,11 @@
                     </StackPanel>
                 </ScrollViewer>
                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="36,0,24,32">
-                    <Button Classes="text tall" Content="{Binding KeepGameBuildDismissText}" Command="{Binding CancelKeepGameBuildCommand}" VerticalAlignment="Center" />
-                    <Button Classes="cta" Command="{Binding SetUpGameForGameBuildCommand}" IsVisible="{Binding ShowsKeepGameBuildSetup}">
+                    <Button Classes="secondary large" Content="{Binding KeepGameBuildDismissText}" Command="{Binding CancelKeepGameBuildCommand}" VerticalAlignment="Center" />
+                    <Button Classes="primary large" Command="{Binding SetUpGameForGameBuildCommand}" IsVisible="{Binding ShowsKeepGameBuildSetup}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.SetupBannerAction}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="cta" Command="{Binding ConfirmKeepGameBuildCommand}" IsVisible="{Binding CanConfirmKeepGameBuild}">
+                    <Button Classes="primary large" Command="{Binding ConfirmKeepGameBuildCommand}" IsVisible="{Binding CanConfirmKeepGameBuild}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.ModalKeepGameBuildConfirm}" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>

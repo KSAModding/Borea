@@ -9,7 +9,7 @@
             <DockPanel>
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="24,24,24,0">
                     <TextBlock Classes="heading-lg" Text="{Binding Localization.GamePatchNotesTitle}" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="link" Margin="16,0" VerticalAlignment="Center" Command="{Binding OpenGameBuildDownloadCommand}" ToolTip.Tip="{Binding GameBuildDownloadUrl}" IsVisible="{Binding GameBuildDownloadUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Grid.Column="1" Classes="tertiary" Margin="16,0" VerticalAlignment="Center" Command="{Binding OpenGameBuildDownloadCommand}" ToolTip.Tip="{Binding GameBuildDownloadUrl}" IsVisible="{Binding GameBuildDownloadUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.GameBuildDownload}" />
                     </Button>
                     <Button x:Name="CloseButton" Grid.Column="2" Classes="icon" Command="{Binding CloseGamePatchNotesCommand}" AutomationProperties.Name="{Binding Localization.ModalClose}">

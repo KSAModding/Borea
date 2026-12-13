@@ -105,7 +105,7 @@
                     <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="16,10" Margin="0,16,0,0" IsVisible="{Binding IsContentFromInstance}">
                         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
                             <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentInsideInstance}" VerticalAlignment="Center" />
-                            <Button Classes="link" Command="{Binding ReturnToInstanceCommand}" VerticalAlignment="Center">
+                            <Button Classes="tertiary" Command="{Binding ReturnToInstanceCommand}" VerticalAlignment="Center">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.ContentViewInstance}" />
                             </Button>
                         </StackPanel>
@@ -134,13 +134,13 @@
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedContent.LinkRequestText}" IsVisible="{Binding SelectedContent.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.AddedModsText}" ToolTip.Tip="{Binding SelectedContent.AddedModsToolTip}" IsVisible="{Binding SelectedContent.AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding SelectedContent.InstallWarning}" IsVisible="{Binding SelectedContent.InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="text primary" Content="{Binding SelectedContent.ConfirmInstallText}" Command="{Binding SelectedContent.ConfirmInstallCommand}" IsEnabled="{Binding SelectedContent.Choices.IsComplete, FallbackValue={x:True}}" />
-                                <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelInstallCommand}" />
+                                <Button Classes="primary" Content="{Binding SelectedContent.ConfirmInstallText}" Command="{Binding SelectedContent.ConfirmInstallCommand}" IsEnabled="{Binding SelectedContent.Choices.IsComplete, FallbackValue={x:True}}" />
+                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelInstallCommand}" />
                             </WrapPanel>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.IsConfirmingRemove}">
                                 <TextBlock Classes="body-sm danger" Text="{Binding SelectedContent.RemoveConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="text danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
-                                <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
+                                <Button Classes="danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
+                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
                             </WrapPanel>
                             <ContentControl Margin="0,8,0,0" Content="{Binding SelectedContent.RemoveSteps}" ContentTemplate="{StaticResource StepList}">
                                 <ContentControl.IsVisible>
@@ -160,14 +160,14 @@
                                 <ItemsControl ItemsSource="{Binding SelectedContent.InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                                     <ContentControl Content="{Binding SelectedContent.InstalledPlayRow}" ContentTemplate="{StaticResource InstalledPlayButton}" />
-                                    <Button Classes="text" VerticalAlignment="Center" Content="{Binding Localization.InstallStepsDismiss}" Command="{Binding SelectedContent.DismissInstallStepsNoticeCommand}" />
+                                    <Button Classes="secondary" VerticalAlignment="Center" Content="{Binding Localization.InstallStepsDismiss}" Command="{Binding SelectedContent.DismissInstallStepsNoticeCommand}" />
                                 </WrapPanel>
                             </StackPanel>
                         </StackPanel>
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
                             <!-- Add and Remove act on the active instance, so a page from another instance does not offer them -->
                             <Panel VerticalAlignment="Center" IsVisible="{Binding CanActOnSelectedContent}">
-                                <Button Classes="cta with-icon" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                                <Button Classes="primary large with-icon" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
                                     <!-- the confirmation holds the action while it is open, so the page does not show Add twice -->
                                     <Button.IsVisible>
                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -182,8 +182,8 @@
                                 </Button>
                                 <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsInstalling}">
                                     <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedContent.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="text tall" Content="{Binding SelectedContent.Run.PauseText}" Command="{Binding SelectedContent.Run.TogglePauseCommand}" />
-                                    <Button Classes="text tall" Content="{Binding SelectedContent.Run.StopText}" Command="{Binding SelectedContent.Run.StopCommand}" />
+                                    <Button Classes="secondary large" Content="{Binding SelectedContent.Run.PauseText}" Command="{Binding SelectedContent.Run.TogglePauseCommand}" />
+                                    <Button Classes="secondary large" Content="{Binding SelectedContent.Run.StopText}" Command="{Binding SelectedContent.Run.StopCommand}" />
                                 </WrapPanel>
                                 <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
                                 <!-- an installed mod: the chip names the instance, Remove sits where Add was and is disabled with the reason when the mod has to stay. Opened from an instance, the chip leads the meta row instead. -->
@@ -197,7 +197,7 @@
                                     <Border Classes="chip positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" IsVisible="{Binding !IsContentFromInstance}">
                                         <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
                                     </Border>
-                                    <Button Classes="text danger tall" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" IsVisible="{Binding !SelectedContent.IsConfirmingRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}">
+                                    <Button Classes="danger large" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" IsVisible="{Binding !SelectedContent.IsConfirmingRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" Stroke="{StaticResource Brush.Danger}" VerticalAlignment="Center" />
                                             <TextBlock Classes="danger" Text="{Binding Localization.ContentRemove}" VerticalAlignment="Center" />
@@ -321,7 +321,7 @@
                     </ContentControl>
                     <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,16,0,0" IsVisible="{Binding IsLoaderContent}">
                         <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentLoaderHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Classes="link" Command="{Binding SetMainWindowSettings}">
+                        <Button Classes="tertiary" Command="{Binding SetMainWindowSettings}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.NavigationSettings}" />
                         </Button>
                     </WrapPanel>
@@ -349,28 +349,28 @@
                                             <StackPanel Spacing="12" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasScene}">
                                                 <TextBlock Classes="body-md secondary" Text="{Binding StatusText}" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Center">
-                                                    <Button Classes="text primary" Content="{Binding ShowText}" Command="{Binding ShowCommand}" IsVisible="{Binding CanShow}" />
-                                                    <Button Classes="link" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding IsNoGameFolder}">
+                                                    <Button Classes="primary" Content="{Binding ShowText}" Command="{Binding ShowCommand}" IsVisible="{Binding CanShow}" />
+                                                    <Button Classes="tertiary" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding IsNoGameFolder}">
                                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationSettings}" />
                                                     </Button>
-                                                    <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
                                                 </WrapPanel>
                                             </StackPanel>
                                             <!-- below a medium page the three buttons show only their icons, because the German labels do not fit a card of that width -->
                                             <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding HasScene}">
-                                                <Button Classes="text" Command="{Binding SavePictureCommand}" CommandParameter="{Binding #PreviewView}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePictureTip}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}">
+                                                <Button Classes="secondary" Command="{Binding SavePictureCommand}" CommandParameter="{Binding #PreviewView}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePictureTip}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </Button>
-                                                <Button Classes="text" Command="{Binding ExpandCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}">
+                                                <Button Classes="secondary" Command="{Binding ExpandCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowsOut}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </Button>
-                                                <Button Classes="text" Command="{Binding ResetViewCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}">
+                                                <Button Classes="secondary" Command="{Binding ResetViewCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowCounterClockwise}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" VerticalAlignment="Center" />
@@ -452,12 +452,12 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <Button Classes="text primary" HorizontalAlignment="Left" Content="{Binding FetchModsText}" Command="{Binding FetchModsCommand}" IsVisible="{Binding CanFetchMods}" />
+                                            <Button Classes="primary" HorizontalAlignment="Left" Content="{Binding FetchModsText}" Command="{Binding FetchModsCommand}" IsVisible="{Binding CanFetchMods}" />
                                         </StackPanel>
                                     </Border>
                                     <TextBlock Classes="body-sm muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewAttribution}" TextWrapping="Wrap" />
                                     <StackPanel Spacing="4" IsVisible="{Binding HasNotices}">
-                                        <Button Classes="link" HorizontalAlignment="Left" Command="{Binding ToggleNoticesCommand}">
+                                        <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding ToggleNoticesCommand}">
                                             <TextBlock Classes="action-md" Text="{Binding NoticesText}" />
                                         </Button>
                                         <ItemsControl ItemsSource="{Binding Notices}" IsVisible="{Binding IsNoticesExpanded}">
@@ -574,7 +574,7 @@
                                 </Border>
                                 <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,10">
                                     <!-- the padding keeps the text inside the hover background, and the margin lines the text up with the rows above -->
-                                    <Button Classes="link" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ToggleContentRequiredByCommand}">
+                                    <Button Classes="tertiary" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ToggleContentRequiredByCommand}">
                                         <TextBlock Classes="action-md" Text="{Binding ContentRequiredByToggleText}" />
                                     </Button>
                                 </Border>
@@ -668,8 +668,8 @@
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                             <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                             <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <Button Classes="text primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
+                                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                                                         </WrapPanel>
                                                     </StackPanel>
                                                     <WrapPanel Grid.Row="2" Grid.ColumnSpan="8" ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0">
@@ -681,8 +681,8 @@
                                                         </WrapPanel.IsVisible>
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                         <TextBlock Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <Button Classes="text" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
-                                                        <Button Classes="text" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
+                                                        <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
+                                                        <Button Classes="secondary" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
                                                     </WrapPanel>
                                                     <SelectableTextBlock Grid.Row="2" Grid.ColumnSpan="8" Classes="body-sm danger" Text="{Binding InstallError}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     <!-- the Markdown view of a long changelog holds about a thousand controls, so a closed row leaves it unbuilt -->
@@ -691,7 +691,7 @@
                                                             <DataTemplate x:DataType="vm:VersionItem">
                                                                 <StackPanel>
                                                                     <views:MarkdownView Markdown="{Binding Changelog.Text}" IsVisible="{Binding Changelog.Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                                    <Button Classes="link" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Changelog.Link}" ToolTip.Tip="{Binding Changelog.Link.Url}" IsVisible="{Binding Changelog.Link, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                                    <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Changelog.Link}" ToolTip.Tip="{Binding Changelog.Link.Url}" IsVisible="{Binding Changelog.Link, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                                         <TextBlock Classes="action-md" Text="{Binding Changelog.Link.Label}" />
                                                                     </Button>
                                                                 </StackPanel>

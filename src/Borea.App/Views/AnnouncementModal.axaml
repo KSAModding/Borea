@@ -20,7 +20,7 @@
                 <ScrollViewer>
                     <StackPanel Spacing="12" Margin="36,24,24,32">
                         <views:MarkdownView Markdown="{Binding CurrentAnnouncement.Body}" />
-                        <Button Classes="link" HorizontalAlignment="Left" Command="{Binding OpenAnnouncementLinkCommand}" ToolTip.Tip="{Binding CurrentAnnouncement.Link}" IsVisible="{Binding CurrentAnnouncement.Link, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding OpenAnnouncementLinkCommand}" ToolTip.Tip="{Binding CurrentAnnouncement.Link}" IsVisible="{Binding CurrentAnnouncement.Link, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.AnnouncementOpenLink}" />
                         </Button>
                         <SelectableTextBlock Classes="body-md danger" Text="{Binding AnnouncementLinkError}" TextWrapping="Wrap" IsVisible="{Binding AnnouncementLinkError, Converter={x:Static ObjectConverters.IsNotNull}}" />

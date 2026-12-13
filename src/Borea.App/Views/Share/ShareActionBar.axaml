@@ -10,9 +10,9 @@
         <Panel Margin="0,16,0,24">
             <StackPanel Spacing="8" IsVisible="{Binding ListingEditor.IsShareChoose}">
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                    <Button Classes="text tall" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareFormCommand}" IsVisible="{Binding ListingEditor.HasFormBehindShareChoose}" />
+                    <Button Classes="secondary large" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareFormCommand}" IsVisible="{Binding ListingEditor.HasFormBehindShareChoose}" />
                     <!-- an empty state has no Next, because a disabled button there leads nowhere -->
-                    <Button Classes="cta" Command="{Binding ListingEditor.ContinueShareChooseCommand}" IsEnabled="{Binding ListingEditor.CanContinueShareChoose}" IsVisible="{Binding !!ListingEditor.ShareChooseRows.Count}">
+                    <Button Classes="primary large" Command="{Binding ListingEditor.ContinueShareChooseCommand}" IsEnabled="{Binding ListingEditor.CanContinueShareChoose}" IsVisible="{Binding !!ListingEditor.ShareChooseRows.Count}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.ShareNext}" VerticalAlignment="Center" />
                     </Button>
                     <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}">
@@ -29,11 +29,11 @@
 
             <StackPanel Spacing="8" IsVisible="{Binding ListingEditor.IsShareDescribe}">
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                    <Button Classes="text tall" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareChooseCommand}" />
-                    <Button Classes="cta" Command="{Binding ListingEditor.ContinueShareCommand}" IsEnabled="{Binding ListingEditor.CanContinueShare}" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
+                    <Button Classes="secondary large" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareChooseCommand}" />
+                    <Button Classes="primary large" Command="{Binding ListingEditor.ContinueShareCommand}" IsEnabled="{Binding ListingEditor.CanContinueShare}" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.ShareNext}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="link" VerticalAlignment="Center" Command="{Binding ListingEditor.EditAllShareFieldsCommand}" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
+                    <Button Classes="tertiary" VerticalAlignment="Center" Command="{Binding ListingEditor.EditAllShareFieldsCommand}" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareEditAll}" />
                     </Button>
                 </WrapPanel>
@@ -46,19 +46,19 @@
                 <!-- the notice stays right above Publish, so the player cannot scroll it away before the click -->
                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.HasShareUpload}">
                     <TextBlock Classes="body-sm" Text="{Binding ListingEditor.SharePublicNoticeText}" TextWrapping="Wrap" />
-                    <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenShareHostRulesCommand}" CommandParameter="{Binding ListingEditor.ShareUploadHost}" IsVisible="{Binding ListingEditor.ShareUploadRulesText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenShareHostRulesCommand}" CommandParameter="{Binding ListingEditor.ShareUploadHost}" IsVisible="{Binding ListingEditor.ShareUploadRulesText, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareUploadRulesText}" />
                     </Button>
                 </StackPanel>
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                    <Button Classes="text tall" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareDescribeCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}" />
-                    <Button Classes="cta" Command="{Binding ListingEditor.UploadToShareHostCommand}" CommandParameter="{Binding ListingEditor.SelectedShareHostRow}" IsVisible="{Binding ListingEditor.ShowsShareCheckButton}">
+                    <Button Classes="secondary large" VerticalAlignment="Center" Content="{Binding Localization.NavigationBack}" Command="{Binding ListingEditor.BackToShareDescribeCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}" />
+                    <Button Classes="primary large" Command="{Binding ListingEditor.UploadToShareHostCommand}" CommandParameter="{Binding ListingEditor.SelectedShareHostRow}" IsVisible="{Binding ListingEditor.ShowsShareCheckButton}">
                         <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareCheckOnHostText}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="cta" Command="{Binding ListingEditor.PublishToShareHostCommand}" IsEnabled="{Binding ListingEditor.CanPublishToShareHost}" IsVisible="{Binding ListingEditor.HasShareUpload}">
+                    <Button Classes="primary large" Command="{Binding ListingEditor.PublishToShareHostCommand}" IsEnabled="{Binding ListingEditor.CanPublishToShareHost}" IsVisible="{Binding ListingEditor.HasShareUpload}">
                         <TextBlock Classes="action-lg" Text="{Binding ListingEditor.SharePublishText}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="text tall" VerticalAlignment="Center" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}">
+                    <Button Classes="secondary large" VerticalAlignment="Center" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}">
                         <Button.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="ListingEditor.HasShareUpload" />
@@ -66,7 +66,7 @@
                             </MultiBinding>
                         </Button.IsVisible>
                     </Button>
-                    <Button Classes="link" VerticalAlignment="Center" Command="{Binding ListingEditor.EditAllShareFieldsCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
+                    <Button Classes="tertiary" VerticalAlignment="Center" Command="{Binding ListingEditor.EditAllShareFieldsCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareEditAll}" />
                     </Button>
                 </WrapPanel>
@@ -74,17 +74,17 @@
                 <Grid ColumnDefinitions="Auto,8,*,8,Auto" IsVisible="{Binding ListingEditor.IsSharing}">
                     <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
                     <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding ListingEditor.ShareHostProgressText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="4" Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" IsVisible="{Binding ListingEditor.CanCancelShareHost}" VerticalAlignment="Center" />
+                    <Button Grid.Column="4" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" IsVisible="{Binding ListingEditor.CanCancelShareHost}" VerticalAlignment="Center" />
                 </Grid>
                 <share:ShareSignInCode />
             </StackPanel>
 
             <WrapPanel ItemSpacing="12" LineSpacing="8" IsVisible="{Binding ListingEditor.IsShareDone}">
-                <Button Classes="cta" Command="{Binding ListingEditor.OpenShareDonePageCommand}" ToolTip.Tip="{Binding ListingEditor.ShareDoneLink}">
+                <Button Classes="primary large" Command="{Binding ListingEditor.OpenShareDonePageCommand}" ToolTip.Tip="{Binding ListingEditor.ShareDoneLink}">
                     <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareDoneOpenText}" VerticalAlignment="Center" />
                 </Button>
-                <Button Classes="text tall" Content="{Binding Localization.ContentCopyLink}" Command="{Binding ListingEditor.CopyShareDoneLinkCommand}" ToolTip.Tip="{Binding ListingEditor.ShareDoneCopyLink}" VerticalAlignment="Center" />
-                <Button Classes="text tall" Content="{Binding Localization.ShareAnother}" Command="{Binding ListingEditor.ShareAnotherCommand}" VerticalAlignment="Center" IsVisible="{Binding !ListingEditor.IsSendingSharePictures}" />
+                <Button Classes="secondary large" Content="{Binding Localization.ContentCopyLink}" Command="{Binding ListingEditor.CopyShareDoneLinkCommand}" ToolTip.Tip="{Binding ListingEditor.ShareDoneCopyLink}" VerticalAlignment="Center" />
+                <Button Classes="secondary large" Content="{Binding Localization.ShareAnother}" Command="{Binding ListingEditor.ShareAnotherCommand}" VerticalAlignment="Center" IsVisible="{Binding !ListingEditor.IsSendingSharePictures}" />
             </WrapPanel>
         </Panel>
     </StackPanel>

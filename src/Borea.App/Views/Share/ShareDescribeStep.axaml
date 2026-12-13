@@ -15,7 +15,7 @@
                 <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareDescribeHeading}" Margin="0,0,0,6" IsVisible="{Binding ListingEditor.ShowsShareFields}" />
                 <Grid ColumnDefinitions="*,8,Auto">
                     <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareItemText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Classes="link" VerticalAlignment="Center" Command="{Binding ListingEditor.BackToShareChooseCommand}">
+                    <Button Grid.Column="2" Classes="tertiary" VerticalAlignment="Center" Command="{Binding ListingEditor.BackToShareChooseCommand}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareChange}" />
                     </Button>
                 </Grid>
@@ -24,7 +24,7 @@
                 <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareNewVersionText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsNewVersionShare}" />
 
                 <!-- a share that started from its listing asked no question, so it offers the other answer here -->
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewListingInsteadCommand}" IsVisible="{Binding ListingEditor.ShowsShareAsNewListing}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewListingInsteadCommand}" IsVisible="{Binding ListingEditor.ShowsShareAsNewListing}">
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareAsNewListingInstead}" />
                 </Button>
 
@@ -32,10 +32,10 @@
                 <StackPanel Spacing="8" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.IsAskingShareListing}">
                     <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareLooksLikeText}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareVersionOnlineText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareVersionOnlineText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button Classes="cta" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}">
+                    <Button Classes="primary large" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}">
                         <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareAsNewVersionText}" VerticalAlignment="Center" />
                     </Button>
-                    <Button Classes="text" HorizontalAlignment="Left" Content="{Binding ListingEditor.ShareIsDifferentText}" Command="{Binding ListingEditor.ShareIsDifferentCommand}" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding ListingEditor.ShareIsDifferentText}" Command="{Binding ListingEditor.ShareIsDifferentCommand}" />
                 </StackPanel>
 
                 <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.ShowsShareFields}">
@@ -96,7 +96,7 @@
                                         <TextBlock Classes="body-sm secondary" Text="{Binding NoteText}" TextWrapping="Wrap" IsVisible="{Binding HasNotes}" />
                                         <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ShareModProblem}" TextWrapping="Wrap" IsVisible="{Binding HasShareProblem}" />
                                     </StackPanel>
-                                    <Button Grid.Column="2" Classes="link" Command="{Binding RemoveCommand}" VerticalAlignment="Top">
+                                    <Button Grid.Column="2" Classes="tertiary" Command="{Binding RemoveCommand}" VerticalAlignment="Top">
                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" />
                                     </Button>
                                 </Grid>
@@ -158,7 +158,7 @@
                                         <TextBlock Classes="heading-sm" Text="{Binding Name}" TextWrapping="Wrap" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SharePictureCover}" IsVisible="{Binding IsCover}" />
                                     </StackPanel>
-                                    <Button Grid.Column="4" Classes="link" Command="{Binding RemoveCommand}" VerticalAlignment="Center">
+                                    <Button Grid.Column="4" Classes="tertiary" Command="{Binding RemoveCommand}" VerticalAlignment="Center">
                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" />
                                     </Button>
                                 </Grid>
@@ -167,7 +167,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.SharePictureError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.SharePictureError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsEnabled="{Binding ListingEditor.CanAddSharePicture}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsEnabled="{Binding ListingEditor.CanAddSharePicture}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
                         <TextBlock Classes="action-md" Text="{Binding Localization.SharePictureAdd}" VerticalAlignment="Center" />
@@ -200,7 +200,7 @@
 
         <Border Classes="card" Padding="24" IsVisible="{Binding ListingEditor.ShowsShareFields}">
             <StackPanel Spacing="6">
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareMoreOptionsCommand}" AutomationProperties.Name="{Binding Localization.ShareMoreOptions}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareMoreOptionsCommand}" AutomationProperties.Name="{Binding Localization.ShareMoreOptions}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareMoreOptions}" VerticalAlignment="Center" />
                         <Path Classes="icon size-16" Classes.opened="{Binding ListingEditor.IsShareMoreOptionsOpen}" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
