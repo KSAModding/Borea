@@ -191,13 +191,13 @@
                             </Button>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalling}">
                                 <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedPack.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                <Button Classes="text" Content="{Binding SelectedPack.Run.PauseText}" Command="{Binding SelectedPack.Run.TogglePauseCommand}" />
-                                <Button Classes="text" Content="{Binding SelectedPack.Run.StopText}" Command="{Binding SelectedPack.Run.StopCommand}" />
+                                <Button Classes="text tall" Content="{Binding SelectedPack.Run.PauseText}" Command="{Binding SelectedPack.Run.TogglePauseCommand}" />
+                                <Button Classes="text tall" Content="{Binding SelectedPack.Run.StopText}" Command="{Binding SelectedPack.Run.StopCommand}" />
                             </WrapPanel>
                             <Border Classes="chip positive" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalled}" ToolTip.Tip="{Binding InstalledInText}">
                                 <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
                             </Border>
-                            <Button Classes="text" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
+                            <Button Classes="text tall" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
                             <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
