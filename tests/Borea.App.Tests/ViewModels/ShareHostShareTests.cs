@@ -1233,7 +1233,7 @@ public sealed class ShareHostShareTests
         Assert.True(editor.IsAskingShareListing);
         Assert.Equal(harness.Localization.FormatShareLooksLike("Example Rover", "ksamods.gg"), editor.ShareLooksLikeText);
         Assert.Equal(harness.Localization.FormatShareVersionOnline("1.0.0"), editor.ShareVersionOnlineText);
-        Assert.Equal(harness.Localization.FormatShareAsNewVersion("Example Rover"), editor.ShareAsNewVersionText);
+        Assert.Equal(harness.Localization.ShareAsNewVersion, editor.ShareAsNewVersionText);
         Assert.Null(editor.ShareIdError);
         Assert.False(editor.CanContinueShare);
         Assert.True(editor.ShowsPreviewCard);
