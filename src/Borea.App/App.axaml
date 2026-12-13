@@ -103,6 +103,8 @@
             <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="Brush.AccentSoft" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="Brush.AccentMuted" Color="{DynamicResource Color.AccentMuted}" />
+            <!-- selected text: the accent at 30%, so the words keep their own color -->
+            <SolidColorBrush x:Key="Brush.Selection" Color="{DynamicResource Color.Accent}" Opacity="0.3" />
             <SolidColorBrush x:Key="Brush.OnAccent" Color="{DynamicResource Color.OnAccent}" />
             <SolidColorBrush x:Key="Brush.Positive" Color="{DynamicResource Color.Positive}" />
             <SolidColorBrush x:Key="Brush.PositiveSoft" Color="{DynamicResource Color.PositiveSoft}" />
@@ -185,11 +187,24 @@
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Fluent takes Borea's accent instead of the system's, for the checkbox, the focus border and
+             selected text. A palette cannot read a resource, so these repeat Color.Accent; a test keeps them equal. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#CABCFF" />
+                <ColorPaletteResources x:Key="Light" Accent="#6A56E0" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
 
         <Style Selector="Window">
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
+        </Style>
+        <Style Selector="SelectableTextBlock">
+            <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
         </Style>
         <Style Selector="TextBlock, SelectableTextBlock">
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
