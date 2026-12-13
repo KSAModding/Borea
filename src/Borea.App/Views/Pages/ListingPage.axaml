@@ -163,6 +163,11 @@
                                     <TextBox Classes="field" Text="{Binding ListingEditor.SourceText}" PlaceholderText="{Binding Localization.ListingSourcePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingNewTitle}" />
                                     <Button Grid.Column="2" Classes="text primary" Content="{Binding Localization.ListingReadSource}" Command="{Binding ListingEditor.ReadSourceCommand}" />
                                 </Grid>
+                                <StackPanel Spacing="6" Margin="0,6,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
+                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesTagPrefix}" />
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasesTagPrefixHint}" TextWrapping="Wrap" />
+                                    <TextBox Classes="field" Text="{Binding ListingEditor.SourceTagPrefix}" PlaceholderText="mymod-v" AutomationProperties.Name="{Binding Localization.ListingReleasesTagPrefix}" />
+                                </StackPanel>
                                 <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding ListingEditor.IsReadingSource}">
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.SourceProgress}" VerticalAlignment="Center" />
                                     <Button Grid.Column="2" Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelCommand}" />
