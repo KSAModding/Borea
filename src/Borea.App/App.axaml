@@ -133,10 +133,6 @@
             <!-- Fluent's ToggleSwitch, ComboBox, TextBox and RadioButton read these for their fills and borders. A field
                  keeps the page color in every state and shows no line at rest: a grey line under the pointer and
                  the accent's line in focus. -->
-            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="{DynamicResource Color.Window}" />
@@ -157,8 +153,6 @@
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource Color.AccentSoft}" />
@@ -1014,6 +1008,10 @@
             <Setter Property="FontSize" Value="14" />
         </Style>
 
+        <!-- Fluent swaps the fill of a text field under the pointer and in focus; a field keeps its own -->
+        <Style Selector="TextBox.field /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
         <Style Selector="ComboBox">
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="MinHeight" Value="38" />
@@ -1066,12 +1064,15 @@
             </Setter>
         </Style>
 
-        <!-- the track and the knob of the Fluent switch, without the header and the on and off text it keeps space for; the names let the Fluent states style the parts -->
+        <!-- the track and the knob of the Fluent switch, without the header and the on and off text it keeps space for; the names let the Fluent states style the parts.
+             The track of a switch that is off has the fill and the line of a field, taken from the switch's own Background and BorderBrush. -->
         <Style Selector="ToggleSwitch.switch">
+            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Window}" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Grid x:Name="SwitchAreaGrid" Background="{TemplateBinding Background}" TemplatedControl.IsTemplateFocusTarget="True">
-                        <Border x:Name="OuterBorder" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ToggleSwitchFillOff}" BorderBrush="{DynamicResource ToggleSwitchStrokeOff}" BorderThickness="{DynamicResource ToggleSwitchOuterBorderStrokeThickness}" />
+                    <Grid x:Name="SwitchAreaGrid" TemplatedControl.IsTemplateFocusTarget="True">
+                        <Border x:Name="OuterBorder" Width="40" Height="20" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{DynamicResource ToggleSwitchOuterBorderStrokeThickness}" />
                         <Border x:Name="SwitchKnobBounds" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ToggleSwitchFillOn}" BorderBrush="{DynamicResource ToggleSwitchStrokeOn}" BorderThickness="{DynamicResource ToggleSwitchOnStrokeThickness}" />
                         <Canvas x:Name="PART_SwitchKnob" Width="20" Height="20" HorizontalAlignment="Left">
                             <Grid x:Name="PART_MovingKnobs" Width="20" Height="20">
@@ -1082,6 +1083,21 @@
                     </Grid>
                 </ControlTemplate>
             </Setter>
+        </Style>
+        <!-- Fluent swaps the fill of the track under the pointer, while pressed and while off; a switch keeps its own -->
+        <Style Selector="ToggleSwitch.switch /template/ Border#OuterBorder">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
+
+        <!-- on-page, after the field and the switch it changes: a field, a select, the select button or a switch that sits on the page color itself takes the color
+             of the header strip, so its box still shows -->
+        <Style Selector="TextBox.field.on-page, ComboBox.on-page, Button.select.on-page, ToggleSwitch.switch.on-page">
+            <Setter Property="Background" Value="{StaticResource Brush.SurfaceHeader}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.SurfaceHeader}" />
+        </Style>
+        <!-- Fluent fills a select from its keys under the pointer and while pressed; on the page it keeps the darker fill -->
+        <Style Selector="ComboBox.on-page /template/ Border#Background">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
         </Style>
 
         <!-- c/SplitButton-launch: a purple pill cut in two, 32px tall like the tertiary button, purple in every state -->

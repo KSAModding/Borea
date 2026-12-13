@@ -110,6 +110,76 @@ public sealed class FieldStyleTests
     }
 
     /// <summary>
+    /// A field, a select, the select button and the track of a switch share one fill, the page color. On the
+    /// page color itself they take the color of the header strip, at rest, under the pointer and in focus, and
+    /// show no line at rest there either.
+    /// </summary>
+    [Theory]
+    [InlineData("Dark", false)]
+    [InlineData("Dark", true)]
+    [InlineData("Light", false)]
+    [InlineData("Light", true)]
+    public async Task AField_TakesThePageColor_OrTheHeaderStripColorOnThePage_InEveryState(string theme, bool onPage)
+    {
+        var seen = await InThemeAsync(theme, async window =>
+        {
+            var fields = Fields().Append(new ToggleSwitch { Classes = { "switch" } }).ToArray();
+            if (onPage)
+                foreach (var field in fields)
+                    field.Classes.Add("on-page");
+            window.Content = Column(fields);
+            await HeadlessApp.FramesAsync(2);
+            var atRest = fields.Select(field => (Fill(field), Line(field).Color)).ToList();
+            var over = new List<Color>();
+            foreach (var field in fields)
+            {
+                window.MouseMove(Center(field, window));
+                await HeadlessApp.FramesAsync(20);
+                over.Add(Fill(field));
+            }
+
+            window.MouseMove(new Point(1, 1));
+            fields[0].Focus();
+            ((ComboBox)fields[1]).IsDropDownOpen = true;
+            await HeadlessApp.FramesAsync(20);
+            var focused = new[] { Fill(fields[0]), Fill(fields[1]) };
+            ((ComboBox)fields[1]).IsDropDownOpen = false;
+            return (Expected: ColorOf(window, onPage ? "Color.SurfaceHeader" : "Color.Window"), AtRest: atRest, Over: over, Focused: focused);
+        });
+
+        Assert.All(seen.AtRest, look => Assert.Equal((seen.Expected, seen.Expected), look));
+        Assert.All(seen.Over, fill => Assert.Equal(seen.Expected, fill));
+        Assert.All(seen.Focused, fill => Assert.Equal(seen.Expected, fill));
+    }
+
+    /// <summary>
+    /// A field that sits on the page color itself, with nothing painted between it and the page or inside a box
+    /// in the page color, carries on-page; no other field does. A field in a view that a page hosts, such as a
+    /// tab of Settings, takes the background of its host and is left out. The test reads backgrounds from the
+    /// views and from the classes that paint one (card, modal, side panel, mark); a container painted by another
+    /// class would read as the page color, and the count of 16 would show it.
+    /// </summary>
+    [Fact]
+    public void EveryFieldOnThePageColor_IsOnPage_AndNoOtherIs()
+    {
+        string[] painted = ["card", "modal", "side-panel", "mark"];
+        static string? BackgroundOf(XElement element) => (string?)element.Attribute("Background") is { } background && !background.Contains("Transparent") ? background : null;
+
+        var fields = FieldsInTheViews(withSwitches: true).Select(found =>
+        {
+            var nearest = found.Field.Ancestors()
+                .Select(ancestor => BackgroundOf(ancestor) ?? (ClassesOf(ancestor).Any(painted.Contains) ? "surface" : null))
+                .FirstOrDefault(background => background is not null);
+            var onThePage = nearest?.Contains("Brush.Window") ?? found.InAPage;
+            return (found.Where, OnThePage: onThePage, OnPage: ClassesOf(found.Field).Contains("on-page"));
+        }).ToList();
+
+        // the Listing page has 12 in its page-colored boxes; the Steward page 2 switches, the Library page and the instance page a select each
+        Assert.Equal(16, fields.Count(field => field.OnThePage));
+        Assert.All(fields, field => Assert.True(field.OnThePage == field.OnPage, field.Where));
+    }
+
+    /// <summary>
     /// A field is 38 high, like a large button, and 32 when compact, like a regular button. A side panel
     /// makes its fields compact, and words on several lines still make a field grow.
     /// </summary>
@@ -186,15 +256,20 @@ public sealed class FieldStyleTests
         Assert.All(onALine, found => Assert.True(ClassesOf(found.Field).Contains("compact"), found.Where));
     }
 
-    private static IEnumerable<(string Where, XElement Field)> FieldsInTheViews()
+    /// <summary>The fields, selects, select buttons and switches of every view, and whether the view is a page.</summary>
+    private static IEnumerable<(string Where, XElement Field, bool InAPage)> FieldsInTheViews(bool withSwitches = false)
     {
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
         return Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
             .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
                 .Where(element => element.Name.LocalName is "TextBox" or "ComboBox" or "SearchBox"
-                    || (element.Name.LocalName == "Button" && ClassesOf(element).Contains("select")))
-                .Select(field => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)field).LineNumber}", Field: field)));
+                    || (element.Name.LocalName == "Button" && ClassesOf(element).Contains("select"))
+                    || (withSwitches && element.Name.LocalName == "ToggleSwitch"))
+                .Select(field => (
+                    Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)field).LineNumber}",
+                    Field: field,
+                    InAPage: Path.GetFileName(Path.GetDirectoryName(path)) == "Pages")));
     }
 
     private static string[] ClassesOf(XElement element)
@@ -214,9 +289,10 @@ public sealed class FieldStyleTests
         return column;
     }
 
-    /// <summary>The part of the template that draws the box of the field.</summary>
+    /// <summary>The part of the template that draws the box of the field, or the track of a switch.</summary>
     private static Visual Box(Control field) => field switch
     {
+        ToggleSwitch => field.GetVisualDescendants().OfType<Border>().First(border => border.Name == "OuterBorder"),
         TextBox => field.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_BorderElement"),
         ComboBox => field.GetVisualDescendants().OfType<Border>().First(border => border.Name == "Background"),
         Button => field.GetVisualDescendants().OfType<ContentPresenter>().First(),
@@ -229,6 +305,8 @@ public sealed class FieldStyleTests
         ContentPresenter presenter => (presenter.CornerRadius, Colour(presenter.Background)),
         _ => default,
     };
+
+    private static Color Fill(Control field) => Look(field).Fill;
 
     /// <summary>The line around a field as drawn: Fluent draws the focus line of a select on a part of its own, over the box.</summary>
     private static (Color Color, double Width) Line(Control field)
