@@ -76,7 +76,7 @@
     </UserControl.Resources>
 
     <!-- modal: what "Update all" changes, while its plan waits. The progress of the update stays on the page -->
-    <Panel x:Name="Backdrop" Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel x:Name="Backdrop" Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" MaxWidth="720" HorizontalAlignment="Stretch" Margin="104,24,24,24" KeyboardNavigation.TabNavigation="Cycle">
             <!-- one area scrolls in the height that is left, so the title and the buttons stay in a window at its minimum height -->
             <Grid RowDefinitions="Auto,Auto,*,Auto">

@@ -5,7 +5,7 @@
              x:Class="Borea.App.Views.RuntimePromptModal"
              x:DataType="vm:MainViewModel">
     <!-- a launch through a Wine wrapper whose prefix lacks the .NET runtime of the loader -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

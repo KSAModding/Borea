@@ -2703,6 +2703,9 @@
   <data name="DiscoverSearchPlaceholder" xml:space="preserve">
     <value>Search mods...</value>
   </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
   <data name="DiscoverSearchVehicles" xml:space="preserve">
     <value>Search vehicles...</value>
   </data>
@@ -6189,6 +6192,24 @@
   <data name="LaunchInstanceMissing" xml:space="preserve">
     <value>This instance no longer exists.</value>
   </data>
+  <data name="LaunchAlreadyRunning" xml:space="preserve">
+    <value>This instance is already running. Close the game first.</value>
+  </data>
+  <data name="LaunchAlreadyRunningAfterCrash" xml:space="preserve">
+    <value>The game crashed, but its mod loader still runs, so the instance cannot start again. End the game to start it again.</value>
+  </data>
+  <data name="LaunchEndGame" xml:space="preserve">
+    <value>End the game</value>
+  </data>
+  <data name="LaunchEndGameConfirm" xml:space="preserve">
+    <value>Borea ends the game and the processes that it started. Progress that the game did not save is lost.</value>
+  </data>
+  <data name="LaunchGameEnded" xml:space="preserve">
+    <value>The game ended. You can start the instance again.</value>
+  </data>
+  <data name="LaunchEndGameFailed" xml:space="preserve">
+    <value>Borea could not end the game. End it in the task manager of your system, then start the instance again.</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>The mod loader {0} is not installed. Install it in the Mod loader row of the instance page.</value>
   </data>
@@ -6275,6 +6296,15 @@
   </data>
   <data name="LaunchGameNotFoundFormat" xml:space="preserve">
     <value>{0} found no KSA.dll in the game folder it was given, so the game did not start. The details show the path it tried. Choose the KSA folder on the Game tab of Settings.</value>
+  </data>
+  <data name="LaunchBlockedFileFormat" xml:space="preserve">
+    <value>Windows blocked {0}.</value>
+  </data>
+  <data name="LaunchBlockedUnnamedFile" xml:space="preserve">
+    <value>Windows blocked a file that the game loads.</value>
+  </data>
+  <data name="LaunchBlockedByApplicationControl" xml:space="preserve">
+    <value>Windows Application Control stopped it, for example Smart App Control or a policy of your organization. The file is not broken, so validating the game files does not help. Keep the protection on. Get the file again from its source: KSA through the Ahwoo client, a mod loader or a mod through Borea. If Windows still blocks it, tell the author of that program. Event 3077 or 3033 in the CodeIntegrity Operational log names the file and the policy.</value>
   </data>
   <data name="LaunchNotGameFolderFormat" xml:space="preserve">
     <value>The game folder {0} holds no KSA.dll, so the mod loader would find no game there. Borea starts nothing. Choose the KSA folder on the Game tab of Settings.</value>

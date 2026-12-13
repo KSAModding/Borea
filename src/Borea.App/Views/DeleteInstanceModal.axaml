@@ -5,7 +5,7 @@
              x:Class="Borea.App.Views.DeleteInstanceModal"
              x:DataType="vm:MainViewModel">
     <!-- modal: delete instance -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

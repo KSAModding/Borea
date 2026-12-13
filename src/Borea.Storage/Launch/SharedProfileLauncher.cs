@@ -145,6 +145,10 @@ public sealed class SharedProfileLauncher : ISharedProfileLauncher
         {
             process = _starter.Start(plan);
         }
+        catch (Win32Exception exception) when (exception.NativeErrorCode == ApplicationControl.BlockedError)
+        {
+            return (SharedProfileLaunchResult.BlockedByApplicationControl(plan), null);
+        }
         catch (Win32Exception exception)
         {
             return (SharedProfileLaunchResult.Failed(

@@ -1958,6 +1958,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string DiscoverSearchPlaceholder => Resources.DiscoverSearchPlaceholder;
 
+    public string SearchClear => Resources.SearchClear;
+
     public string DiscoverSearchVehicles => Resources.DiscoverSearchVehicles;
 
     public string DiscoverSearchSaves => Resources.DiscoverSearchSaves;
@@ -3881,6 +3883,18 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string LaunchInstanceMissing => Resources.LaunchInstanceMissing;
 
+    public string LaunchAlreadyRunning => Resources.LaunchAlreadyRunning;
+
+    public string LaunchAlreadyRunningAfterCrash => Resources.LaunchAlreadyRunningAfterCrash;
+
+    public string LaunchEndGame => Resources.LaunchEndGame;
+
+    public string LaunchEndGameConfirm => Resources.LaunchEndGameConfirm;
+
+    public string LaunchGameEnded => Resources.LaunchGameEnded;
+
+    public string LaunchEndGameFailed => Resources.LaunchEndGameFailed;
+
     public string ModalGameSettingsLabel => Resources.ModalGameSettingsLabel;
 
     public string ModalGameSettingsHint => Resources.ModalGameSettingsHint;
@@ -5017,6 +5031,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string FormatLaunchGameNotFound(string loader)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchGameNotFoundFormat, loader);
+
+    /// <summary>Why Windows blocked the file and where to look. A null file is one that the output did not name.</summary>
+    public string FormatLaunchBlockedByApplicationControl(string? file)
+        => (file is null ? Resources.LaunchBlockedUnnamedFile : string.Format(CultureInfo.CurrentCulture, Resources.LaunchBlockedFileFormat, file))
+            + " " + Resources.LaunchBlockedByApplicationControl;
 
     public string FormatLaunchNotGameFolder(string folder)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchNotGameFolderFormat, folder);

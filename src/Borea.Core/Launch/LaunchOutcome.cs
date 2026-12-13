@@ -76,4 +76,7 @@ public enum LaunchOutcome
 
     /// <summary>The game folder of the instance holds no KSA.dll, so the loader would find no game there.</summary>
     NotGameFolder = 24,
+
+    /// <summary>A Windows Application Control policy, such as Smart App Control, blocked the file that Borea started.</summary>
+    BlockedByApplicationControl = 25,
 }

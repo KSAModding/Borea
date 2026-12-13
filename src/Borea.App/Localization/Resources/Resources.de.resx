@@ -2703,6 +2703,9 @@
   <data name="DiscoverSearchPlaceholder" xml:space="preserve">
     <value>Mods suchen...</value>
   </data>
+  <data name="SearchClear" xml:space="preserve">
+    <value>Suche leeren</value>
+  </data>
   <data name="DiscoverSearchVehicles" xml:space="preserve">
     <value>Fahrzeuge suchen...</value>
   </data>
@@ -6180,6 +6183,24 @@
   <data name="LaunchInstanceMissing" xml:space="preserve">
     <value>Diese Instanz existiert nicht mehr.</value>
   </data>
+  <data name="LaunchAlreadyRunning" xml:space="preserve">
+    <value>Diese Instanz läuft schon. Schließe zuerst das Spiel.</value>
+  </data>
+  <data name="LaunchAlreadyRunningAfterCrash" xml:space="preserve">
+    <value>Das Spiel ist abgestürzt, aber sein Mod-Loader läuft noch, darum kann die Instanz nicht wieder starten. Beende das Spiel, um sie wieder zu starten.</value>
+  </data>
+  <data name="LaunchEndGame" xml:space="preserve">
+    <value>Spiel beenden</value>
+  </data>
+  <data name="LaunchEndGameConfirm" xml:space="preserve">
+    <value>Borea beendet das Spiel und die Prozesse, die es gestartet hat. Fortschritt, den das Spiel nicht gespeichert hat, geht verloren.</value>
+  </data>
+  <data name="LaunchGameEnded" xml:space="preserve">
+    <value>Das Spiel ist beendet. Du kannst die Instanz wieder starten.</value>
+  </data>
+  <data name="LaunchEndGameFailed" xml:space="preserve">
+    <value>Borea konnte das Spiel nicht beenden. Beende es im Task-Manager deines Systems und starte die Instanz dann wieder.</value>
+  </data>
   <data name="LaunchLoaderNotInstalledFormat" xml:space="preserve">
     <value>Der Mod-Loader {0} ist nicht installiert. Installiere ihn in der Zeile Mod-Loader auf der Seite der Instanz.</value>
   </data>
@@ -6266,6 +6287,15 @@
   </data>
   <data name="LaunchGameNotFoundFormat" xml:space="preserve">
     <value>{0} hat im übergebenen Spielordner keine KSA.dll gefunden, darum startete das Spiel nicht. Die Details zeigen den Pfad, den es versucht hat. Wähle den KSA-Ordner im Tab Spiel der Einstellungen.</value>
+  </data>
+  <data name="LaunchBlockedFileFormat" xml:space="preserve">
+    <value>Windows hat {0} blockiert.</value>
+  </data>
+  <data name="LaunchBlockedUnnamedFile" xml:space="preserve">
+    <value>Windows hat eine Datei blockiert, die das Spiel lädt.</value>
+  </data>
+  <data name="LaunchBlockedByApplicationControl" xml:space="preserve">
+    <value>Die Windows-Anwendungssteuerung hat sie gestoppt, zum Beispiel die intelligente App-Steuerung oder eine Richtlinie deiner Organisation. Die Datei ist nicht beschädigt, eine Überprüfung der Spieldateien hilft also nicht. Lass den Schutz eingeschaltet. Hol die Datei neu aus ihrer Quelle: KSA über den Ahwoo-Client, einen Mod-Loader oder eine Mod über Borea. Blockiert Windows sie weiter, sag es dem Autor dieses Programms. Das Ereignis 3077 oder 3033 im Protokoll CodeIntegrity/Operational nennt die Datei und die Richtlinie.</value>
   </data>
   <data name="LaunchNotGameFolderFormat" xml:space="preserve">
     <value>Der Spielordner {0} enthält keine KSA.dll, darum fände der Mod-Loader dort kein Spiel. Borea startet nichts. Wähle den KSA-Ordner im Tab Spiel der Einstellungen.</value>

@@ -19,7 +19,9 @@ namespace Borea.Storage.Launch;
 /// It remembers every launch per instance until the process has ended, which
 /// includes a restart that took over its streams, so a second launch of a
 /// running instance is refused, and then until the next launch of the
-/// instance, so its exit watch still finds it.
+/// instance, so its exit watch still finds it. It also writes each launch to
+/// the file of running games, so a Borea that opens while the game runs
+/// refuses that second launch too.
 /// </summary>
 public sealed class LoaderLauncher : ILauncher, IDisposable
 {
@@ -35,11 +37,12 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
     private readonly RunningLaunches _launches;
     private readonly object _gate;
     private readonly Dictionary<Guid, IStartedProcess> _running;
-    private readonly Dictionary<Guid, (DateTime? GameLogAtLaunch, DateTime? CrashLogAtLaunch, string LoaderName, string LoaderReleases, ILoaderProfile Profile)> _starts;
+    private readonly Dictionary<Guid, (DateTime LaunchedAt, DateTime? GameLogAtLaunch, DateTime? CrashLogAtLaunch, string LoaderName, string LoaderReleases, ILoaderProfile Profile)> _starts;
     private readonly Dictionary<Guid, (IStartedProcess Process, DateTime? CrashLogAtLaunch)> _ended;
     private readonly Dictionary<Guid, WineInstall> _wrappers;
     private readonly Dictionary<Guid, (int ProcessId, ModMetadata Loader, string LoaderDirectory, string GamePath, string? PlayerGamePath)> _keptBuilds;
     private readonly IBoreaLog? _log;
+    private readonly TimeProvider _time;
     private readonly bool _ownsLaunches;
     private readonly TimeSpan _startupWindow;
     private readonly TimeSpan _crashLogWait;
@@ -55,6 +58,9 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
     public static readonly TimeSpan DefaultCrashLogWait = TimeSpan.FromSeconds(10);
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>How long <see cref="EndAsync"/> waits for an ended process to release its streams.</summary>
+    private static readonly TimeSpan EndWait = TimeSpan.FromSeconds(10);
 
     public LoaderLauncher(IGamePathProvider pathProvider, IProcessStarter starter)
         : this(pathProvider, starter, DefaultStartupWindow)
@@ -83,7 +89,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
     {
     }
 
-    internal LoaderLauncher(IGamePathProvider pathProvider, IProcessStarter starter, OsPlatform? platform, Func<string?> findDotnet, TimeSpan startupWindow, RunningLaunches? launches = null, Func<bool>? isGameRunning = null, TimeSpan? crashLogWait = null, IWinePrefixProbe? wine = null, IInstanceGameResolver? games = null, IBoreaLog? log = null, LoaderProfiles? profiles = null)
+    internal LoaderLauncher(IGamePathProvider pathProvider, IProcessStarter starter, OsPlatform? platform, Func<string?> findDotnet, TimeSpan startupWindow, RunningLaunches? launches = null, Func<bool>? isGameRunning = null, TimeSpan? crashLogWait = null, IWinePrefixProbe? wine = null, IInstanceGameResolver? games = null, IBoreaLog? log = null, LoaderProfiles? profiles = null, TimeProvider? time = null)
     {
         _pathProvider = pathProvider ?? throw new ArgumentNullException(nameof(pathProvider));
         _starter = starter ?? throw new ArgumentNullException(nameof(starter));
@@ -108,6 +114,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
         _wrappers = _launches.Wrappers;
         _keptBuilds = _launches.KeptBuilds;
         _log = log;
+        _time = time ?? TimeProvider.System;
     }
 
     public LaunchResult Launch(Instance instance, ModMetadata? loader, IReadOnlyList<string>? arguments = null) =>
@@ -130,6 +137,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
 
         lock (_gate)
         {
+            FindRecordedLaunches();
             _launches.Forget(ended: true, HasEnded);
 
             if (_running.ContainsKey(instance.InstanceId))
@@ -303,6 +311,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
                 return refused;
 
             IStartedProcess process;
+            var launchRequestedAt = _time.GetUtcNow().UtcDateTime;
             try
             {
                 process = _starter.Start(plan);
@@ -312,6 +321,9 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
                 if (game.KeptBuild is not null && gamePath is not null)
                     RestoreGameFolder(instance, loader, Path.GetFullPath(loaderDirectory), gamePath, playerGamePath);
 
+                if (exception.NativeErrorCode == ApplicationControl.BlockedError)
+                    return LaunchResult.BlockedByApplicationControl(plan);
+
                 return LaunchResult.Failed(
                     LaunchOutcome.StartFailed,
                     $"The system did not start '{plan.Executable}': {exception.Message}",
@@ -320,7 +332,8 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
 
             var gameLog = _pathProvider.GetInstanceGameLogPath(instance.InstanceId);
             _running[instance.InstanceId] = process;
-            _starts[instance.InstanceId] = (LastWrite(gameLog), LastCrashLogWrite(gameLog), loader.Name, LoaderCrashReport.ReleasesPage(loader), _profiles.For(loader.ModId));
+            Record(instance.InstanceId, process);
+            _starts[instance.InstanceId] = (process.StartedAt ?? launchRequestedAt, LastWrite(gameLog), LastCrashLogWrite(gameLog), loader.Name, LoaderCrashReport.ReleasesPage(loader), _profiles.For(loader.ModId));
             _ended.Remove(instance.InstanceId);
             if (wrapped is not null)
                 _wrappers[instance.InstanceId] = wrapped;
@@ -532,7 +545,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
             return started;
 
         IStartedProcess? process;
-        (DateTime? GameLogAtLaunch, DateTime? CrashLogAtLaunch, string LoaderName, string LoaderReleases, ILoaderProfile Profile) start;
+        (DateTime LaunchedAt, DateTime? GameLogAtLaunch, DateTime? CrashLogAtLaunch, string LoaderName, string LoaderReleases, ILoaderProfile Profile) start;
         WineInstall? wrapped;
         lock (_gate)
         {
@@ -587,7 +600,7 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
         // a loader that exits with 0 and leaves a game process that holds its streams has restarted itself
         var restarted = exitCode == 0 && !ended && _isGameRunning();
         var output = process.RecentOutput;
-        WriteLaunchLog(_pathProvider.GetInstanceLaunchLogPath(instance.InstanceId), started.Plan, output, exitCode, restarted, _platform == OsPlatform.Windows);
+        WriteLaunchLog(_pathProvider.GetInstanceLaunchLogPath(instance.InstanceId), start.LaunchedAt, started.Plan, output, exitCode, restarted, _platform == OsPlatform.Windows);
 
         // the exit code of the launcher of a wrapper says nothing about the game, so only the game log decides
         if (wrapped is not null)
@@ -620,6 +633,19 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
                 blamedModId: null,
                 $"{start.LoaderName} found no KSA.dll in the game folder it was given, so the game did not start. Its output names the path it tried. Set the folder that holds KSA.dll with 'borea settings set game <folder>', or on the Game tab of Settings in the desktop App.",
                 LoaderCrashCause.GameNotFound);
+        }
+
+        // a DLL that Windows blocked can look like a mod that did not load, and no mod or update fixes it, so it comes before the blame
+        if (ApplicationControl.Blocked(output, out var blockedFile))
+        {
+            return LaunchResult.ExitedEarly(
+                started.Plan,
+                exitCode.Value,
+                output,
+                blamedModId: null,
+                ApplicationControl.Explanation(blockedFile),
+                LoaderCrashCause.BlockedByApplicationControl,
+                blockedFile: blockedFile);
         }
 
         // a loader can also exit with 0 when it cannot start at all, for example without a game path
@@ -796,14 +822,14 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
     /// What the loader wrote while it was watched, next to the game's log, so
     /// the player can open it later. Each launch replaces the file.
     /// </summary>
-    private static void WriteLaunchLog(string path, LaunchPlan plan, IReadOnlyList<string> output, int? exitCode, bool restarted, bool windows)
+    private static void WriteLaunchLog(string path, DateTime launchedAt, LaunchPlan plan, IReadOnlyList<string> output, int? exitCode, bool restarted, bool windows)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var header = new[]
             {
-                $"Launch at {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC",
+                $"Launch at {launchedAt:yyyy-MM-dd HH:mm:ss} UTC",
                 $"Executable: {plan.Executable}",
                 (exitCode, restarted) switch
                 {
@@ -827,9 +853,110 @@ public sealed class LoaderLauncher : ILauncher, IDisposable
     {
         lock (_gate)
         {
+            FindRecordedLaunches();
             _launches.Forget(ended: true, HasEnded);
             return _running.ContainsKey(instanceId);
         }
+    }
+
+    /// <summary>
+    /// A crash log counts when it names the process and was written after the launch, or for a launch that an
+    /// earlier Borea started, after the process started, because a later process can get the same id.
+    /// </summary>
+    public bool HasCrashed(Guid instanceId)
+    {
+        int processId;
+        DateTime? since;
+        lock (_gate)
+        {
+            if (!_running.TryGetValue(instanceId, out var process))
+                return false;
+
+            processId = process.Id;
+            since = _starts.TryGetValue(instanceId, out var start) ? start.CrashLogAtLaunch : process.StartedAt;
+        }
+
+        return GameLogFiles.FindCrashLogs(_pathProvider.GetInstanceGameLogPath(instanceId))
+            .Any(log => log.ProcessId == processId && (since is null || log.File.LastWriteTimeUtc > since));
+    }
+
+    public async Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default)
+    {
+        IStartedProcess? process;
+        lock (_gate)
+        {
+            FindRecordedLaunches();
+            _launches.Forget(ended: true, HasEnded);
+            if (!_running.TryGetValue(instanceId, out process))
+                return false;
+        }
+
+        try
+        {
+            process.Kill();
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or NotSupportedException or AggregateException)
+        {
+            // a process that exited on its own while the player decided also lands here, so the launch decides the answer
+            _log?.Write($"Borea could not end process {process.Id} of instance {instanceId}.", exception);
+            return !IsRunning(instanceId);
+        }
+
+        _log?.Write($"Borea ended process {process.Id} of instance {instanceId} and the processes that it started.");
+        try
+        {
+            // the streams close a moment after the end, and only then is the launch over
+            await process.WaitForExitAsync(EndWait, cancellationToken).ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // another call saw the end first and released the handle
+        }
+
+        return !IsRunning(instanceId);
+    }
+
+    /// <summary>
+    /// Takes over the launches that an earlier Borea recorded and that still run, once for the shared launches. Borea
+    /// can close while the game runs, and without this a Borea that opens again would start the same instance a second
+    /// time or change its mods under the running game. Called under the gate.
+    /// </summary>
+    private void FindRecordedLaunches()
+    {
+        if (_launches.RecordsRead)
+            return;
+
+        _launches.RecordsRead = true;
+        foreach (var record in RunningGameRecords.Read(_pathProvider.GetRunningGamesPath()))
+        {
+            if (_running.ContainsKey(record.InstanceId) || _starter.Find(record.ProcessId, record.StartedAt) is not { } process)
+                continue;
+
+            _running[record.InstanceId] = process;
+            _log?.Write($"Instance {record.InstanceId} still runs in process {record.ProcessId}, which an earlier Borea started.");
+        }
+    }
+
+    /// <summary>Writes the launch to the file of running games. A launch does not depend on it, so a failed write is only logged.</summary>
+    private void Record(Guid instanceId, IStartedProcess process)
+    {
+        if (process.StartedAt is not { } startedAt)
+            return;
+
+        try
+        {
+            RunningGameRecords.Put(_pathProvider.GetRunningGamesPath(), new RunningGameRecord(instanceId, process.Id, startedAt), StillRuns);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _log?.Write($"Borea could not record that instance {instanceId} runs in process {process.Id}, so a Borea that opens while the game runs can start it again.", exception);
+        }
+    }
+
+    private bool StillRuns(RunningGameRecord record)
+    {
+        using var process = _starter.Find(record.ProcessId, record.StartedAt);
+        return process is not null;
     }
 
     /// <summary>

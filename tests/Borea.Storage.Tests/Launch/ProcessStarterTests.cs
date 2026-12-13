@@ -291,6 +291,24 @@ public sealed class ProcessStarterTests : IDisposable
         Assert.Null(process.ExitCode);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Kill_RunningProbe_EndsIt(bool foundByALaterBorea)
+    {
+        using var started = _starter.Start(ChildPlan(Array.Empty<string>(), new Dictionary<string, string>()));
+        _probeIds.Add(started.Id);
+        Assert.True(WaitFor(() => ChildWrote() || started.HasExited), "The child is stuck on its output.");
+        using var found = foundByALaterBorea ? _starter.Find(started.Id, started.StartedAt!.Value) : null;
+        Assert.Equal(foundByALaterBorea, found is not null);
+        var process = found ?? started;
+
+        process.Kill();
+
+        Assert.True(await process.WaitForExitAsync(Patience), "The probe did not end.");
+        Assert.False(IsAlive(started.Id));
+    }
+
     [Fact]
     public void Start_MissingExecutable_ThrowsWin32Exception()
     {
@@ -307,6 +325,30 @@ public sealed class ProcessStarterTests : IDisposable
     public void Start_NullPlan_ThrowsArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => _starter.Start(null!));
+    }
+
+    [Fact]
+    public void Find_RunningProcessWithItsStartTime_FindsItAndKeepsItRunning()
+    {
+        using var current = Process.GetCurrentProcess();
+        var startedAt = current.StartTime.ToUniversalTime();
+
+        var found = _starter.Find(current.Id, startedAt);
+
+        Assert.NotNull(found);
+        Assert.Equal(current.Id, found.Id);
+        Assert.False(found.HasExited);
+        found.Dispose();
+        Assert.False(current.HasExited);
+    }
+
+    [Fact]
+    public void Find_SameIdWithAnotherStartTime_FindsNothing()
+    {
+        // a process that got the id of an ended game started at another time
+        using var current = Process.GetCurrentProcess();
+
+        Assert.Null(_starter.Find(current.Id, current.StartTime.ToUniversalTime().AddMinutes(-5)));
     }
 
     public void Dispose()

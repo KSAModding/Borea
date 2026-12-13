@@ -1,10 +1,16 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Borea.App.Tests.ViewModels;
+using Borea.App.Views;
+using Borea.App.Views.Pages;
 
 namespace Borea.App.Tests.Views;
 
@@ -45,6 +51,102 @@ public sealed class SearchFieldTests
 
         Assert.InRange(text - field, -1, 1);
         Assert.InRange(icon - field, -1, 1);
+    }
+
+    [Fact]
+    public async Task ClearButton_ShowsOnlyWhileTheFieldHoldsText_AndAClickEmptiesTheFieldAndKeepsItsFocus()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var box = new SearchBox { Width = 280, ClearText = "Clear search" };
+            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            window.Show();
+            window.UpdateLayout();
+            var clear = ClearButton(box);
+            var whileEmpty = clear.IsVisible;
+
+            box.Focus();
+            window.KeyTextInput("KSA");
+            window.UpdateLayout();
+            var typed = (box.Text, clear.IsVisible, Name: AutomationProperties.GetName(clear), Tip: ToolTip.GetTip(clear));
+
+            ClickCenter(window, clear);
+            window.UpdateLayout();
+            var result = (whileEmpty, typed, AfterClick: (box.Text, clear.IsVisible, box.IsFocused));
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.False(seen.whileEmpty);
+        Assert.Equal(("KSA", true, "Clear search", "Clear search"), seen.typed);
+        Assert.Equal((string.Empty, false, true), seen.AfterClick);
+    }
+
+    [Fact]
+    public async Task ClearButton_StaysInsideTheField_AndLeavesTheTextItsRoom()
+    {
+        var (field, button, text) = await HeadlessApp.RunAsync(() =>
+        {
+            var box = new SearchBox { Width = 280, Text = "KSA" };
+            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            window.Show();
+            window.UpdateLayout();
+            var clear = ClearButton(box);
+            var presenter = box.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().Single();
+            var result = (
+                new Rect(box.Bounds.Size),
+                new Rect(clear.TranslatePoint(default, box)!.Value, clear.Bounds.Size),
+                new Rect(presenter.TranslatePoint(default, box)!.Value, presenter.Bounds.Size));
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.True(field.Deflate(1).Contains(button));
+        Assert.InRange(button.Center.Y - field.Center.Y, -0.5, 0.5);
+        Assert.True(text.Right <= button.Left);
+    }
+
+    [Fact]
+    public async Task ClearButtonOfDiscover_EmptiesTheSearchOfTheViewModel()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        harness.ViewModel.SetMainWindowDiscover();
+        await harness.ViewModel.EnsureDiscoverLoadedAsync();
+        harness.ViewModel.SearchText = "Flight";
+
+        var (name, shown) = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var window = new MainWindow { DataContext = harness.ViewModel };
+            window.Show();
+            try
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                var box = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
+                var clear = ClearButton(box);
+                var result = (AutomationProperties.GetName(clear), clear.IsEffectivelyVisible);
+                ClickCenter(window, clear);
+                return Task.FromResult(result);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal(harness.Localization.SearchClear, name);
+        Assert.True(shown);
+        Assert.Equal(string.Empty, harness.ViewModel.SearchText);
+    }
+
+    private static Button ClearButton(SearchBox box) =>
+        box.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("search-clear"));
+
+    private static void ClickCenter(Window window, Visual target)
+    {
+        var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
     }
 
     private static double InkMiddle(ILockedFramebuffer buffer, Color background, int left, int right, (int Top, int Bottom) rows)

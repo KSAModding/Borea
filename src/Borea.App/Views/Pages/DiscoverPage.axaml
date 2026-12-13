@@ -267,11 +267,11 @@
                 </Border>
                 <ScrollViewer>
                     <StackPanel Spacing="16" Margin="24">
-                        <TextBox Classes="field search" Text="{Binding SearchText}" PlaceholderText="{Binding DiscoverSearchPlaceholderText}" AutomationProperties.Name="{Binding DiscoverSearchPlaceholderText}">
-                            <TextBox.InnerLeftContent>
+                        <views:SearchBox Text="{Binding SearchText}" PlaceholderText="{Binding DiscoverSearchPlaceholderText}" AutomationProperties.Name="{Binding DiscoverSearchPlaceholderText}" ClearText="{Binding Localization.SearchClear}">
+                            <views:SearchBox.InnerLeftContent>
                                 <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
-                            </TextBox.InnerLeftContent>
-                        </TextBox>
+                            </views:SearchBox.InnerLeftContent>
+                        </views:SearchBox>
                         <StackPanel Spacing="8">
                             <Grid ColumnDefinitions="*,16,Auto">
                                 <TextBlock Classes="heading-sm" Text="{Binding Localization.DiscoverHideInstalled}" TextWrapping="Wrap" VerticalAlignment="Center" />

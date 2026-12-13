@@ -389,6 +389,67 @@ public sealed class LaunchFailureTests
     }
 
     [Fact]
+    public async Task PlayActiveInstance_InstanceRunsAlready_SaysSoAndStartsNothing()
+    {
+        var starter = new RunningStarter();
+        using var harness = await CreateAsync(starter);
+        var viewModel = harness.ViewModel;
+        var instance = (await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value)).Instance;
+        await harness.Services.Instances.SetActiveInstanceAsync(instance.InstanceId);
+        starter.GameLog = harness.Services.Paths.GetInstanceGameLogPath(instance.InstanceId);
+        await viewModel.LoadAsync();
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        Assert.Single(starter.Plans);
+        Assert.Equal(harness.Localization.LaunchAlreadyRunning, viewModel.LaunchMessage);
+        Assert.True(viewModel.HasLaunchFailed);
+    }
+
+    [Fact]
+    public async Task EndRunningGame_AfterTheRefusal_EndsTheGameSoTheInstanceStartsAgain()
+    {
+        var starter = new RunningStarter();
+        using var harness = await CreateAsync(starter);
+        var viewModel = harness.ViewModel;
+        await CreateActiveInstanceAsync(harness, starter);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        Assert.True(viewModel.ShowsEndGame);
+
+        viewModel.BeginEndGameCommand.Execute(null);
+        Assert.True(viewModel.IsConfirmingEndGame);
+        await viewModel.EndRunningGameCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.LaunchGameEnded, viewModel.LaunchMessage);
+        Assert.False(viewModel.HasLaunchFailed);
+        Assert.False(viewModel.ShowsEndGame);
+
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, starter.Plans.Count);
+        Assert.False(viewModel.HasLaunchFailed);
+    }
+
+    [Fact]
+    public async Task PlayActiveInstance_LoaderRunsAfterTheGameCrashed_SaysThatTheGameCrashed()
+    {
+        var starter = new RunningStarter();
+        using var harness = await CreateAsync(starter);
+        var viewModel = harness.ViewModel;
+        var instance = await CreateActiveInstanceAsync(harness, starter);
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+        var logs = Path.GetDirectoryName(harness.Services.Paths.GetInstanceGameLogPath(instance.InstanceId))!;
+        File.WriteAllText(Path.Combine(logs, $"KittenSpaceAgency.260926-122536.{RunningStarter.ProcessId}.20260926_122557.abnormal-exit.log"), "Unhandled exception");
+
+        await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.LaunchAlreadyRunningAfterCrash, viewModel.LaunchMessage);
+        Assert.True(viewModel.ShowsEndGame);
+    }
+
+    [Fact]
     public async Task PlayActiveInstance_WithoutAnOpenedPage_StartsTheActiveInstance()
     {
         var starter = new RunningStarter();
@@ -722,6 +783,51 @@ public sealed class LaunchFailureTests
         Assert.Equal(expected, harness.ViewModel.LaunchMessage);
     }
 
+    [Theory]
+    [InlineData("en", "Windows blocked StarMap.exe. Windows Application Control stopped it,")]
+    [InlineData("de", "Windows hat StarMap.exe blockiert. Die Windows-Anwendungssteuerung hat sie gestoppt,")]
+    public async Task PlayActiveInstance_ApplicationControlBlocksTheLoader_ExplainsTheBlockInTheDisplayLanguage(string culture, string start)
+    {
+        var plan = new LaunchPlan(Path.Combine(Path.GetTempPath(), "StarMap", "StarMap.exe"), [], Path.GetTempPath(), new Dictionary<string, string>());
+        using var harness = await CreateWithLauncherAsync(new FixedLauncher(LaunchResult.BlockedByApplicationControl(plan)));
+        harness.Localization.TrySetCulture(culture);
+
+        await PlayActiveInstanceAsync(harness);
+
+        Assert.StartsWith(start, harness.ViewModel.LaunchMessage);
+        Assert.Contains("3077", harness.ViewModel.LaunchMessage);
+        Assert.True(harness.ViewModel.HasLaunchFailed);
+        Assert.False(harness.ViewModel.IsLaunchFailureOpen);
+    }
+
+    [Fact]
+    public async Task PlayActiveInstance_ApplicationControlBlocksADllOfTheGame_OpensTheModalThatNamesTheDll()
+    {
+        var started = LaunchResult.Success(WrapperPlan, 4244, "Started.");
+        var stopped = LaunchResult.ExitedEarly(WrapperPlan, -532462766, ["Unable to load DLL 'glfw3'"], blamedModId: null, "English text.", LoaderCrashCause.BlockedByApplicationControl, blockedFile: "glfw3.dll");
+        using var harness = await CreateWithLauncherAsync(new FixedLauncher(started, stopped));
+
+        await PlayActiveInstanceAsync(harness);
+
+        var viewModel = harness.ViewModel;
+        Assert.True(viewModel.IsLaunchFailureOpen);
+        Assert.Equal(harness.Localization.FormatLaunchBlockedByApplicationControl("glfw3.dll"), viewModel.LaunchMessage);
+        Assert.StartsWith("Windows blocked glfw3.dll. Windows Application Control stopped it,", viewModel.LaunchMessage);
+        Assert.Contains("glfw3", viewModel.LaunchOutputText);
+    }
+
+    [Fact]
+    public async Task PlayWithoutModLoader_ApplicationControlBlocksTheGame_ExplainsTheBlock()
+    {
+        var plan = new LaunchPlan(Path.Combine(Path.GetTempPath(), "KSA.exe"), [], Path.GetTempPath(), new Dictionary<string, string>());
+        using var harness = await ViewModelHarness.CreateAsync(sharedProfileLauncher: new FixedSharedProfileLauncher(SharedProfileLaunchResult.BlockedByApplicationControl(plan)));
+
+        await harness.ViewModel.PlayWithoutModLoaderCommand.ExecuteAsync(null);
+
+        Assert.StartsWith("Windows blocked KSA.exe. Windows Application Control stopped it,", harness.ViewModel.LaunchMessage);
+        Assert.True(harness.ViewModel.HasLaunchFailed);
+    }
+
     private static readonly DotnetRuntimeNeed Dotnet10 = DotnetRuntimeNeed.Parse("""{ "runtimeOptions": { "framework": { "name": "Microsoft.NETCore.App", "version": "10.0.0" } } }""")!;
 
     private static LaunchResult RuntimeMissing => LaunchResult.Failed(LaunchOutcome.WrapperRuntimeMissing, "English text.", WrapperPlan, wine: WrapperInstall, missingRuntime: Dotnet10);
@@ -1035,6 +1141,8 @@ public sealed class LaunchFailureTests
     /// <summary>Hands out a loader process that keeps running, and writes <see cref="GameLog"/> once the launch is watched and <see cref="Gate"/> is open, like a game that started.</summary>
     private sealed class RunningStarter : IProcessStarter
     {
+        public const int ProcessId = 4243;
+
         public string? GameLog { get; set; }
 
         public TaskCompletionSource? Gate { get; init; }
@@ -1049,18 +1157,26 @@ public sealed class LaunchFailureTests
             return new RunningProcess(this);
         }
 
+        /// <summary>Runs until <see cref="Kill"/>, which ends it with the exit code that Windows gives a process that was ended.</summary>
         private sealed class RunningProcess(RunningStarter owner) : IStartedProcess
         {
-            public int Id => 4243;
+            private bool _killed;
 
-            public bool HasExited => false;
+            public int Id => ProcessId;
 
-            public int? ExitCode => null;
+            public bool HasExited => _killed;
+
+            public int? ExitCode => _killed ? -1 : null;
 
             public IReadOnlyList<string> RecentOutput => [];
 
+            public void Kill() => _killed = true;
+
             public async Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
             {
+                if (_killed)
+                    return true;
+
                 owner.Watched.TrySetResult();
                 if (owner.Gate is { } gate)
                     await gate.Task;

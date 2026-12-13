@@ -5,7 +5,7 @@
              x:Class="Borea.App.Views.LaunchFailureModal"
              x:DataType="vm:MainViewModel">
     <!-- the loader stopped right after Play: why, the way out, and what it wrote -->
-    <Panel Background="#99000000" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
+    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

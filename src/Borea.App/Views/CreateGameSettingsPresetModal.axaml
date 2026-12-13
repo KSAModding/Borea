@@ -3,7 +3,7 @@
              xmlns:vm="using:Borea.App.ViewModels"
              x:Class="Borea.App.Views.CreateGameSettingsPresetModal"
              x:DataType="vm:MainViewModel">
-    <Panel Background="#99000000" IsVisible="{Binding IsCreatingGameSettingsPreset}">
+    <Panel Background="{StaticResource Brush.Backdrop}" IsVisible="{Binding IsCreatingGameSettingsPreset}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

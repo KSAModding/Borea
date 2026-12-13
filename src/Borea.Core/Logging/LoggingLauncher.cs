@@ -53,6 +53,7 @@ public sealed class LoggingLauncher : ILauncher, IDisposable
             {
                 (LoaderCrashCause.GameAssembly, _) => "cannot load a game assembly, so the loader was made for another game build",
                 (LoaderCrashCause.GameNotFound, _) => "found no KSA.dll at its game path",
+                (LoaderCrashCause.BlockedByApplicationControl, _) => $"a Windows Application Control policy blocked {result.BlockedFile ?? "a file it loads"}",
                 (LoaderCrashCause.ModLoading, null) => "stopped while loading mods, no mod found",
                 (LoaderCrashCause.ModLoading, var modId) => $"stopped while loading mods, likely {modId}",
                 (_, null) => "no mod named",
@@ -85,6 +86,11 @@ public sealed class LoggingLauncher : ILauncher, IDisposable
     }
 
     public bool IsRunning(Guid instanceId) => Inner.IsRunning(instanceId);
+
+    public bool HasCrashed(Guid instanceId) => Inner.HasCrashed(instanceId);
+
+    // the launcher logs each end with the id of the process that it ended
+    public Task<bool> EndAsync(Guid instanceId, CancellationToken cancellationToken = default) => Inner.EndAsync(instanceId, cancellationToken);
 
     public void Dispose()
     {

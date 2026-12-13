@@ -19,6 +19,12 @@ public interface IStartedProcess : IDisposable
     /// </summary>
     bool HasEnded => HasExited;
 
+    /// <summary>
+    /// When the process started, which tells it apart from a later process that got the same id. Null when it is not
+    /// known, and then no later Borea can find the process again.
+    /// </summary>
+    DateTime? StartedAt => null;
+
     /// <summary>The exit code once the process has exited, otherwise null.</summary>
     int? ExitCode { get; }
 
@@ -27,4 +33,14 @@ public interface IStartedProcess : IDisposable
 
     /// <summary>Waits up to <paramref name="timeout"/> for the process to end, see <see cref="HasEnded"/>. True when it has.</summary>
     Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Ends the process and every process that it started and that still runs. It does not wait for the end. The
+    /// default is for a process that Borea cannot end.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The process cannot be ended this way.</exception>
+    /// <exception cref="InvalidOperationException">The handle was released.</exception>
+    /// <exception cref="System.ComponentModel.Win32Exception">The system refused to end the process.</exception>
+    /// <exception cref="AggregateException">The system refused to end one of the processes that it started.</exception>
+    void Kill() => throw new NotSupportedException("Borea cannot end this process.");
 }

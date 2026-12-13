@@ -59,6 +59,13 @@ public sealed class LaunchResult
     /// <summary>The configuration file of the loader that Borea could not read, when that stopped the launch.</summary>
     public string? ConfigurationFile { get; private init; }
 
+    /// <summary>
+    /// The file that a Windows Application Control policy blocked, when that
+    /// stopped the launch: the full path of a program that did not start, or
+    /// the file name of a DLL that the output named. Null otherwise.
+    /// </summary>
+    public string? BlockedFile { get; private init; }
+
     private LaunchResult(LaunchOutcome outcome, string message, LaunchPlan? plan, int? processId)
     {
         if (string.IsNullOrWhiteSpace(message))
@@ -83,7 +90,7 @@ public sealed class LaunchResult
     /// Wine wrapper of <paramref name="wine"/> that stopped before the game
     /// wrote its log.
     /// </summary>
-    public static LaunchResult ExitedEarly(LaunchPlan plan, int exitCode, IReadOnlyList<string> output, string? blamedModId, string message, LoaderCrashCause crashCause = LoaderCrashCause.Unknown, WineInstall? wine = null, IReadOnlyList<string>? otherBlamedModIds = null)
+    public static LaunchResult ExitedEarly(LaunchPlan plan, int exitCode, IReadOnlyList<string> output, string? blamedModId, string message, LoaderCrashCause crashCause = LoaderCrashCause.Unknown, WineInstall? wine = null, IReadOnlyList<string>? otherBlamedModIds = null, string? blockedFile = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(output);
@@ -96,6 +103,7 @@ public sealed class LaunchResult
             CrashCause = crashCause,
             Wine = wine,
             OtherBlamedModIds = otherBlamedModIds?.ToArray() ?? [],
+            BlockedFile = blockedFile,
         };
     }
 
@@ -118,6 +126,13 @@ public sealed class LaunchResult
             throw new ArgumentException("A started launch is a success, not a failure.", nameof(outcome));
 
         return new LaunchResult(outcome, message, plan, processId: null) { UnknownName = unknownName, Wine = wine, UnmappedPath = unmappedPath, MissingRuntime = missingRuntime, ConfigurationFile = configurationFile };
+    }
+
+    /// <summary>A program that did not start because a Windows Application Control policy blocked it.</summary>
+    public static LaunchResult BlockedByApplicationControl(LaunchPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return new LaunchResult(LaunchOutcome.BlockedByApplicationControl, ApplicationControl.Explanation(plan.Executable), plan, processId: null) { BlockedFile = plan.Executable };
     }
 
     /// <summary>The refusal of an instance whose kept build has a problem, also for a caller that stops before the launch.</summary>

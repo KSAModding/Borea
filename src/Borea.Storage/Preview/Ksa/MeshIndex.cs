@@ -13,8 +13,9 @@ namespace Borea.Storage.Preview.Ksa;
 /// <remarks>
 /// The game loads the mesh files on parallel jobs (ModLibrary.LoadAll), so when two files have a mesh with the same
 /// name, which one it keeps is not fixed. The preview keeps the one that comes first in load order. A HostOnly file
-/// gives no GPU mesh in the game, so the preview leaves it out. Only the GLB header and JSON chunk are read here.
-/// The stock atlases repeat many collision mesh names, so a duplicate name gives no notice here. It goes into
+/// gives no GPU mesh in the game, so the preview leaves it out. An atlas that is not HostOnly registers no mesh
+/// whose name starts with "_Col" (MeshAtlasFileReference.GetMeshId), because those are collision meshes. Only the GLB
+/// header and JSON chunk are read here. A duplicate name gives no notice here. It goes into
 /// <see cref="DuplicateNames"/>, and the resolver reports it only for a mesh that a draw uses.
 /// </remarks>
 internal sealed class MeshIndex
@@ -74,8 +75,8 @@ internal sealed class MeshIndex
 
             for (var index = 0; index < names.Count; index++)
             {
-                if (!string.IsNullOrEmpty(names[index]))
-                    Register(new PreviewMeshRef(declaration.File, index, names[index]!));
+                if (names[index] is { Length: > 0 } name && !name.StartsWith("_Col", StringComparison.Ordinal))
+                    Register(new PreviewMeshRef(declaration.File, index, name));
             }
         }
 

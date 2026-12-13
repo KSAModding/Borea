@@ -131,6 +131,18 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(ShowsLaunchFailureClose))]
     private bool _isLaunchNotGameFolder;
 
+    /// <summary>The instance that the last launch found still running, for the action that ends its game. Null for every other line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsEndGame))]
+    private Guid? _launchRunningInstanceId;
+
+    /// <summary>True while the launch line asks whether to end the running game.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsEndGame))]
+    private bool _isConfirmingEndGame;
+
+    public bool ShowsEndGame => LaunchRunningInstanceId is not null && !IsConfirmingEndGame;
+
     [ObservableProperty]
     private bool _isLaunchOutputShown;
 
@@ -795,6 +807,13 @@ public partial class MainViewModel
             var instance = await services.Instances.GetByIdAsync(instanceId)
                 ?? throw new InvalidOperationException(Localization.LaunchInstanceMissing);
 
+            // the steps below write the load order and can install a loader, which a running game must not see
+            if (services.Launcher.IsRunning(instanceId))
+            {
+                RefuseRunning(services, instanceId);
+                return false;
+            }
+
             // a kept build that is not there has no version to rate a loader against
             var game = services.InstanceGames.Resolve(instance);
 
@@ -906,6 +925,8 @@ public partial class MainViewModel
             else if (result.Outcome == LaunchOutcome.GameBuildMissing)
                 // the launcher reads the kept build again, and the folder went away after the check above
                 RefuseLaunch(LaunchResultText(result, loader, instance), await ShowGameBuildProblemAsync(instance.InstanceId, KeptBuildProblem.Missing));
+            else if (result.Outcome == LaunchOutcome.AlreadyRunning)
+                RefuseRunning(services, instanceId);
             else
                 RefuseLaunch(LaunchResultText(result, loader, instance));
 
@@ -949,6 +970,43 @@ public partial class MainViewModel
     {
         RefuseLaunch(Localization.FormatLaunchNotGameFolder(WithoutUserProfile(folder)));
         IsLaunchNotGameFolder = true;
+    }
+
+    /// <summary>Says that the instance still runs, or that its game crashed and the loader did not end, and offers to end the game.</summary>
+    private void RefuseRunning(BoreaServices services, Guid instanceId)
+    {
+        var crashed = services.Launcher.HasCrashed(instanceId);
+        services.Log.Write(crashed
+            ? $"Launch of instance {instanceId} did not start, the instance is still running after its game crashed."
+            : $"Launch of instance {instanceId} did not start, the instance is already running.");
+        RefuseLaunch(crashed ? Localization.LaunchAlreadyRunningAfterCrash : Localization.LaunchAlreadyRunning);
+        LaunchRunningInstanceId = instanceId;
+    }
+
+    [RelayCommand]
+    private void BeginEndGame() => IsConfirmingEndGame = true;
+
+    [RelayCommand]
+    private void CancelEndGame() => IsConfirmingEndGame = false;
+
+    /// <summary>Ends the game of the launch that Borea started for the instance that the launch line names.</summary>
+    [RelayCommand]
+    private async Task EndRunningGameAsync()
+    {
+        if (_services is not { } services || LaunchRunningInstanceId is not { } instanceId)
+            return;
+
+        IsConfirmingEndGame = false;
+        LaunchRunningInstanceId = null;
+        if (await services.Launcher.EndAsync(instanceId))
+        {
+            HasLaunchFailed = false;
+            LaunchMessage = Localization.LaunchGameEnded;
+        }
+        else
+        {
+            RefuseLaunch(Localization.LaunchEndGameFailed);
+        }
     }
 
     /// <summary>Names the kept build and its folder. Null without services.</summary>
@@ -999,6 +1057,7 @@ public partial class MainViewModel
                 SharedProfileLaunchOutcome.WindowsBuild => WindowsBuildText(result.Wine),
                 SharedProfileLaunchOutcome.PathOutsidePrefix => Localization.FormatLaunchPathOutsidePrefix(result.UnmappedPath!, result.Wine!.PrefixRoot),
                 SharedProfileLaunchOutcome.WrapperBusy => Localization.FormatLaunchWrapperBusy(result.Wine!.Wrapper!.BundlePath),
+                SharedProfileLaunchOutcome.BlockedByApplicationControl => Localization.FormatLaunchBlockedByApplicationControl(Path.GetFileName(result.BlockedFile)),
                 _ => result.Message,
             };
             started = result.Started;
@@ -1051,6 +1110,10 @@ public partial class MainViewModel
             LaunchMessage = tooOld;
             LaunchLoaderReleases = new ContentLink(Localization.FormatLaunchLoaderReleases(loaderName), LoaderCrashReport.ReleasesPage(loader));
         }
+        else if (result.CrashCause == LoaderCrashCause.BlockedByApplicationControl)
+        {
+            LaunchMessage = Localization.FormatLaunchBlockedByApplicationControl(result.BlockedFile);
+        }
         else if (result.CrashCause == LoaderCrashCause.GameNotFound)
         {
             LaunchMessage = Localization.FormatLaunchGameNotFound(loaderName);
@@ -1098,6 +1161,8 @@ public partial class MainViewModel
         HasLaunchFailed = false;
         LaunchGameBuildMissingItem = null;
         IsLaunchNotGameFolder = false;
+        LaunchRunningInstanceId = null;
+        IsConfirmingEndGame = false;
         LaunchFailureError = null;
         LaunchOutputText = null;
         IsLaunchOutputShown = false;
@@ -1216,6 +1281,7 @@ public partial class MainViewModel
         LaunchOutcome.OtherBuildRunning => Localization.FormatLaunchOtherBuildRunning(loader.Name),
         LaunchOutcome.LoaderTakesNoGamePath => Localization.FormatLaunchLoaderTakesNoGamePath(loader.Name),
         LaunchOutcome.LoaderConfigurationUnreadable when result.ConfigurationFile is { } file => Localization.FormatLaunchLoaderConfigurationUnreadable(file, loader.Name),
+        LaunchOutcome.BlockedByApplicationControl => Localization.FormatLaunchBlockedByApplicationControl(Path.GetFileName(result.BlockedFile)),
         _ => result.Message,
     };
 

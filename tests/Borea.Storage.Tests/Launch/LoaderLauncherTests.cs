@@ -1196,6 +1196,33 @@ public sealed class LoaderLauncherTests : IDisposable
     }
 
     [Fact]
+    public async Task EndAsync_RunningLaunch_EndsItsProcessAndFreesTheInstance()
+    {
+        PlaceStarMap();
+        var listing = LoaderListing(provides: StarMapProvides());
+        _launcher.Launch(_instance, listing);
+        var process = Assert.Single(_starter.Processes);
+
+        Assert.True(await _launcher.EndAsync(_instance.InstanceId));
+
+        Assert.True(process.Killed);
+        Assert.False(_launcher.IsRunning(_instance.InstanceId));
+        Assert.True(_launcher.Launch(_instance, listing).Started);
+    }
+
+    [Fact]
+    public async Task EndAsync_InstanceThatDoesNotRun_EndsNothing()
+    {
+        PlaceStarMap();
+        var other = new Instance("Other", InstanceSource.Custom.Value);
+        _launcher.Launch(other, LoaderListing(provides: StarMapProvides()));
+
+        Assert.False(await _launcher.EndAsync(_instance.InstanceId));
+
+        Assert.False(Assert.Single(_starter.Processes).Killed);
+    }
+
+    [Fact]
     public void Launch_AfterTheProcessExited_StartsAgainAndReleasesTheOldHandle()
     {
         PlaceStarMap();
@@ -1277,13 +1304,27 @@ public sealed class LoaderLauncherTests : IDisposable
     public void Launch_SystemRefusesToStart_ReportsStartFailed()
     {
         PlaceStarMap();
-        _starter.Failure = new Win32Exception("Access is denied.");
+        _starter.Failure = new Win32Exception(5, "Access is denied.");
 
         var result = _launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
 
         Assert.Equal(LaunchOutcome.StartFailed, result.Outcome);
         Assert.Contains("Access is denied.", result.Message);
         Assert.Same(Assert.Single(_starter.Plans), result.Plan);
+        Assert.False(_launcher.IsRunning(_instance.InstanceId));
+    }
+
+    [Fact]
+    public void Launch_ApplicationControlBlocksTheLoader_ExplainsTheBlockAndNamesTheFile()
+    {
+        PlaceStarMap();
+        _starter.Failure = new Win32Exception(ApplicationControl.BlockedError);
+
+        var result = _launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
+
+        Assert.Equal(LaunchOutcome.BlockedByApplicationControl, result.Outcome);
+        Assert.Equal(result.Plan!.Executable, result.BlockedFile);
+        Assert.Equal(ApplicationControl.Explanation(result.Plan.Executable), result.Message);
         Assert.False(_launcher.IsRunning(_instance.InstanceId));
     }
 
@@ -1353,6 +1394,49 @@ public sealed class LoaderLauncherTests : IDisposable
     }
 
     [Fact]
+    public void Launch_FromABoreaThatOpenedWhileTheGameRuns_IsRefusedUntilTheGameEnds()
+    {
+        PlaceStarMap();
+        _starter.GivesStartTimes = true;
+        var listing = LoaderListing(provides: StarMapProvides());
+        _launcher.Launch(_instance, listing);
+        var process = Assert.Single(_starter.Processes);
+
+        // a Borea that closed for the game and opened again shares no launches with the one that started it
+        using var later = new LoaderLauncher(_paths, _starter, new RunningLaunches());
+
+        Assert.True(later.IsRunning(_instance.InstanceId));
+        Assert.Equal(LaunchOutcome.AlreadyRunning, later.Launch(_instance, listing).Outcome);
+        Assert.Single(_starter.Plans);
+
+        process.Exit(0);
+
+        Assert.False(later.IsRunning(_instance.InstanceId));
+        Assert.True(later.Launch(_instance, listing).Started);
+    }
+
+    [Fact]
+    public void Launch_RecordOfAGameThatEnded_IsDroppedAndKeepsNoInstanceRunning()
+    {
+        PlaceStarMap();
+        _starter.GivesStartTimes = true;
+        var listing = LoaderListing(provides: StarMapProvides());
+        var other = new Instance("Other", InstanceSource.Custom.Value);
+        _launcher.Launch(other, listing);
+        _launcher.Launch(_instance, listing);
+        _starter.Processes[0].Exit(0);
+
+        using var later = new LoaderLauncher(_paths, _starter, new RunningLaunches());
+        later.Launch(new Instance("Third", InstanceSource.Custom.Value), listing);
+
+        Assert.False(later.IsRunning(other.InstanceId));
+        Assert.True(later.IsRunning(_instance.InstanceId));
+        var text = File.ReadAllText(_paths.GetRunningGamesPath());
+        Assert.DoesNotContain(other.InstanceId.ToString(), text);
+        Assert.Contains(_instance.InstanceId.ToString(), text);
+    }
+
+    [Fact]
     public void Constructor_NullDependency_ThrowsArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => new LoaderLauncher(null!, _starter));
@@ -1418,6 +1502,24 @@ public sealed class LoaderLauncherTests : IDisposable
         var result = await CrashAsync(instance, 1, KsArmoryCrash);
 
         Assert.Equal("kessler-armory", result.BlamedModId);
+    }
+
+    [Theory]
+    [InlineData("System.DllNotFoundException: Unable to load DLL 'glfw3' or one of its dependencies: An Application Control policy has blocked this file. (0x800711C7)", "glfw3.dll")]
+    [InlineData("System.DllNotFoundException: Unable to load DLL 'glfw3' or one of its dependencies: Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert. (0x800711C7)", "glfw3.dll")]
+    [InlineData("An Application Control policy has blocked this file.", null)]
+    public async Task WatchStart_ApplicationControlBlocksADll_ExplainsTheBlockAndNamesTheDllItFound(string line, string? file)
+    {
+        PlaceStarMap();
+        var instance = InstanceWith("KSArmory");
+
+        var result = await CrashAsync(instance, -532462766, "Unhandled exception. System.TypeInitializationException: The type initializer for 'KSA.Program' threw an exception.", line);
+
+        Assert.Equal(LaunchOutcome.ExitedEarly, result.Outcome);
+        Assert.Equal(LoaderCrashCause.BlockedByApplicationControl, result.CrashCause);
+        Assert.Equal(file, result.BlockedFile);
+        Assert.Equal(ApplicationControl.Explanation(file), result.Message);
+        Assert.Null(result.BlamedModId);
     }
 
     [Fact]
@@ -1985,6 +2087,7 @@ public sealed class LoaderLauncherTests : IDisposable
     public async Task WatchStart_LoaderExitsWithZeroWhileItsRestartRuns_StaysStarted()
     {
         PlaceStarMap();
+        _starter.GivesStartTimes = true;
         using var launcher = LauncherSeeingGame(() => true, TimeSpan.FromMilliseconds(100));
         var started = launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
         var process = Assert.Single(_starter.Processes);
@@ -1998,7 +2101,15 @@ public sealed class LoaderLauncherTests : IDisposable
         Assert.True(result.Started);
         Assert.Equal(["StarMap - RESTARTING"], result.Output);
         Assert.True(launcher.IsRunning(_instance.InstanceId));
-        Assert.Contains("restarted itself", File.ReadAllText(_paths.GetInstanceLaunchLogPath(_instance.InstanceId)));
+        Assert.Equal(
+            [
+                $"Launch at {process.StartedAt:yyyy-MM-dd HH:mm:ss} UTC",
+                $"Executable: {started.Plan!.Executable}",
+                "The loader restarted itself. Its new process was still running when Borea stopped watching.",
+                string.Empty,
+                "StarMap - RESTARTING",
+            ],
+            File.ReadAllLines(_paths.GetInstanceLaunchLogPath(_instance.InstanceId)));
     }
 
     [Fact]
@@ -2037,17 +2148,30 @@ public sealed class LoaderLauncherTests : IDisposable
     }
 
     [Fact]
-    public async Task WatchStart_LoaderStillRunningAfterTheWindow_StaysStarted()
+    public async Task WatchStart_LoaderStillRunningWithoutAStartTime_LogsWhenItWasLaunched()
     {
         PlaceStarMap();
-        using var launcher = new LoaderLauncher(_paths, _starter, TimeSpan.FromMilliseconds(50));
+        var launchedAt = new DateTimeOffset(2026, 11, 25, 8, 0, 0, TimeSpan.Zero);
+        var time = new LaunchClock { UtcNow = launchedAt };
+        using var launcher = new LoaderLauncher(_paths, _starter, SharedProfileLauncher.CurrentPlatform(),
+            NoDotnetNeeded, TimeSpan.Zero, time: time);
         var started = launcher.Launch(_instance, LoaderListing(provides: StarMapProvides()));
+        time.UtcNow = launchedAt.AddSeconds(10);
 
         var result = await launcher.WatchStartAsync(_instance, started);
 
         Assert.True(result.Started);
         Assert.True(launcher.IsRunning(_instance.InstanceId));
-        Assert.Contains("still running", File.ReadAllText(_paths.GetInstanceLaunchLogPath(_instance.InstanceId)));
+        var log = File.ReadAllLines(_paths.GetInstanceLaunchLogPath(_instance.InstanceId));
+        Assert.Equal($"Launch at {launchedAt:yyyy-MM-dd HH:mm:ss} UTC", log[0]);
+        Assert.Contains("The loader was still running when Borea stopped watching.", log);
+    }
+
+    private sealed class LaunchClock : TimeProvider
+    {
+        public DateTimeOffset UtcNow { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => UtcNow;
     }
 
     [Fact]

@@ -4,7 +4,7 @@
              x:Class="Borea.App.Views.GitHubSignInModal"
              x:DataType="vm:MainViewModel">
     <!-- modal: the device code of a GitHub sign-in -->
-    <Panel Background="#99000000">
+    <Panel Background="{StaticResource Brush.Backdrop}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">

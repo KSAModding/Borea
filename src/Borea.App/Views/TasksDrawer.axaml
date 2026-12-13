@@ -48,7 +48,7 @@
 
     <!-- the drawer opens next to the rail over the page, and a click on the dimmed page closes it like the backdrop of a modal -->
     <Panel>
-        <Border x:Name="Scrim" Background="#99000000" />
+        <Border x:Name="Scrim" Background="{StaticResource Brush.Backdrop}" />
         <Border Width="360" HorizontalAlignment="Left" Background="{StaticResource Brush.Rail}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
             <!-- the newest task sits at the bottom, next to the rail item that opens the drawer, so the list grows upward -->
             <ScrollViewer x:Name="Scroller" Focusable="True">
