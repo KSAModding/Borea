@@ -995,14 +995,17 @@
             <Setter Property="CornerRadius" Value="8" />
         </Style>
 
+        <!-- a search field: the magnifier, the words and the x sit in the middle -->
         <Style Selector="TextBox.field.search">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- the round search field heads Discover's filter panel; no other search field takes it -->
+        <Style Selector="TextBox.field.search.round">
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Height" Value="38" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Surface}" />
         </Style>
-        <!-- views:SearchBox adds the class itself: the x at the end of a search field, 24px so it sits inside the rounded end of the 38px field -->
+        <!-- views:SearchBox adds the class itself: the x at the end of a search field, 24px so it sits inside the rounded end of the round field -->
         <Style Selector="Button.icon.search-clear">
             <Setter Property="Width" Value="24" />
             <Setter Property="Height" Value="24" />
