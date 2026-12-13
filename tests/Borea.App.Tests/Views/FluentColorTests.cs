@@ -47,6 +47,25 @@ public sealed class FluentColorTests
         });
     }
 
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task ACheckbox_ThatIsChecked_IsDrawnLikeTheRadio_UnderThePointerAndPressed(string theme)
+    {
+        string[] states = ["Checked", "CheckedPointerOver", "CheckedPressed", "Indeterminate", "IndeterminatePointerOver", "IndeterminatePressed"];
+        var seen = await InThemeAsync(theme, window => (
+            Fill: ColorOf(window, "RadioButtonOuterEllipseCheckedFill"),
+            Dot: ColorOf(window, "RadioButtonCheckGlyphFill"),
+            Fills: states.Select(state => ColorOf(window, "CheckBoxCheckBackgroundFill" + state)).ToArray(),
+            // Fluent has no stroke of its own for the plain checked state: the fill covers it
+            Strokes: states.Skip(1).Select(state => ColorOf(window, "CheckBoxCheckBackgroundStroke" + state)).ToArray(),
+            Checks: states.Select(state => ColorOf(window, "CheckBoxCheckGlyphForeground" + state)).ToArray()));
+
+        Assert.All(seen.Fills, fill => Assert.Equal(seen.Fill, fill));
+        Assert.All(seen.Strokes, stroke => Assert.Equal(seen.Fill, stroke));
+        Assert.All(seen.Checks, check => Assert.Equal(seen.Dot, check));
+    }
+
     private static Color ColorOf(Window window, string key)
     {
         Assert.True(window.TryFindResource(key, window.ActualThemeVariant, out var value), $"{key} is not a resource");

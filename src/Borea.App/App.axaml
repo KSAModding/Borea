@@ -131,7 +131,7 @@
             <FontFamily x:Key="Font.Sans">avares://Borea.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <FontFamily x:Key="Font.Mono">avares://Borea.App/Assets/Fonts#IBM Plex Mono</FontFamily>
 
-            <!-- Fluent's ToggleSwitch, ComboBox and RadioButton read these for their fills and borders -->
+            <!-- Fluent's ToggleSwitch, ComboBox, RadioButton and CheckBox read these for their fills and borders -->
             <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="{DynamicResource Color.Window}" />
@@ -168,6 +168,24 @@
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <!-- a checked checkbox is drawn like a chosen radio -->
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="{DynamicResource Color.SurfaceHeader}" />
 
             <!-- A dropdown, which is whatever the Fluent theme hangs in an overlay, is a panel like any
                  other and takes the radius of a card and the surface of the app, not the small overlay
