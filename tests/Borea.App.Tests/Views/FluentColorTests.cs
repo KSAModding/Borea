@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace Borea.App.Tests.Views;
 
@@ -64,6 +65,37 @@ public sealed class FluentColorTests
         Assert.All(seen.Fills, fill => Assert.Equal(seen.Fill, fill));
         Assert.All(seen.Strokes, stroke => Assert.Equal(seen.Fill, stroke));
         Assert.All(seen.Checks, check => Assert.Equal(seen.Dot, check));
+    }
+
+    /// <summary>
+    /// The placeholder relies on Fluent drawing it at half opacity: the text color at half is Borea's muted grey.
+    /// If Fluent stops halving it, the placeholder would look like typed text, and this fails.
+    /// </summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task APlaceholder_IsTheTextColorAtHalfOpacity_InAFieldAndInASelect(string theme)
+    {
+        var seen = await InThemeAsync(theme, window =>
+        {
+            var field = new TextBox { PlaceholderText = "Name" };
+            field.Classes.Add("field");
+            var select = new ComboBox { PlaceholderText = "Choose" };
+            window.Content = new StackPanel { Children = { field, select } };
+            window.UpdateLayout();
+            var placeholders = new[] { (Control)field, select }
+                .Select(control => control.GetVisualDescendants().OfType<TextBlock>()
+                    .Single(block => block.Name is "PART_Placeholder" or "PlaceholderTextBlock"))
+                .Select(block => (Color: (block.Foreground as ISolidColorBrush)?.Color, block.Opacity))
+                .ToArray();
+            return (Text: ColorOf(window, "Color.Text"), Placeholders: placeholders);
+        });
+
+        Assert.All(seen.Placeholders, placeholder =>
+        {
+            Assert.Equal(seen.Text, placeholder.Color);
+            Assert.Equal(0.5, placeholder.Opacity, 3);
+        });
     }
 
     private static Color ColorOf(Window window, string key)

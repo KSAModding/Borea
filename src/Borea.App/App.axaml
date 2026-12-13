@@ -186,6 +186,10 @@
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <!-- Fluent draws a placeholder at half opacity: the text color at half reads as Borea's muted grey -->
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource Color.Text}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{DynamicResource Color.Text}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{DynamicResource Color.Text}" />
 
             <!-- A dropdown, which is whatever the Fluent theme hangs in an overlay, is a panel like any
                  other and takes the radius of a card and the surface of the app, not the small overlay
