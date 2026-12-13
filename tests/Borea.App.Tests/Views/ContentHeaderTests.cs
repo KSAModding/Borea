@@ -203,6 +203,27 @@ public sealed class ContentHeaderTests
         Assert.True(chip.Right <= remove.Left);
     }
 
+    [Fact]
+    public async Task Remove_ShowsItsIconAndItsWordsInTheDangerColour()
+    {
+        using var harness = await InstalledAsync();
+        var viewModel = harness.ViewModel;
+        await viewModel.EnsureDiscoverLoadedAsync();
+        await viewModel.DiscoverItems.Single(item => item.ModId == ModId).OpenCommand.ExecuteAsync(null);
+
+        var (danger, icon, words) = await OnContentPageAsync(harness, 1280, (window, page) =>
+        {
+            var remove = RemoveButton(page);
+            return (
+                ((ISolidColorBrush)window.FindResource("Brush.Danger")!).Color,
+                ((ISolidColorBrush)remove.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single().Stroke!).Color,
+                ((ISolidColorBrush)remove.GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color);
+        });
+
+        Assert.Equal(danger, icon);
+        Assert.Equal(danger, words);
+    }
+
     [Theory]
     [InlineData(false, 860, ContentHeaderActionsPlace.BelowAll)]
     [InlineData(false, 1280, ContentHeaderActionsPlace.BelowText)]
