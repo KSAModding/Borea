@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Controls.Primitives;
+using Shape = Avalonia.Controls.Shapes.Shape;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -178,6 +180,151 @@ public sealed class FieldStyleTests
         Assert.Equal(16, fields.Count(field => field.OnThePage));
         Assert.All(fields, field => Assert.True(field.OnThePage == field.OnPage, field.Where));
     }
+
+    /// <summary>
+    /// A form control that is off keeps its own look at 40%, and not the grey box and the faded parts of the
+    /// Fluent theme: every color it draws is the color it draws when on.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ControlsThatCanBeOff))]
+    public async Task AFormControlThatIsOff_KeepsItsOwnLookAt40Percent(string kind, bool onPage, string theme)
+    {
+        var seen = await InThemeAsync(theme, async window =>
+        {
+            var on = Make(kind, onPage);
+            var off = Make(kind, onPage);
+            off.IsEnabled = false;
+            window.Content = Column([on, off]);
+            await HeadlessApp.FramesAsync(2);
+            // the select button fades the part that draws it, like the buttons; the others fade as a whole
+            var opacity = off.Classes.Contains("select") ? Box(off).Opacity : off.Opacity;
+            return (Opacity: opacity, On: Colours(on), Off: Colours(off));
+        });
+
+        Assert.Equal(0.4, seen.Opacity);
+        Assert.Equal(seen.On, seen.Off);
+    }
+
+    public static TheoryData<string, bool, string> ControlsThatCanBeOff
+    {
+        get
+        {
+            var rows = new TheoryData<string, bool, string>();
+            foreach (var theme in new[] { "Dark", "Light" })
+            {
+                foreach (var kind in new[] { "field", "field placeholder", "select", "select placeholder", "select editable", "select button", "switch", "switch checked", "checkbox", "checkbox checked", "radio", "radio checked" })
+                    rows.Add(kind, false, theme);
+                foreach (var kind in new[] { "field", "select", "select button", "switch" })
+                    rows.Add(kind, true, theme);
+            }
+
+            return rows;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AFieldWithAnError_ShowsARedLine_AlsoInFocusAndWhenReadOnly(bool readOnly)
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var field = new TextBox { Classes = { "field", "invalid" }, Text = "Orbital", IsReadOnly = readOnly, Width = 200 };
+            var window = new Window { Width = 400, Height = 200, Content = Column([field]) };
+            window.Show();
+            try
+            {
+                await HeadlessApp.FramesAsync(2);
+                var atRest = Line(field).Color;
+                field.Focus();
+                await HeadlessApp.FramesAsync(2);
+                return (Danger: ColorOf(window, "Color.Danger"), AtRest: atRest, Focused: Line(field).Color);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal((seen.Danger, seen.Danger), (seen.AtRest, seen.Focused));
+    }
+
+    /// <summary>
+    /// A read-only field keeps its box, shows its words in the secondary grey and in italic, and shows no line under
+    /// the pointer or in focus. Its words can still be selected.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AReadOnlyField_KeepsItsBox_ShowsGreyItalicWords_AndNoLine_AndCanBeSelected(bool onPage)
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var field = new TextBox { Classes = { "field" }, Text = "orbital-tools", IsReadOnly = true, Width = 200 };
+            if (onPage)
+                field.Classes.Add("on-page");
+            var window = new Window { Width = 400, Height = 200, Content = Column([field]) };
+            window.Show();
+            try
+            {
+                await HeadlessApp.FramesAsync(2);
+                window.MouseMove(Center(field, window));
+                await HeadlessApp.FramesAsync(20);
+                var over = Line(field);
+                field.Focus();
+                field.SelectAll();
+                await HeadlessApp.FramesAsync(2);
+                return (Fill: ColorOf(window, onPage ? "Color.SurfaceHeader" : "Color.Window"), Secondary: ColorOf(window, "Color.TextSecondary"),
+                    Box: Fill(field), Words: Colour(field.Foreground), field.FontStyle, Over: over, Focused: Line(field), field.SelectedText);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal(seen.Fill, seen.Box);
+        Assert.Equal(seen.Secondary, seen.Words);
+        Assert.Equal(FontStyle.Italic, seen.FontStyle);
+        Assert.Equal((seen.Fill, 1d), seen.Over);
+        Assert.Equal((seen.Fill, 1d), seen.Focused);
+        Assert.Equal("orbital-tools", seen.SelectedText);
+    }
+
+    private static Control Make(string kind, bool onPage)
+    {
+        var words = kind.Split(' ');
+        Control control = words[0] switch
+        {
+            "field" => new TextBox { Classes = { "field" }, Text = words.Contains("placeholder") ? null : "Orbital", PlaceholderText = "Name", Width = 200 },
+            "select" when words.Contains("button") => new Button { Classes = { "select" }, Content = "Any", Width = 200 },
+            "select" when words.Contains("editable") => new ComboBox { ItemsSource = new[] { "0.7.7" }, IsEditable = true, Text = "0.7", Width = 200 },
+            "select" => new ComboBox { ItemsSource = new[] { "English" }, SelectedIndex = words.Contains("placeholder") ? -1 : 0, PlaceholderText = "Choose", Width = 200 },
+            "switch" => new ToggleSwitch { Classes = { "switch" }, IsChecked = words.Contains("checked") },
+            "checkbox" => new CheckBox { Content = "Keep", IsChecked = words.Contains("checked") },
+            "radio" => new RadioButton { Content = "All", GroupName = Guid.NewGuid().ToString(), IsChecked = words.Contains("checked") },
+            _ => throw new ArgumentException(kind),
+        };
+        if (onPage)
+            control.Classes.Add("on-page");
+        return control;
+    }
+
+    /// <summary>Every color the parts of a control draw, in the order of its visual tree.</summary>
+    private static string[] Colours(Control control) => control.GetVisualDescendants().Select(visual =>
+    {
+        IBrush?[] brushes = visual switch
+        {
+            Border border => [border.Background, border.BorderBrush],
+            ContentPresenter presenter => [presenter.Background, presenter.BorderBrush, presenter.Foreground],
+            TemplatedControl templated => [templated.Background, templated.BorderBrush, templated.Foreground],
+            TextBlock text => [text.Foreground],
+            Shape shape => [shape.Fill, shape.Stroke],
+            _ => [],
+        };
+        var name = visual is StyledElement { Name: { Length: > 0 } named } ? named : visual.GetType().Name;
+        return $"{name} " + string.Join(' ', brushes.Select(brush => brush is ISolidColorBrush solid ? $"{solid.Color}@{solid.Opacity:0.##}" : brush?.GetType().Name ?? "-"));
+    }).ToArray();
 
     /// <summary>
     /// A field is 38 high, like a large button, and 32 when compact, like a regular button. A side panel

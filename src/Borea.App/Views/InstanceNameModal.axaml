@@ -4,12 +4,6 @@
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.InstanceNameModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <!-- on the part of the template, because the focus style of the theme sets the border there -->
-        <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
-        </Style>
-    </UserControl.Styles>
     <!-- modal: new instance, rename instance, rename save or vehicle, and a new name for a pinned vehicle or save of a pack -->
     <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0">
