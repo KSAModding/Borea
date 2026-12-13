@@ -49,6 +49,67 @@ public sealed class FieldStyleTests
     }
 
     /// <summary>
+    /// A field shows no line at rest, a grey line under the pointer, and the line of the accent in focus:
+    /// a text field while it has the focus, a select while it is open, while the keyboard is on it and
+    /// while words are typed into it, and the select button while its flyout is open or the keyboard is on it.
+    /// </summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task AField_ShowsNoLineAtRest_AGreyLineUnderThePointer_AndTheAccentsLineInFocus(string theme)
+    {
+        var seen = await InThemeAsync(theme, async window =>
+        {
+            var fields = Fields();
+            var editable = new ComboBox { ItemsSource = new[] { "0.7.7" }, IsEditable = true, Width = 200 };
+            ((Button)fields[2]).Flyout = new Flyout { Content = new TextBlock { Text = "MIT" } };
+            window.Content = Column([.. fields, editable, new Button { Classes = { "secondary" }, Content = "Away" }]);
+            await HeadlessApp.FramesAsync(2);
+            var atRest = fields.Append(editable).Select(Line).ToArray();
+
+            var over = new List<Color>();
+            foreach (var field in fields)
+            {
+                window.MouseMove(Center(field, window));
+                await HeadlessApp.FramesAsync(20);
+                over.Add(Line(field).Color);
+            }
+
+            window.MouseMove(new Point(1, 1));
+            await HeadlessApp.FramesAsync(20);
+            var focused = new List<(Color, double)>();
+            fields[0].Focus();
+            await HeadlessApp.FramesAsync(2);
+            focused.Add(Line(fields[0]));
+            var select = (ComboBox)fields[1];
+            select.IsDropDownOpen = true;
+            await HeadlessApp.FramesAsync(2);
+            focused.Add(Line(select));
+            select.IsDropDownOpen = false;
+            select.Focus(NavigationMethod.Tab);
+            await HeadlessApp.FramesAsync(2);
+            focused.Add(Line(select));
+            editable.GetVisualDescendants().OfType<TextBox>().Single().Focus();
+            await HeadlessApp.FramesAsync(2);
+            focused.Add(Line(editable));
+            ((Button)fields[2]).Flyout!.ShowAt(fields[2]);
+            // the line of the select button fades in, like its line under the pointer
+            await HeadlessApp.FramesAsync(20);
+            focused.Add(Line(fields[2]));
+            ((Button)fields[2]).Flyout!.Hide();
+            fields[2].Focus(NavigationMethod.Tab);
+            await HeadlessApp.FramesAsync(20);
+            focused.Add(Line(fields[2]));
+            return (Window: ColorOf(window, "Color.Window"), Grey: ColorOf(window, "Color.BorderStrong"), Accent: ColorOf(window, "SystemAccentColor"),
+                AtRest: atRest, Over: over, Focused: focused);
+        });
+
+        Assert.All(seen.AtRest, line => Assert.Equal(seen.Window, line.Color));
+        Assert.All(seen.Over, line => Assert.Equal(seen.Grey, line));
+        Assert.All(seen.Focused, line => Assert.Equal((seen.Accent, 2d), line));
+    }
+
+    /// <summary>
     /// A field is 38 high, like a large button, and 32 when compact, like a regular button. A side panel
     /// makes its fields compact, and words on several lines still make a field grow.
     /// </summary>
@@ -168,6 +229,19 @@ public sealed class FieldStyleTests
         ContentPresenter presenter => (presenter.CornerRadius, Colour(presenter.Background)),
         _ => default,
     };
+
+    /// <summary>The line around a field as drawn: Fluent draws the focus line of a select on a part of its own, over the box.</summary>
+    private static (Color Color, double Width) Line(Control field)
+    {
+        if (field is ComboBox && field.GetVisualDescendants().OfType<Border>().FirstOrDefault(border => border.Name == "HighlightBackground") is { IsVisible: true } focus)
+            return (Colour(focus.BorderBrush), focus.BorderThickness.Top);
+        return Box(field) switch
+        {
+            Border border => (Colour(border.BorderBrush), border.BorderThickness.Top),
+            ContentPresenter presenter => (Colour(presenter.BorderBrush), presenter.BorderThickness.Top),
+            _ => default,
+        };
+    }
 
     private static Color Colour(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : default;
 

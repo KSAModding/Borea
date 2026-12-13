@@ -130,7 +130,9 @@
             <FontFamily x:Key="Font.Sans">avares://Borea.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <FontFamily x:Key="Font.Mono">avares://Borea.App/Assets/Fonts#IBM Plex Mono</FontFamily>
 
-            <!-- Fluent's ToggleSwitch, ComboBox and RadioButton read these for their fills and borders -->
+            <!-- Fluent's ToggleSwitch, ComboBox, TextBox and RadioButton read these for their fills and borders. A field
+                 keeps the page color in every state and shows no line at rest: a grey line under the pointer and
+                 the accent's line in focus. -->
             <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="{DynamicResource Color.Window}" />
@@ -155,6 +157,9 @@
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="{DynamicResource Color.AccentSoft}" />
@@ -922,6 +927,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrush}" />
             <Setter Property="BorderThickness" Value="{DynamicResource ComboBoxBorderThemeThickness}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+            <!-- its focus shows as the line of a field, not as Fluent's outline -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
         </Style>
         <!-- the theme swaps the fill of a button under the pointer and while it is pressed; the select button keeps its own -->
         <Style Selector="Button.select /template/ ContentPresenter">
@@ -930,6 +937,20 @@
         <Style Selector="Button.select:pointerover /template/ ContentPresenter, Button.select:pressed /template/ ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrushPointerOver}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+        </Style>
+        <!-- the select button shows the focus line of a select while its flyout is open or the keyboard is on it; one pixel
+             less padding makes room for the thicker line, so the words stay put -->
+        <Style Selector="Button.select:flyout-open, Button.select:focus-visible">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+                <Setter Property="Padding" Value="11,8,9,7" />
+            </Style>
+        </Style>
+        <Style Selector="Button.select.compact:flyout-open, Button.select.compact:focus-visible, Border.side-panel Button.select:flyout-open, Border.side-panel Button.select:focus-visible">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="Padding" Value="11,5,9,4" />
+            </Style>
         </Style>
         <!-- c/button-icon-more: round, 24px dots -->
         <Style Selector="Button.icon">
@@ -988,7 +1009,7 @@
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="Padding" Value="12,9,12,8" />
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Window}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="FontSize" Value="14" />
         </Style>
@@ -997,6 +1018,16 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="Padding" Value="12,9,0,8" />
+        </Style>
+        <!-- a select shows the focus line of a text field while it is open, while the keyboard is on it and while
+             words are typed into it, in place of the wash of the accent that Fluent lays over it -->
+        <Style Selector="ComboBox:dropdownopen, ComboBox:focus-visible, ComboBox[IsEditable=True]:focus-within">
+            <Style Selector="^ /template/ Border#HighlightBackground">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+            </Style>
         </Style>
         <!-- compact: 32 high, the height of a regular button, for a side panel and for a field on a line with regular buttons -->
         <Style Selector="TextBox.field.compact, Border.side-panel TextBox.field">
