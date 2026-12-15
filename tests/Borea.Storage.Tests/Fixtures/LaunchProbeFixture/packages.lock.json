@@ -23,8 +23,8 @@
       },
       "JsonSchema.Net": {
         "type": "Transitive",
-        "resolved": "9.7.2",
-        "contentHash": "14Hes99U0CtTuJFYOsif85V0o3m9Uc1Wc1Xov/6hsrIDVe9bpnS/l5Ffg7SFwCoIQPcSOVXsIseOQeTiArepog==",
+        "resolved": "9.7.3",
+        "contentHash": "txAJA7gJUmMywtcEi7Keg6jemlaA3XSxxSkpAnL4PAokWu/zBR5WEbU+SIdSHIdNLhkQ2g7dFqbS9BG1A7KUmw==",
         "dependencies": {
           "JsonPointer.Net": "7.1.1"
         }
@@ -49,7 +49,7 @@
         "type": "Project",
         "dependencies": {
           "Borea.Core": "[1.0.0, )",
-          "JsonSchema.Net": "[9.7.2, )",
+          "JsonSchema.Net": "[9.7.3, )",
           "Tomlyn": "[2.11.2, )"
         }
       }
