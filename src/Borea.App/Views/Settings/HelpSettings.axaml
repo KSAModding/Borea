@@ -9,9 +9,9 @@
         <StackPanel Margin="32,32,44,24" Spacing="6">
             <!-- the page is far wider than the links, so the list is only as wide as its longest row -->
             <views:ActionList Header="{Binding Localization.HelpAsk}" HorizontalAlignment="Left">
-                <views:ActionRow Text="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
-                <views:ActionRow Text="{Binding Localization.HelpForums}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ForumsUrl}" />
-                <views:ActionRow Text="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
+                <views:ActionRow Text="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
+                <views:ActionRow Text="{Binding Localization.HelpForums}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ForumsUrl}" />
+                <views:ActionRow Text="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
             </views:ActionList>
 
             <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,18,0,12" />

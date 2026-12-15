@@ -568,7 +568,7 @@
                         <ItemsControl ItemsSource="{Binding PackLinks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContentLink">
-                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -627,7 +627,7 @@
                             <SelectableTextBlock Grid.Column="2" Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedPack.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
                         <views:ActionList IsVisible="{Binding SelectedPack.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" ToolTip.Tip="{Binding SelectedPack.IconSource}" />
+                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedPack.IconSource}" />
                         </views:ActionList>
                     </StackPanel>
                 </StackPanel>

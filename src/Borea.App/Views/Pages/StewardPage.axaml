@@ -959,7 +959,7 @@
                                                     <views:ActionList Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" Wraps="True" ItemsSource="{Binding Links}" IsVisible="{Binding !!Links.Count}">
                                                         <views:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink" />
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
                                                         </views:ActionList.ItemTemplate>
                                                     </views:ActionList>
@@ -1002,7 +1002,7 @@
                                                     <views:ActionList Wraps="True" ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
                                                         <views:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink" />
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
                                                         </views:ActionList.ItemTemplate>
                                                     </views:ActionList>

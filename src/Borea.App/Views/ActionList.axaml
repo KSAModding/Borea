@@ -89,5 +89,8 @@
             <Setter Property="Opacity" Value="0.4" />
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
+        <Style Selector="^[IsLink=True]">
+            <Setter Property="AutomationProperties.ControlTypeOverride" Value="Hyperlink" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -1,5 +1,8 @@
+using System.Xml;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -408,5 +411,62 @@ public sealed class ActionListTests
         });
 
         Assert.Equal((true, false), seen);
+    }
+
+    [Fact]
+    public async Task LinkRow_IsALinkToAScreenReader_AndOtherRowsAreNot()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var window = new Window { Width = 300, Height = 300 };
+            var link = new ActionRow { Text = "Forum", IsLink = true };
+            var row = new ActionRow { Text = "Copy link" };
+            window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { link, row } } } };
+            window.Show();
+            window.UpdateLayout();
+
+            var result = (Link: ControlAutomationPeer.CreatePeerForElement(link).GetAutomationControlType(),
+                Row: ControlAutomationPeer.CreatePeerForElement(row).GetAutomationControlType());
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.Equal(AutomationControlType.Hyperlink, seen.Link);
+        Assert.Equal(AutomationControlType.Button, seen.Row);
+    }
+
+    /// <summary>
+    /// A row whose command opens a web page says so with IsLink, and no row
+    /// sets the type for a screen reader by hand. A new command that opens a
+    /// web page joins <see cref="WebPageCommands"/>.
+    /// </summary>
+    [Fact]
+    public void EveryRowThatOpensAWebPage_IsALink_AndNoOtherRowIs()
+    {
+        var app = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var rows = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !System.IO.Path.GetRelativePath(app, path).Split(System.IO.Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "ActionRow")
+                .Select(row => (Where: $"{System.IO.Path.GetFileName(path)} line {((IXmlLineInfo)row).LineNumber}", Row: row)))
+            .ToList();
+
+        Assert.Contains(rows, row => OpensAWebPage(row.Row));
+        Assert.All(rows, row =>
+        {
+            Assert.True(OpensAWebPage(row.Row) == ((string?)row.Row.Attribute("IsLink") == "True"), row.Where);
+            Assert.Null(row.Row.Attribute("AutomationProperties.ControlTypeOverride"));
+        });
+    }
+
+    /// <summary>The commands of the rows that open a page in the browser.</summary>
+    private static readonly string[] WebPageCommands =
+        ["OpenLinkCommand", "OpenPackLinkCommand", "OpenContentManagePageCommand", "OpenSourceCommand", "OpenAboutLinkCommand"];
+
+    private static bool OpensAWebPage(XElement row)
+    {
+        // the last name of the path in "{Binding path, ...}"
+        var path = ((string?)row.Attribute("Command") ?? "").TrimStart('{').TrimEnd('}').Split(',')[0].Replace("Binding", "").Trim();
+        return WebPageCommands.Contains(path.Split('.', ')').Last());
     }
 }

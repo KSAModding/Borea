@@ -82,6 +82,14 @@ public sealed class ActionRow : Button
     public static readonly StyledProperty<bool> IsSelectedProperty =
         AvaloniaProperty.Register<ActionRow, bool>(nameof(IsSelected));
 
+    /// <summary>
+    /// Whether the row opens a web page. Such a row is a link to a screen
+    /// reader, and a middle press on it does not start the middle-button scroll.
+    /// It looks like any other row.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsLinkProperty =
+        AvaloniaProperty.Register<ActionRow, bool>(nameof(IsLink));
+
     public static readonly StyledProperty<IBrush?> IconForegroundProperty =
         AvaloniaProperty.Register<ActionRow, IBrush?>(nameof(IconForeground));
 
@@ -107,6 +115,12 @@ public sealed class ActionRow : Button
     {
         get => GetValue(IsSelectedProperty);
         set => SetValue(IsSelectedProperty, value);
+    }
+
+    public bool IsLink
+    {
+        get => GetValue(IsLinkProperty);
+        set => SetValue(IsLinkProperty, value);
     }
 
     public IBrush? IconForeground
