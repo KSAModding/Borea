@@ -11,7 +11,8 @@ namespace Borea.App.Tests.Views;
 
 /// <summary>
 /// One row for a menu and for the list of a select: 36 high with 12 at the sides, the item under the pointer a
-/// shape 4 in from the panel with corners of 8, and the line between groups where the words start and end.
+/// shape 4 in from the panel with corners of 8, and the line between groups where the words start and end. A
+/// select's list puts its words under the words of its box instead.
 /// </summary>
 [Collection(HeadlessCollection.Name)]
 public sealed class MenuStyleTests
@@ -58,26 +59,31 @@ public sealed class MenuStyleTests
         Assert.Equal(0.16, opacity);
     }
 
-    [Fact]
-    public async Task SelectListItem_TakesTheRowOfAMenu()
+    [Theory]
+    [InlineData("Deutsch")]
+    [InlineData("A choice far longer than the box it opens from")]
+    public async Task SelectListItem_TakesTheRowOfAMenu_WithItsWordsUnderTheWordsOfTheBox(string other)
     {
-        var (row, words, corner) = await InThemeAsync("Dark", async window =>
+        var (row, words, listWords, boxWords, corner) = await InThemeAsync("Dark", async window =>
         {
-            var select = new ComboBox { ItemsSource = new[] { "English", "Deutsch" }, SelectedIndex = 0, Width = 200 };
+            var select = new ComboBox { ItemsSource = new[] { "English", other }, SelectedIndex = 0, Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(40, 0) };
             window.Content = select;
             await HeadlessApp.FramesAsync(2);
             select.IsDropDownOpen = true;
             await HeadlessApp.FramesUntilAsync(() => select.ContainerFromIndex(0) is { Bounds.Height: > 0 });
+            // the list grows in with the dropdown animation; it is measured once it stands still
+            await HeadlessApp.FramesAsync();
             var first = Assert.IsType<ComboBoxItem>(select.ContainerFromIndex(0));
             var text = first.GetVisualDescendants().OfType<TextBlock>().Single();
-            var result = (first.Bounds, Bounds(text, first), first.CornerRadius);
+            var chosen = select.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "English" && !block.GetVisualAncestors().OfType<ComboBoxItem>().Any());
+            var result = (first.Bounds, Bounds(text, first), Bounds(text, window).X, Bounds(chosen, window).X, first.CornerRadius);
             select.IsDropDownOpen = false;
             return result;
         });
 
         Assert.Equal(36, row.Height);
         Assert.Equal(4, row.X);
-        Assert.Equal(12, words.X);
+        Assert.Equal(boxWords, listWords);
         Assert.Equal((row.Height - words.Height) / 2, words.Y, 0.5);
         Assert.Equal(new CornerRadius(8), corner);
     }

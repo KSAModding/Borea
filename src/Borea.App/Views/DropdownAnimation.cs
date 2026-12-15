@@ -71,8 +71,8 @@ public static class DropdownAnimation
 
     private static void OnDropDownOpened(object? sender, EventArgs e)
     {
-        if (sender is ComboBox box)
-            FadeIn(FindPopup(box), PlacementMode.Bottom);
+        if (sender is ComboBox box && FindPopup(box) is { } popup)
+            FadeIn(popup, popup.Placement);
     }
 
     private static Popup? FindPopup(Visual visual)
