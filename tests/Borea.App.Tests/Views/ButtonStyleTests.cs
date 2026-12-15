@@ -467,29 +467,39 @@ public sealed class ButtonStyleTests
     }
 
     /// <summary>
-    /// The back arrow of a breadcrumb is the invisible button around a lone
-    /// icon, with no class of its own, on every page that has one.
+    /// The back arrow is drawn once, by the breadcrumb: the invisible button
+    /// around a lone icon, with no class of its own. Every breadcrumb that has
+    /// a way back gives the arrow its tip and its name.
     /// </summary>
     [Fact]
-    public void EveryBackArrow_IsThePlainButton_WithItsCommandItsTipAndItsName()
+    public void EveryBackArrow_IsTheBreadcrumbs_WithItsCommandItsTipAndItsName()
     {
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
-        var arrows = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+        var files = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+            .Select(path => (Name: Path.GetFileName(path), Document: XDocument.Load(path, LoadOptions.SetLineInfo)))
+            .ToList();
+        var arrows = files
+            .SelectMany(file => file.Document.Descendants()
                 .Where(element => element.Name.LocalName == "Button" && ((string?)FirstContent(element)?.Attribute("Data"))?.Contains("Icon.ArrowLeft") == true)
-                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+                .Select(button => (file.Name, Button: button)))
+            .ToList();
+        var ways = files
+            .SelectMany(file => file.Document.Descendants()
+                .Where(element => element.Name.LocalName == "Breadcrumb" && element.Attribute("BackCommand") is not null)
+                .Select(row => (Where: $"{file.Name} line {((IXmlLineInfo)row).LineNumber}", Row: row)))
             .ToList();
 
+        var arrow = Assert.Single(arrows);
+        Assert.Equal("Breadcrumb.axaml", arrow.Name);
+        Assert.True(ClassesOf(arrow.Button) is ["plain"]);
+        Assert.Equal("{TemplateBinding BackCommand}", (string?)arrow.Button.Attribute("Command"));
+        Assert.Equal("{TemplateBinding BackText}", (string?)arrow.Button.Attribute("ToolTip.Tip"));
+        Assert.Equal("{TemplateBinding BackText}", (string?)arrow.Button.Attribute("AutomationProperties.Name"));
+
         // the Instance, Listing, Steward and Pack pages, and two on the page of a mod
-        Assert.Equal(6, arrows.Count);
-        Assert.All(arrows, arrow =>
-        {
-            Assert.True(ClassesOf(arrow.Button) is ["plain"], arrow.Where);
-            Assert.True(arrow.Button.Attribute("Command") is not null, arrow.Where);
-            Assert.True(((string?)arrow.Button.Attribute("ToolTip.Tip"))?.Contains("NavigationBack") == true, arrow.Where);
-            Assert.True(((string?)arrow.Button.Attribute("AutomationProperties.Name"))?.Contains("NavigationBack") == true, arrow.Where);
-        });
+        Assert.Equal(6, ways.Count);
+        Assert.All(ways, way => Assert.True(((string?)way.Row.Attribute("BackText"))?.Contains("NavigationBack") == true, way.Where));
     }
 
     private static string[] ClassesOf(XElement element)

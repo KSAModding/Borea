@@ -16,16 +16,17 @@
         <ScrollViewer x:Name="ListScroller">
             <views:PageBodyPanel HasSidePanel="True">
                 <StackPanel>
-                    <DockPanel Height="24">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
-                            <Path Classes="icon" Data="{StaticResource Icon.Compass}" />
-                            <TextBlock Classes="label-lg" Text="{Binding Localization.PageDiscoverHeading}" VerticalAlignment="Center" />
-                            <Button Classes="plain" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding RefreshContentIndexCommand}" ToolTip.Tip="{Binding Localization.DiscoverRefresh}" AutomationProperties.Name="{Binding Localization.DiscoverRefresh}">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowClockwise}" />
-                            </Button>
-                        </StackPanel>
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
-                    </DockPanel>
+                    <views:Breadcrumb>
+                        <views:Breadcrumb.End>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Left" Classes="plain" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding RefreshContentIndexCommand}" ToolTip.Tip="{Binding Localization.DiscoverRefresh}" AutomationProperties.Name="{Binding Localization.DiscoverRefresh}">
+                                    <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowClockwise}" />
+                                </Button>
+                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
+                            </DockPanel>
+                        </views:Breadcrumb.End>
+                        <views:Crumb Icon="{StaticResource Icon.Compass}" Text="{Binding Localization.PageDiscoverHeading}" />
+                    </views:Breadcrumb>
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource GameSetupBanner}" IsVisible="{Binding NeedsGameSetup}" />
 
                     <!-- the chosen tab is filled here, because Discover has no main action of its own -->

@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:views="using:Borea.App.Views">
+    <!-- The row is 24 high with its pieces 4 apart, as the breadcrumb of the design, and what the page adds takes the rest of the row, so a button can sit at its far end. -->
+    <ControlTheme x:Key="{x:Type views:Breadcrumb}" TargetType="views:Breadcrumb">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
+                        <Button Name="PART_Back" Classes="plain" Command="{TemplateBinding BackCommand}" VerticalAlignment="Center" ToolTip.Tip="{TemplateBinding BackText}" AutomationProperties.Name="{TemplateBinding BackText}">
+                            <Path Classes="icon" Data="{DynamicResource Icon.ArrowLeft}" />
+                        </Button>
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </StackPanel>
+                    <ContentPresenter Name="PART_End" Content="{TemplateBinding End}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:not(:back) /template/ Button#PART_Back">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Only the words of a crumb are the link, not the icon in front of them. -->
+    <ControlTheme x:Key="{x:Type views:Crumb}" TargetType="views:Crumb">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Name="PART_Separator" Classes="label-lg" Text="/" VerticalAlignment="Center" IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <Path Name="PART_Icon" Classes="icon" Data="{TemplateBinding Icon}" IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Button Name="PART_Link" Classes="plain" Command="{TemplateBinding Command}" IsVisible="{TemplateBinding Command, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Classes="label-lg" Text="{TemplateBinding Text}" VerticalAlignment="Center" />
+                    </Button>
+                    <TextBlock Name="PART_Name" Classes="label-lg" Text="{TemplateBinding Text}" VerticalAlignment="Center" IsVisible="{TemplateBinding Command, Converter={x:Static ObjectConverters.IsNull}}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

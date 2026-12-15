@@ -18,6 +18,7 @@
                 <ResourceInclude Source="avares://Borea.App/Views/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/ActionList.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/TabBar.axaml" />
+                <ResourceInclude Source="avares://Borea.App/Views/Breadcrumb.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Palettes. Borealis (dark) holds the tokens of the Figma file from #8 (neutral-900 .. white, green, purple-500); Light mirrors them. -->

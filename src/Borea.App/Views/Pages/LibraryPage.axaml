@@ -18,27 +18,28 @@
         <views:PageBodyPanel HasBottomMargin="False">
             <!-- header: breadcrumb, a tertiary button, the menu, bottom border -->
             <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
-                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="24">
-                    <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                        <Path Classes="icon" Data="{StaticResource Icon.Library}" />
-                        <TextBlock Classes="label-lg" Text="{Binding Localization.PageLibraryHeading}" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <Button Grid.Column="1" Classes="tertiary" Command="{Binding BeginCreateInstanceCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
-                            <TextBlock Classes="action-md" Text="{Binding Localization.LibraryNewInstance}" VerticalAlignment="Center" />
+                <views:Breadcrumb>
+                    <views:Breadcrumb.End>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Classes="tertiary" Command="{Binding BeginCreateInstanceCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="action-md" Text="{Binding Localization.LibraryNewInstance}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="icon" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Classes="help" Header="{Binding Localization.LibraryImportFromProfile}" Command="{Binding BeginImportSharedProfileCommand}" IsVisible="{Binding HasSharedProfileMods}" ToolTip.Tip="{Binding Localization.LibraryImportFromProfileToolTip}" AutomationProperties.HelpText="{Binding Localization.LibraryImportFromProfileToolTip}" />
+                                        <MenuItem Header="{Binding Localization.LibraryImportModList}" Command="{Binding ImportModListCommand}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
+                            </Button>
                         </StackPanel>
-                    </Button>
-                    <Button Grid.Column="2" Classes="icon" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
-                        <Button.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <MenuItem Classes="help" Header="{Binding Localization.LibraryImportFromProfile}" Command="{Binding BeginImportSharedProfileCommand}" IsVisible="{Binding HasSharedProfileMods}" ToolTip.Tip="{Binding Localization.LibraryImportFromProfileToolTip}" AutomationProperties.HelpText="{Binding Localization.LibraryImportFromProfileToolTip}" />
-                                <MenuItem Header="{Binding Localization.LibraryImportModList}" Command="{Binding ImportModListCommand}" />
-                            </MenuFlyout>
-                        </Button.Flyout>
-                        <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
-                    </Button>
-                </Grid>
+                    </views:Breadcrumb.End>
+                    <views:Crumb Icon="{StaticResource Icon.Library}" Text="{Binding Localization.PageLibraryHeading}" />
+                </views:Breadcrumb>
             </Border>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource GameSetupBanner}" IsVisible="{Binding NeedsGameSetup}" />
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SharedProfileBanner}" IsVisible="{Binding ShowSharedProfileBanner}" />

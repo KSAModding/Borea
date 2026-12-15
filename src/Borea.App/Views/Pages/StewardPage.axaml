@@ -200,20 +200,16 @@
             <StackPanel DataContext="{Binding StewardPage}" x:DataType="vm:StewardPage">
                 <!-- header: the page name, the way back from a review, and Refresh of the review or the tab that shows, bottom border -->
                 <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="24">
-                        <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                            <Button Classes="plain" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
-                                <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
+                    <views:Breadcrumb BackCommand="{Binding CloseReviewCommand}" ShowsBack="{Binding IsReviewOpen}" BackText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
+                        <views:Breadcrumb.End>
+                            <Button Classes="tertiary" HorizontalAlignment="Right" Command="{Binding RefreshTabCommand}">
+                                <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}" VerticalAlignment="Center" />
                             </Button>
-                            <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
-                            <TextBlock Classes="label-lg" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardHeading}" VerticalAlignment="Center" />
-                            <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
-                            <TextBlock Classes="label-lg" Text="{Binding Review.NumberText}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Classes="tertiary" Command="{Binding RefreshTabCommand}">
-                            <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}" VerticalAlignment="Center" />
-                        </Button>
-                    </Grid>
+                        </views:Breadcrumb.End>
+                        <!-- the icon of Steward in the rail -->
+                        <views:Crumb Icon="{StaticResource Icon.ShieldCheck}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardHeading}" />
+                        <views:Crumb Text="{Binding Review.NumberText}" IsVisible="{Binding IsReviewOpen}" />
+                    </views:Breadcrumb>
                 </Border>
 
                 <!-- the tabs, which a review replaces -->

@@ -465,17 +465,10 @@
     <Grid x:Name="InstanceRoot" RowDefinitions="Auto,*">
         <views:PageBodyPanel Classes="header-panel" HasBottomMargin="False">
             <!-- breadcrumb: Library / name -->
-            <StackPanel Classes="full-only" Orientation="Horizontal" Spacing="4" Height="24">
-                <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
-                    <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                </Button>
-                <Path Classes="icon" Data="{StaticResource Icon.Library}" />
-                <Button Classes="plain" Command="{Binding SetMainWindowLibrary}">
-                    <TextBlock Classes="label-lg" Text="{Binding Localization.PageLibraryHeading}" VerticalAlignment="Center" />
-                </Button>
-                <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                <TextBlock Classes="label-lg" Text="{Binding SelectedInstance.Name}" VerticalAlignment="Center" />
-            </StackPanel>
+            <views:Breadcrumb Classes="full-only" BackCommand="{Binding GoBackCommand}" BackText="{Binding Localization.NavigationBack}">
+                <views:Crumb Icon="{StaticResource Icon.Library}" Text="{Binding Localization.PageLibraryHeading}" Command="{Binding SetMainWindowLibrary}" />
+                <views:Crumb Text="{Binding SelectedInstance.Name}" />
+            </views:Breadcrumb>
 
             <!-- c/content-header -->
             <Grid Classes="header-row" ColumnDefinitions="Auto,24,*">

@@ -9,10 +9,9 @@
         <views:PageBodyPanel>
             <!-- c/breadcrumb, and the launch split button on the right -->
             <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Orientation="Horizontal" Spacing="4" Height="24" VerticalAlignment="Center">
-                    <Path Classes="icon" Data="{StaticResource Icon.Home}" />
-                    <TextBlock Classes="label-lg" Text="{Binding Localization.PageHomeHeading}" VerticalAlignment="Center" />
-                </StackPanel>
+                <views:Breadcrumb VerticalAlignment="Center">
+                    <views:Crumb Icon="{StaticResource Icon.Home}" Text="{Binding Localization.PageHomeHeading}" />
+                </views:Breadcrumb>
 
                 <!-- the left half starts the option last chosen in the menu of the right half -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
