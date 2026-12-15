@@ -126,8 +126,7 @@
                 <GradientStop Offset="0.75" Color="{DynamicResource Color.ScrimEnd}" />
             </LinearGradientBrush>
 
-            <!-- IBM Plex (SIL OFL 1.1), bundled under Assets/Fonts -->
-            <FontFamily x:Key="Font.Sans">avares://Borea.App/Assets/Fonts#IBM Plex Sans</FontFamily>
+            <!-- IBM Plex (SIL OFL 1.1), bundled under Assets/Fonts. IBM Plex Sans is the app's default font, set in Program -->
             <FontFamily x:Key="Font.Mono">avares://Borea.App/Assets/Fonts#IBM Plex Mono</FontFamily>
 
             <!-- Fluent's ToggleSwitch, ComboBox, TextBox and RadioButton read these for their fills and borders. A field
@@ -189,7 +188,6 @@
 
         <Style Selector="Window">
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
-            <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
         </Style>
         <Style Selector="TextBlock, SelectableTextBlock">
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />

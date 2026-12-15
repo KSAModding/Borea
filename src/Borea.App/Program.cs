@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media;
 using Borea.App.GameWatch;
 using Borea.App.Localization;
 using Borea.App.SingleInstance;
@@ -174,9 +175,16 @@ sealed class Program
         SelfUpdateHandover? handover)
         => Configure(AppBuilder.Configure(() => new App(services, startArguments, primary, pendingHandover, handover)));
 
+    /// <summary>
+    /// Borea's font as the default of the whole app, so a popup (a menu, a tooltip) that is not under the
+    /// window is drawn in it too. The test harness takes the same setting.
+    /// </summary>
+    internal static FontManagerOptions FontOptions => new() { DefaultFamilyName = "avares://Borea.App/Assets/Fonts#IBM Plex Sans" };
+
     private static AppBuilder Configure(AppBuilder builder)
         => builder
             .UsePlatformDetect()
+            .With(FontOptions)
 #if DEBUG
             .WithDeveloperTools()
 #endif
