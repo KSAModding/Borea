@@ -131,27 +131,27 @@ public sealed class PageMenuTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task ReportSubmenu_SaysInOneLineWhatEachFormIsFor(bool pack)
+    public async Task ReportSubmenu_SaysInEachTooltipWhatTheFormIsFor(bool pack)
     {
         using var harness = pack ? await PackPageAsync() : await ModPageAsync();
         var localization = harness.Localization;
 
-        var lines = await OnPageAsync(harness, pack, (window, page) =>
+        var entries = await OnPageAsync(harness, pack, (window, page) =>
         {
             ClickCenter(window, MoreMenu(harness, page));
             ClickCenter(window, ShownEntries(window).Single(entry => Equals(entry.Header, localization.ContentReport)));
             return Task.FromResult(ShownEntries(window)
                 .Where(entry => entry.CommandParameter is IndexReportKind)
-                .Select(entry => ((StackPanel)entry.Header!).Children.OfType<TextBlock>().Where(block => block.IsEffectivelyVisible).Select(block => block.Text).ToList())
+                .Select(entry => (entry.Header, ToolTip.GetTip(entry), entry.Classes.Contains("help")))
                 .ToList());
         });
 
         Assert.Equal(
             [
-                [localization.ContentReportTakedown, localization.ContentReportTakedownHint],
-                [localization.ContentReportDispute, localization.ContentReportDisputeHint],
+                (localization.ContentReportTakedown, localization.ContentReportTakedownHint, true),
+                (localization.ContentReportDispute, localization.ContentReportDisputeHint, true),
             ],
-            lines);
+            entries.Select(entry => (entry.Header as string, entry.Item2 as string, entry.Item3)));
     }
 
     [Fact]

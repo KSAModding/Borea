@@ -219,22 +219,8 @@
                                         </Separator>
                                         <MenuItem Header="{Binding Localization.ContentCopyLink}" Command="{Binding CopyContentShareLinkCommand}" IsVisible="{Binding ContentShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <MenuItem Header="{Binding Localization.ContentReport}" IsVisible="{Binding CanReportContent}">
-                                            <MenuItem Command="{Binding ReportContentCommand}" CommandParameter="{x:Static stewardship:IndexReportKind.Takedown}" AutomationProperties.Name="{Binding Localization.ContentReportTakedown}" AutomationProperties.HelpText="{Binding Localization.ContentReportTakedownHint}">
-                                                <MenuItem.Header>
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{Binding Localization.ContentReportTakedown}" />
-                                                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentReportTakedownHint}" />
-                                                    </StackPanel>
-                                                </MenuItem.Header>
-                                            </MenuItem>
-                                            <MenuItem Command="{Binding ReportContentCommand}" CommandParameter="{x:Static stewardship:IndexReportKind.Dispute}" AutomationProperties.Name="{Binding Localization.ContentReportDispute}" AutomationProperties.HelpText="{Binding Localization.ContentReportDisputeHint}">
-                                                <MenuItem.Header>
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{Binding Localization.ContentReportDispute}" />
-                                                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentReportDisputeHint}" />
-                                                    </StackPanel>
-                                                </MenuItem.Header>
-                                            </MenuItem>
+                                            <MenuItem Classes="help" Header="{Binding Localization.ContentReportTakedown}" Command="{Binding ReportContentCommand}" CommandParameter="{x:Static stewardship:IndexReportKind.Takedown}" AutomationProperties.HelpText="{Binding Localization.ContentReportTakedownHint}" ToolTip.Tip="{Binding Localization.ContentReportTakedownHint}" />
+                                            <MenuItem Classes="help" Header="{Binding Localization.ContentReportDispute}" Command="{Binding ReportContentCommand}" CommandParameter="{x:Static stewardship:IndexReportKind.Dispute}" AutomationProperties.HelpText="{Binding Localization.ContentReportDisputeHint}" ToolTip.Tip="{Binding Localization.ContentReportDisputeHint}" />
                                         </MenuItem>
                                         <Separator>
                                             <Separator.IsVisible>

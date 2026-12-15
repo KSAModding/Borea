@@ -196,6 +196,19 @@ public sealed class RowClickTests
         return harness;
     }
 
+    private static async Task<ViewModelHarness> DiscoverWithABlockedRemoveAsync()
+    {
+        var harness = await ViewModelHarness.CreateAsync();
+        var instance = await InstalledContent.AddAsync(harness, ModId, activate: true, ownership: ModInstallOwnership.Borea);
+        var dependent = new ForeignMod("FlightPlanner", [new LocalModDependency(ModId, optional: false)]);
+        await harness.Services.Instances.SaveAsync(Instance.FromExisting(
+            instance.InstanceId, instance.Name, instance.Source, instance.CreatedAt, instance.Mods.ToList(), [dependent], instance.IsFavorite));
+        await harness.ViewModel.LoadAsync();
+        harness.ViewModel.SetMainWindowDiscoverCommand.Execute(null);
+        await harness.ViewModel.EnsureDiscoverLoadedAsync();
+        return harness;
+    }
+
     private static async Task<ViewModelHarness> PacksAsync()
     {
         var pack = PackViewModelTests.Pack("tools-pack", "Tools Pack", PackViewModelTests.Version("1.0.0", PackViewModelTests.Pin("MeasureTools", "1.1.9")));
@@ -518,12 +531,12 @@ public sealed class RowClickTests
             var row = Row(page, item.OpenCommand);
             var remove = MenuEntry(window, row, item.BeginRemoveCommand);
             var wasOff = !remove.IsEffectivelyEnabled;
-            var reasonShown = window.GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == item.RemoveBlockedText);
+            var reasonShown = Equals(ToolTip.GetTip(remove), item.RemoveBlockedText) && ToolTip.GetShowOnDisabled(remove);
             ClickCenter(window, remove);
             return Task.FromResult((wasOff, reasonShown, item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
         });
 
-        // the menu explains why Remove is off, so a click on it must answer nothing at all
+        // the tooltip of Remove explains why it is off, so a click on it must answer nothing at all
         Assert.True(wasOff);
         Assert.True(reasonShown);
         Assert.False(item.IsConfirmingRemove);
@@ -696,6 +709,31 @@ public sealed class RowClickTests
         Assert.True(confirming);
         Assert.Null(opened);
         Assert.Null(selected);
+    }
+
+    [Fact]
+    public async Task DiscoverRow_ARemovalAnotherModBlocks_IsOffAndSaysWhyInItsTooltip()
+    {
+        using var harness = await DiscoverWithABlockedRemoveAsync();
+        var viewModel = harness.ViewModel;
+        var item = viewModel.DiscoverItems.Single(row => row.ModId == ModId);
+        Assert.NotNull(item.RemoveBlockedText);
+
+        var (wasOff, tip, tipWhenOff, confirming) = await OnPageAsync(harness, () => new DiscoverPage(), (window, page) =>
+        {
+            var row = Row(page, item.OpenCommand);
+            ClickCenter(window, row.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Flyout is not null));
+            window.UpdateLayout();
+            var remove = window.GetVisualDescendants().OfType<MenuItem>().Single(entry => ReferenceEquals(entry.Command, item.BeginRemoveCommand));
+            var wasOff = !remove.IsEffectivelyEnabled;
+            ClickCenter(window, remove);
+            return Task.FromResult((wasOff, ToolTip.GetTip(remove), ToolTip.GetShowOnDisabled(remove), item.IsConfirmingRemove));
+        });
+
+        Assert.True(wasOff);
+        Assert.Equal(item.RemoveBlockedText, tip);
+        Assert.True(tipWhenOff);
+        Assert.False(confirming);
     }
 
     [Fact]

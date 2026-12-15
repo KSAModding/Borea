@@ -1390,7 +1390,7 @@ public sealed partial class DiscoverItem : ObservableObject, IContentPlanRow
 
     public bool CanRemove => IsInstalled && !IsRemoving && RemoveBlockedText is null;
 
-    /// <summary>Why Remove is disabled, shown next to it. Null when the mod can be removed.</summary>
+    /// <summary>Why Remove is disabled, shown in its tooltip. Null when the mod can be removed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRemove))]
     [NotifyPropertyChangedFor(nameof(RemoveToolTip))]

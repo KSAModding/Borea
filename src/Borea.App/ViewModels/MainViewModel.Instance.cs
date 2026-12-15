@@ -1775,7 +1775,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
     private readonly InstalledMod _mod;
 
     /// <summary>
-    /// Why Remove in the row menu is off, which the menu shows below it. Null when
+    /// Why Remove in the row menu is off, which its tooltip shows. Null when
     /// the mod can be removed, which a mod without a folder always can, because
     /// Remove then only drops its record.
     /// </summary>

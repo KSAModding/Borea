@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -79,6 +80,97 @@ public sealed class MenuStyleTests
         Assert.Equal(12, words.X);
         Assert.Equal((row.Height - words.Height) / 2, words.Y, 0.5);
         Assert.Equal(new CornerRadius(8), corner);
+    }
+
+    [Fact]
+    public async Task HelpItem_WithATip_ShowsAQuestionMarkAtTheRightEdge_AndOneWithoutDoesNot()
+    {
+        var (item, mark, withoutTip, showOnDisabled) = await InThemeAsync("Dark", async window =>
+        {
+            var (presenter, items, _) = ShowMenu(window);
+            items[0].Classes.Add("help");
+            ToolTip.SetTip(items[0], "Why");
+            items[1].Classes.Add("help");
+            await HeadlessApp.FramesAsync(3);
+            var icon = QuestionMark(items[0]);
+            var drawn = new Rect(icon.TranslatePoint(default, presenter)!.Value, icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), presenter)!.Value);
+            return (Bounds(items[0], presenter), drawn, QuestionMark(items[1]).IsVisible, ToolTip.GetShowOnDisabled(items[0]));
+        });
+
+        Assert.Equal(16, mark.Width, 0.01);
+        Assert.Equal(item.Right - 12, mark.Right, 0.01);
+        Assert.False(withoutTip);
+        Assert.True(showOnDisabled);
+    }
+
+    [Fact]
+    public async Task OffDangerHelpItem_DimsItsWords_AndKeepsTheQuestionMarkAtFull()
+    {
+        var (words, mark) = await InThemeAsync("Dark", async window =>
+        {
+            var (_, items, _) = ShowMenu(window);
+            var remove = items[1];
+            remove.Classes.Add("danger");
+            remove.Classes.Add("help");
+            remove.IsEnabled = false;
+            ToolTip.SetTip(remove, "Another mod needs it");
+            await HeadlessApp.FramesAsync(3);
+            var text = remove.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Classes.Contains("words"));
+            return (EffectiveOpacity(text, remove), EffectiveOpacity(QuestionMark(remove), remove));
+        });
+
+        Assert.Equal(0.4, words, 3);
+        Assert.Equal(1, mark);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task HelpItem_DrawsItsWordsInTheColorOfAnItemWithoutHelp(bool danger, bool off)
+    {
+        var (helped, plain) = await InThemeAsync("Dark", async window =>
+        {
+            var (_, items, _) = ShowMenu(window);
+            foreach (var item in items)
+            {
+                if (danger)
+                    item.Classes.Add("danger");
+                item.IsEnabled = !off;
+            }
+
+            items[0].Classes.Add("help");
+            ToolTip.SetTip(items[0], "Why");
+            await HeadlessApp.FramesAsync(3);
+            return (DrawnColor(items[0]), DrawnColor(items[1]));
+        });
+
+        Assert.Equal(plain, helped);
+    }
+
+    /// <summary>The color the words of an item are drawn in, as its text layout holds it.</summary>
+    private static Color DrawnColor(MenuItem item)
+    {
+        var words = item.GetVisualDescendants().OfType<TextBlock>().Single(block => !string.IsNullOrEmpty(block.Text));
+        var run = words.TextLayout.TextLines.SelectMany(line => line.TextRuns).First(textRun => textRun.Length > 0);
+        return ((ISolidColorBrush)run.Properties!.ForegroundBrush!).Color;
+    }
+
+    private static Path QuestionMark(MenuItem item) => item.GetVisualDescendants().OfType<Path>().Single(path => path.Classes.Contains("icon"));
+
+    /// <summary>The opacity a visual is drawn with, up to and including <paramref name="top"/>.</summary>
+    private static double EffectiveOpacity(Visual visual, Visual top)
+    {
+        var opacity = 1.0;
+        for (Visual? at = visual; at is not null; at = at.GetVisualParent())
+        {
+            opacity *= at.Opacity;
+            if (at == top)
+                break;
+        }
+
+        return opacity;
     }
 
     /// <summary>An open menu laid in the window: two items with a line between them.</summary>

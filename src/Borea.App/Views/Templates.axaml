@@ -312,12 +312,7 @@
                                             </MultiBinding>
                                         </Separator.IsVisible>
                                     </Separator>
-                                    <MenuItem Classes="danger" Header="{Binding RemoveActionText}" Command="{Binding BeginRemoveCommand}" IsEnabled="{Binding CanRemove}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
-                                    <MenuItem IsEnabled="False" IsVisible="{Binding RemoveBlockedText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <MenuItem.Header>
-                                            <TextBlock Classes="body-sm secondary" Text="{Binding RemoveBlockedText}" TextWrapping="Wrap" MaxWidth="260" />
-                                        </MenuItem.Header>
-                                    </MenuItem>
+                                    <MenuItem Classes="danger help" Header="{Binding RemoveActionText}" Command="{Binding BeginRemoveCommand}" IsEnabled="{Binding CanRemove}" ToolTip.Tip="{Binding RemoveBlockedText}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
                                 </MenuFlyout>
                             </Button.Flyout>
                             <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
@@ -471,12 +466,7 @@
                                                         <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
                                                         <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangeVersion}" Command="{Binding ChangeVersionCommand}" IsVisible="{Binding CanChangeVersion}" />
                                                         <Separator />
-                                                        <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
-                                                        <MenuItem IsEnabled="False" IsVisible="{Binding RemoveBlockedText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                            <MenuItem.Header>
-                                                                <TextBlock Classes="body-sm secondary" Text="{Binding RemoveBlockedText}" TextWrapping="Wrap" MaxWidth="260" />
-                                                            </MenuItem.Header>
-                                                        </MenuItem>
+                                                        <MenuItem Classes="danger help" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" ToolTip.Tip="{Binding RemoveBlockedText}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
                                                     </MenuFlyout>
                                                 </Button.Flyout>
                                                 <Path Classes="icon size-16" Data="{StaticResource Icon.Check}" />

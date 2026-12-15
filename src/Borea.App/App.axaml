@@ -655,7 +655,27 @@
         <Style Selector="MenuItem.danger:pointerover /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
         </Style>
-        <Style Selector="MenuItem.danger:disabled /template/ ContentPresenter#PART_HeaderPresenter">
+        <Style Selector="MenuItem.danger:disabled:not(.help) /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <!-- A menu holds commands. An item that needs an explanation takes the class help: the explanation is its
+             tooltip, also while the item is off, and a ? at the right edge of the menu says there is one. Off, only
+             the words dim: the ? is then the one way to learn why. -->
+        <Style Selector="MenuItem.help">
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+            <Setter Property="HeaderTemplate">
+                <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <!-- every TextBlock takes the text color, so the words ask for the item's own: grey when off, red for danger -->
+                        <TextBlock Classes="words" Text="{Binding}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentPresenter, Tree=Visual}}" VerticalAlignment="Center" />
+                        <!-- the box of 24 draws 16 in its middle: 12 leaves 16 after the words, -4 puts the drawn ? on the item's padding -->
+                        <Path Grid.Column="1" Classes="icon size-16" Data="{StaticResource Icon.Question}" Margin="12,-4,-4,-4" VerticalAlignment="Center" IsVisible="{Binding $parent[MenuItem].(ToolTip.Tip), Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                </DataTemplate>
+            </Setter>
+        </Style>
+        <!-- off, a danger item with help dims only its words, so the ? stays readable -->
+        <Style Selector="MenuItem.danger.help:disabled TextBlock.words">
             <Setter Property="Opacity" Value="0.4" />
         </Style>
         <!-- the large size is 38 high, so the buttons of a pair read as one -->
