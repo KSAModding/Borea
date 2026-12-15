@@ -92,7 +92,7 @@ public sealed class ButtonStyleTests
         {
             string[] kinds =
             [
-                "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "tab quiet active", "to-top",
+                "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "to-top",
                 "chip-button", "chip-button chip-action", "menu", "menu active", "tertiary", "dropdown", "icon", "info", "splitButton",
             ];
             var rows = new TheoryData<string, bool>();

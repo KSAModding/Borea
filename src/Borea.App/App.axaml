@@ -17,6 +17,7 @@
                 <ResourceInclude Source="avares://Borea.App/Views/Templates.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/ActionList.axaml" />
+                <ResourceInclude Source="avares://Borea.App/Views/TabBar.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Palettes. Borealis (dark) holds the tokens of the Figma file from #8 (neutral-900 .. white, green, purple-500); Light mirrors them. -->
@@ -807,12 +808,24 @@
             <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.SurfaceHeader}" />
         </Style>
-        <!-- on a detail page the selected tab is purple text without the pill -->
-        <Style Selector="Button.tab.quiet.active">
+        <!-- a tab in a tab bar takes the room at the sides of its words from the bar. Its chosen tab is purple words, so it does not compete with the main action of the page -->
+        <Style Selector="views|TabBar > Button.tab">
+            <Setter Property="Padding" Value="0,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <!-- a tab whose words the bar has to cut, with the class cut, ends them in "…" and shows them in full in its tooltip -->
+        <Style Selector="views|TabBar > Button.tab.cut">
+            <Setter Property="ToolTip.Tip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style Selector="views|TabBar > Button.tab.cut /template/ ContentPresenter">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="views|TabBar:not(.filled) > Button.tab.active">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>
-        <Style Selector="Button.tab.quiet.active:pointerover /template/ ContentPresenter">
+        <Style Selector="views|TabBar:not(.filled) > Button.tab.active:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>
@@ -827,7 +840,7 @@
             <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.SurfaceHeader}" />
         </Style>
-        <Style Selector="Button.tab.quiet.active:disabled /template/ ContentPresenter">
+        <Style Selector="views|TabBar:not(.filled) > Button.tab.active:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>

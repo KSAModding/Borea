@@ -49,13 +49,10 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- c/inner-nav-bar, as on the instance page -->
-            <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,24,0,0" IsVisible="{Binding ShowsLibraryTabs}">
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <Button Classes="tab quiet" Classes.active="{Binding IsLibraryInstancesTab}" Content="{Binding Localization.LibraryTabInstances}" Command="{Binding ShowLibraryInstancesCommand}" />
-                    <Button Classes="tab quiet" Classes.active="{Binding IsLibraryScreenshotsTab}" Content="{Binding Localization.LibraryTabScreenshots}" Command="{Binding ShowLibraryScreenshotsCommand}" />
-                </StackPanel>
-            </Border>
+            <views:TabBar Margin="0,24,0,0" IsVisible="{Binding ShowsLibraryTabs}">
+                <Button Classes="tab" Classes.active="{Binding IsLibraryInstancesTab}" Content="{Binding Localization.LibraryTabInstances}" Command="{Binding ShowLibraryInstancesCommand}" />
+                <Button Classes="tab" Classes.active="{Binding IsLibraryScreenshotsTab}" Content="{Binding Localization.LibraryTabScreenshots}" Command="{Binding ShowLibraryScreenshotsCommand}" />
+            </views:TabBar>
 
             <Button Classes="dropdown library-sort" Classes.below-tabs="{Binding ShowsLibraryTabs}" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Localization.DiscoverSortBy}">
                 <Button.IsVisible>

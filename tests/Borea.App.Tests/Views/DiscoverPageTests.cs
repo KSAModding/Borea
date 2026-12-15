@@ -456,25 +456,55 @@ public sealed class DiscoverPageTests
             }
         });
 
+    /// <summary>
+    /// The five tabs stay on one row, in a long language and in the narrowest window too. Where
+    /// the bar is short of space they first come closer, then give up the same room each at the
+    /// sides of their words, and only then do the longest words end in "…", as in pirate speak.
+    /// </summary>
     [Theory]
-    [InlineData("de", 860, 7)]
-    [InlineData("en", 860, 7)]
-    [InlineData("de", 1000, 16)]
-    public async Task CategoryTabs_StayOnOneLine_AndKeepTheirFullPaddingWhenTheyHaveRoom(string culture, double windowWidth, double padding)
+    [InlineData("de", 860, 4, false, 0)]
+    [InlineData("en", 860, 4, false, 0)]
+    [InlineData("de", 1000, 12, true, 0)]
+    [InlineData("en-QP", 860, 4, false, 2)]
+    public async Task CategoryTabs_StayOnOneLine_CloserFirst_ThenWithLessRoom_ThenCut(string culture, double windowWidth, double gap, bool fullRoom, int cut)
     {
         using var harness = await ViewModelHarness.CreateAsync();
         Assert.True(harness.Localization.TrySetCulture(culture));
 
-        var tabs = await RenderAsync(harness, windowWidth, page =>
-            page.GetVisualDescendants().OfType<Button>()
+        var (tabs, barRight) = await RenderAsync(harness, windowWidth, page =>
+        {
+            var bar = page.GetVisualDescendants().OfType<TabBar>().Single();
+            var panel = bar.GetVisualDescendants().OfType<TabBarPanel>().Single();
+            var read = bar.GetVisualDescendants().OfType<Button>()
                 .Where(button => button.Classes.Contains("tab"))
-                .Select(button => (Corner(button, page).Y, button.Bounds.Height, button.Padding.Left))
-                .ToList());
+                .Select(button => (
+                    Corner(button, page).Y,
+                    Corner(button, page).X,
+                    Right: Corner(button, page).X + button.Bounds.Width,
+                    button.Bounds.Width,
+                    button.Bounds.Height,
+                    Room: (button.Bounds.Width - button.GetVisualDescendants().OfType<TextBlock>().First().Bounds.Width) / 2,
+                    Cut: button.GetVisualDescendants().OfType<TextBlock>().First().TextLayout.TextLines.Any(line => line.HasCollapsed)))
+                .ToList();
+            return Task.FromResult((read, Corner(panel, page).X + panel.Bounds.Width));
+        });
 
         Assert.Equal(5, tabs.Count);
         Assert.Single(tabs.Select(tab => tab.Y).Distinct());
         Assert.Single(tabs.Select(tab => tab.Height).Distinct());
-        Assert.All(tabs, tab => Assert.Equal(padding, tab.Left));
+        Assert.True(tabs[^1].Right <= barRight + 0.5, $"The last tab ends at {tabs[^1].Right}, past the bar at {barRight}.");
+        // a cut tab is as wide as the other cut ones, with its shorter words in the middle
+        Assert.True(tabs.Where(tab => tab.Cut).Select(tab => tab.Width).Distinct().Count() <= 1);
+        var room = tabs[0].Room;
+        Assert.All(tabs.Where(tab => !tab.Cut), tab => Assert.Equal(room, tab.Room, 0.5));
+        Assert.Equal(cut, tabs.Count(tab => tab.Cut));
+        Assert.All(tabs.Zip(tabs.Skip(1)), pair => Assert.Equal(gap, pair.Second.X - pair.First.Right, 0.5));
+        if (fullRoom)
+            Assert.Equal(TabBarPanel.Room, room, 0.5);
+        else if (cut > 0)
+            Assert.Equal(TabBarPanel.MinRoom, room, 0.5);
+        else
+            Assert.InRange(room, TabBarPanel.MinRoom, TabBarPanel.Room - 1);
     }
 
     private static GameVersionControls ReadGameVersionControls(MainViewModel viewModel, Control page)

@@ -32,7 +32,7 @@ public sealed class ScrollPolishTests
                 var root = page.GetVisualDescendants().OfType<Grid>().First(grid => grid.Name == "InstanceRoot");
                 var body = page.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "BodyScroller");
                 var play = page.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("primary") && button.Classes.Contains("large"));
-                var tabs = page.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("full-only") && border.CornerRadius == new CornerRadius(100));
+                var tabs = page.GetVisualDescendants().OfType<TabBar>().Single(bar => bar.Classes.Contains("full-only"));
                 var fullHeight = root.Children[0].Bounds.Height;
                 var atTop = (root.Classes.Contains("compact"), tabs.IsEffectivelyVisible);
 

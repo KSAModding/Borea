@@ -14,16 +14,6 @@
         <Style Selector="Border.versions-table:not(.no-downloads) TextBlock.hide-medium[(views|PageBodyPanel.IsMedium)=True]">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="StackPanel.content-tabs">
-            <Setter Property="Spacing" Value="16" />
-        </Style>
-        <!-- three tabs in a long language need the room of their gaps and padding, so a narrow page keeps a margin at the edge of the strip -->
-        <Style Selector="StackPanel.content-tabs[(views|PageBodyPanel.IsSmall)=True]">
-            <Setter Property="Spacing" Value="4" />
-        </Style>
-        <Style Selector="StackPanel.content-tabs > Button.tab[(views|PageBodyPanel.IsSmall)=True]">
-            <Setter Property="Padding" Value="12,8" />
-        </Style>
         <!-- a card of the 3D view narrower than the three labeled buttons need -->
         <Style Selector="TextBlock.hide-compact[(views|PageBodyPanel.IsCompact)=True]">
             <Setter Property="IsVisible" Value="False" />
@@ -313,14 +303,11 @@
                     </WrapPanel>
                     <SelectableTextBlock Classes="body-md danger" Text="{Binding ContentDetailError}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding ContentDetailError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-                    <!-- c/inner-nav-bar -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,32,0,0">
-                        <StackPanel Classes="content-tabs" Orientation="Horizontal">
-                            <Button Classes="tab quiet" Classes.active="{Binding IsDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowContentDescriptionCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsDependenciesTab}" Content="{Binding ContentDependenciesTabText}" Command="{Binding ShowContentDependenciesCommand}" IsVisible="{Binding HasContentDependenciesTab}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowContentVersionsCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <views:TabBar Margin="0,32,0,0">
+                        <Button Classes="tab" Classes.active="{Binding IsDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowContentDescriptionCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsDependenciesTab}" Content="{Binding ContentDependenciesTabText}" Command="{Binding ShowContentDependenciesCommand}" IsVisible="{Binding HasContentDependenciesTab}" />
+                        <Button Classes="tab" Classes.active="{Binding IsVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowContentVersionsCommand}" />
+                    </views:TabBar>
 
                     <!-- the 3D preview of a vehicle (RFC 0085), drawn from the parts of the own KSA install of the player. Only a vehicle page has one, so the content is null on any other page -->
                     <ContentControl Margin="0,16,0,0" Content="{Binding VehiclePreview}" IsVisible="{Binding IsDescriptionTab}">

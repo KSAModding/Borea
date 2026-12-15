@@ -336,7 +336,7 @@ public sealed class ContentPagePreviewTests
             window.Show();
             window.UpdateLayout();
             var tabs = window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible && button.Classes.Contains("tab")).ToList();
-            var strip = BoundsIn(window, tabs[0].GetVisualParent()!.GetVisualParent()!);
+            var strip = BoundsIn(window, tabs[0].FindAncestorOfType<TabBar>()!);
             var last = BoundsIn(window, tabs[^1]);
             window.DataContext = null;
             window.Close();

@@ -218,16 +218,13 @@
 
                 <!-- the tabs, which a review replaces -->
                 <StackPanel IsVisible="{Binding !IsReviewOpen}">
-                    <!-- c/inner-nav-bar -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,24,0,0" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <Button Classes="tab quiet" Classes.active="{Binding IsQueueTab}" Content="{Binding QueueTabText}" Command="{Binding ShowQueueCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsReportsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabReports}" Command="{Binding ShowReportsCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsStatusTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatus}" Command="{Binding ShowStatusCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsWatcherTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabWatcher}" Command="{Binding ShowWatcherCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsStatisticsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatistics}" Command="{Binding ShowStatisticsCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <views:TabBar Margin="0,24,0,0">
+                        <Button Classes="tab" Classes.active="{Binding IsQueueTab}" Content="{Binding QueueTabText}" Command="{Binding ShowQueueCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsReportsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabReports}" Command="{Binding ShowReportsCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsStatusTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatus}" Command="{Binding ShowStatusCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsWatcherTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabWatcher}" Command="{Binding ShowWatcherCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsStatisticsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatistics}" Command="{Binding ShowStatisticsCommand}" />
+                    </views:TabBar>
 
                     <!-- Queue: the open pull requests of both index repositories, oldest first -->
                     <Panel IsVisible="{Binding IsQueueTab}">
