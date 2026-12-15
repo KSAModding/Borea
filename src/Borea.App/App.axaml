@@ -101,6 +101,8 @@
             <SolidColorBrush x:Key="Brush.TextHeading" Color="{DynamicResource Color.TextHeading}" />
             <SolidColorBrush x:Key="Brush.TextSecondary" Color="{DynamicResource Color.TextSecondary}" />
             <SolidColorBrush x:Key="Brush.TextMuted" Color="{DynamicResource Color.TextMuted}" />
+            <!-- the line between groups: the text color at 16%, so it reads the same on every surface -->
+            <SolidColorBrush x:Key="Brush.Divider" Color="{DynamicResource Color.Text}" Opacity="0.16" />
             <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="Brush.AccentSoft" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="Brush.AccentMuted" Color="{DynamicResource Color.AccentMuted}" />
@@ -171,6 +173,8 @@
                  look the theme gives it. A combo box reads these through the resources of its own
                  template, so a flyout and a combo box land on the same panel. -->
             <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+            <!-- a submenu opens 4 beside its menu: the item is 4 in from the panel and the panel has a line of 1 -->
+            <x:Double x:Key="MenuFlyoutSubItemPopupHorizontalOffset">9</x:Double>
             <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{DynamicResource Color.Surface}" />
             <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{DynamicResource Color.BorderStrong}" />
             <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
@@ -286,6 +290,30 @@
         </Style>
         <Style Selector="ComboBox /template/ Popup Border#PopupBorder">
             <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <!-- One row for a menu and for the list of a select: 36 high, 12 at the sides. The item under the pointer
+             is a shape 4 in from the panel with corners of 8, and the Fluent theme keeps 4 free at each end of the panel. -->
+        <Style Selector="MenuItem, ComboBoxItem">
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- and its first item stands level with the item that opened it -->
+        <Style Selector="MenuItem /template/ Popup#PART_Popup">
+            <Setter Property="VerticalOffset" Value="-5" />
+        </Style>
+        <!-- the theme keeps 24 at the right of every item for a shortcut; an item without one gives that room back -->
+        <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
+            <Setter Property="IsVisible" Value="{Binding $parent[MenuItem].InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Style>
+        <!-- the line between groups starts and ends where the words do -->
+        <Style Selector="Separator">
+            <Setter Property="Margin" Value="16,4" />
+            <Setter Property="Background" Value="{StaticResource Brush.Divider}" />
         </Style>
         <!-- A combo box carries its panel inside its own template, so it is turned on here; a flyout is not a
              control and has no style to reach it, so DropdownAnimation.Register picks those up. -->
