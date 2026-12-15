@@ -17,7 +17,7 @@ namespace Borea.App.Tests.Views;
 public sealed class ButtonStyleTests
 {
     private static readonly string[] ButtonClasses =
-        ["nav", "secondary", "primary", "danger", "add", "tab", "chip-button", "plain", "tertiary", "dropdown", "icon", "menu", "splitButton", "info"];
+        ["nav", "secondary", "primary", "danger", "add", "tab", "chip-button", "plain", "tertiary", "dropdown", "icon", "section", "splitButton", "info"];
 
     [Fact]
     public async Task EveryButtonAndSwitch_ShowsTheHand_AndTheArrowWhileOff()
@@ -93,7 +93,7 @@ public sealed class ButtonStyleTests
             string[] kinds =
             [
                 "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "to-top",
-                "chip-button", "chip-button chip-action", "menu", "menu active", "tertiary", "dropdown", "icon", "info", "splitButton",
+                "chip-button", "chip-button chip-action", "section", "section active", "tertiary", "dropdown", "icon", "info", "splitButton",
             ];
             var rows = new TheoryData<string, bool>();
             foreach (var kind in kinds)

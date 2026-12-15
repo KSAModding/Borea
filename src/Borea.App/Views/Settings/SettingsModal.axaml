@@ -18,10 +18,10 @@
                 <Border Grid.Row="1" Background="{StaticResource Brush.Window}" />
                 <Grid Grid.Row="2" ColumnDefinitions="223,1,*">
                     <StackPanel Margin="36,40,24,0" Spacing="24">
-                        <Button Classes="menu" Classes.active="{Binding IsGeneralTab}" Content="{Binding Localization.SettingsGeneral}" Command="{Binding ShowGeneralSettingsCommand}" />
-                        <Button Classes="menu" Classes.active="{Binding IsGameTab}" Content="{Binding Localization.SettingsGame}" Command="{Binding ShowGameSettingsCommand}" />
-                        <Button Classes="menu" Classes.active="{Binding IsAboutTab}" Content="{Binding Localization.SettingsAbout}" Command="{Binding ShowAboutSettingsCommand}" />
-                        <Button Classes="menu" Classes.active="{Binding IsHelpTab}" Content="{Binding Localization.SettingsHelp}" Command="{Binding ShowHelpSettingsCommand}" />
+                        <Button Classes="section" Classes.active="{Binding IsGeneralTab}" Content="{Binding Localization.SettingsGeneral}" Command="{Binding ShowGeneralSettingsCommand}" />
+                        <Button Classes="section" Classes.active="{Binding IsGameTab}" Content="{Binding Localization.SettingsGame}" Command="{Binding ShowGameSettingsCommand}" />
+                        <Button Classes="section" Classes.active="{Binding IsAboutTab}" Content="{Binding Localization.SettingsAbout}" Command="{Binding ShowAboutSettingsCommand}" />
+                        <Button Classes="section" Classes.active="{Binding IsHelpTab}" Content="{Binding Localization.SettingsHelp}" Command="{Binding ShowHelpSettingsCommand}" />
                     </StackPanel>
                     <Border Grid.Column="1" Background="{StaticResource Brush.Window}" />
 

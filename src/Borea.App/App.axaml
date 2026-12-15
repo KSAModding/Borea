@@ -242,7 +242,7 @@
             </Style>
         </Style>
         <!-- hover and press rules that change the Background, the Foreground and the Opacity -->
-        <Style Selector="Button.secondary, Button.primary, Button.danger, Button.splitButton, Button.tab, Button.menu">
+        <Style Selector="Button.secondary, Button.primary, Button.danger, Button.splitButton, Button.tab, Button.section">
             <Style Selector="^ /template/ ContentPresenter">
                 <Setter Property="Transitions">
                     <Transitions>
@@ -919,8 +919,8 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
-        <!-- settings modal menu items -->
-        <Style Selector="Button.menu">
+        <!-- the list of sections in the Settings modal: the chosen one is purple words, as the chosen tab of a tab bar -->
+        <Style Selector="Button.section">
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -929,22 +929,22 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
-        <Style Selector="Button.menu:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.section:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
         </Style>
-        <Style Selector="Button.menu.active">
+        <Style Selector="Button.section.active">
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>
-        <Style Selector="Button.menu.active:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.section.active:pointerover /template/ ContentPresenter">
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>
-        <Style Selector="Button.menu:disabled /template/ ContentPresenter">
+        <Style Selector="Button.section:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <Style Selector="Button.menu.active:disabled /template/ ContentPresenter">
+        <Style Selector="Button.section.active:disabled /template/ ContentPresenter">
             <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
         </Style>
 
