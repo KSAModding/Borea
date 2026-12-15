@@ -295,19 +295,27 @@
         <Style Selector="ComboBox /template/ Popup#PART_Popup">
             <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
         </Style>
-        <!-- One row for a menu and for the list of a select: 36 high, 12 at the sides (a select's list lines its words up
-             with its box instead, below). The item under the pointer
-             is a shape 4 in from the panel with corners of 8, and the Fluent theme keeps 4 free at each end of the panel. -->
+        <!-- One row for a menu: 36 high, 12 at the sides. The item under the pointer is a shape 4 in from the panel with
+             corners of 8, and the Fluent theme keeps 4 free at each end of the panel. A list of choices, below, takes a
+             compact row. -->
         <Style Selector="MenuItem, ComboBoxItem">
             <Setter Property="Margin" Value="4,0" />
             <Setter Property="Padding" Value="12,8" />
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
-        <!-- the list of a select opens as its box, so its words line up with the box's: 1 of line, 4 of inset and 7 make 12 -->
+        <!-- A list of choices, the list of a select and the menu of an inline dropdown, is a compact row: 32 high, as a
+             compact field. A select's list opens as its box, so its words line up with the box's: 1 of line, 4 of inset
+             and 7 make 12. -->
         <Style Selector="ComboBoxItem">
-            <Setter Property="Padding" Value="7,8" />
+            <Setter Property="Padding" Value="7,6" />
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- a flyout's menu is a logical child of the button that opens it, so this reaches the menu of an inline dropdown -->
+        <Style Selector="Button.dropdown MenuItem">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="32" />
         </Style>
         <!-- and its first item stands level with the item that opened it -->
         <Style Selector="MenuItem /template/ Popup#PART_Popup">

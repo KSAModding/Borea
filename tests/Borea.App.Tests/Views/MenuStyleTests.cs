@@ -10,9 +10,9 @@ using Avalonia.VisualTree;
 namespace Borea.App.Tests.Views;
 
 /// <summary>
-/// One row for a menu and for the list of a select: 36 high with 12 at the sides, the item under the pointer a
-/// shape 4 in from the panel with corners of 8, and the line between groups where the words start and end. A
-/// select's list puts its words under the words of its box instead.
+/// One row for a menu: 36 high with 12 at the sides, the item under the pointer a shape 4 in from the panel with
+/// corners of 8, and the line between groups where the words start and end. A list of choices, the list of a select
+/// and the menu of an inline dropdown, takes a compact row of 32; a select's list puts its words under its box's.
 /// </summary>
 [Collection(HeadlessCollection.Name)]
 public sealed class MenuStyleTests
@@ -62,7 +62,7 @@ public sealed class MenuStyleTests
     [Theory]
     [InlineData("Deutsch")]
     [InlineData("A choice far longer than the box it opens from")]
-    public async Task SelectListItem_TakesTheRowOfAMenu_WithItsWordsUnderTheWordsOfTheBox(string other)
+    public async Task SelectListItem_TakesTheCompactRow_WithItsWordsUnderTheWordsOfTheBox(string other)
     {
         var (row, words, listWords, boxWords, corner) = await InThemeAsync("Dark", async window =>
         {
@@ -81,11 +81,38 @@ public sealed class MenuStyleTests
             return result;
         });
 
-        Assert.Equal(36, row.Height);
+        Assert.Equal(32, row.Height);
         Assert.Equal(4, row.X);
         Assert.Equal(boxWords, listWords);
         Assert.Equal((row.Height - words.Height) / 2, words.Y, 0.5);
         Assert.Equal(new CornerRadius(8), corner);
+    }
+
+    [Theory]
+    [InlineData("dropdown", 32)]
+    [InlineData("tertiary", 36)]
+    public async Task InlineDropdownMenu_TakesTheCompactRow_AndAnyOtherButtonsMenuTheMenuRow(string opens, double height)
+    {
+        var (item, words) = await InThemeAsync("Dark", async window =>
+        {
+            var choice = new MenuItem { Header = "Recently updated" };
+            var opener = new Button { Classes = { opens }, Content = "Sort by", Flyout = new MenuFlyout { Items = { choice } }, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            window.Content = opener;
+            await HeadlessApp.FramesAsync(2);
+            opener.Flyout!.ShowAt(opener);
+            await HeadlessApp.FramesUntilAsync(() => choice.Bounds.Height > 0);
+            await HeadlessApp.FramesAsync();
+            var presenter = choice.GetVisualAncestors().OfType<MenuFlyoutPresenter>().Single();
+            var header = choice.GetVisualDescendants().OfType<ContentPresenter>().Single(part => part.Name == "PART_HeaderPresenter");
+            var result = (Bounds(choice, presenter), Bounds(header, presenter));
+            opener.Flyout.Hide();
+            return result;
+        });
+
+        Assert.Equal(height, item.Height);
+        Assert.Equal(1 + 4, item.X);
+        Assert.Equal(item.X + 12, words.X);
+        Assert.Equal(item.Right - 12, words.Right);
     }
 
     [Fact]
