@@ -16,6 +16,7 @@
                 <ResourceInclude Source="avares://Borea.App/Assets/Icons.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/Templates.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/Banner.axaml" />
+                <ResourceInclude Source="avares://Borea.App/Views/ActionList.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Palettes. Borealis (dark) holds the tokens of the Figma file from #8 (neutral-900 .. white, green, purple-500); Light mirrors them. -->
@@ -238,7 +239,7 @@
             </Style>
         </Style>
         <!-- hover and press rules that change the Background, the Foreground and the Opacity -->
-        <Style Selector="Button.text, Button.cta, Button.splitButton, Button.tab, Button.menu, Button.filter">
+        <Style Selector="Button.text, Button.cta, Button.splitButton, Button.tab, Button.menu">
             <Style Selector="^ /template/ ContentPresenter">
                 <Setter Property="Transitions">
                     <Transitions>
@@ -257,7 +258,7 @@
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Button.plain > Path.icon, Button.filter Path.icon">
+        <Style Selector="Button.plain > Path.icon">
             <Setter Property="Transitions">
                 <Transitions>
                     <views:BrushFade Property="Stroke" Duration="0:0:0.12" Easing="CubicEaseInOut" />
@@ -736,29 +737,6 @@
         <Style Selector="Button.tab:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Opacity" Value="0.4" />
-        </Style>
-        <!-- c/filter-category: plain text rows in the filter panel -->
-        <Style Selector="Button.filter">
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-        <Style Selector="Button.filter:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        </Style>
-        <Style Selector="Button.filter:pointerover Path.icon">
-            <Setter Property="Stroke" Value="{StaticResource Brush.Text}" />
-        </Style>
-        <Style Selector="Button.filter.active /template/ ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
-        </Style>
-        <Style Selector="Button.filter.active Path.icon">
-            <Setter Property="Stroke" Value="{StaticResource Brush.Accent}" />
         </Style>
         <!-- chip with an X, for active filters -->
         <Style Selector="Button.chip-button">

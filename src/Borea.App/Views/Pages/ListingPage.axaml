@@ -701,23 +701,13 @@
                         <Border Classes="card" Padding="24" Tag="tags">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingTags}" />
-                                <ItemsControl ItemsSource="{Binding ListingEditor.CuratedTags}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
+                                <views:ActionList Wraps="True" ItemsSource="{Binding ListingEditor.CuratedTags}">
+                                    <views:ActionList.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ListingTagChip">
-                                            <Button Classes="filter" Classes.active="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <Path Classes="icon size-16" Data="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" />
-                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
+                                            <views:ActionRow Icon="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}" />
                                         </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                    </views:ActionList.ItemTemplate>
+                                </views:ActionList>
                                 <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingMoreTags}" Margin="0,8,0,0" IsVisible="{Binding !ListingEditor.IsVehicleOrSave}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingMoreTagsHint}" TextWrapping="Wrap" />
                                 <TextBox Classes="field" Text="{Binding ListingEditor.FreeTags}" AutomationProperties.Name="{Binding Localization.ListingMoreTags}" />

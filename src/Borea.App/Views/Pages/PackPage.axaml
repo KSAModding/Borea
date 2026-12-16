@@ -558,44 +558,23 @@
                             </MultiBinding>
                         </Border.IsVisible>
                     </Border>
-                    <StackPanel Spacing="10">
-                        <StackPanel.IsVisible>
+                    <views:ActionList Header="{Binding Localization.ContentLinks}">
+                        <views:ActionList.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasPackLinks" />
                                 <Binding Path="PackShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </StackPanel.IsVisible>
-                        <TextBlock Classes="heading-md" Text="{Binding Localization.ContentLinks}" />
+                        </views:ActionList.IsVisible>
                         <ItemsControl ItemsSource="{Binding PackLinks}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="6" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContentLink">
-                                    <Button Classes="filter" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
+                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Classes="filter" Command="{Binding CopyPackShareLinkCommand}" ToolTip.Tip="{Binding PackShareUrl}" IsVisible="{Binding PackShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.Copy}" />
-                                <TextBlock Text="{Binding Localization.ContentCopyLink}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button Classes="filter" Command="{Binding CopyPackForumListCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.Copy}" />
-                                <TextBlock Text="{Binding Localization.PackCopyForumList}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyPackShareLinkCommand}" ToolTip.Tip="{Binding PackShareUrl}" IsVisible="{Binding PackShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.PackCopyForumList}" Command="{Binding CopyPackForumListCommand}" />
+                    </views:ActionList>
                     <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding HasPackTags}" />
                     <StackPanel Spacing="10" IsVisible="{Binding HasPackTags}">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentTags}" />
@@ -647,12 +626,9 @@
                             <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" VerticalAlignment="Top" />
                             <SelectableTextBlock Grid.Column="2" Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedPack.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
-                        <Button Classes="filter" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" ToolTip.Tip="{Binding SelectedPack.IconSource}" IsVisible="{Binding SelectedPack.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimple}" />
-                                <TextBlock Text="{Binding Localization.ContentIconSource}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                        <views:ActionList IsVisible="{Binding SelectedPack.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedPack.IconSource}" />
+                        </views:ActionList>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

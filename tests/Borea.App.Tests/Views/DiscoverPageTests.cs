@@ -102,32 +102,85 @@ public sealed class DiscoverPageTests
     }
 
     [Fact]
-    public async Task License_TheChosenGroupIsCheckedUntilItIsChosenAgain_AndNamesItsLicensesWithoutAHover()
+    public async Task License_TheChosenGroupIsSelectedUntilItIsChosenAgain_AndNamesItsLicensesWithoutAHover()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var viewModel = harness.ViewModel;
         await viewModel.EnsureDiscoverLoadedAsync();
 
-        var marks = await RenderAsync(harness, 1280, page =>
+        var seen = await RenderAsync(harness, 1280, page =>
         {
-            var group = SidePanel(page).GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == harness.Localization.DiscoverLicenseFree);
-            var check = group.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
-            (bool Active, bool Checked) Mark()
+            var group = SidePanel(page).GetVisualDescendants().OfType<ActionRow>().Single(row => row.Text == harness.Localization.DiscoverLicenseFree);
+            bool Selected()
             {
                 page.UpdateLayout();
-                return (group.Classes.Contains("active"), check.IsEffectivelyVisible);
+                return group.IsSelected;
             }
 
             var licenses = SidePanel(page).GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == "MIT");
-            var before = Mark();
+            var before = Selected();
             Click(group);
-            var chosen = Mark();
+            var chosen = Selected();
             Click(group);
-            return (licenses, before, chosen, Mark());
+            return (licenses, before, chosen, Selected());
         });
 
-        Assert.Equal((true, (false, false), (true, true), (false, false)), marks);
+        Assert.Equal((true, false, true, false), seen);
         Assert.Empty(viewModel.SelectedLicenseGroups);
+    }
+
+    [Fact]
+    public async Task OperatingSystem_TheChosenRowIsSelectedUntilItIsChosenAgain()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        await viewModel.EnsureDiscoverLoadedAsync();
+        // no mod of the test index names an operating system, so the list gets its two rows here
+        const string os = "windows";
+        viewModel.OsOptions.Add(new DiscoverChoice("linux"));
+        viewModel.OsOptions.Add(new DiscoverChoice(os));
+
+        var seen = await RenderAsync(harness, 1280, page =>
+        {
+            var row = SidePanel(page).GetVisualDescendants().OfType<ActionRow>().Single(row => row.Text == os);
+            bool Selected()
+            {
+                page.UpdateLayout();
+                return row.IsSelected;
+            }
+
+            var before = Selected();
+            Click(row);
+            var chosen = (Selected(), viewModel.SelectedOs);
+            Click(row);
+            return (before, chosen, After: Selected());
+        });
+
+        Assert.Equal((false, (true, os), false), seen);
+        Assert.Null(viewModel.SelectedOs);
+    }
+
+    [Fact]
+    public async Task License_AGroupShowsItsCount_AndItsLicensesStartUnderItsName()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        await viewModel.EnsureDiscoverLoadedAsync();
+        var free = viewModel.LicenseGroupOptions.Single(group => group.Name == harness.Localization.DiscoverLicenseFree);
+
+        var seen = await RenderAsync(harness, 1280, page =>
+        {
+            var group = SidePanel(page).GetVisualDescendants().OfType<ActionRow>().Single(row => row.Text == free.Name);
+            var name = group.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_Text");
+            var count = group.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_TrailingText");
+            var license = SidePanel(page).GetVisualDescendants().OfType<TextBlock>().First(text => text.IsEffectivelyVisible && text.Text == "MIT");
+            double Left(Visual visual) => visual.TranslatePoint(default, page)!.Value.X;
+
+            return (Count: count.IsEffectivelyVisible ? count.Text : null, Name: Left(name), License: Left(license));
+        });
+
+        Assert.Equal(free.Count.ToString(), seen.Count);
+        Assert.Equal(seen.Name, seen.License, 0.5);
     }
 
     [Fact]

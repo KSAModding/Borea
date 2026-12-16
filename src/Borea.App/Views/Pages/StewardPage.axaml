@@ -956,26 +956,13 @@
                                                         </Panel>
                                                     </Border>
 
-                                                    <StackPanel Spacing="10" IsVisible="{Binding !!Links.Count}">
-                                                        <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" />
-                                                        <ItemsControl ItemsSource="{Binding Links}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:ContentLink">
-                                                                    <Button Classes="filter" Command="{Binding $parent[ItemsControl].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                            <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </StackPanel>
+                                                    <views:ActionList Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" Wraps="True" ItemsSource="{Binding Links}" IsVisible="{Binding !!Links.Count}">
+                                                        <views:ActionList.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:ContentLink">
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                                            </DataTemplate>
+                                                        </views:ActionList.ItemTemplate>
+                                                    </views:ActionList>
 
                                                     <StackPanel Spacing="10" IsVisible="{Binding !!Members.Count}">
                                                         <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMods}" />
@@ -1012,23 +999,13 @@
                                                     <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOwnership}" />
                                                     <TextBlock Classes="body-md" Classes.positive="{Binding IsOwnershipVerified}" Text="{Binding OwnershipText}" TextWrapping="Wrap" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding OwnershipDetail}" TextWrapping="Wrap" IsVisible="{Binding OwnershipDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                    <ItemsControl ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.ItemTemplate>
+                                                    <views:ActionList Wraps="True" ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
+                                                        <views:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <Button Classes="filter" Command="{Binding $parent[ItemsControl].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                        <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                                    </StackPanel>
-                                                                </Button>
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
+                                                        </views:ActionList.ItemTemplate>
+                                                    </views:ActionList>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
