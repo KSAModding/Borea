@@ -353,6 +353,37 @@ public sealed class ButtonStyleTests
         Assert.InRange(right - left, -1, 1);
     }
 
+    /// <summary>
+    /// The Play button of the notice after an install is a follow-up and
+    /// not the main action of its page, so it is the purple text button
+    /// and not a cta, 32 high like the Dismiss beside it. Its words are a
+    /// text of their own beside the icon, and keep the colour of the button.
+    /// </summary>
+    [Fact]
+    public async Task PlayOfTheInstallNotice_IsThePurpleTextButton()
+    {
+        var (classes, height, words, button) = await HeadlessApp.RunAsync(() =>
+        {
+            var template = (Avalonia.Controls.Templates.IDataTemplate)Application.Current!.FindResource("InstalledPlayButton")!;
+            var host = new ContentControl { Content = template.Build(null) };
+            var window = new Window { Width = 400, Height = 300, Content = host };
+            window.Show();
+            window.UpdateLayout();
+            var play = host.GetVisualDescendants().OfType<Button>().Single();
+            var result = (
+                play.Classes.Where(name => !name.StartsWith(':')).ToArray(),
+                play.Bounds.Height,
+                Colour(play.GetVisualDescendants().OfType<TextBlock>().Single().Foreground),
+                Colour(play.Foreground));
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.Equal(["text", "primary"], classes);
+        Assert.Equal(32, height);
+        Assert.Equal(button, words);
+    }
+
     [Fact]
     public async Task CtaWithAnIcon_KeepsLessRoomOnTheLeft()
     {
