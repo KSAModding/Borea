@@ -69,13 +69,11 @@ public sealed class ButtonStyleTests
             try
             {
                 window.UpdateLayout();
-                // the words of a main button carry their own colour, so its text colour is not compared
-                var comparesText = classes != "cta";
                 ContentPresenter Presenter(Button button) => button.GetVisualDescendants().OfType<ContentPresenter>().First();
                 return Task.FromResult((
                     Opacity: Presenter(off).Opacity,
-                    On: (Colour(Presenter(on).Background), Colour(Presenter(on).BorderBrush), comparesText ? Colour(Presenter(on).Foreground) : default),
-                    Off: (Colour(Presenter(off).Background), Colour(Presenter(off).BorderBrush), comparesText ? Colour(Presenter(off).Foreground) : default)));
+                    On: (Colour(Presenter(on).Background), Colour(Presenter(on).BorderBrush), Colour(Presenter(on).Foreground)),
+                    Off: (Colour(Presenter(off).Background), Colour(Presenter(off).BorderBrush), Colour(Presenter(off).Foreground))));
             }
             finally
             {
@@ -94,7 +92,7 @@ public sealed class ButtonStyleTests
         {
             string[] kinds =
             [
-                "text", "text tall", "text primary", "text danger", "cta", "add", "add installed", "nav", "tab", "tab active", "tab quiet active", "to-top",
+                "text", "text tall", "text primary", "text danger", "text danger tall", "cta", "add", "add installed", "nav", "tab", "tab active", "tab quiet active", "to-top",
                 "chip-button", "chip-button chip-action", "menu", "menu active", "link", "dropdown", "icon", "info", "splitButton",
             ];
             var rows = new TheoryData<string, bool>();
@@ -131,7 +129,7 @@ public sealed class ButtonStyleTests
             [
                 Make("text", "Cancel"), Make("text primary", "Install"), Make("text danger", "Delete"), Make("text", icon),
                 Make("text", new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }),
-                Make("text tall", "Cancel"), Make("text", new TextBlock { Text = "First line\nSecond line" }),
+                Make("text tall", "Cancel"), Make("text danger tall", "Delete"), Make("text", new TextBlock { Text = "First line\nSecond line" }),
             ];
             var panel = new StackPanel();
             panel.Children.AddRange(buttons);
@@ -143,8 +141,8 @@ public sealed class ButtonStyleTests
             return Task.FromResult(result);
         });
 
-        Assert.Equal([32, 32, 32, 32, 32, 38], heights[..6]);
-        Assert.True(heights[6] > 38);
+        Assert.Equal([32, 32, 32, 32, 32, 38, 38], heights[..7]);
+        Assert.True(heights[7] > 38);
     }
 
     /// <summary>

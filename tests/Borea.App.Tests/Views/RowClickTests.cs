@@ -392,14 +392,14 @@ public sealed class RowClickTests
         var (buttons, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
         {
             var row = Row(page, item.OpenCommand);
-            var buttons = row.GetVisualDescendants().OfType<Button>().Count(button => button.IsEffectivelyVisible && button.Classes.Contains("text"));
+            var buttons = row.GetVisualDescendants().OfType<Button>().Count(button => button.IsEffectivelyVisible && button.Classes.Any(name => name is "text" or "cta"));
             ClickCenter(window, MenuEntry(window, row, item.BeginManageCommand));
             if (item.BeginManageCommand.ExecutionTask is { } running)
                 await running;
             return (buttons, item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
         });
 
-        // the row itself carries no text button, only the switch, the update and the menu
+        // the row itself carries no text button and no cta, only the switch, the update and the menu
         Assert.Equal(0, buttons);
         Assert.True(item.IsConfirmingManage);
         Assert.Null(opened);

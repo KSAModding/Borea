@@ -578,7 +578,9 @@
         <!-- A button that is off keeps its own look at 40%. Each style says so itself, with its own fill, border and text,
              because the Fluent theme would otherwise swap them for a grey box and for text that is already faded.
              A style that sets no text colour of its own names the one of the theme, ButtonForeground. -->
-        <Style Selector="Button.text">
+        <!-- The buttons with words are the text button, in grey, purple or red, and the cta, the purple one of a main action.
+             They share a shape, and the grey look is where each starts from. -->
+        <Style Selector="Button.text, Button.cta">
             <!-- 32 high with one line of words, which the padding alone leaves at 31; more lines still make it grow -->
             <Setter Property="MinHeight" Value="32" />
             <Setter Property="Padding" Value="12,6" />
@@ -589,20 +591,20 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="14" />
         </Style>
-        <Style Selector="Button.text:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.text:pointerover /template/ ContentPresenter, Button.cta:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{StaticResource Brush.BorderStrong}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
         </Style>
-        <Style Selector="Button.text:disabled /template/ ContentPresenter">
+        <Style Selector="Button.text:disabled /template/ ContentPresenter, Button.cta:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <Style Selector="Button.text.primary">
+        <Style Selector="Button.text.primary, Button.cta">
             <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.SurfaceHeader}" />
         </Style>
-        <Style Selector="Button.text.primary:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.text.primary:pointerover /template/ ContentPresenter, Button.cta:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.SurfaceHeader}" />
             <Setter Property="Opacity" Value="0.9" />
@@ -631,26 +633,20 @@
         <Style Selector="MenuItem.danger:disabled /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <!-- c/button-cta: purple pill, 38px tall -->
+        <!-- a text button beside a cta is tall, 38 high as the cta, so the buttons of a pair read as one -->
+        <Style Selector="Button.text.tall">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- the cta is the main action of a page or a modal: a wider pill, with words in action-lg.
+             Its content centers itself, so this rule is apart from the one above: as one rule they move its icon by half a pixel. -->
         <Style Selector="Button.cta">
             <Setter Property="Height" Value="38" />
             <Setter Property="Padding" Value="22,0" />
-            <Setter Property="CornerRadius" Value="100" />
-            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <!-- a leading icon weighs the left side, so the pill gives it less room there -->
         <Style Selector="Button.cta.with-icon">
             <Setter Property="Padding" Value="20,0,24,0" />
-        </Style>
-        <Style Selector="Button.cta:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-            <Setter Property="Opacity" Value="0.9" />
-        </Style>
-        <!-- a text button beside a cta takes its height, so the two read as one pair -->
-        <Style Selector="Button.text.tall">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <!-- the purple buttons stay purple while pressed or disabled, instead of turning into the grey Fluent button -->
         <Style Selector="Button.text.primary:pressed /template/ ContentPresenter, Button.cta:pressed /template/ ContentPresenter">
