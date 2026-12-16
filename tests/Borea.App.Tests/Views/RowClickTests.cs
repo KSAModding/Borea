@@ -392,14 +392,14 @@ public sealed class RowClickTests
         var (buttons, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
         {
             var row = Row(page, item.OpenCommand);
-            var buttons = row.GetVisualDescendants().OfType<Button>().Count(button => button.IsEffectivelyVisible && button.Classes.Any(name => name is "text" or "cta"));
+            var buttons = row.GetVisualDescendants().OfType<Button>().Count(button => button.IsEffectivelyVisible && button.Classes.Any(name => name is "secondary" or "primary" or "danger"));
             ClickCenter(window, MenuEntry(window, row, item.BeginManageCommand));
             if (item.BeginManageCommand.ExecutionTask is { } running)
                 await running;
             return (buttons, item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
         });
 
-        // the row itself carries no text button and no cta, only the switch, the update and the menu
+        // the row itself carries no button with words, only the switch, the update and the menu
         Assert.Equal(0, buttons);
         Assert.True(item.IsConfirmingManage);
         Assert.Null(opened);
@@ -547,7 +547,7 @@ public sealed class RowClickTests
         {
             var row = Row(page, item.OpenCommand);
             var linkButton = row.GetVisualDescendants().OfType<Button>()
-                .Single(button => button.IsEffectivelyVisible && button.Classes.Contains("link"));
+                .Single(button => button.IsEffectivelyVisible && button.Classes.Contains("tertiary"));
             ClickCenter(window, linkButton);
             return Task.FromResult((item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
         });

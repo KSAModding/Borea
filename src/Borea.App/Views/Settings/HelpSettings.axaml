@@ -19,8 +19,8 @@
             <TextBlock Classes="heading-md" Text="{Binding Localization.HelpFacts}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.HelpReportHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
-                <Button Classes="text" Content="{Binding Localization.AboutCopyDiagnostics}" Click="CopyDiagnostics" />
-                <Button Classes="text" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogCommand}" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutCopyDiagnostics}" Click="CopyDiagnostics" />
+                <Button Classes="secondary" Content="{Binding Localization.AboutOpenBoreaLog}" Command="{Binding OpenBoreaLogCommand}" />
             </WrapPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding AboutMessage}" TextWrapping="Wrap" IsVisible="{Binding AboutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <SelectableTextBlock Classes="body-md danger" Text="{Binding AboutError}" TextWrapping="Wrap" IsVisible="{Binding AboutError, Converter={x:Static ObjectConverters.IsNotNull}}" />

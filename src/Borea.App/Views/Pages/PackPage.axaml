@@ -164,11 +164,11 @@
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.IsConfirmingInstall}">
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedPack.LinkRequestText}" IsVisible="{Binding SelectedPack.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding SelectedPack.InstallWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="link" Command="{Binding SelectedPack.ChooseContentNameCommand}" IsVisible="{Binding SelectedPack.CanChooseContentName, FallbackValue={x:False}}" VerticalAlignment="Center">
+                                <Button Classes="tertiary" Command="{Binding SelectedPack.ChooseContentNameCommand}" IsVisible="{Binding SelectedPack.CanChooseContentName, FallbackValue={x:False}}" VerticalAlignment="Center">
                                     <TextBlock Classes="action-md" Text="{Binding Localization.PackContentChooseName}" />
                                 </Button>
-                                <Button Classes="text primary" Content="{Binding SelectedPack.ConfirmInstallText}" Command="{Binding SelectedPack.ConfirmInstallCommand}" IsEnabled="{Binding SelectedPack.Choices.IsComplete, FallbackValue={x:True}}" />
-                                <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedPack.CancelInstallCommand}" />
+                                <Button Classes="primary" Content="{Binding SelectedPack.ConfirmInstallText}" Command="{Binding SelectedPack.ConfirmInstallCommand}" IsEnabled="{Binding SelectedPack.Choices.IsComplete, FallbackValue={x:True}}" />
+                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedPack.CancelInstallCommand}" />
                             </WrapPanel>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -179,11 +179,11 @@
                             <!-- what the authors of the members still ask for after an install, until the player dismisses it -->
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.HasInstallStepsNotice, FallbackValue={x:False}}">
                                 <ItemsControl ItemsSource="{Binding SelectedPack.InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
-                                <Button Grid.Column="1" Classes="text" VerticalAlignment="Top" Content="{Binding Localization.InstallStepsDismiss}" Command="{Binding SelectedPack.DismissInstallStepsNoticeCommand}" />
+                                <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top" Content="{Binding Localization.InstallStepsDismiss}" Command="{Binding SelectedPack.DismissInstallStepsNoticeCommand}" />
                             </Grid>
                         </StackPanel>
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
-                            <Button Classes="cta with-icon" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                            <Button Classes="primary large with-icon" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.SurfaceHeader}" StrokeThickness="2" VerticalAlignment="Center" />
                                     <TextBlock Classes="action-lg" Text="{Binding Localization.ContentAdd}" VerticalAlignment="Center" />
@@ -191,13 +191,13 @@
                             </Button>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalling}">
                                 <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedPack.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                <Button Classes="text tall" Content="{Binding SelectedPack.Run.PauseText}" Command="{Binding SelectedPack.Run.TogglePauseCommand}" />
-                                <Button Classes="text tall" Content="{Binding SelectedPack.Run.StopText}" Command="{Binding SelectedPack.Run.StopCommand}" />
+                                <Button Classes="secondary large" Content="{Binding SelectedPack.Run.PauseText}" Command="{Binding SelectedPack.Run.TogglePauseCommand}" />
+                                <Button Classes="secondary large" Content="{Binding SelectedPack.Run.StopText}" Command="{Binding SelectedPack.Run.StopCommand}" />
                             </WrapPanel>
                             <Border Classes="chip positive" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalled}" ToolTip.Tip="{Binding InstalledInText}">
                                 <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
                             </Border>
-                            <Button Classes="text tall" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
+                            <Button Classes="secondary large" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
                             <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -416,8 +416,8 @@
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                             <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                             <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <Button Classes="text primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelChangeCommand}" />
+                                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelChangeCommand}" />
                                                         </WrapPanel>
                                                     </StackPanel>
                                                     <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0">
@@ -429,8 +429,8 @@
                                                         </WrapPanel.IsVisible>
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                         <TextBlock Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <Button Classes="text" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
-                                                        <Button Classes="text" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
+                                                        <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
+                                                        <Button Classes="secondary" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
                                                     </WrapPanel>
                                                     <SelectableTextBlock Classes="body-sm danger" Margin="0,6,0,0" Text="{Binding InstallError}" TextWrapping="Wrap" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 </StackPanel>

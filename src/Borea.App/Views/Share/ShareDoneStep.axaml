@@ -27,13 +27,13 @@
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.ShareManageDoneHint}" TextWrapping="Wrap" />
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.ShareDoneLaterHint}" TextWrapping="Wrap" />
                 <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="-8,0,0,0">
-                    <Button Classes="link" Command="{Binding ListingEditor.ChangeShareDoneOnHostCommand}">
+                    <Button Classes="tertiary" Command="{Binding ListingEditor.ChangeShareDoneOnHostCommand}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareManageChange}" />
                     </Button>
-                    <Button Classes="link" Command="{Binding ListingEditor.TakeDownShareDoneCommand}" IsVisible="{Binding ListingEditor.ShareDoneTakeDownText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Classes="tertiary" Command="{Binding ListingEditor.TakeDownShareDoneCommand}" IsVisible="{Binding ListingEditor.ShareDoneTakeDownText, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareDoneTakeDownText}" />
                     </Button>
-                    <Button Classes="link" Command="{Binding ListingEditor.OpenShareDoneManagePageCommand}" IsVisible="{Binding ListingEditor.ShareDoneManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink">
+                    <Button Classes="tertiary" Command="{Binding ListingEditor.OpenShareDoneManagePageCommand}" IsVisible="{Binding ListingEditor.ShareDoneManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink">
                         <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareDoneManageOnHostText}" />
                     </Button>
                 </WrapPanel>
@@ -65,21 +65,21 @@
             <Grid ColumnDefinitions="Auto,8,*,8,Auto" IsVisible="{Binding ListingEditor.IsSendingSharePictures}">
                 <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
                 <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding ListingEditor.ShareHostProgressText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <Button Grid.Column="4" Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.CanCancelShareHost}" />
+                <Button Grid.Column="4" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.CanCancelShareHost}" />
             </Grid>
             <share:ShareSignInCode />
             <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.SharePicturesResultText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.SharePicturesResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Button Classes="text" HorizontalAlignment="Left" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.RetrySharePicturesCommand}" IsVisible="{Binding ListingEditor.CanRetrySharePictures}" />
+            <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.RetrySharePicturesCommand}" IsVisible="{Binding ListingEditor.CanRetrySharePictures}" />
 
             <!-- the request is for those who follow it, and a player does not need it -->
             <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.SharePullRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareDetailsCommand}" AutomationProperties.Name="{Binding Localization.ShareTechnicalDetails}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareDetailsCommand}" AutomationProperties.Name="{Binding Localization.ShareTechnicalDetails}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareTechnicalDetails}" VerticalAlignment="Center" />
                         <Path Classes="icon size-16" Classes.opened="{Binding ListingEditor.IsShareDetailsOpen}" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenSharePullRequestCommand}" ToolTip.Tip="{Binding ListingEditor.SharePullRequest}" IsVisible="{Binding ListingEditor.IsShareDetailsOpen}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenSharePullRequestCommand}" ToolTip.Tip="{Binding ListingEditor.SharePullRequest}" IsVisible="{Binding ListingEditor.IsShareDetailsOpen}">
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareShowRequest}" />
                 </Button>
             </StackPanel>

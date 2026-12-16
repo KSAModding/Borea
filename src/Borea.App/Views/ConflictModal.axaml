@@ -16,7 +16,7 @@
                 </Grid>
                 <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="36,16,24,24">
-                    <Button Classes="text tall" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
+                    <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" />
                 </StackPanel>
                 <ScrollViewer>
                     <StackPanel Margin="36,32,24,16" Spacing="24">
@@ -35,11 +35,11 @@
                                     <StackPanel Spacing="12">
                                         <TextBlock Classes="body-md" Text="{Binding Text}" TextWrapping="Wrap" />
                                         <TextBlock Classes="body-md secondary" Text="{Binding ReasonText}" TextWrapping="Wrap" IsVisible="{Binding ReasonText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <Button Classes="cta" HorizontalAlignment="Left" Command="{Binding RemoveCommand}" IsVisible="{Binding ShowsPrimaryRemove}">
+                                        <Button Classes="primary large" HorizontalAlignment="Left" Command="{Binding RemoveCommand}" IsVisible="{Binding ShowsPrimaryRemove}">
                                             <TextBlock Classes="action-lg" Text="{Binding RemoveText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         </Button>
-                                        <Button Classes="text tall" HorizontalAlignment="Left" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsVisible="{Binding ShowsSecondaryRemove}" />
-                                        <Button Classes="text" HorizontalAlignment="Left" Content="{Binding OpenPageText}" Command="{Binding OpenPageCommand}" IsVisible="{Binding CanOpenPage}" />
+                                        <Button Classes="secondary large" HorizontalAlignment="Left" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsVisible="{Binding ShowsSecondaryRemove}" />
+                                        <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding OpenPageText}" Command="{Binding OpenPageCommand}" IsVisible="{Binding CanOpenPage}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

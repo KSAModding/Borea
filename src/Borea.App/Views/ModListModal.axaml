@@ -116,7 +116,7 @@
                         <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <!-- the call to action comes after the list, as in the modal of a new instance -->
-                    <Button Classes="cta" HorizontalAlignment="Right" Margin="0,16,0,0" Command="{Binding ConfirmCommand}" IsEnabled="{Binding CanConfirm}">
+                    <Button Classes="primary large" HorizontalAlignment="Right" Margin="0,16,0,0" Command="{Binding ConfirmCommand}" IsEnabled="{Binding CanConfirm}">
                         <TextBlock Classes="action-lg" Text="{Binding ConfirmText}" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>

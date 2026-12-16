@@ -97,7 +97,7 @@
                         <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsVisible="{Binding IsInstalling}" Value="{Binding Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
                         <!-- managing is the main action of such a row, so it stands in the row; replacing deletes the folder, so it waits in the menu -->
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanAct}">
-                            <Button Classes="text primary" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ManualInstallsManage}" Command="{Binding ManageCommand}" IsVisible="{Binding CanManage}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
+                            <Button Classes="primary" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ManualInstallsManage}" Command="{Binding ManageCommand}" IsVisible="{Binding CanManage}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
                             <Button Classes="icon" VerticalAlignment="Center" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryMoreActions}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -111,12 +111,12 @@
                     <!-- a confirmation opens below the row, so it does not make the shared actions column of every row wider -->
                     <Panel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" HorizontalAlignment="Right">
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" IsVisible="{Binding IsConfirmingReplace}">
-                            <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ManualInstallsDeleteAndReplace}" Command="{Binding ConfirmReplaceCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelReplaceCommand}" />
+                            <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ManualInstallsDeleteAndReplace}" Command="{Binding ConfirmReplaceCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelReplaceCommand}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Button Classes="text primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallAnyway}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
+                            <Button Classes="primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallAnyway}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                         </StackPanel>
                     </Panel>
                 </Grid>
@@ -146,7 +146,7 @@
                         <TextBlock Classes="heading-sm" Text="{Binding Name}" ToolTip.Tip="{Binding FolderName}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="body-sm secondary" Text="{Binding UpdatedDateText}" ToolTip.Tip="{Binding UpdatedText}" TextWrapping="NoWrap" />
                         <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding ShowsListingLine}">
-                            <Button Classes="link" Margin="-8,0,0,0" Command="{Binding OpenPageCommand}" IsVisible="{Binding ListingName, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ListingName}">
+                            <Button Classes="tertiary" Margin="-8,0,0,0" Command="{Binding OpenPageCommand}" IsVisible="{Binding ListingName, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ListingName}">
                                 <TextBlock Classes="action-md" Text="{Binding ListingLinkText}" />
                             </Button>
                             <TextBlock Classes="body-sm secondary" Text="{Binding InstalledVersionText}" VerticalAlignment="Center" IsVisible="{Binding HasRecord}" />
@@ -205,7 +205,7 @@
                             </Button>
                             <TextBlock Classes="body-sm secondary" Text="{Binding Run.StopText}" VerticalAlignment="Center" IsVisible="{Binding Run.IsStopping, FallbackValue={x:False}}" />
                         </StackPanel>
-                        <Button Classes="text" VerticalAlignment="Center" Content="{Binding ShareText}" Command="{Binding ShareCommand}" IsVisible="{Binding ShowsShareButton}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveShareTip}" />
+                        <Button Classes="secondary" VerticalAlignment="Center" Content="{Binding ShareText}" Command="{Binding ShareCommand}" IsVisible="{Binding ShowsShareButton}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveShareTip}" />
                         <Button Classes="icon" IsVisible="{Binding IsIdle}" AutomationProperties.Name="{Binding Name}">
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -239,20 +239,20 @@
                         </StackPanel>
                         <Panel Grid.Column="1" Margin="0,4,0,0" VerticalAlignment="Bottom">
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}">
-                                <Button Classes="text primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
+                                <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmDeleteCommand}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
+                                <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmDeleteCommand}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsChoosingTarget}">
-                                <Button Classes="text primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopy}" Command="{Binding CopyCommand}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
+                                <Button Classes="primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopy}" Command="{Binding CopyCommand}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingReplace}">
-                                <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ConfirmReplaceCommand}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
+                                <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ConfirmReplaceCommand}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
                             </StackPanel>
                         </Panel>
                     </Grid>
@@ -267,7 +267,7 @@
                     <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
                         <Grid ColumnDefinitions="*,16,Auto,4,Auto">
                             <TextBlock Classes="body-md secondary" Text="{Binding Title}" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Classes="link" Command="{Binding ChangeCommand}" VerticalAlignment="Center">
+                            <Button Grid.Column="2" Classes="tertiary" Command="{Binding ChangeCommand}" VerticalAlignment="Center">
                                 <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceLoaderChange}" />
                             </Button>
                             <views:InfoButton Grid.Column="4" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceLoaderInfo}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.MoreInformation}" />
@@ -320,15 +320,15 @@
                                                 <TextBlock Text="{Binding StatusText}" />
                                             </StackPanel>
                                         </Border>
-                                        <Button Grid.Column="4" Classes="link" Margin="12,0,0,0" Command="{Binding InstallMissingCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Button Grid.Column="4" Classes="tertiary" Margin="12,0,0,0" Command="{Binding InstallMissingCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" HorizontalAlignment="Left" VerticalAlignment="Center">
                                             <TextBlock Classes="action-md" Text="{Binding InstallText}" />
                                         </Button>
-                                        <Button Grid.Column="4" Classes="link" Margin="12,0,0,0" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Button Grid.Column="4" Classes="tertiary" Margin="12,0,0,0" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" HorizontalAlignment="Left" VerticalAlignment="Center">
                                             <TextBlock Classes="action-md" Text="{Binding UpdateText}" />
                                         </Button>
                                         <!-- Stop takes the place of the button while this row installs -->
                                         <Panel Grid.Column="4" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding IsInstalling}">
-                                            <Button Classes="link" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).LoaderInstallRun.StopCommand}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <Button Classes="tertiary" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).LoaderInstallRun.StopCommand}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                 <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).LoaderInstallRun.StopText}" />
                                             </Button>
                                         </Panel>
@@ -358,7 +358,7 @@
                     <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
                         <Grid ColumnDefinitions="*,16,Auto,4,Auto">
                             <TextBlock Classes="body-md secondary" Text="{Binding Title}" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Classes="link" Command="{Binding BeginCopyFromProfileCommand}" IsVisible="{Binding !IsChoosingFromProfile}" VerticalAlignment="Center">
+                            <Button Grid.Column="2" Classes="tertiary" Command="{Binding BeginCopyFromProfileCommand}" IsVisible="{Binding !IsChoosingFromProfile}" VerticalAlignment="Center">
                                 <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopyFromProfile}" />
                             </Button>
                             <views:InfoButton Grid.Column="4" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).GameProfileInfoText}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.MoreInformation}" IsVisible="{Binding !IsChoosingFromProfile}" />
@@ -398,17 +398,17 @@
                         </ItemsControl>
                         <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveProfileReplace}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingProfileReplace}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                            <Button Classes="text primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopy}" Command="{Binding CopyFromProfileCommand}" IsVisible="{Binding !IsConfirmingProfileReplace}" IsEnabled="{Binding HasProfileItems}" />
-                            <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ReplaceFromProfileCommand}" IsVisible="{Binding IsConfirmingProfileReplace}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCopyFromProfileCommand}" />
+                            <Button Classes="primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopy}" Command="{Binding CopyFromProfileCommand}" IsVisible="{Binding !IsConfirmingProfileReplace}" IsEnabled="{Binding HasProfileItems}" />
+                            <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ReplaceFromProfileCommand}" IsVisible="{Binding IsConfirmingProfileReplace}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCopyFromProfileCommand}" />
                         </StackPanel>
                     </StackPanel>
                     <Grid ColumnDefinitions="*,16,Auto,4,Auto" Margin="16,12" IsVisible="{Binding !HasItems}">
                         <TextBlock Classes="body-md muted" Text="{Binding EmptyText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Grid.Column="2" Classes="link" Command="{Binding FindOnDiscoverCommand}" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedInstance.IsActive, FallbackValue={x:False}}">
+                        <Button Grid.Column="2" Classes="tertiary" Command="{Binding FindOnDiscoverCommand}" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedInstance.IsActive, FallbackValue={x:False}}">
                             <TextBlock Classes="action-md" Text="{Binding FindText}" />
                         </Button>
-                        <Button Grid.Column="4" Classes="link" Command="{Binding OpenFolderCommand}" VerticalAlignment="Center">
+                        <Button Grid.Column="4" Classes="tertiary" Command="{Binding OpenFolderCommand}" VerticalAlignment="Center">
                             <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryOpenFolder}" />
                         </Button>
                     </Grid>
@@ -444,16 +444,16 @@
                     <TextBlock Grid.Column="3" Classes="label-md" Margin="24,0,0,0" Text="{Binding SizeText}" VerticalAlignment="Center" />
                     <Panel Grid.Column="4" Margin="24,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                            <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmDeleteCommand}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
+                            <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmDeleteCommand}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingReplace}">
-                            <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ConfirmReplaceCommand}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
+                            <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveReplace}" Command="{Binding ConfirmReplaceCommand}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsIdle}">
-                            <Button Classes="text primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.BackupRestore}" Command="{Binding RestoreCommand}" IsVisible="{Binding CanRestore}" />
-                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding BeginDeleteCommand}" />
+                            <Button Classes="primary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.BackupRestore}" Command="{Binding RestoreCommand}" IsVisible="{Binding CanRestore}" />
+                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding BeginDeleteCommand}" />
                         </StackPanel>
                     </Panel>
                 </Grid>
@@ -486,8 +486,8 @@
                     <Grid ColumnDefinitions="*,24,Auto">
                         <TextBlock Classes="heading-lg" Text="{Binding SelectedInstance.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
-                            <!-- c/link-cta, so Play stays the one filled button of the header -->
-                            <Button Classes="link" Command="{Binding UpdateAll.UpdateCommand}" IsEnabled="{Binding CanChangeContent}" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <!-- a tertiary button, so Play stays the one filled button of the header -->
+                            <Button Classes="tertiary" Command="{Binding UpdateAll.UpdateCommand}" IsEnabled="{Binding CanChangeContent}" VerticalAlignment="Center" Margin="0,0,8,0">
                                 <Button.IsVisible>
                                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                                         <Binding Path="HasUpdates" />
@@ -498,11 +498,11 @@
                             </Button>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,16,0" IsVisible="{Binding UpdateAll.IsInstalling}">
                                 <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding UpdateAll.Progress}" Maximum="100" IsIndeterminate="{Binding UpdateAll.Run.IsPlanning, FallbackValue={x:False}}" Foreground="{StaticResource Brush.Accent}" />
-                                <Button Classes="text tall" Content="{Binding UpdateAll.Run.PauseText}" Command="{Binding UpdateAll.Run.TogglePauseCommand}" IsVisible="{Binding !UpdateAll.Run.IsPlanning, FallbackValue={x:True}}" />
-                                <Button Classes="text tall" Content="{Binding UpdateAll.Run.StopText}" Command="{Binding UpdateAll.Run.StopCommand}" />
+                                <Button Classes="secondary large" Content="{Binding UpdateAll.Run.PauseText}" Command="{Binding UpdateAll.Run.TogglePauseCommand}" IsVisible="{Binding !UpdateAll.Run.IsPlanning, FallbackValue={x:True}}" />
+                                <Button Classes="secondary large" Content="{Binding UpdateAll.Run.StopText}" Command="{Binding UpdateAll.Run.StopCommand}" />
                             </StackPanel>
-                            <!-- c/button-cta -->
-                            <Button Classes="cta with-icon" Command="{Binding PlayCommand}" IsEnabled="{Binding !IsLaunching}">
+                            <!-- the large primary button -->
+                            <Button Classes="primary large with-icon" Command="{Binding PlayCommand}" IsEnabled="{Binding !IsLaunching}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
                                     <TextBlock Classes="action-lg" Text="{Binding Localization.InstancePlay}" VerticalAlignment="Center" />
@@ -573,7 +573,7 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Classes="body-md secondary" Text="{Binding PackUpdate.NoticeText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
-                                <Button Classes="link" Command="{Binding PackUpdate.UpdateCommand}" IsEnabled="{Binding CanChangeContent}">
+                                <Button Classes="tertiary" Command="{Binding PackUpdate.UpdateCommand}" IsEnabled="{Binding CanChangeContent}">
                                     <Button.IsVisible>
                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                                             <Binding Path="!PackUpdate.IsInstalling" FallbackValue="{x:False}" />
@@ -584,15 +584,15 @@
                                 </Button>
                                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PackUpdate.IsInstalling, FallbackValue={x:False}}">
                                     <ProgressBar Width="96" Height="6" VerticalAlignment="Center" Value="{Binding PackUpdate.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="text" Content="{Binding PackUpdate.Run.PauseText}" Command="{Binding PackUpdate.Run.TogglePauseCommand}" />
-                                    <Button Classes="text" Content="{Binding PackUpdate.Run.StopText}" Command="{Binding PackUpdate.Run.StopCommand}" />
+                                    <Button Classes="secondary" Content="{Binding PackUpdate.Run.PauseText}" Command="{Binding PackUpdate.Run.TogglePauseCommand}" />
+                                    <Button Classes="secondary" Content="{Binding PackUpdate.Run.StopText}" Command="{Binding PackUpdate.Run.StopCommand}" />
                                 </StackPanel>
                                 <!-- the confirmation keeps its buttons on the line of the notice, so a long list below does not push them out of the area -->
                                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PackUpdate.IsConfirming, FallbackValue={x:False}}">
                                     <Panel IsEnabled="{Binding CanChangeContent}">
-                                        <Button Classes="text primary" Content="{Binding PackUpdate.ConfirmText}" Command="{Binding PackUpdate.ConfirmUpdateCommand}" IsEnabled="{Binding PackUpdate.Choices.IsComplete, FallbackValue={x:True}}" />
+                                        <Button Classes="primary" Content="{Binding PackUpdate.ConfirmText}" Command="{Binding PackUpdate.ConfirmUpdateCommand}" IsEnabled="{Binding PackUpdate.Choices.IsComplete, FallbackValue={x:True}}" />
                                     </Panel>
-                                    <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding PackUpdate.CancelUpdateCommand}" />
+                                    <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding PackUpdate.CancelUpdateCommand}" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -613,7 +613,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button Classes="link" HorizontalAlignment="Left" Command="{Binding PackUpdate.ChooseContentNameCommand}" IsVisible="{Binding PackUpdate.CanChooseContentName, FallbackValue={x:False}}">
+                            <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding PackUpdate.ChooseContentNameCommand}" IsVisible="{Binding PackUpdate.CanChooseContentName, FallbackValue={x:False}}">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.PackContentChooseName}" />
                             </Button>
                             <TextBlock Classes="body-md secondary" Margin="0,8,0,0" Text="{Binding PackUpdate.InstallWarning}" TextWrapping="Wrap" IsVisible="{Binding PackUpdate.InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -634,13 +634,13 @@
                                             <Binding Path="!MissingContent.IsConfirmingDrop" FallbackValue="{x:False}" />
                                         </MultiBinding>
                                     </StackPanel.IsVisible>
-                                    <Button Classes="text primary" Content="{Binding Localization.ContentInstallAgain}" Command="{Binding MissingContent.InstallAgainCommand}" />
-                                    <Button Classes="text" Content="{Binding Localization.ContentRemoveFromList}" Command="{Binding MissingContent.BeginDropCommand}" />
+                                    <Button Classes="primary" Content="{Binding Localization.ContentInstallAgain}" Command="{Binding MissingContent.InstallAgainCommand}" />
+                                    <Button Classes="secondary" Content="{Binding Localization.ContentRemoveFromList}" Command="{Binding MissingContent.BeginDropCommand}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding MissingContent.IsInstalling, FallbackValue={x:False}}">
                                     <ProgressBar Width="96" Height="6" VerticalAlignment="Center" Value="{Binding MissingContent.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="text" Content="{Binding MissingContent.Run.PauseText}" Command="{Binding MissingContent.Run.TogglePauseCommand}" />
-                                    <Button Classes="text" Content="{Binding MissingContent.Run.StopText}" Command="{Binding MissingContent.Run.StopCommand}" />
+                                    <Button Classes="secondary" Content="{Binding MissingContent.Run.PauseText}" Command="{Binding MissingContent.Run.TogglePauseCommand}" />
+                                    <Button Classes="secondary" Content="{Binding MissingContent.Run.StopText}" Command="{Binding MissingContent.Run.StopCommand}" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -648,15 +648,15 @@
                         <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0" IsVisible="{Binding MissingContent.IsConfirmingDrop, FallbackValue={x:False}}">
                             <TextBlock Classes="body-md danger" Text="{Binding MissingContent.ConfirmDropText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
-                                <Button Classes="text danger" Content="{Binding Localization.ContentRemoveFromList}" Command="{Binding MissingContent.ConfirmDropCommand}" />
-                                <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding MissingContent.CancelDropCommand}" />
+                                <Button Classes="danger" Content="{Binding Localization.ContentRemoveFromList}" Command="{Binding MissingContent.ConfirmDropCommand}" />
+                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding MissingContent.CancelDropCommand}" />
                             </StackPanel>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0" IsVisible="{Binding MissingContent.IsConfirmingInstall, FallbackValue={x:False}}">
                             <TextBlock Classes="body-md secondary" Text="{Binding MissingContent.InstallWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
-                                <Button Classes="text primary" Content="{Binding Localization.InstallAnyway}" Command="{Binding MissingContent.ConfirmInstallCommand}" IsEnabled="{Binding CanChangeContent}" />
-                                <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding MissingContent.CancelInstallCommand}" />
+                                <Button Classes="primary" Content="{Binding Localization.InstallAnyway}" Command="{Binding MissingContent.ConfirmInstallCommand}" IsEnabled="{Binding CanChangeContent}" />
+                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding MissingContent.CancelInstallCommand}" />
                             </StackPanel>
                         </Grid>
                         <SelectableTextBlock Classes="body-md danger" Text="{Binding MissingContent.InstallError}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding MissingContent.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -703,7 +703,7 @@
                                                 </Border>
                                                 <TextBlock Grid.Column="2" Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding DiskName}" />
                                                 <TextBlock Grid.Column="3" Classes="label-md" Margin="24,0,0,0" Text="{Binding SizeText}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="4" Classes="text" Margin="24,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryOpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding Exists}" />
+                                                <Button Grid.Column="4" Classes="secondary" Margin="24,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryOpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding Exists}" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -729,13 +729,13 @@
                             <Grid ColumnDefinitions="*,16,Auto">
                                 <SelectableTextBlock Classes="body-md secondary" Text="{Binding GameLogPathText}" ToolTip.Tip="{Binding GameLogPathText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                                    <Button Classes="link" Command="{Binding ReloadGameLogCommand}">
+                                    <Button Classes="tertiary" Command="{Binding ReloadGameLogCommand}">
                                         <TextBlock Classes="action-md" Text="{Binding Localization.GameLogReload}" />
                                     </Button>
-                                    <Button Classes="link" Click="CopyGameLog" IsEnabled="{Binding HasGameLog}">
+                                    <Button Classes="tertiary" Click="CopyGameLog" IsEnabled="{Binding HasGameLog}">
                                         <TextBlock Classes="action-md" Text="{Binding Localization.GameLogCopy}" />
                                     </Button>
-                                    <Button Classes="link" Command="{Binding OpenGameLogCommand}" IsEnabled="{Binding CanOpenGameLog}">
+                                    <Button Classes="tertiary" Command="{Binding OpenGameLogCommand}" IsEnabled="{Binding CanOpenGameLog}">
                                         <TextBlock Classes="action-md" Text="{Binding Localization.GameLogOpen}" />
                                     </Button>
                                 </StackPanel>
@@ -766,7 +766,7 @@
                             </Border>
                             <Grid ColumnDefinitions="*,16,Auto" Margin="16,12">
                                 <TextBlock Classes="body-md muted" Text="{Binding Localization.InstanceEmptyContent}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Grid.Column="2" Classes="text" Content="{Binding Localization.HomeDiscoverMods}" Command="{Binding SetMainWindowDiscoverCommand}" IsVisible="{Binding SelectedInstance.IsActive, FallbackValue={x:False}}" />
+                                <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.HomeDiscoverMods}" Command="{Binding SetMainWindowDiscoverCommand}" IsVisible="{Binding SelectedInstance.IsActive, FallbackValue={x:False}}" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -776,7 +776,7 @@
                             <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
                                 <Grid ColumnDefinitions="*,16,Auto,4,Auto">
                                     <TextBlock Classes="body-md secondary" Text="{Binding Localization.InstanceGroupNotManaged}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="2" Classes="link" Command="{Binding OpenInstanceModsFolderCommand}" VerticalAlignment="Center">
+                                    <Button Grid.Column="2" Classes="tertiary" Command="{Binding OpenInstanceModsFolderCommand}" VerticalAlignment="Center">
                                         <TextBlock Classes="action-md" Text="{Binding Localization.LibraryOpenFolder}" />
                                     </Button>
                                     <views:InfoButton Grid.Column="4" Text="{Binding Localization.ManualInstallsInfo}" AutomationProperties.Name="{Binding Localization.MoreInformation}" />
@@ -790,7 +790,7 @@
                     <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="8,0,0,12" IsVisible="{Binding ShowInstanceStartsEmpty}">
                         <TextBlock Classes="body-md secondary" Text="{Binding Localization.GameSaveInstanceStartsEmpty}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Button Classes="link" Command="{Binding CopyAllFromProfileCommand}" VerticalAlignment="Center">
+                            <Button Classes="tertiary" Command="{Binding CopyAllFromProfileCommand}" VerticalAlignment="Center">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.GameSaveCopyFromProfile}" />
                             </Button>
                             <views:InfoButton Text="{Binding GameProfileInfoText}" AutomationProperties.Name="{Binding Localization.MoreInformation}" />

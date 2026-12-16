@@ -281,7 +281,7 @@ public sealed class GameSaveShareViewTests
             window.UpdateLayout();
             var scroller = page.FindControl<ScrollViewer>("PageScroller")!;
             var button = page.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Command == editor.OpenShareDonePageCommand);
-            var found = (scroller.IsVisualAncestorOf(button), button.Classes.Contains("cta"), BoundsIn(button, page), page.Bounds.Height);
+            var found = (scroller.IsVisualAncestorOf(button), button.Classes.Contains("primary") && button.Classes.Contains("large"), BoundsIn(button, page), page.Bounds.Height);
             window.Close();
             return Task.FromResult(found);
         });

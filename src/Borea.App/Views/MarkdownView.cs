@@ -300,7 +300,7 @@ public sealed class MarkdownView : StackPanel
         {
             var link = new Button
             {
-                Classes = { "link" },
+                Classes = { "tertiary" },
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Command = image.OpenSourceCommand,
                 Content = new TextBlock { Text = new Uri(source).Host, Classes = { "action-md" } },

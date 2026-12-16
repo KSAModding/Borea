@@ -22,7 +22,7 @@
                             <KeyBinding Gesture="Escape" Command="{Binding CancelGameSettingsPresetModalCommand}" />
                         </TextBox.KeyBindings>
                     </TextBox>
-                    <Button Grid.Column="4" Classes="cta" Command="{Binding ConfirmGameSettingsPresetModalCommand}">
+                    <Button Grid.Column="4" Classes="primary large" Command="{Binding ConfirmGameSettingsPresetModalCommand}">
                         <TextBlock Classes="action-lg" Text="{Binding Localization.LibraryCreate}" VerticalAlignment="Center" />
                     </Button>
                 </Grid>

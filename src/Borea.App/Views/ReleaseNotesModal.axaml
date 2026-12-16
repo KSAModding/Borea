@@ -41,7 +41,7 @@
                                     <views:MarkdownView Markdown="{Binding Notes}" IsVisible="{Binding Notes, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateNoNotes}" IsVisible="{Binding HasNoNotes}" />
                                     <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateNotesUnknown}" TextWrapping="Wrap" IsVisible="{Binding HasUnknownNotes}" />
-                                    <Button Classes="link" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" CommandParameter="{Binding PageUrl}" ToolTip.Tip="{Binding PageUrl}" IsVisible="{Binding PageUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" CommandParameter="{Binding PageUrl}" ToolTip.Tip="{Binding PageUrl}" IsVisible="{Binding PageUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateViewRelease}" />
                                     </Button>
                                 </StackPanel>

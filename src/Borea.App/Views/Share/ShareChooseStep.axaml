@@ -59,8 +59,8 @@
 
                 <StackPanel Spacing="8" Margin="0,8,0,0" IsVisible="{Binding ListingEditor.ShareChooseEmptyText, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareChooseEmptyText}" TextWrapping="Wrap" />
-                    <Button Classes="text" HorizontalAlignment="Left" Content="{Binding Localization.DiscoverCreateInstance}" Command="{Binding BeginCreateInstanceCommand}" IsVisible="{Binding ListingEditor.ShowsShareCreateInstance}" />
-                    <Button Classes="text" HorizontalAlignment="Left" Content="{Binding Localization.ToastOpenInstance}" Command="{Binding ListingEditor.OpenShareProfileInstanceCommand}" IsVisible="{Binding ListingEditor.ShareProfileInstance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.DiscoverCreateInstance}" Command="{Binding BeginCreateInstanceCommand}" IsVisible="{Binding ListingEditor.ShowsShareCreateInstance}" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.ToastOpenInstance}" Command="{Binding ListingEditor.OpenShareProfileInstanceCommand}" IsVisible="{Binding ListingEditor.ShareProfileInstance, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
 
                 <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding ListingEditor.ShareChooseError, Converter={x:Static ObjectConverters.IsNotNull}}">

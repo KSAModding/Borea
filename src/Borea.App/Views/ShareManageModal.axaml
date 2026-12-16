@@ -25,13 +25,13 @@
                         </TextBlock.IsVisible>
                     </TextBlock>
                     <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right">
-                        <Button Classes="text tall" Content="{Binding Localization.LibraryCancel}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding DoneText, Converter={x:Static ObjectConverters.IsNull}}" />
-                        <Button Classes="cta" Command="{Binding SendChangeCommand}" IsVisible="{Binding ShowsChangeFields}">
+                        <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding DoneText, Converter={x:Static ObjectConverters.IsNull}}" />
+                        <Button Classes="primary large" Command="{Binding SendChangeCommand}" IsVisible="{Binding ShowsChangeFields}">
                             <TextBlock Classes="action-lg" Text="{Binding Localization.ShareManageSend}" VerticalAlignment="Center" />
                         </Button>
                         <!-- the only control that sends a take-down, so it needs a click on the button that names the version. It stands disabled before a choice, so the next step is visible -->
-                        <Button Classes="text tall danger" Content="{Binding TakeDownText}" Command="{Binding TakeDownCommand}" VerticalAlignment="Center" IsVisible="{Binding ShowsTakeDownButton}" />
-                        <Button Classes="text tall" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding DoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Classes="danger large" Content="{Binding TakeDownText}" Command="{Binding TakeDownCommand}" VerticalAlignment="Center" IsVisible="{Binding ShowsTakeDownButton}" />
+                        <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseCommand}" VerticalAlignment="Center" IsVisible="{Binding DoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </WrapPanel>
                 </StackPanel>
                 <ScrollViewer>
@@ -112,7 +112,7 @@
                             <Path Classes="icon size-16" Data="{StaticResource Icon.CheckCircle}" Stroke="{StaticResource Brush.Positive}" VerticalAlignment="Top" />
                             <TextBlock Grid.Column="2" Classes="body-md" Text="{Binding DoneText}" TextWrapping="Wrap" />
                         </Grid>
-                        <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding OpenPullRequestCommand}" ToolTip.Tip="{Binding PullRequest}" IsVisible="{Binding PullRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding OpenPullRequestCommand}" ToolTip.Tip="{Binding PullRequest}" IsVisible="{Binding PullRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.ShareShowRequest}" />
                         </Button>
 
@@ -126,14 +126,14 @@
                             <SelectableTextBlock Text="{Binding UserCode}" FontFamily="{StaticResource Font.Mono}" FontSize="36" HorizontalAlignment="Left" />
                             <TextBlock Classes="body-sm secondary" Text="{Binding CodeWarningText}" TextWrapping="Wrap" />
                             <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="-8,0,0,0" IsVisible="{Binding HasCodePage}">
-                                <Button Classes="link" Command="{Binding OpenCodePageCommand}">
+                                <Button Classes="tertiary" Command="{Binding OpenCodePageCommand}">
                                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareOpenPageAgain}" />
                                 </Button>
-                                <Button Classes="link" Command="{Binding CopyCodeCommand}">
+                                <Button Classes="tertiary" Command="{Binding CopyCodeCommand}">
                                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareCopyCode}" />
                                 </Button>
                             </WrapPanel>
-                            <Button Classes="link" Margin="-8,0,0,0" Command="{Binding CopyCodeAndOpenCommand}" HorizontalAlignment="Left" IsVisible="{Binding !HasCodePage}">
+                            <Button Classes="tertiary" Margin="-8,0,0,0" Command="{Binding CopyCodeAndOpenCommand}" HorizontalAlignment="Left" IsVisible="{Binding !HasCodePage}">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.ListingShareHostCopyCode}" />
                             </Button>
                         </StackPanel>
@@ -144,10 +144,10 @@
                         </Grid>
                         <SelectableTextBlock Classes="body-sm secondary" Text="{Binding ErrorDetail}" TextWrapping="Wrap" IsVisible="{Binding ErrorDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <WrapPanel ItemSpacing="8" LineSpacing="0" Margin="-8,8,0,0">
-                            <Button Classes="link" Command="{Binding SignOutCommand}" IsVisible="{Binding SignOutText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Button Classes="tertiary" Command="{Binding SignOutCommand}" IsVisible="{Binding SignOutText, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <TextBlock Classes="action-md" Text="{Binding SignOutText}" />
                             </Button>
-                            <Button Classes="link" Command="{Binding OpenManageLinkCommand}" ToolTip.Tip="{Binding ManageLink}" AutomationProperties.ControlTypeOverride="Hyperlink">
+                            <Button Classes="tertiary" Command="{Binding OpenManageLinkCommand}" ToolTip.Tip="{Binding ManageLink}" AutomationProperties.ControlTypeOverride="Hyperlink">
                                 <TextBlock Classes="action-md" Text="{Binding ManageLinkText}" />
                             </Button>
                         </WrapPanel>

@@ -32,8 +32,8 @@
                     <TextBlock Classes="body-md secondary" Text="{Binding Localization.CloseNowInstallWarning}" TextWrapping="Wrap" IsVisible="{Binding CloseStopsInstall}" />
                     <TextBlock Classes="body-md secondary" Text="{Binding CloseNowGameBuildKeepWarningText}" TextWrapping="Wrap" IsVisible="{Binding CloseNowGameBuildKeepWarningText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="text danger tall" Content="{Binding Localization.CloseNowConfirm}" Command="{Binding CloseNowCommand}" VerticalAlignment="Center" />
-                        <Button Classes="cta" Command="{Binding KeepWaitingCommand}">
+                        <Button Classes="danger large" Content="{Binding Localization.CloseNowConfirm}" Command="{Binding CloseNowCommand}" VerticalAlignment="Center" />
+                        <Button Classes="primary large" Command="{Binding KeepWaitingCommand}">
                             <TextBlock Classes="action-lg" Text="{Binding Localization.CloseNowKeepWaiting}" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>

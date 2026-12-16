@@ -90,8 +90,9 @@ public static class MiddleClickScroll
     {
         for (var current = source as Visual; current is not null && current != viewer; current = current.GetVisualParent())
         {
+            // the tertiary button is the one the app writes its links with
             if (current is HyperlinkButton
-                || current is Button button && button.Classes.Contains("link")
+                || current is Button button && button.Classes.Contains("tertiary")
                 || current is Control control && AutomationProperties.GetControlTypeOverride(control) == AutomationControlType.Hyperlink)
             {
                 return true;
