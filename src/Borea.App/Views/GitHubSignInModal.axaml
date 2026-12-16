@@ -23,7 +23,7 @@
                     </StackPanel>
                     <StackPanel Spacing="16" IsVisible="{Binding HasGitHubCode}">
                         <SelectableTextBlock Text="{Binding GitHubUserCode}" FontFamily="{StaticResource Font.Mono}" FontSize="36" HorizontalAlignment="Center" />
-                        <Button Classes="cta" HorizontalAlignment="Center" Command="{Binding CopyGitHubCodeAndOpenCommand}">
+                        <Button Classes="primary large" HorizontalAlignment="Center" Command="{Binding CopyGitHubCodeAndOpenCommand}">
                             <TextBlock Classes="action-lg" Text="{Binding Localization.GitHubSignInCopyAndOpen}" VerticalAlignment="Center" />
                         </Button>
                         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
@@ -33,8 +33,8 @@
                     </StackPanel>
                     <SelectableTextBlock Classes="body-md danger" Text="{Binding GitHubSignInError}" TextWrapping="Wrap" IsVisible="{Binding GitHubSignInError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="text tall" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelGitHubSignInCommand}" VerticalAlignment="Center" />
-                        <Button Classes="cta" Command="{Binding SignInToGitHubCommand}" IsVisible="{Binding CanRetryGitHubSignIn}">
+                        <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelGitHubSignInCommand}" VerticalAlignment="Center" />
+                        <Button Classes="primary large" Command="{Binding SignInToGitHubCommand}" IsVisible="{Binding CanRetryGitHubSignIn}">
                             <TextBlock Classes="action-lg" Text="{Binding Localization.DiscoverIndexRetry}" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>

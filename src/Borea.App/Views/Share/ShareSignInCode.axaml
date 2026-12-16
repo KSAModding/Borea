@@ -8,14 +8,14 @@
         <SelectableTextBlock Text="{Binding ListingEditor.ShareHostUserCode}" FontFamily="{StaticResource Font.Mono}" FontSize="36" HorizontalAlignment="Left" />
         <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareCodeWarningText}" TextWrapping="Wrap" />
         <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="-8,0,0,0" IsVisible="{Binding ListingEditor.HasShareCodePage}">
-            <Button Classes="link" Command="{Binding ListingEditor.OpenShareHostCodePageCommand}">
+            <Button Classes="tertiary" Command="{Binding ListingEditor.OpenShareHostCodePageCommand}">
                 <TextBlock Classes="action-md" Text="{Binding Localization.ShareOpenPageAgain}" />
             </Button>
-            <Button Classes="link" Command="{Binding ListingEditor.CopyShareHostCodeCommand}">
+            <Button Classes="tertiary" Command="{Binding ListingEditor.CopyShareHostCodeCommand}">
                 <TextBlock Classes="action-md" Text="{Binding Localization.ShareCopyCode}" />
             </Button>
         </WrapPanel>
-        <Button Classes="link" Margin="-8,0,0,0" Command="{Binding ListingEditor.CopyShareHostCodeAndOpenCommand}" HorizontalAlignment="Left" IsVisible="{Binding !ListingEditor.HasShareCodePage}">
+        <Button Classes="tertiary" Margin="-8,0,0,0" Command="{Binding ListingEditor.CopyShareHostCodeAndOpenCommand}" HorizontalAlignment="Left" IsVisible="{Binding !ListingEditor.HasShareCodePage}">
             <TextBlock Classes="action-md" Text="{Binding Localization.ListingShareHostCopyCode}" />
         </Button>
     </StackPanel>

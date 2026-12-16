@@ -185,7 +185,8 @@ public sealed class PageMenuTests
             return Task.FromResult((button.IsEffectivelyVisible ? button.Bounds : default, list.Bounds));
         });
 
-        Assert.Equal(links.Bottom + 10, copy.Top, 0.5);
+        // one list: the copy row follows the last link as closely as a link follows a link
+        Assert.Equal(links.Bottom, copy.Top, 0.5);
     }
 
     [Fact]
@@ -202,7 +203,8 @@ public sealed class PageMenuTests
             return Task.FromResult((list.Bounds, button.IsEffectivelyVisible ? button.Bounds : default, forum.IsEffectivelyVisible ? forum.Bounds : default));
         });
 
-        Assert.Equal(links.Bottom + 10, copy.Top, 0.5);
-        Assert.Equal(copy.Bottom + 10, forumList.Top, 0.5);
+        // one list: each row follows the one before it as closely as a link follows a link
+        Assert.Equal(links.Bottom, copy.Top, 0.5);
+        Assert.Equal(copy.Bottom, forumList.Top, 0.5);
     }
 }

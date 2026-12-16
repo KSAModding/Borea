@@ -51,7 +51,7 @@
                     <!-- stale index -->
                     <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="8,16,8,0" IsVisible="{Binding IsIndexStale}">
                         <TextBlock Classes="body-md secondary" Text="{Binding IndexStaleText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Classes="link" Command="{Binding RetryContentIndexCommand}" VerticalAlignment="Center">
+                        <Button Classes="tertiary" Command="{Binding RetryContentIndexCommand}" VerticalAlignment="Center">
                             <TextBlock Classes="action-md" Text="{Binding Localization.DiscoverIndexRetry}" />
                         </Button>
                     </WrapPanel>
@@ -194,7 +194,7 @@
                     </SelectableTextBlock>
                     <StackPanel Spacing="8" Margin="8,24,0,0" IsVisible="{Binding IsIndexUnreachable}">
                         <SelectableTextBlock Classes="body-md danger" Text="{Binding IndexFailureText}" TextWrapping="Wrap" />
-                        <Button Classes="link" Command="{Binding RetryContentIndexCommand}" HorizontalAlignment="Left">
+                        <Button Classes="tertiary" Command="{Binding RetryContentIndexCommand}" HorizontalAlignment="Left">
                             <TextBlock Classes="action-md" Text="{Binding Localization.DiscoverIndexRetry}" />
                         </Button>
                     </StackPanel>
@@ -204,7 +204,7 @@
                         <TextBlock Classes="heading-md" Text="{Binding DiscoverNothingSharedText}" TextWrapping="Wrap" />
                         <!-- the hint names the action of the button, so a type that the index refuses keeps only the heading -->
                         <TextBlock Classes="body-md secondary" Text="{Binding DiscoverNothingSharedHint}" TextWrapping="Wrap" IsVisible="{Binding ShowsDiscoverShare}" />
-                        <Button Classes="text primary" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{Binding DiscoverShareAction}" Command="{Binding ShareFromDiscoverCommand}" IsVisible="{Binding ShowsDiscoverShare}" />
+                        <Button Classes="primary" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{Binding DiscoverShareAction}" Command="{Binding ShareFromDiscoverCommand}" IsVisible="{Binding ShowsDiscoverShare}" />
                     </StackPanel>
                     <StackPanel Spacing="4" Margin="8,24,0,0">
                         <StackPanel.IsVisible>
@@ -217,7 +217,7 @@
                             </MultiBinding>
                         </StackPanel.IsVisible>
                         <TextBlock Classes="body-md secondary" Text="{Binding Localization.DiscoverEmpty}" />
-                        <Button Classes="link" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ClearDiscoverSearchAndFiltersCommand}" IsVisible="{Binding ShowsClearSearchAndFilters}">
+                        <Button Classes="tertiary" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ClearDiscoverSearchAndFiltersCommand}" IsVisible="{Binding ShowsClearSearchAndFilters}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.DiscoverClearSearchAndFilters}" />
                         </Button>
                     </StackPanel>
@@ -267,7 +267,7 @@
                 </Border>
                 <ScrollViewer>
                     <StackPanel Spacing="16" Margin="24">
-                        <views:SearchBox Text="{Binding SearchText}" PlaceholderText="{Binding DiscoverSearchPlaceholderText}" AutomationProperties.Name="{Binding DiscoverSearchPlaceholderText}" ClearText="{Binding Localization.SearchClear}">
+                        <views:SearchBox Classes="round" Text="{Binding SearchText}" PlaceholderText="{Binding DiscoverSearchPlaceholderText}" AutomationProperties.Name="{Binding DiscoverSearchPlaceholderText}" ClearText="{Binding Localization.SearchClear}">
                             <views:SearchBox.InnerLeftContent>
                                 <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
                             </views:SearchBox.InnerLeftContent>
@@ -298,32 +298,19 @@
                                 </MultiBinding>
                             </Border.IsVisible>
                         </Border>
-                        <StackPanel Spacing="10">
-                            <StackPanel.IsVisible>
+                        <views:ActionList Header="{Binding Localization.DiscoverCategory}" ItemsSource="{Binding CategoryOptions}">
+                            <views:ActionList.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="ShowsCategories" />
                                     <Binding Path="!!CategoryOptions.Count" />
                                 </MultiBinding>
-                            </StackPanel.IsVisible>
-                            <TextBlock Classes="heading-md" Text="{Binding Localization.DiscoverCategory}" />
-                            <ItemsControl ItemsSource="{Binding CategoryOptions}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="6" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverCategory">
-                                        <Button Classes="filter" Classes.active="{Binding IsSelected}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleCategoryCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Meaning}">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <Path Classes="icon size-16" Data="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" />
-                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                            </views:ActionList.IsVisible>
+                            <views:ActionList.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverCategory">
+                                    <views:ActionRow Icon="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleCategoryCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Meaning}" />
+                                </DataTemplate>
+                            </views:ActionList.ItemTemplate>
+                        </views:ActionList>
                         <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding !!GameVersionOptions.Count}" />
                         <StackPanel Spacing="10" IsVisible="{Binding !!GameVersionOptions.Count}">
                             <TextBlock Classes="heading-md" Text="{Binding Localization.ContentGameVersionHeader}" />
@@ -369,49 +356,27 @@
                             </Grid>
                         </StackPanel>
                         <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding !!OsOptions.Count}" />
-                        <StackPanel Spacing="10" IsVisible="{Binding !!OsOptions.Count}">
-                            <TextBlock Classes="heading-md" Text="{Binding Localization.DiscoverOperatingSystem}" />
-                            <ItemsControl ItemsSource="{Binding OsOptions}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="6" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverChoice">
-                                        <Button Classes="filter" Classes.active="{Binding IsSelected}" Content="{Binding Value}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectOsCommand}" CommandParameter="{Binding Value}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                        <views:ActionList Header="{Binding Localization.DiscoverOperatingSystem}" ItemsSource="{Binding OsOptions}" IsVisible="{Binding !!OsOptions.Count}">
+                            <views:ActionList.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverChoice">
+                                    <views:ActionRow Text="{Binding Value}" IsSelected="{Binding IsSelected}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectOsCommand}" CommandParameter="{Binding Value}" />
+                                </DataTemplate>
+                            </views:ActionList.ItemTemplate>
+                        </views:ActionList>
                         <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding !!LicenseGroupOptions.Count}" />
                         <StackPanel Spacing="10" IsVisible="{Binding !!LicenseGroupOptions.Count}">
-                            <TextBlock Classes="heading-md" Text="{Binding Localization.DiscoverLicense}" />
-                            <ItemsControl ItemsSource="{Binding LicenseGroupOptions}">
-                                <ItemsControl.Styles>
-                                    <!-- the name sits in its own text block, which the global TextBlock style colours, so a chosen row sets the accent here -->
-                                    <Style Selector="Button.filter.active TextBlock.group-name">
-                                        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
-                                    </Style>
-                                </ItemsControl.Styles>
-                                <ItemsControl.ItemsPanel>
+                            <views:ActionList Header="{Binding Localization.DiscoverLicense}" ItemsSource="{Binding LicenseGroupOptions}">
+                                <views:ActionList.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Spacing="8" />
+                                        <StackPanel Spacing="2" />
                                     </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
+                                </views:ActionList.ItemsPanel>
+                                <views:ActionList.ItemTemplate>
                                     <DataTemplate x:DataType="vm:DiscoverLicenseGroup">
-                                        <StackPanel Spacing="2">
-                                            <Button Classes="filter" Classes.active="{Binding IsSelected}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Meaning}" AutomationProperties.Name="{Binding Name}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleLicenseGroupCommand}" CommandParameter="{Binding Group}">
-                                                <!-- the check keeps its column when it is hidden, so the names stay in one line -->
-                                                <Grid ColumnDefinitions="16,6,*,8,Auto">
-                                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsSelected}" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="2" Classes="group-name" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="4" Classes="label-sm" Text="{Binding Count}" VerticalAlignment="Center" />
-                                                </Grid>
-                                            </Button>
-                                            <!-- the licenses of the group stay visible, so a player sees what a group holds without a hover -->
-                                            <ItemsControl ItemsSource="{Binding Licenses}" Margin="22,0,0,0" IsVisible="{Binding HasLicenses}">
+                                        <StackPanel>
+                                            <views:ActionRow Text="{Binding Name}" TrailingText="{Binding Count}" IsSelected="{Binding IsSelected}" ToolTip.Tip="{Binding Meaning}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleLicenseGroupCommand}" CommandParameter="{Binding Group}" />
+                                            <!-- the licenses of the group stay visible, so a player sees what a group holds without a hover; the margin puts them under the name, inside the padding of the row -->
+                                            <ItemsControl ItemsSource="{Binding Licenses}" Margin="8,-1,8,3" IsVisible="{Binding HasLicenses}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
                                                         <WrapPanel ItemSpacing="6" />
@@ -425,8 +390,8 @@
                                             </ItemsControl>
                                         </StackPanel>
                                     </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                </views:ActionList.ItemTemplate>
+                            </views:ActionList>
                             <!-- the exact licenses narrow the chosen groups, or filter on their own, in a list that stays open while the player checks several -->
                             <Grid ColumnDefinitions="*,8,Auto">
                                 <Button Classes="select" AutomationProperties.Name="{Binding Localization.DiscoverLicenseExact}">
@@ -467,7 +432,7 @@
                             <TextBlock Classes="heading-md" Text="{Binding Localization.DiscoverForModAuthors}" />
                             <TextBlock Classes="body-sm secondary" TextWrapping="Wrap" Text="{Binding Localization.DiscoverForModAuthorsText}" />
                             <!-- the padding keeps the text inside the hover background, and the margin lines the text up with the one above -->
-                            <Button Classes="link" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ListYourModCommand}">
+                            <Button Classes="tertiary" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ListYourModCommand}">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.DiscoverListYourMod}" />
                             </Button>
                         </StackPanel>
@@ -475,7 +440,7 @@
                         <StackPanel Spacing="10" IsVisible="{Binding ShowsDiscoverShare}">
                             <TextBlock Classes="heading-md" Text="{Binding DiscoverShareHeading}" />
                             <TextBlock Classes="body-sm secondary" TextWrapping="Wrap" Text="{Binding DiscoverShareText}" />
-                            <Button Classes="link" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ShareFromDiscoverCommand}">
+                            <Button Classes="tertiary" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ShareFromDiscoverCommand}">
                                 <TextBlock Classes="action-md" Text="{Binding DiscoverShareAction}" />
                             </Button>
                         </StackPanel>

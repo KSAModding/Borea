@@ -3000,8 +3000,8 @@
   <data name="PackContentSkippedFormat" xml:space="preserve">
     <value>{0} {1} were left ashore: {2}</value>
   </data>
-  <data name="PackContentSkipFormat" xml:space="preserve">
-    <value>Sail on without {0}</value>
+  <data name="PackContentSkip" xml:space="preserve">
+    <value>Sail on without it</value>
   </data>
   <data name="PackContentNameConfirm" xml:space="preserve">
     <value>Use this name</value>
@@ -3231,8 +3231,8 @@
   <data name="LaunchWrapperStoppedFormat" xml:space="preserve">
     <value>The Wine wrapper '{0}' keeled over before {1} fired the game. The d'tails show what it scribbled down.</value>
   </data>
-  <data name="LaunchDisableModFormat" xml:space="preserve">
-    <value>Maroon {0}</value>
+  <data name="LaunchDisableMod" xml:space="preserve">
+    <value>Maroon it</value>
   </data>
   <data name="LaunchDisableModsFormat" xml:space="preserve">
     <value>Maroon {0} barrels o' fun</value>

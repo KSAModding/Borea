@@ -26,7 +26,7 @@
                         <TextBlock Classes="heading-sm" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateAllNoNotes}" TextWrapping="Wrap" IsVisible="{Binding HasNoNotes}" />
                     </StackPanel>
-                    <Button Grid.Column="2" Classes="link" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Link}" ToolTip.Tip="{Binding Link.Url}" IsVisible="{Binding Link, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Grid.Column="2" Classes="tertiary" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Link}" ToolTip.Tip="{Binding Link.Url}" IsVisible="{Binding Link, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimple}" VerticalAlignment="Center" />
                             <TextBlock Classes="action-md" Text="{Binding Link.Label}" VerticalAlignment="Center" />
@@ -137,19 +137,19 @@
                         <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
                         <TextBlock Grid.Column="1" Classes="body-md secondary" Text="{Binding Localization.UpdateChecking}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         <!-- the only way out while the plan waits for a slow network -->
-                        <Button Grid.Column="2" Classes="text" Content="{Binding UpdateAll.Run.StopText}" Command="{Binding UpdateAll.Run.StopCommand}" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="secondary" Content="{Binding UpdateAll.Run.StopText}" Command="{Binding UpdateAll.Run.StopCommand}" VerticalAlignment="Center" />
                     </Grid>
                     <TextBlock Classes="body-md danger" Text="{Binding UpdateAll.Choices.BlockedText}" ToolTip.Tip="{Binding UpdateAll.Choices.BlockedText}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsVisible="{Binding UpdateAll.Choices.BlockedText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue={x:False}}" />
                     <TextBlock Classes="body-md danger" Text="{Binding UpdateAll.InstallError}" ToolTip.Tip="{Binding UpdateAll.InstallError}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsVisible="{Binding UpdateAll.InstallError, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue={x:False}}" />
                     <TextBlock Classes="body-md secondary" Text="{Binding Localization.UpdateAllChooseFirst}" TextWrapping="Wrap" IsVisible="{Binding !UpdateAll.Choices.IsComplete, FallbackValue={x:False}}" />
                     <!-- a long German button takes the next line -->
                     <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
-                        <Button Classes="text tall" Content="{Binding Localization.LibraryCancel}" Command="{Binding UpdateAll.CancelUpdateCommand}" IsEnabled="{Binding !UpdateAll.IsInstalling, FallbackValue={x:True}}" VerticalAlignment="Center" />
+                        <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding UpdateAll.CancelUpdateCommand}" IsEnabled="{Binding !UpdateAll.IsInstalling, FallbackValue={x:True}}" VerticalAlignment="Center" />
                         <Panel IsEnabled="{Binding CanChangeContent}">
-                            <Button Classes="cta" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding !UpdateAll.HasBreakingWarning, FallbackValue={x:True}}">
+                            <Button Classes="primary large" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding !UpdateAll.HasBreakingWarning, FallbackValue={x:True}}">
                                 <TextBlock Classes="action-lg" Text="{Binding UpdateAll.ConfirmUpdateText}" VerticalAlignment="Center" />
                             </Button>
-                            <Button Classes="text tall danger" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding UpdateAll.HasBreakingWarning, FallbackValue={x:False}}" VerticalAlignment="Center" />
+                            <Button Classes="danger large" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding UpdateAll.HasBreakingWarning, FallbackValue={x:False}}" VerticalAlignment="Center" />
                         </Panel>
                     </WrapPanel>
                 </StackPanel>

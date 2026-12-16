@@ -151,6 +151,30 @@ public sealed class ListingPageTests
     }
 
     [Fact]
+    public async Task FormStep_ATagIsARowThatShowsWhenItIsChosen()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(gitHub: new GitHubSession(new HttpClient(), "", ""),
+            editSnapshot: ViewModelHarness.CuratedTags(("parts", "Parts"), ("tools", "Tools")));
+        var editor = harness.ViewModel.ListingEditor;
+        await harness.ViewModel.OpenListingAsync();
+        editor.StartEmptyCommand.Execute(null);
+        editor.CuratedTags.Single(chip => chip.Tag == "tools").ToggleCommand.Execute(null);
+
+        var seen = await OnPageAsync(harness, (window, page) =>
+        {
+            ActionRow Row(string name) => page.GetVisualDescendants().OfType<ActionRow>().Single(row => row.IsEffectivelyVisible && row.Text == name);
+            var before = (Parts: Row("Parts").IsSelected, Tools: Row("Tools").IsSelected, Icon: Row("Parts").Icon is not null);
+            Row("Parts").Command!.Execute(Row("Parts").CommandParameter);
+            window.UpdateLayout();
+            return Task.FromResult((before, After: Row("Parts").IsSelected));
+        });
+
+        Assert.Equal((false, true, true), seen.before);
+        Assert.True(seen.After);
+        Assert.True(editor.CuratedTags.Single(chip => chip.Tag == "parts").IsSelected);
+    }
+
+    [Fact]
     public async Task FormStep_ShowsTheFieldsTheRowsTheChecksAndTheFile()
     {
         using var harness = await ViewModelHarness.CreateAsync(gitHub: new GitHubSession(new HttpClient(), "", ""));
