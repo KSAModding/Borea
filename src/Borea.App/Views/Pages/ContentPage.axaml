@@ -69,7 +69,7 @@
                 <StackPanel>
                     <DockPanel Height="24" IsVisible="{Binding !IsContentFromInstance}">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
-                            <Button Classes="plain back" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
+                            <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
                                 <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
                             </Button>
                             <Path Classes="icon" Data="{StaticResource Icon.Compass}" IsVisible="{Binding !IsContentFromHome}" />
@@ -87,7 +87,7 @@
                     </DockPanel>
                     <!-- opened from an instance: the way back is that instance -->
                     <StackPanel Orientation="Horizontal" Spacing="4" Height="24" IsVisible="{Binding IsContentFromInstance}">
-                        <Button Classes="plain back" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
+                        <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
                             <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
                         </Button>
                         <Path Classes="icon" Data="{StaticResource Icon.Library}" />

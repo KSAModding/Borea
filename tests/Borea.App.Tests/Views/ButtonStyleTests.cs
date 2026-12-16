@@ -147,6 +147,38 @@ public sealed class ButtonStyleTests
         Assert.True(heights[6] > 38);
     }
 
+    /// <summary>
+    /// A lone icon in the invisible button has no look of its own: grey at
+    /// rest and accent under the pointer, with no circle behind it.
+    /// </summary>
+    [Fact]
+    public async Task PlainIcon_IsGreyAtRest_AndTurnsToTheAccentUnderThePointer_WithNothingBehindIt()
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var icon = new Avalonia.Controls.Shapes.Path { Classes = { "icon" } };
+            var back = new Button { Classes = { "plain" }, Content = icon, HorizontalAlignment = HorizontalAlignment.Left };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
+            window.Show();
+            window.UpdateLayout();
+            var presenter = back.GetVisualDescendants().OfType<ContentPresenter>().First();
+
+            var rest = icon.Stroke;
+            window.MouseMove(Center(back, window));
+            await HeadlessApp.FramesAsync();
+            var result = (AtRest: rest, Over: icon.Stroke, Behind: Colour(presenter.Background), Size: back.Bounds.Size,
+                Accent: window.FindResource("Brush.Accent"), Secondary: window.FindResource("Brush.TextSecondary"));
+            window.Close();
+            return result;
+        });
+
+        Assert.Same(seen.Secondary, seen.AtRest);
+        Assert.Same(seen.Accent, seen.Over);
+        Assert.Equal(Colors.Transparent, seen.Behind);
+        // the 24px box of the icon, which the breadcrumb row is built around
+        Assert.Equal(new Size(24, 24), seen.Size);
+    }
+
     [Fact]
     public async Task PlainTitle_TurnsToTheAccentUnderThePointer_AndARowKeepsTheHoverOfItsCard()
     {
@@ -351,6 +383,32 @@ public sealed class ButtonStyleTests
 
         Assert.NotEmpty(ctas);
         Assert.All(ctas, cta => Assert.True(StartsWithAnIcon(cta.Button) == ClassesOf(cta.Button).Contains("with-icon"), cta.Where));
+    }
+
+    /// <summary>
+    /// The back arrow of a breadcrumb is the invisible button around a lone
+    /// icon, with no class of its own, on every page that has one.
+    /// </summary>
+    [Fact]
+    public void EveryBackArrow_IsThePlainButton_WithItsCommandItsTipAndItsName()
+    {
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var arrows = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ((string?)FirstContent(element)?.Attribute("Data"))?.Contains("Icon.ArrowLeft") == true)
+                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        // the Instance, Listing, Steward and Pack pages, and two on the page of a mod
+        Assert.Equal(6, arrows.Count);
+        Assert.All(arrows, arrow =>
+        {
+            Assert.True(ClassesOf(arrow.Button) is ["plain"], arrow.Where);
+            Assert.True(arrow.Button.Attribute("Command") is not null, arrow.Where);
+            Assert.True(((string?)arrow.Button.Attribute("ToolTip.Tip"))?.Contains("NavigationBack") == true, arrow.Where);
+            Assert.True(((string?)arrow.Button.Attribute("AutomationProperties.Name"))?.Contains("NavigationBack") == true, arrow.Where);
+        });
     }
 
     private static string[] ClassesOf(XElement element)

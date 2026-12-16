@@ -466,7 +466,7 @@
         <views:PageBodyPanel Classes="header-panel" HasBottomMargin="False">
             <!-- breadcrumb: Library / name -->
             <StackPanel Classes="full-only" Orientation="Horizontal" Spacing="4" Height="24">
-                <Button Classes="plain back" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
+                <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
                     <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
                 </Button>
                 <Path Classes="icon" Data="{StaticResource Icon.Library}" />
