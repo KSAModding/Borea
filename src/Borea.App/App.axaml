@@ -19,7 +19,9 @@
                 <ResourceInclude Source="avares://Borea.App/Views/ActionList.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Palettes. Borealis (dark) holds the tokens of the Figma file from #8 (neutral-900 .. white, green, purple-500); Light mirrors them. -->
+            <!-- Palettes. Borealis (dark) holds the tokens of the Figma file from #8 (neutral-900 .. white, green, purple-500); Light holds the same tokens with values of its own. -->
+            <!-- Depth: four steps from far to near, SurfaceHeader, Window, Surface, SurfaceRaised. Light falls on the page
+                 from the viewer, so a nearer step is lighter, in both themes. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="{x:Static ThemeVariant.Dark}">
                     <Color x:Key="Color.Window">#171717</Color>
@@ -59,7 +61,7 @@
                     <Color x:Key="Color.Rail">#ECEDF0</Color>
                     <Color x:Key="Color.Surface">#F1F2F4</Color>
                     <Color x:Key="Color.SurfaceHeader">#D9DADF</Color>
-                    <Color x:Key="Color.SurfaceRaised">#E6E7EB</Color>
+                    <Color x:Key="Color.SurfaceRaised">#FFFFFF</Color>
                     <Color x:Key="Color.Border">#D0D1D7</Color>
                     <Color x:Key="Color.BorderStrong">#BBBCC4</Color>
                     <Color x:Key="Color.Text">#1A1A1E</Color>
