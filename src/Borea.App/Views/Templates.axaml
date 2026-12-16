@@ -12,7 +12,7 @@
         <!-- one line, and the way out: the launch modal when the loader stopped, the use-current modal when the kept build is not found, the Game tab when the game folder holds no KSA.dll, the end of the game when the instance still runs -->
         <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" IsVisible="{Binding LaunchMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Classes="body-md secondary" Text="{Binding LaunchMessage}" TextWrapping="Wrap" VerticalAlignment="Center" Classes.danger="{Binding HasLaunchFailed}" IsVisible="{Binding !IsConfirmingEndGame}" />
-            <TextBlock Classes="body-md danger" Text="{Binding Localization.LaunchEndGameConfirm}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingEndGame}" />
+            <TextBlock Classes="body-md" Text="{Binding Localization.LaunchEndGameConfirm}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingEndGame}" />
             <!-- a loader that found no KSA.dll has both its details and the Game tab, so the links stand side by side -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding ShowLaunchFailureCommand}" IsVisible="{Binding HasLaunchOutput}">
@@ -218,8 +218,8 @@
                     <TextBlock Classes="body-sm secondary" Text="{Binding GoneText}" ToolTip.Tip="{Binding GoneText}" TextTrimming="CharacterEllipsis" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding HeldText}" TextWrapping="Wrap" IsVisible="{Binding HeldText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentNotOnDisk}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentNotOnDiskDetail}" IsVisible="{Binding IsMissing}" />
-                    <TextBlock Classes="body-sm danger" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingRemove}" />
-                    <TextBlock Classes="body-sm danger" Text="{Binding DisableConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingDisable}" />
+                    <TextBlock Classes="body-sm" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingRemove}" />
+                    <TextBlock Classes="body-sm" Text="{Binding DisableConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingDisable}" />
                     <ContentControl Margin="0,4,0,0" Content="{Binding RemoveSteps}" ContentTemplate="{StaticResource StepList}">
                         <ContentControl.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -228,7 +228,7 @@
                             </MultiBinding>
                         </ContentControl.IsVisible>
                     </ContentControl>
-                    <TextBlock Classes="body-sm danger" Text="{Binding ManageConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingManage}" />
+                    <TextBlock Classes="body-sm" Text="{Binding ManageConfirmText}" TextWrapping="Wrap" IsVisible="{Binding IsConfirmingManage}" />
                     <TextBlock Classes="body-sm danger" Text="{Binding ManageMissingText}" TextWrapping="Wrap" IsVisible="{Binding ManageMissingText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <CheckBox IsChecked="{Binding InstallManageDependencies}" IsVisible="{Binding ManageInstallMissingText, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Classes="body-sm" Text="{Binding ManageInstallMissingText}" TextWrapping="Wrap" />
@@ -484,7 +484,7 @@
                                 <ContentControl.ContentTemplate>
                                     <DataTemplate x:DataType="vm:DiscoverItem">
                                         <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8" Margin="0,0,4,8">
-                                            <TextBlock Classes="body-sm danger" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <TextBlock Classes="body-sm" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding ConfirmRemoveCommand}" />
                                                 <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" />

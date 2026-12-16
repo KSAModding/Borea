@@ -75,7 +75,7 @@
                                     <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsConfirmingRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" VerticalAlignment="Center" />
                                     <!-- Cancel ends the question line, at the right end where the Delete of the row was -->
                                     <Grid Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,4,0,0" IsVisible="{Binding IsConfirmingRemove}">
-                                        <TextBlock Classes="body-sm danger" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" IsVisible="{Binding !IsRemoving}" />
+                                        <TextBlock Classes="body-sm" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" IsVisible="{Binding !IsRemoving}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding RemovingText}" TextWrapping="Wrap" IsVisible="{Binding IsRemoving}" />
                                         <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmRemoveCommand}" VerticalAlignment="Top" />
                                         <Button Grid.Column="4" Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding !IsRemoving}" VerticalAlignment="Top" />
@@ -119,7 +119,7 @@
                                 <SelectableTextBlock Classes="body-sm muted" Text="{Binding Version.DirectoryPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Version.DirectoryPath}" IsVisible="{Binding IsAdopted}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsLoaderRemoveConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingRemove}" />
+                                <TextBlock Classes="body-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsLoaderRemoveConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingRemove}" />
                                 <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" />
                                 <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding IsConfirmingRemove}" />
                             </StackPanel>
@@ -194,7 +194,7 @@
                             <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Classes="label-md" Text="{Binding VersionText}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsPresetsDeleteConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingDelete}" />
+                                <TextBlock Classes="body-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsPresetsDeleteConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingDelete}" />
                                 <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding DeleteCommand}" />
                                 <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelDeleteCommand}" IsVisible="{Binding IsConfirmingDelete}" />
                             </StackPanel>
