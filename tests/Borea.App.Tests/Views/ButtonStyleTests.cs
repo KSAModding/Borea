@@ -108,6 +108,45 @@ public sealed class ButtonStyleTests
         }
     }
 
+    /// <summary>
+    /// Buttons with words have two heights, 32 and 38. An icon beside the words
+    /// does not change the height, a button left with only its icon keeps it,
+    /// and words on two lines make the button grow.
+    /// </summary>
+    [Fact]
+    public async Task TextButton_Is32High_Or38WhenTall()
+    {
+        var heights = await HeadlessApp.RunAsync(() =>
+        {
+            Button Make(string classes, object content)
+            {
+                var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Left };
+                button.Classes.AddRange(classes.Split(' '));
+                return button;
+            }
+
+            var window = new Window { Width = 400, Height = 400 };
+            var icon = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }, new TextBlock { Text = "Open" } } };
+            Button[] buttons =
+            [
+                Make("text", "Cancel"), Make("text primary", "Install"), Make("text danger", "Delete"), Make("text", icon),
+                Make("text", new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }),
+                Make("text tall", "Cancel"), Make("text", new TextBlock { Text = "First line\nSecond line" }),
+            ];
+            var panel = new StackPanel();
+            panel.Children.AddRange(buttons);
+            window.Content = panel;
+            window.Show();
+            window.UpdateLayout();
+            var result = buttons.Select(button => button.Bounds.Height).ToArray();
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.Equal([32, 32, 32, 32, 32, 38], heights[..6]);
+        Assert.True(heights[6] > 38);
+    }
+
     [Fact]
     public async Task PlainTitle_TurnsToTheAccentUnderThePointer_AndARowKeepsTheHoverOfItsCard()
     {
