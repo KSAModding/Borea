@@ -824,7 +824,7 @@
                                                 <TextBlock Classes="action-lg" Text="{Binding ListingEditor.PublishLabel}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelPublishCommand}" IsVisible="{Binding ListingEditor.IsPublishing}" />
+                                        <Button Classes="text tall" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelPublishCommand}" IsVisible="{Binding ListingEditor.IsPublishing}" />
                                     </WrapPanel>
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.PublishProgress}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsPublishing}" />
                                 </StackPanel>

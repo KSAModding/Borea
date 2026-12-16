@@ -386,6 +386,39 @@ public sealed class ButtonStyleTests
     }
 
     /// <summary>
+    /// A grey or red text button on the line of a cta is tall too, also in
+    /// a panel nested in that line, so the line has one height in every
+    /// state. A button that sets that height itself counts, as Remove on
+    /// the page of a mod does. A button stacked under the cta keeps its own
+    /// size. The line is the parent of the cta, so a cta that a template or
+    /// a wrapper puts on a line is not seen here.
+    /// </summary>
+    [Fact]
+    public void EveryTextButtonOnTheLineOfACta_IsTallToo()
+    {
+        static bool IsStacked(XElement panel) => panel.Name.LocalName == "StackPanel" && (string?)panel.Attribute("Orientation") != "Horizontal";
+        static bool IsTall(XElement button) => ClassesOf(button).Contains("tall") || (string?)button.Attribute("Height") == "38";
+        static IEnumerable<XElement> ButtonsOn(XElement line) => line.Elements().SelectMany(element =>
+            element.Name.LocalName == "Button" ? [element] : IsStacked(element) ? [] : ButtonsOn(element));
+
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var onTheLine = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("cta"))
+                .Select(cta => cta.Parent!)
+                .Distinct()
+                .Where(line => !IsStacked(line))
+                .SelectMany(ButtonsOn)
+                .Where(button => ClassesOf(button).Contains("text") && !ClassesOf(button).Contains("primary"))
+                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        Assert.NotEmpty(onTheLine);
+        Assert.All(onTheLine, found => Assert.True(IsTall(found.Button), found.Where));
+    }
+
+    /// <summary>
     /// The back arrow of a breadcrumb is the invisible button around a lone
     /// icon, with no class of its own, on every page that has one.
     /// </summary>

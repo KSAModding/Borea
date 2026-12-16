@@ -182,8 +182,8 @@
                                 </Button>
                                 <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsInstalling}">
                                     <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedContent.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="text" Content="{Binding SelectedContent.Run.PauseText}" Command="{Binding SelectedContent.Run.TogglePauseCommand}" />
-                                    <Button Classes="text" Content="{Binding SelectedContent.Run.StopText}" Command="{Binding SelectedContent.Run.StopCommand}" />
+                                    <Button Classes="text tall" Content="{Binding SelectedContent.Run.PauseText}" Command="{Binding SelectedContent.Run.TogglePauseCommand}" />
+                                    <Button Classes="text tall" Content="{Binding SelectedContent.Run.StopText}" Command="{Binding SelectedContent.Run.StopCommand}" />
                                 </WrapPanel>
                                 <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
                                 <!-- an installed mod: the chip names the instance, Remove sits where Add was and is disabled with the reason when the mod has to stay. Opened from an instance, the chip leads the meta row instead. -->
