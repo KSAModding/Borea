@@ -82,11 +82,11 @@
                     </Grid>
                     <StackPanel Spacing="6" IsVisible="{Binding IsDescriptionImage}">
                         <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
-                        <TextBox Classes="field" Text="{Binding Id}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
+                        <TextBox Classes="field on-page" Text="{Binding Id}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
                     </StackPanel>
                     <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrlHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding Url}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" />
+                    <TextBox Classes="field on-page" Text="{Binding Url}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" />
                     <WrapPanel ItemSpacing="8" LineSpacing="8">
                         <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingChooseFile}" Command="{Binding ChooseFileCommand}" />
                         <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMeasure}" Command="{Binding MeasureCommand}" />
@@ -110,11 +110,11 @@
                         </Button>
                     </StackPanel>
                     <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" Margin="0,6,0,0" />
-                    <TextBox Classes="field" Text="{Binding License}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" />
+                    <TextBox Classes="field on-page" Text="{Binding License}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" />
                     <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" />
-                    <TextBox Classes="field" Text="{Binding Attribution}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" />
+                    <TextBox Classes="field on-page" Text="{Binding Attribution}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" />
                     <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" />
-                    <TextBox Classes="field" Text="{Binding Source}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" />
+                    <TextBox Classes="field on-page" Text="{Binding Source}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" />
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -160,7 +160,7 @@
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingNewTitle}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingNewHint}" TextWrapping="Wrap" />
                                 <Grid ColumnDefinitions="*,8,Auto" Margin="0,4,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.SourceText}" PlaceholderText="{Binding Localization.ListingSourcePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingNewTitle}" />
+                                    <TextBox Classes="field compact" Text="{Binding ListingEditor.SourceText}" PlaceholderText="{Binding Localization.ListingSourcePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingNewTitle}" />
                                     <Button Grid.Column="2" Classes="primary" Content="{Binding Localization.ListingReadSource}" Command="{Binding ListingEditor.ReadSourceCommand}" />
                                 </Grid>
                                 <StackPanel Spacing="6" Margin="0,6,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
@@ -192,7 +192,7 @@
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingChangeTitle}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingChangeHint}" TextWrapping="Wrap" />
                                 <Grid ColumnDefinitions="*,8,Auto" Margin="0,4,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <views:SearchBox x:Name="ListedSearch" Text="{Binding ListingEditor.ListedQuery}" PlaceholderText="{Binding Localization.ListingSearchListed}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}" ClearText="{Binding Localization.SearchClear}">
+                                    <views:SearchBox x:Name="ListedSearch" Classes="compact" Text="{Binding ListingEditor.ListedQuery}" PlaceholderText="{Binding Localization.ListingSearchListed}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}" ClearText="{Binding Localization.SearchClear}">
                                         <views:SearchBox.InnerLeftContent>
                                             <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
                                         </views:SearchBox.InnerLeftContent>
@@ -452,7 +452,7 @@
                                                                 <TextBlock Text="{Binding TypeText}" />
                                                             </Border>
                                                         </StackPanel>
-                                                        <ComboBox Grid.Column="2" MinWidth="180" VerticalAlignment="Center" ItemsSource="{Binding Releases}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMemberRelease}">
+                                                        <ComboBox Classes="on-page" Grid.Column="2" MinWidth="180" VerticalAlignment="Center" ItemsSource="{Binding Releases}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMemberRelease}">
                                                             <ComboBox.ItemTemplate>
                                                                 <DataTemplate x:DataType="vm:ListingReleaseChoice">
                                                                     <StackPanel Spacing="4">
@@ -543,7 +543,7 @@
                                     <Button Classes="tab" Classes.active="{Binding ListingEditor.IsMemberTypeSaves}" Content="{Binding Localization.ListingMemberTypeSaves}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Save}" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="*,8,Auto">
-                                    <views:SearchBox Text="{Binding ListingEditor.MemberQuery}" PlaceholderText="{Binding ListingEditor.MemberSearchText}" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}" ClearText="{Binding Localization.SearchClear}">
+                                    <views:SearchBox Classes="compact" Text="{Binding ListingEditor.MemberQuery}" PlaceholderText="{Binding ListingEditor.MemberSearchText}" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}" ClearText="{Binding Localization.SearchClear}">
                                         <views:SearchBox.InnerLeftContent>
                                             <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
                                         </views:SearchBox.InnerLeftContent>
@@ -661,18 +661,18 @@
                                                     <StackPanel Spacing="4">
                                                         <TextBlock Classes="body-md secondary" Text="{Binding PreservedText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsPreserved}" />
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsEditable}">
-                                                            <TextBox Classes="field" Width="180" Text="{Binding Id}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
-                                                            <ComboBox Width="130" MinHeight="35" VerticalAlignment="Center" ItemsSource="{Binding KindChoices}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
+                                                            <TextBox Classes="field on-page" Width="180" Text="{Binding Id}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
+                                                            <ComboBox Classes="on-page" Width="130" VerticalAlignment="Center" ItemsSource="{Binding KindChoices}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
                                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                <TextBox Classes="field" Width="150" Text="{Binding Min}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasNoVersions}" />
-                                                                <ComboBox Width="150" MinHeight="35" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Min}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasVersions}" />
+                                                                <TextBox Classes="field on-page" Width="150" Text="{Binding Min}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasNoVersions}" />
+                                                                <ComboBox Classes="on-page" Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Min}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasVersions}" />
                                                                 <Button Classes="tertiary" Command="{Binding NeedsNewestCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding NeedsNewestHint}" IsVisible="{Binding CanNeedNewest}">
                                                                     <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingNeedsNewest}" />
                                                                 </Button>
                                                             </StackPanel>
                                                             <Panel>
-                                                                <TextBox Classes="field" Width="150" Text="{Binding Max}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasNoVersions}" />
-                                                                <ComboBox Width="150" MinHeight="35" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Max}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasVersions}" />
+                                                                <TextBox Classes="field on-page" Width="150" Text="{Binding Max}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasNoVersions}" />
+                                                                <ComboBox Classes="on-page" Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Max}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasVersions}" />
                                                             </Panel>
                                                         </WrapPanel>
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding KindText}" TextWrapping="Wrap" IsVisible="{Binding HasKindText}" />

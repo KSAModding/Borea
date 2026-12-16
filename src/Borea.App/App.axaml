@@ -130,28 +130,27 @@
             <FontFamily x:Key="Font.Sans">avares://Borea.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <FontFamily x:Key="Font.Mono">avares://Borea.App/Assets/Fonts#IBM Plex Mono</FontFamily>
 
-            <!-- Fluent's ToggleSwitch, ComboBox and RadioButton read these for their fills and borders -->
-            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="{DynamicResource Color.Window}" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="{DynamicResource Color.Window}" />
+            <!-- Fluent's ToggleSwitch, ComboBox, TextBox and RadioButton read these for their fills and borders. A field
+                 keeps the page color in every state and shows no line at rest: a grey line under the pointer and
+                 the accent's line in focus. -->
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="{DynamicResource Color.BorderStrong}" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{DynamicResource Color.Accent}" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{DynamicResource Color.Window}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color.BorderStrong}" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="{DynamicResource Color.Window}" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="{DynamicResource Color.AccentSoft}" />
@@ -907,23 +906,42 @@
             <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <!-- a box that opens a flyout and looks like the combo boxes next to it, for a filter that holds several choices -->
+        <!-- a box that opens a flyout and looks like the selects next to it, for a filter that holds several choices -->
         <Style Selector="Button.select">
-            <Setter Property="MinHeight" Value="32" />
-            <Setter Property="Padding" Value="12,5,10,7" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,10,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
-            <Setter Property="Background" Value="{DynamicResource ComboBoxBackground}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrush}" />
             <Setter Property="BorderThickness" Value="{DynamicResource ComboBoxBorderThemeThickness}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+            <!-- its focus shows as the line of a field, not as Fluent's outline -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+        </Style>
+        <!-- the theme swaps the fill of a button under the pointer and while it is pressed; the select button keeps its own -->
+        <Style Selector="Button.select /template/ ContentPresenter">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
         </Style>
         <Style Selector="Button.select:pointerover /template/ ContentPresenter, Button.select:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ComboBoxBackgroundPointerOver}" />
             <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrushPointerOver}" />
             <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+        </Style>
+        <!-- the select button shows the focus line of a select while its flyout is open or the keyboard is on it; one pixel
+             less padding makes room for the thicker line, so the words stay put -->
+        <Style Selector="Button.select:flyout-open, Button.select:focus-visible">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+                <Setter Property="Padding" Value="11,8,9,7" />
+            </Style>
+        </Style>
+        <Style Selector="Button.select.compact:flyout-open, Button.select.compact:focus-visible, Border.side-panel Button.select:flyout-open, Border.side-panel Button.select:focus-visible">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="Padding" Value="11,5,9,4" />
+            </Style>
         </Style>
         <!-- c/button-icon-more: round, 24px dots -->
         <Style Selector="Button.icon">
@@ -974,23 +992,63 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
+        <!-- Fields: a text field, a select and the select button (Button.select, with the buttons) share one look,
+             a corner of 8 and the page color inside -->
         <Style Selector="TextBox.field">
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,7" />
+            <!-- 38 high with one line of words, the height of a large button -->
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,12,8" />
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Window}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="FontSize" Value="14" />
         </Style>
 
+        <!-- Fluent swaps the fill of a text field under the pointer and in focus; a field keeps its own -->
+        <Style Selector="TextBox.field /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="12,9,0,8" />
+        </Style>
+        <!-- a select shows the focus line of a text field while it is open, while the keyboard is on it and while
+             words are typed into it, in place of the wash of the accent that Fluent lays over it -->
+        <Style Selector="ComboBox:dropdownopen, ComboBox:focus-visible, ComboBox[IsEditable=True]:focus-within">
+            <Style Selector="^ /template/ Border#HighlightBackground">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+            </Style>
+        </Style>
+        <!-- compact: 32 high, the height of a regular button, for a side panel and for a field on a line with regular buttons -->
+        <Style Selector="TextBox.field.compact, Border.side-panel TextBox.field">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,12,5" />
+        </Style>
+        <Style Selector="ComboBox.compact, Border.side-panel ComboBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,0,5" />
+        </Style>
+        <Style Selector="Button.select.compact, Border.side-panel Button.select">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6,10,5" />
+        </Style>
+
+        <!-- a search field: the magnifier, the words and the x sit in the middle -->
         <Style Selector="TextBox.field.search">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- the round search field heads Discover's filter panel; no other search field takes it -->
+        <Style Selector="TextBox.field.search.round">
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Height" Value="38" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Surface}" />
         </Style>
-        <!-- views:SearchBox adds the class itself: the x at the end of a search field, 24px so it sits inside the rounded end of the 38px field -->
+        <!-- views:SearchBox adds the class itself: the x at the end of a search field, 24px so it sits inside the rounded end of the round field -->
         <Style Selector="Button.icon.search-clear">
             <Setter Property="Width" Value="24" />
             <Setter Property="Height" Value="24" />
@@ -1003,12 +1061,15 @@
             </Setter>
         </Style>
 
-        <!-- the track and the knob of the Fluent switch, without the header and the on and off text it keeps space for; the names let the Fluent states style the parts -->
+        <!-- the track and the knob of the Fluent switch, without the header and the on and off text it keeps space for; the names let the Fluent states style the parts.
+             The track of a switch that is off has the fill and the line of a field, taken from the switch's own Background and BorderBrush. -->
         <Style Selector="ToggleSwitch.switch">
+            <Setter Property="Background" Value="{StaticResource Brush.Window}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Window}" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Grid x:Name="SwitchAreaGrid" Background="{TemplateBinding Background}" TemplatedControl.IsTemplateFocusTarget="True">
-                        <Border x:Name="OuterBorder" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ToggleSwitchFillOff}" BorderBrush="{DynamicResource ToggleSwitchStrokeOff}" BorderThickness="{DynamicResource ToggleSwitchOuterBorderStrokeThickness}" />
+                    <Grid x:Name="SwitchAreaGrid" TemplatedControl.IsTemplateFocusTarget="True">
+                        <Border x:Name="OuterBorder" Width="40" Height="20" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{DynamicResource ToggleSwitchOuterBorderStrokeThickness}" />
                         <Border x:Name="SwitchKnobBounds" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ToggleSwitchFillOn}" BorderBrush="{DynamicResource ToggleSwitchStrokeOn}" BorderThickness="{DynamicResource ToggleSwitchOnStrokeThickness}" />
                         <Canvas x:Name="PART_SwitchKnob" Width="20" Height="20" HorizontalAlignment="Left">
                             <Grid x:Name="PART_MovingKnobs" Width="20" Height="20">
@@ -1019,6 +1080,133 @@
                     </Grid>
                 </ControlTemplate>
             </Setter>
+        </Style>
+        <!-- Fluent swaps the fill of the track under the pointer, while pressed and while off; a switch keeps its own -->
+        <Style Selector="ToggleSwitch.switch /template/ Border#OuterBorder">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
+
+        <!-- on-page, after the field and the switch it changes: a field, a select, the select button or a switch that sits on the page color itself takes the color
+             of the header strip, so its box still shows -->
+        <Style Selector="TextBox.field.on-page, ComboBox.on-page, Button.select.on-page, ToggleSwitch.switch.on-page">
+            <Setter Property="Background" Value="{StaticResource Brush.SurfaceHeader}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.SurfaceHeader}" />
+        </Style>
+        <!-- Fluent fills a select from its keys under the pointer and while pressed; on the page it keeps the darker fill -->
+        <Style Selector="ComboBox.on-page /template/ Border#Background">
+            <Setter Property="Background" Value="{TemplateBinding Background}" />
+        </Style>
+
+        <!-- Off: a field, a select, the select button, a switch, a checkbox and a radio keep their own look at 40%. Fluent
+             fades each part that draws them on its own instead, so each style puts the colors of rest back on those parts. -->
+        <Style Selector="TextBox.field:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+        </Style>
+        <Style Selector="ComboBox:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Style Selector="^ /template/ Border#Background">
+                <Setter Property="Background" Value="{TemplateBinding Background}" />
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+            <Style Selector="^ /template/ ContentControl#ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+            </Style>
+            <Style Selector="^ /template/ TextBlock#PlaceholderTextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxPlaceHolderForeground}" />
+            </Style>
+            <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxDropDownGlyphForeground}" />
+            </Style>
+            <!-- the text box inside a select that takes typed words draws a box of its own when off -->
+            <Style Selector="^ /template/ TextBox#PART_EditableTextBox">
+                <Setter Property="Foreground" Value="{DynamicResource TextControlForeground}" />
+                <Style Selector="^ /template/ Border#PART_BorderElement">
+                    <Setter Property="Background" Value="{TemplateBinding Background}" />
+                    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+                </Style>
+            </Style>
+        </Style>
+        <Style Selector="Button.select:disabled /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="ToggleSwitch.switch:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Style Selector="^ /template/ Border#OuterBorder">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+            <Style Selector="^ /template/ Border#SwitchKnobBounds">
+                <Setter Property="Background" Value="{DynamicResource ToggleSwitchFillOn}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleSwitchStrokeOn}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#SwitchKnobOn">
+                <Setter Property="Fill" Value="{DynamicResource ToggleSwitchKnobFillOn}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#SwitchKnobOff">
+                <Setter Property="Fill" Value="{DynamicResource ToggleSwitchKnobFillOff}" />
+            </Style>
+        </Style>
+        <Style Selector="CheckBox:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource CheckBoxForegroundUnchecked}" />
+            </Style>
+            <Style Selector="^:unchecked /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillUnchecked}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundStrokeUnchecked}" />
+            </Style>
+            <!-- Fluent draws the line of a checked box in its fill -->
+            <Style Selector="^:checked /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillChecked}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundFillChecked}" />
+            </Style>
+            <Style Selector="^:checked /template/ Path#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource CheckBoxCheckGlyphForegroundChecked}" />
+            </Style>
+            <Style Selector="^:indeterminate /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillIndeterminate}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundFillIndeterminate}" />
+            </Style>
+            <Style Selector="^:indeterminate /template/ Path#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource CheckBoxCheckGlyphForegroundIndeterminate}" />
+            </Style>
+        </Style>
+        <Style Selector="RadioButton:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource RadioButtonForeground}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#OuterEllipse">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonOuterEllipseFill}" />
+                <Setter Property="Stroke" Value="{DynamicResource RadioButtonOuterEllipseStroke}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#CheckOuterEllipse">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonOuterEllipseCheckedFill}" />
+                <Setter Property="Stroke" Value="{DynamicResource RadioButtonOuterEllipseCheckedStroke}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonCheckGlyphFill}" />
+            </Style>
+        </Style>
+
+        <!-- read-only: the box stays, the words turn grey and italic, and no line shows under the pointer or in focus;
+             the words can still be selected and copied -->
+        <Style Selector="TextBox.field[IsReadOnly=True]">
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+                <Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" />
+            </Style>
+        </Style>
+        <!-- an error: a red line, on the part of the template because the focus style of the theme sets the line there;
+             after read-only, so an error shows on a read-only field too -->
+        <Style Selector="TextBox.field.invalid /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
         </Style>
 
         <!-- c/SplitButton-launch: a purple pill cut in two, 32px tall like the tertiary button, purple in every state -->

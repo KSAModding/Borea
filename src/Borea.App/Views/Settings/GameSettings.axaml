@@ -10,7 +10,7 @@
             <TextBlock Classes="heading-md" Text="{Binding Localization.SetupGameDirectory}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupGameDirectoryHint}" />
             <Grid ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,6,0,0">
-                <TextBox Classes="field" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
+                <TextBox Classes="field compact" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
                 <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseGameDirectory" />
                 <Panel Grid.Column="4">
                     <Button Classes="primary" Content="{Binding Localization.SetupSave}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding !IsGameDirectorySuggested}" />
@@ -130,14 +130,14 @@
 
             <TextBlock Classes="heading-sm" Text="{Binding Localization.SettingsLoaderInstallAnother}" Margin="0,12,0,0" />
             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,6,0,0">
-                <ComboBox ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
+                <ComboBox Classes="compact" ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:DiscoverItem">
                             <TextBlock Text="{Binding Name}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <ComboBox ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
+                <ComboBox Classes="compact" ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:LoaderReleaseChoice">
                             <StackPanel Orientation="Horizontal" Spacing="8">

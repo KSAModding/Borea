@@ -703,7 +703,7 @@
     <DataTemplate x:Key="ListingDependencySearch" x:DataType="vm:MainViewModel">
         <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,8,Auto">
-                <views:SearchBox Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" ClearText="{Binding Localization.SearchClear}">
+                <views:SearchBox Classes="compact" Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" ClearText="{Binding Localization.SearchClear}">
                     <views:SearchBox.InnerLeftContent>
                         <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
                     </views:SearchBox.InnerLeftContent>

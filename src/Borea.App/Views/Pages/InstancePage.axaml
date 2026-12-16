@@ -229,7 +229,7 @@
                         <ContentControl Margin="0,4,0,0" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <StackPanel Spacing="4" Margin="0,4,0,0" IsVisible="{Binding IsChoosingTarget}">
                             <TextBlock Classes="body-sm secondary" Text="{Binding CopyNoteText}" TextWrapping="Wrap" IsVisible="{Binding CopyNoteText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <ComboBox ItemsSource="{Binding CopyTargets}" SelectedItem="{Binding CopyTarget}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopyToInstance}" Width="240">
+                            <ComboBox Classes="on-page" ItemsSource="{Binding CopyTargets}" SelectedItem="{Binding CopyTarget}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameSaveCopyToInstance}" Width="240">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:InstanceItem">
                                         <TextBlock Text="{Binding Name}" />

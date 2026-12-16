@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Automation;
@@ -137,6 +138,48 @@ public sealed class SearchFieldTests
         Assert.Equal(harness.Localization.SearchClear, name);
         Assert.True(shown);
         Assert.Equal(string.Empty, harness.ViewModel.SearchText);
+    }
+
+    /// <summary>
+    /// The round search field heads Discover's filter panel. Every other search field is a regular field
+    /// that keeps its magnifier and its x.
+    /// </summary>
+    [Fact]
+    public async Task OnlyDiscoversSearchField_IsRound()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        harness.ViewModel.SetMainWindowDiscover();
+        await harness.ViewModel.EnsureDiscoverLoadedAsync();
+
+        var discover = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var window = new MainWindow { DataContext = harness.ViewModel };
+            window.Show();
+            try
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                var round = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
+                return Task.FromResult((round.CornerRadius, round.Bounds.Height, round.Classes.Contains("field")));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var searchFields = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path).Descendants()
+                .Where(element => element.Name.LocalName == "SearchBox")
+                .Select(field => (File: Path.GetFileName(path), Round: ((string?)field.Attribute("Classes") ?? "").Split(' ').Contains("round"))))
+            .ToList();
+
+        Assert.Equal((new CornerRadius(16), 38d, true), discover);
+        // Discover, the Listing page twice and the search for a dependency
+        Assert.Equal(4, searchFields.Count);
+        Assert.Equal([("DiscoverPage.axaml", true)], searchFields.Where(field => field.Round));
     }
 
     private static Button ClearButton(SearchBox box) =>

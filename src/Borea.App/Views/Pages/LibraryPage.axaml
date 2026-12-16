@@ -86,7 +86,7 @@
 
             <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" IsVisible="{Binding IsLibraryScreenshotsTab}">
                 <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding HasScreenshots}">
-                    <ComboBox ItemsSource="{Binding ScreenshotFilters}" SelectedItem="{Binding SelectedScreenshotFilter}" MinWidth="200" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.ScreenshotsFilterName}">
+                    <ComboBox Classes="on-page" ItemsSource="{Binding ScreenshotFilters}" SelectedItem="{Binding SelectedScreenshotFilter}" MinWidth="200" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.ScreenshotsFilterName}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:ScreenshotFilter">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />

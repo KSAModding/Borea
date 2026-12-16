@@ -251,7 +251,7 @@
                                 </Button>
                                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                     <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Classes="switch" IsChecked="{Binding ShowAllOpen}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" />
+                                    <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowAllOpen}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" />
                                 </StackPanel>
                             </WrapPanel>
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
@@ -325,7 +325,7 @@
                             <TextBlock Classes="body-md secondary" Text="{Binding HintText}" TextWrapping="Wrap" Margin="0,16,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0">
                                 <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" VerticalAlignment="Center" />
-                                <ToggleSwitch Classes="switch" IsChecked="{Binding ShowClosed}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" />
+                                <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowClosed}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
                                 <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
