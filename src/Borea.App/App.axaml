@@ -106,6 +106,8 @@
             <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource Color.Accent}" />
             <SolidColorBrush x:Key="Brush.AccentSoft" Color="{DynamicResource Color.AccentSoft}" />
             <SolidColorBrush x:Key="Brush.AccentMuted" Color="{DynamicResource Color.AccentMuted}" />
+            <!-- selected text: the accent at 30%, so the words keep their own color -->
+            <SolidColorBrush x:Key="Brush.Selection" Color="{DynamicResource Color.Accent}" Opacity="0.3" />
             <SolidColorBrush x:Key="Brush.OnAccent" Color="{DynamicResource Color.OnAccent}" />
             <SolidColorBrush x:Key="Brush.Positive" Color="{DynamicResource Color.Positive}" />
             <SolidColorBrush x:Key="Brush.PositiveSoft" Color="{DynamicResource Color.PositiveSoft}" />
@@ -132,7 +134,7 @@
             <FontFamily x:Key="Font.Sans">avares://Borea.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <FontFamily x:Key="Font.Mono">avares://Borea.App/Assets/Fonts#IBM Plex Mono</FontFamily>
 
-            <!-- Fluent's ToggleSwitch, ComboBox, TextBox and RadioButton read these for their fills and borders. A field
+            <!-- Fluent's ToggleSwitch, ComboBox, TextBox, RadioButton and CheckBox read these for their fills and borders. A field
                  keeps the page color in every state and shows no line at rest: a grey line under the pointer and
                  the accent's line in focus. -->
             <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="{DynamicResource Color.BorderStrong}" />
@@ -168,6 +170,28 @@
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
             <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <!-- a checked checkbox is drawn like a chosen radio -->
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="{DynamicResource Color.SurfaceHeader}" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="{DynamicResource Color.SurfaceHeader}" />
+            <!-- Fluent draws a placeholder at half opacity: the text color at half reads as Borea's muted grey -->
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource Color.Text}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="{DynamicResource Color.Text}" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="{DynamicResource Color.Text}" />
 
             <!-- A dropdown, which is whatever the Fluent theme hangs in an overlay, is a panel like any
                  other and takes the radius of a card and the surface of the app, not the small overlay
@@ -187,11 +211,24 @@
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Fluent takes Borea's accent instead of the system's, for the checkbox, the focus border and
+             selected text. A palette cannot read a resource, so these repeat Color.Accent; a test keeps them equal. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#CABCFF" />
+                <ColorPaletteResources x:Key="Light" Accent="#6A56E0" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
 
         <Style Selector="Window">
             <Setter Property="Background" Value="{StaticResource Brush.Window}" />
             <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
+        </Style>
+        <Style Selector="SelectableTextBlock">
+            <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
         </Style>
         <Style Selector="TextBlock, SelectableTextBlock">
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
