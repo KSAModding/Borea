@@ -180,12 +180,11 @@
     <!-- the Play button under the steps of a new vehicle or save, built only for a row that shows them, because every control of a row costs each time the list shows the row -->
     <DataTemplate x:Key="InstalledPlayButton" x:DataType="vm:DiscoverItem">
         <StackPanel Spacing="4">
-            <Button Classes="cta with-icon" HorizontalAlignment="Left" Command="{Binding PlayInstalledCommand}" IsEnabled="{Binding CanPlayInstalled}" ToolTip.Tip="{Binding InstalledPlayText}">
-                <!-- a dock panel gives the name the width that is left, so it trims inside the button -->
-                <DockPanel>
-                    <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center" />
-                    <TextBlock Classes="action-lg" Text="{Binding InstalledPlayText}" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                </DockPanel>
+            <Button Classes="cta with-icon" HorizontalAlignment="Left" Command="{Binding PlayInstalledCommand}" IsEnabled="{Binding CanPlayInstalled}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
+                    <TextBlock Classes="action-lg" Text="{Binding InstalledPlayText}" VerticalAlignment="Center" />
+                </StackPanel>
             </Button>
             <!-- the launch line shows on Home, in the Library and on the instance page, and this button is on none of them -->
             <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).LaunchMessage}" TextWrapping="Wrap" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsLaunching}" />

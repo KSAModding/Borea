@@ -28,12 +28,12 @@
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareAsNewListingInstead}" />
                 </Button>
 
-                <!-- the answer decides which fields follow, and a name of any length wraps inside the button -->
+                <!-- the answer decides which fields follow -->
                 <StackPanel Spacing="8" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.IsAskingShareListing}">
                     <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareLooksLikeText}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareVersionOnlineText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareVersionOnlineText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button Classes="cta" Height="NaN" MinHeight="38" Padding="22,8" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}">
-                        <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareAsNewVersionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Classes="cta" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}">
+                        <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareAsNewVersionText}" VerticalAlignment="Center" />
                     </Button>
                     <Button Classes="text" HorizontalAlignment="Left" Content="{Binding ListingEditor.ShareIsDifferentText}" Command="{Binding ListingEditor.ShareIsDifferentCommand}" />
                 </StackPanel>

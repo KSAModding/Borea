@@ -66,7 +66,7 @@ public sealed class LaunchFailureTests
         Assert.True(viewModel.HasLaunchOutput);
         Assert.Contains("DrawAxes", viewModel.LaunchOutputText);
         Assert.True(viewModel.CanDisableBlamedMod);
-        Assert.Equal(harness.Localization.FormatLaunchDisableMod("KSArmory"), viewModel.DisableBlamedModText);
+        Assert.Equal(harness.Localization.LaunchDisableMod, viewModel.DisableBlamedModText);
         Assert.False(viewModel.IsLaunching);
 
         viewModel.ToggleLaunchOutputCommand.Execute(null);
@@ -333,7 +333,7 @@ public sealed class LaunchFailureTests
         Assert.True(viewModel.IsLaunchFailureOpen);
         Assert.Equal(harness.Localization.FormatLaunchModLikelyBroke("KSArmory", "0.8.44", "StarMap"), viewModel.LaunchMessage);
         Assert.True(viewModel.CanDisableBlamedMod);
-        Assert.Equal(harness.Localization.FormatLaunchDisableMod("KSArmory"), viewModel.DisableBlamedModText);
+        Assert.Equal(harness.Localization.LaunchDisableMod, viewModel.DisableBlamedModText);
         Assert.StartsWith(harness.Localization.FormatLaunchExitCode(LoaderExitCode.Describe(AccessViolation, OperatingSystem.IsWindows())), viewModel.LaunchOutputText);
         Assert.Contains("RuntimeMod.InitializeMod", viewModel.LaunchOutputText);
     }
@@ -1004,7 +1004,7 @@ public sealed class LaunchFailureTests
         Assert.Equal(harness.Localization.FormatLaunchModBroke("KSArmory", "0.8.44", "StarMap"), viewModel.LaunchMessage);
         Assert.True(viewModel.HasLaunchOutput);
         Assert.True(viewModel.CanDisableBlamedMod);
-        Assert.Equal(harness.Localization.FormatLaunchDisableMod("KSArmory"), viewModel.DisableBlamedModText);
+        Assert.Equal(harness.Localization.LaunchDisableMod, viewModel.DisableBlamedModText);
 
         await viewModel.DisableBlamedModCommand.ExecuteAsync(null);
 

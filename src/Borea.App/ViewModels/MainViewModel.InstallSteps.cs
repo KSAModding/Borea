@@ -81,7 +81,7 @@ public partial class MainViewModel
 
     /// <summary>The text of the Play button of the steps, or null when the row shows no such steps.</summary>
     internal string? InstalledPlayText(string modId)
-        => InstalledWhere(modId) is { Instance: var instance } ? Localization.FormatInstalledPlay(instance.Name) : null;
+        => InstalledWhere(modId) is null ? null : Localization.InstancePlay;
 
     internal bool CanPlayInstalled(string modId)
         => !IsLaunching && _services is { } services && InstalledWhere(modId) is { Instance: var instance } && !services.Launcher.IsRunning(instance.InstanceId);

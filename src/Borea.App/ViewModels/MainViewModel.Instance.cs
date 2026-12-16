@@ -155,7 +155,7 @@ public partial class MainViewModel
 
     public string? DisableBlamedModText => _launchBlamedModName is null ? null
         : _launchOtherModIds.Count > 0 ? Localization.FormatLaunchDisableMods(_launchOtherModIds.Count + 1)
-        : Localization.FormatLaunchDisableMod(_launchBlamedModName);
+        : Localization.LaunchDisableMod;
 
     /// <summary>The modal that shows why the loader stopped, with the way out.</summary>
     [ObservableProperty]

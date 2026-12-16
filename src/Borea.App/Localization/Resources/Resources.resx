@@ -3924,8 +3924,8 @@
   <data name="ShareVersionOnlineFormat" xml:space="preserve">
     <value>Version {0} is online.</value>
   </data>
-  <data name="ShareAsNewVersionFormat" xml:space="preserve">
-    <value>Share as a new version of {0}</value>
+  <data name="ShareAsNewVersion" xml:space="preserve">
+    <value>Share as a new version</value>
   </data>
   <data name="ShareIsDifferentVehicle" xml:space="preserve">
     <value>This is a different vehicle</value>
@@ -4850,9 +4850,6 @@
   </data>
   <data name="InstalledSavePickFormat" xml:space="preserve">
     <value>Double-click {0}. The game asks once before it loads the save.</value>
-  </data>
-  <data name="InstalledPlayFormat" xml:space="preserve">
-    <value>Play {0}</value>
   </data>
   <data name="InstallReleaseChannelFormat" xml:space="preserve">
     <value>Release {0} has the status {1}, which your release channel does not offer.</value>
@@ -6051,8 +6048,8 @@
   <data name="PackContentSkippedFormat" xml:space="preserve">
     <value>{0} {1} was skipped: {2}</value>
   </data>
-  <data name="PackContentSkipFormat" xml:space="preserve">
-    <value>Go on without {0}</value>
+  <data name="PackContentSkip" xml:space="preserve">
+    <value>Go on without it</value>
   </data>
   <data name="PackContentNameConfirm" xml:space="preserve">
     <value>Use name</value>
@@ -6399,8 +6396,8 @@
   <data name="LaunchWrapperStoppedFormat" xml:space="preserve">
     <value>The Wine wrapper '{0}' stopped before {1} started the game. The details show what it wrote.</value>
   </data>
-  <data name="LaunchDisableModFormat" xml:space="preserve">
-    <value>Disable {0}</value>
+  <data name="LaunchDisableMod" xml:space="preserve">
+    <value>Disable the mod</value>
   </data>
   <data name="LaunchDisableModsFormat" xml:space="preserve">
     <value>Disable {0} mods</value>

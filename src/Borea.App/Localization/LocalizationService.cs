@@ -2949,9 +2949,6 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatInstalledSavePick(string name)
         => string.Format(CultureInfo.CurrentCulture, Resources.InstalledSavePickFormat, name);
 
-    public string FormatInstalledPlay(string instance)
-        => string.Format(CultureInfo.CurrentCulture, Resources.InstalledPlayFormat, instance);
-
     public string InstallChoicesRecommended => Resources.InstallChoicesRecommended;
 
     public string InstallChoicesSuggested => Resources.InstallChoicesSuggested;
@@ -4869,8 +4866,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatPackContentSkipped(string name, string version, string reason)
         => string.Format(CultureInfo.CurrentCulture, Resources.PackContentSkippedFormat, name, version, reason);
 
-    public string FormatPackContentSkip(string name)
-        => string.Format(CultureInfo.CurrentCulture, Resources.PackContentSkipFormat, name);
+    public string PackContentSkip => Resources.PackContentSkip;
 
     public string PackContentNameConfirm => Resources.PackContentNameConfirm;
 
@@ -5126,8 +5122,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatLaunchWrapperStopped(string wrapper, string loader)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchWrapperStoppedFormat, wrapper, loader);
 
-    public string FormatLaunchDisableMod(string mod)
-        => string.Format(CultureInfo.CurrentCulture, Resources.LaunchDisableModFormat, mod);
+    public string LaunchDisableMod => Resources.LaunchDisableMod;
 
     public string FormatLaunchDisableMods(int count)
         => string.Format(CultureInfo.CurrentCulture, Resources.LaunchDisableModsFormat, count);
@@ -5277,8 +5272,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatShareVersionOnline(string version)
         => string.Format(CultureInfo.CurrentCulture, Resources.ShareVersionOnlineFormat, version);
 
-    public string FormatShareAsNewVersion(string listing)
-        => string.Format(CultureInfo.CurrentCulture, Resources.ShareAsNewVersionFormat, listing);
+    public string ShareAsNewVersion => Resources.ShareAsNewVersion;
 
     public string FormatShareFolderTakenVehicle(string name)
         => string.Format(CultureInfo.CurrentCulture, Resources.ShareFolderTakenVehicleFormat, name);
