@@ -673,6 +673,7 @@ public sealed partial class MarkdownViewTests
     [InlineData("[x][r] and more\n\nEnd", "[x][r] and more\n\nEnd\n\n[r]: https://example.com/r")]
     [InlineData("[x][r] and more\n\n[r]: https://example.com/r\n\nEnd", "[x][r] and more\n\nEnd")]
     [InlineData("[x][r] and more\n\n[r]: https://example.com/r", "[x][r] and more\n\n[r]: javascript:alert(1)")]
+    [InlineData("[x][r] and more\n\n> [r]: https://example.com/r\n\nEnd", "[x][r] and more\n\n> Quote\n\nEnd")]
     public async Task Edit_OfALinkReferenceDefinition_DrawsWhatAFreshViewDraws(string before, string after)
     {
         var (drawn, fresh) = await EditAsync(before, after);

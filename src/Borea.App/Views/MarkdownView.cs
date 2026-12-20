@@ -147,8 +147,15 @@ public sealed class MarkdownView : StackPanel
     /// <summary>A block without a source is never the same as a shown block, so it is always built again.</summary>
     private static bool Same(string? source, string? shown) => source is not null && source == shown;
 
+    /// <summary>
+    /// The link reference definitions that the links of the text resolve against. They are read from the registry of the document,
+    /// because Markdig keeps each run of definitions in a group of its own at its place in the text, inside a quote or a list too.
+    /// A text without definitions gets an empty registry that stays outside the blocks.
+    /// </summary>
     private static string Definitions(MarkdownDocument document) =>
-        string.Join('\n', document.OfType<LinkReferenceDefinitionGroup>().SelectMany(group => group.Links).Select(link => $"{link.Key}\n{link.Value.Url}\n{link.Value.Title}"));
+        string.Join('\n', document.GetLinkReferenceDefinitions(addGroup: false).Links
+            .OrderBy(link => link.Key, StringComparer.Ordinal)
+            .Select(link => $"{link.Key}\n{link.Value.Url}\n{link.Value.Title}"));
 
     /// <summary>A link reference definition, and any block that CommonMark has but this view does not draw, shows nothing.</summary>
     private static void AddBlocks(Controls target, IEnumerable<Block> blocks, DescriptionImages? images, MarkdownMetrics metrics)
