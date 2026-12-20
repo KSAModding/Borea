@@ -31,18 +31,18 @@
       },
       "Markdig": {
         "type": "Transitive",
-        "resolved": "1.6.0",
-        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
+        "resolved": "1.8.0",
+        "contentHash": "FSbvOVANd1gIM1kPUaMnAQra4kxmvy/OVj3tS7ZpijDH5rk8Hs253y7aMpmQwGy8myOXM/a6VMcACu45hzP/OQ=="
       },
       "Tomlyn": {
         "type": "Transitive",
-        "resolved": "2.11.2",
-        "contentHash": "PRHucSDZJOz2Shuk65FC5SU4m2RnwaLo3shEdOXJv4vNdcSb7nK2JEkGTF1HtQhH0pqAOtq9tpFOiCXDj+giVg=="
+        "resolved": "2.11.6",
+        "contentHash": "WWnd+AHvYU/aK5TbzeQHU6BW8NrdKI7woVUIVBFZoD2Ril+2lpDBCzj8K98Xo8FcAhYKiFfJBaCanA1lzTb0cA=="
       },
       "borea.core": {
         "type": "Project",
         "dependencies": {
-          "Markdig": "[1.6.0, )"
+          "Markdig": "[1.8.0, )"
         }
       },
       "borea.network": {
@@ -56,7 +56,7 @@
         "dependencies": {
           "Borea.Core": "[1.0.0, )",
           "JsonSchema.Net": "[9.7.3, )",
-          "Tomlyn": "[2.11.2, )"
+          "Tomlyn": "[2.11.6, )"
         }
       }
     },

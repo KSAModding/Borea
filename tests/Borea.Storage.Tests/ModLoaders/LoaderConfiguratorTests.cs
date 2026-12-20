@@ -286,7 +286,7 @@ public sealed class LoaderConfiguratorTests : IDisposable
 
     [Theory]
     [InlineData("GameLocation = \"a\"\nGameLocation = \"b\"\n", "GameLocation")]
-    [InlineData("[paths]\nx = 1\n[paths]\nx = 2\n", "x")]
+    [InlineData("[paths]\nx = 1\ny = 2\nx = 3\n", "x")]
     public async Task ConfigureAsync_Toml_DuplicateKey_ThrowsAndLeavesTheFile(string original, string key)
     {
         await WriteConfigAsync(original, "loader.toml");
@@ -295,6 +295,21 @@ public sealed class LoaderConfiguratorTests : IDisposable
 
         Assert.Contains(ConfigPath("loader.toml"), ex.Message);
         Assert.Contains($"'{key}'", ex.Message);
+        Assert.Equal(original, await File.ReadAllTextAsync(ConfigPath("loader.toml")));
+    }
+
+    /// <summary>TOML allows a table header only once, so a file that defines a table twice is not valid TOML, and the message names the table.</summary>
+    [Fact]
+    public async Task ConfigureAsync_Toml_TableDefinedTwice_ThrowsAndLeavesTheFile()
+    {
+        const string original = "[paths]\nx = 1\n[paths]\nx = 2\n";
+        await WriteConfigAsync(original, "loader.toml");
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => ConfigureAsync(Toml()));
+
+        Assert.Contains(ConfigPath("loader.toml"), ex.Message);
+        Assert.Contains("is not valid TOML", ex.Message);
+        Assert.Contains("`paths`", ex.Message);
         Assert.Equal(original, await File.ReadAllTextAsync(ConfigPath("loader.toml")));
     }
 
