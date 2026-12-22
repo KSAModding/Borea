@@ -1497,6 +1497,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string GameBuildDownload => Resources.GameBuildDownload;
 
+    public string GameBuildOpenInAhwoo => Resources.GameBuildOpenInAhwoo;
+
     public string GamePatchNotesTitle => Resources.GamePatchNotesTitle;
 
     public string GamePatchNotesEmpty => Resources.GamePatchNotesEmpty;
