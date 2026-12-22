@@ -46,6 +46,8 @@ public sealed class AhwooInstallCandidateSource : IInstallCandidateSource
 
     public IReadOnlyList<string> GetLoaderDirectories() => [];
 
+    public IReadOnlyList<string> GetAhwooGameDirectories() => GetGameDirectories();
+
     private static T? Read<T>(string path, Func<JsonElement, T?> read)
         where T : class
     {

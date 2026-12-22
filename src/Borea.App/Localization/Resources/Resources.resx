@@ -1572,6 +1572,9 @@
   <data name="GameBuildDownload" xml:space="preserve">
     <value>Download</value>
   </data>
+  <data name="GameBuildOpenInAhwoo" xml:space="preserve">
+    <value>Open in Ahwoo</value>
+  </data>
   <data name="GamePatchNotesTitle" xml:space="preserve">
     <value>KSA patch notes</value>
   </data>

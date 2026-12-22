@@ -49,6 +49,7 @@ public sealed class WindowsInstallCandidateSourceTests : IDisposable
         var source = new WindowsInstallCandidateSource(() => registry, [], modsFolder: null);
 
         Assert.Equal([@"C:\Games\KSA\", @"F:\Games\Ahwoo\Games\Kitten Space Agency"], source.GetGameDirectories());
+        Assert.Equal([@"F:\Games\Ahwoo\Games\Kitten Space Agency"], source.GetAhwooGameDirectories());
     }
 
     [Fact]

@@ -461,6 +461,8 @@ internal sealed class ViewModelHarness : IDisposable
 
         public List<string> Loaders { get; } = [];
 
+        public List<string> AhwooGames { get; } = [];
+
         /// <summary>Runs while the detector reads the game folders.</summary>
         public Action? Reading { get; set; }
 
@@ -471,6 +473,8 @@ internal sealed class ViewModelHarness : IDisposable
         }
 
         public IReadOnlyList<string> GetLoaderDirectories() => Loaders;
+
+        public IReadOnlyList<string> GetAhwooGameDirectories() => AhwooGames;
     }
 
     internal sealed class FakeImageSource : IContentImageSource
