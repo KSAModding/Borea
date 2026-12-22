@@ -47,6 +47,13 @@ public sealed class Banner : TemplatedControl
     public static readonly StyledProperty<ICommand?> SecondaryActionCommandProperty =
         AvaloniaProperty.Register<Banner, ICommand?>(nameof(SecondaryActionCommand));
 
+    /// <summary>The action between <see cref="SecondaryActionText"/> and <see cref="ActionText"/>. It shows only when it has text.</summary>
+    public static readonly StyledProperty<string?> TertiaryActionTextProperty =
+        AvaloniaProperty.Register<Banner, string?>(nameof(TertiaryActionText));
+
+    public static readonly StyledProperty<ICommand?> TertiaryActionCommandProperty =
+        AvaloniaProperty.Register<Banner, ICommand?>(nameof(TertiaryActionCommand));
+
     public static readonly StyledProperty<ICommand?> DismissCommandProperty =
         AvaloniaProperty.Register<Banner, ICommand?>(nameof(DismissCommand));
 
@@ -109,6 +116,18 @@ public sealed class Banner : TemplatedControl
     {
         get => GetValue(SecondaryActionCommandProperty);
         set => SetValue(SecondaryActionCommandProperty, value);
+    }
+
+    public string? TertiaryActionText
+    {
+        get => GetValue(TertiaryActionTextProperty);
+        set => SetValue(TertiaryActionTextProperty, value);
+    }
+
+    public ICommand? TertiaryActionCommand
+    {
+        get => GetValue(TertiaryActionCommandProperty);
+        set => SetValue(TertiaryActionCommandProperty, value);
     }
 
     public ICommand? DismissCommand

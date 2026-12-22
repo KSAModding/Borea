@@ -96,9 +96,13 @@ public partial class MainViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(GameBuildDownloadActionText))]
     [NotifyPropertyChangedFor(nameof(GameBuildDownloadToolTip))]
+    [NotifyPropertyChangedFor(nameof(GameBuildOpenInAhwooText))]
     private bool _updatesGameInAhwoo;
 
     public string GameBuildDownloadActionText => UpdatesGameInAhwoo ? Localization.GameBuildOpenInAhwoo : Localization.GameBuildDownload;
+
+    /// <summary>The action of the banner, which offers only the client. The web page stays in the patch notes.</summary>
+    public string? GameBuildOpenInAhwooText => UpdatesGameInAhwoo ? Localization.GameBuildOpenInAhwoo : null;
 
     /// <summary>The web page that the action opens, or null when it opens the client.</summary>
     public string? GameBuildDownloadToolTip => UpdatesGameInAhwoo ? null : GameBuildDownloadUrl;
@@ -230,7 +234,7 @@ public partial class MainViewModel
         NewerGamePatchNotesFailed = false;
         NewerGamePatchNotesCapped = false;
         IsGamePatchNotesOpen = true;
-        _ahwooCheck = CheckAhwooAsync(services);
+        StartAhwooCheck();
 
         var load = new CancellationTokenSource();
         _newerGamePatchNotesLoad = load;
@@ -240,10 +244,18 @@ public partial class MainViewModel
     /// <summary>Completes when Borea knows whether the Ahwoo client updates the game.</summary>
     internal Task WhenAhwooCheckedAsync() => _ahwooCheck ?? Task.CompletedTask;
 
-    /// <summary>Runs beside the open patch notes, because xdg-mime on Linux can take seconds. The action opens the web page until the answer is there.</summary>
+    /// <summary>
+    /// Runs in the background, because xdg-mime on Linux can take seconds, and again when the patch notes open, because the player can install or
+    /// remove the client while Borea is open. The patch notes offer the web page until the first answer is there.
+    /// </summary>
+    private void StartAhwooCheck()
+    {
+        if (_services is { } services)
+            _ahwooCheck = CheckAhwooAsync(services);
+    }
+
     private async Task CheckAhwooAsync(BoreaServices services)
     {
-        UpdatesGameInAhwoo = false;
         var hasHandler = HasAhwooLinkHandler;
         var updates = await Task.Run(() => services.Settings.GameDirectoryPath is { } game
             && services.InstallCandidates.GetAhwooGameDirectories().Any(folder => SameDirectory(folder, game))
@@ -354,7 +366,11 @@ public partial class MainViewModel
             _services?.Log.Write($"The Ahwoo client did not open, so Borea opens the download page. {failure}");
         }
 
-        GamePatchNotesError = TryOpenWithSystem(url);
+        var error = TryOpenWithSystem(url);
+        if (IsGamePatchNotesOpen)
+            GamePatchNotesError = error;
+        else
+            ShowOpenError(() => url, error);
     }
 
     [RelayCommand]

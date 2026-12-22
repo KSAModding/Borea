@@ -414,6 +414,7 @@ public partial class MainViewModel : ViewModelBase
         // read before the instances and the build check, so the banner and the menu never offer a keep that is refused
         await RefreshGameFolderKeepRefusalAsync();
         StartGameBuildCheck();
+        StartAhwooCheck();
         StartGameSettingsPresetLoad();
         await ReloadInstancesAsync();
         StartCrashCheck();
@@ -1162,6 +1163,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelfUpdateActionText));
         OnPropertyChanged(nameof(GameBuildBannerText));
         OnPropertyChanged(nameof(GameBuildDownloadActionText));
+        OnPropertyChanged(nameof(GameBuildOpenInAhwooText));
         OnPropertyChanged(nameof(GameBuildKeepHintText));
         OnPropertyChanged(nameof(GameBuildKeepActionText));
         OnPropertyChanged(nameof(GameShapeBrokenText));

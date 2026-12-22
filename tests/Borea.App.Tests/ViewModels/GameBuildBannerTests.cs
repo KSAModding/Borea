@@ -659,6 +659,40 @@ public sealed class GameBuildBannerTests
 
         harness.Localization.TrySetCulture("de");
         Assert.Equal(harness.Localization.GameBuildOpenInAhwoo, viewModel.GameBuildDownloadActionText);
+        Assert.Equal(harness.Localization.GameBuildOpenInAhwoo, viewModel.GameBuildOpenInAhwooText);
+    }
+
+    /// <summary>The banner offers the client without the patch notes, and it offers no web page of its own.</summary>
+    [Theory]
+    [InlineData(true, "Open in Ahwoo")]
+    [InlineData(false, null)]
+    public async Task Load_OffersTheAhwooClientInTheBanner(bool ahwooGame, string? action)
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = harness.ViewModel;
+        if (ahwooGame)
+            harness.Candidates.AhwooGames.Add(harness.Services.Settings.GameDirectoryPath!);
+        viewModel.HasAhwooLinkHandler = () => true;
+
+        await viewModel.LoadAsync();
+        await viewModel.WhenAhwooCheckedAsync();
+
+        Assert.True(viewModel.ShowGameBuildBanner);
+        Assert.False(viewModel.IsGamePatchNotesOpen);
+        Assert.Equal(action, viewModel.GameBuildOpenInAhwooText);
+    }
+
+    [Fact]
+    public async Task Download_FromTheBannerAndNothingOpens_ShowsAToast()
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = harness.ViewModel;
+        viewModel.OpenWithSystem = _ => throw new Win32Exception("No browser is set.");
+
+        viewModel.OpenGameBuildDownloadCommand.Execute(null);
+
+        Assert.Single(viewModel.Toasts.Items);
+        Assert.Null(viewModel.GamePatchNotesError);
     }
 
     /// <summary>An update in the client does not reach a game that it did not install, and without a handler the link opens nothing.</summary>
