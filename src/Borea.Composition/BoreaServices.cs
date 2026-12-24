@@ -270,6 +270,9 @@ public sealed class BoreaServices : IDisposable
 
     public required IInstallDetector InstallDetector { get; init; }
 
+    /// <summary>The unchecked install folders that <see cref="InstallDetector"/> checks, which also say which of them the Ahwoo client updates.</summary>
+    public required IInstallCandidateSource InstallCandidates { get; init; }
+
     public required IContentIndexFetcher IndexFetcher { get; init; }
 
     public required IContentIndexReader IndexReader { get; init; }
@@ -714,6 +717,7 @@ public sealed class BoreaServices : IDisposable
             GameShape = gameShape,
             GamePatchNotes = new FileGamePatchNotesReader(paths),
             GamePatchNotesFetcher = new GamePatchNotesFetcher(http, new FileGamePatchNotesCache(paths)),
+            InstallCandidates = installCandidates,
             InstallDetector = new InstallDetector(installCandidates, loaderAdopter, paths.GetLoadersRoot(), paths.GetGameBuildsRoot()),
             IndexFetcher = indexFetcher,
             IndexReader = indexReader,

@@ -17,7 +17,7 @@ namespace Borea.App.Tests.Views;
 public sealed class ButtonStyleTests
 {
     private static readonly string[] ButtonClasses =
-        ["nav", "text", "cta", "add", "tab", "filter", "chip-button", "plain", "link", "dropdown", "icon", "menu", "splitButton", "info"];
+        ["nav", "secondary", "primary", "danger", "add", "tab", "chip-button", "plain", "tertiary", "dropdown", "icon", "menu", "splitButton", "info"];
 
     [Fact]
     public async Task EveryButtonAndSwitch_ShowsTheHand_AndTheArrowWhileOff()
@@ -40,6 +40,141 @@ public sealed class ButtonStyleTests
 
         Assert.All(cursors[..^2], cursor => Assert.Equal("Hand", cursor));
         Assert.All(cursors[^2..], cursor => Assert.Equal("Arrow", cursor));
+    }
+
+    /// <summary>
+    /// The rule for a button that is off: its own look at 40%, and not the grey
+    /// box and the faded text of the Fluent theme, in both themes. A plain button
+    /// is left out, because it only wraps content that carries its own look.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ButtonsThatCanBeOff))]
+    public async Task ButtonThatIsOff_KeepsItsOwnLookAt40Percent(string classes, bool light)
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var original = Application.Current!.RequestedThemeVariant;
+            Application.Current.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+            Button Make(bool enabled)
+            {
+                var button = new Button { Content = "Save", IsEnabled = enabled };
+                button.Classes.AddRange(classes.Split(' '));
+                return button;
+            }
+
+            var on = Make(true);
+            var off = Make(false);
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                ContentPresenter Presenter(Button button) => button.GetVisualDescendants().OfType<ContentPresenter>().First();
+                return Task.FromResult((
+                    Opacity: Presenter(off).Opacity,
+                    On: (Colour(Presenter(on).Background), Colour(Presenter(on).BorderBrush), Colour(Presenter(on).Foreground)),
+                    Off: (Colour(Presenter(off).Background), Colour(Presenter(off).BorderBrush), Colour(Presenter(off).Foreground))));
+            }
+            finally
+            {
+                window.Close();
+                Application.Current.RequestedThemeVariant = original;
+            }
+        });
+
+        Assert.Equal(0.4, seen.Opacity);
+        Assert.Equal(seen.On, seen.Off);
+    }
+
+    public static TheoryData<string, bool> ButtonsThatCanBeOff
+    {
+        get
+        {
+            string[] kinds =
+            [
+                "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "tab quiet active", "to-top",
+                "chip-button", "chip-button chip-action", "menu", "menu active", "tertiary", "dropdown", "icon", "info", "splitButton",
+            ];
+            var rows = new TheoryData<string, bool>();
+            foreach (var kind in kinds)
+            {
+                rows.Add(kind, false);
+                rows.Add(kind, true);
+            }
+
+            return rows;
+        }
+    }
+
+    /// <summary>
+    /// Buttons with words have two heights, 32 and 38. An icon beside the words
+    /// does not change the height, a button left with only its icon keeps it,
+    /// and words on two lines make the button grow.
+    /// </summary>
+    [Fact]
+    public async Task ButtonWithWords_Is32High_Or38WhenLarge()
+    {
+        var heights = await HeadlessApp.RunAsync(() =>
+        {
+            Button Make(string classes, object content)
+            {
+                var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Left };
+                button.Classes.AddRange(classes.Split(' '));
+                return button;
+            }
+
+            var window = new Window { Width = 400, Height = 400 };
+            var icon = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }, new TextBlock { Text = "Open" } } };
+            Button[] buttons =
+            [
+                Make("secondary", "Cancel"), Make("primary", "Install"), Make("danger", "Delete"), Make("secondary", icon),
+                Make("secondary", new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }),
+                Make("secondary large", "Cancel"), Make("danger large", "Delete"), Make("secondary", new TextBlock { Text = "First line\nSecond line" }),
+            ];
+            var panel = new StackPanel();
+            panel.Children.AddRange(buttons);
+            window.Content = panel;
+            window.Show();
+            window.UpdateLayout();
+            var result = buttons.Select(button => button.Bounds.Height).ToArray();
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.Equal([32, 32, 32, 32, 32, 38, 38], heights[..7]);
+        Assert.True(heights[7] > 38);
+    }
+
+    /// <summary>
+    /// A lone icon in the invisible button has no look of its own: grey at
+    /// rest and accent under the pointer, with no circle behind it.
+    /// </summary>
+    [Fact]
+    public async Task PlainIcon_IsGreyAtRest_AndTurnsToTheAccentUnderThePointer_WithNothingBehindIt()
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var icon = new Avalonia.Controls.Shapes.Path { Classes = { "icon" } };
+            var back = new Button { Classes = { "plain" }, Content = icon, HorizontalAlignment = HorizontalAlignment.Left };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
+            window.Show();
+            window.UpdateLayout();
+            var presenter = back.GetVisualDescendants().OfType<ContentPresenter>().First();
+
+            var rest = icon.Stroke;
+            window.MouseMove(Center(back, window));
+            await HeadlessApp.FramesAsync();
+            var result = (AtRest: rest, Over: icon.Stroke, Behind: Colour(presenter.Background), Size: back.Bounds.Size,
+                Accent: window.FindResource("Brush.Accent"), Secondary: window.FindResource("Brush.TextSecondary"));
+            window.Close();
+            return result;
+        });
+
+        Assert.Same(seen.Secondary, seen.AtRest);
+        Assert.Same(seen.Accent, seen.Over);
+        Assert.Equal(Colors.Transparent, seen.Behind);
+        // the 24px box of the icon, which the breadcrumb row is built around
+        Assert.Equal(new Size(24, 24), seen.Size);
     }
 
     [Fact]
@@ -171,44 +306,44 @@ public sealed class ButtonStyleTests
     [InlineData(typeof(CloseNowModal))]
     [InlineData(typeof(GitHubSignInModal))]
     [InlineData(typeof(LaunchFailureModal))]
-    public async Task TextButtonBesideACta_TakesTheHeightOfTheCta(Type modalType)
+    public async Task ButtonBesideALargePrimary_TakesItsHeight(Type modalType)
     {
         using var harness = await ViewModelHarness.CreateAsync();
 
-        var (ctaHeight, heights) = await HeadlessApp.RunAsync(harness, () =>
+        var (primaryHeight, heights) = await HeadlessApp.RunAsync(harness, () =>
         {
             var modal = (Control)Activator.CreateInstance(modalType)!;
             var window = new Window { Width = 1280, Height = 832, DataContext = harness.ViewModel, Content = modal };
             window.Show();
             window.UpdateLayout();
-            var ctas = modal.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("cta")).ToList();
-            var besides = ctas
-                .SelectMany(cta => cta.GetVisualParent()!.GetVisualChildren().OfType<Button>())
+            var primaries = modal.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("primary") && button.Classes.Contains("large")).ToList();
+            var besides = primaries
+                .SelectMany(primary => primary.GetVisualParent()!.GetVisualChildren().OfType<Button>())
                 .Distinct()
-                .Where(button => button.Classes.Contains("text") && button.IsEffectivelyVisible)
+                .Where(button => !primaries.Contains(button) && button.Classes.Any(name => name is "secondary" or "primary" or "danger") && button.IsEffectivelyVisible)
                 .Select(button => button.Bounds.Height)
                 .ToList();
-            var ctaHeight = ctas[0].Height;
+            var primaryHeight = primaries[0].Height;
             window.Close();
-            return Task.FromResult((ctaHeight, besides));
+            return Task.FromResult((primaryHeight, besides));
         });
 
         Assert.NotEmpty(heights);
-        Assert.All(heights, height => Assert.Equal(ctaHeight, height));
+        Assert.All(heights, height => Assert.Equal(primaryHeight, height));
     }
 
     [Fact]
-    public async Task TextOnlyCta_CentersItsText()
+    public async Task LargePrimaryWithOnlyWords_CentersThem()
     {
         var (left, right) = await HeadlessApp.RunAsync(() =>
         {
             var text = new TextBlock { Classes = { "action-lg" }, Text = "Use it" };
-            var cta = new Button { Classes = { "cta" }, Content = text, HorizontalAlignment = HorizontalAlignment.Left };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { cta } } };
+            var button = new Button { Classes = { "primary", "large" }, Content = text, HorizontalAlignment = HorizontalAlignment.Left };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
             window.Show();
             window.UpdateLayout();
-            var start = text.TranslatePoint(new Point(0, 0), cta)!.Value.X;
-            var result = (start, cta.Bounds.Width - start - text.Bounds.Width);
+            var start = text.TranslatePoint(new Point(0, 0), button)!.Value.X;
+            var result = (start, button.Bounds.Width - start - text.Bounds.Width);
             window.Close();
             return Task.FromResult(result);
         });
@@ -216,16 +351,47 @@ public sealed class ButtonStyleTests
         Assert.InRange(right - left, -1, 1);
     }
 
+    /// <summary>
+    /// The Play button of the notice after an install is a follow-up and
+    /// not the main action of its page, so it is the regular primary
+    /// button, 32 high like the Dismiss beside it. Its words are a text
+    /// of their own beside the icon, and keep the colour of the button.
+    /// </summary>
     [Fact]
-    public async Task CtaWithAnIcon_KeepsLessRoomOnTheLeft()
+    public async Task PlayOfTheInstallNotice_IsTheRegularPrimaryButton()
+    {
+        var (classes, height, words, button) = await HeadlessApp.RunAsync(() =>
+        {
+            var template = (Avalonia.Controls.Templates.IDataTemplate)Application.Current!.FindResource("InstalledPlayButton")!;
+            var host = new ContentControl { Content = template.Build(null) };
+            var window = new Window { Width = 400, Height = 300, Content = host };
+            window.Show();
+            window.UpdateLayout();
+            var play = host.GetVisualDescendants().OfType<Button>().Single();
+            var result = (
+                play.Classes.Where(name => !name.StartsWith(':')).ToArray(),
+                play.Bounds.Height,
+                Colour(play.GetVisualDescendants().OfType<TextBlock>().Single().Foreground),
+                Colour(play.Foreground));
+            window.Close();
+            return Task.FromResult(result);
+        });
+
+        Assert.Equal(["primary"], classes);
+        Assert.Equal(32, height);
+        Assert.Equal(button, words);
+    }
+
+    [Fact]
+    public async Task LargePrimaryWithAnIcon_KeepsLessRoomOnTheLeft()
     {
         var padding = await HeadlessApp.RunAsync(() =>
         {
-            var cta = new Button { Classes = { "cta", "with-icon" }, Content = "Play" };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { cta } } };
+            var button = new Button { Classes = { "primary", "large", "with-icon" }, Content = "Play" };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
             window.Show();
             window.UpdateLayout();
-            var result = cta.Padding;
+            var result = button.Padding;
             window.Close();
             return Task.FromResult(result);
         });
@@ -234,18 +400,96 @@ public sealed class ButtonStyleTests
     }
 
     [Fact]
-    public void EveryCtaThatStartsWithAnIcon_CarriesWithIcon_AndNoOtherCtaDoes()
+    public void EveryLargePrimaryThatStartsWithAnIcon_CarriesWithIcon_AndNoOtherDoes()
     {
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
-        var ctas = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+        var primaries = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
             .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
-                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("cta"))
+                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("primary") && ClassesOf(element).Contains("large"))
                 .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
             .ToList();
 
-        Assert.NotEmpty(ctas);
-        Assert.All(ctas, cta => Assert.True(StartsWithAnIcon(cta.Button) == ClassesOf(cta.Button).Contains("with-icon"), cta.Where));
+        Assert.NotEmpty(primaries);
+        Assert.All(primaries, primary => Assert.True(StartsWithAnIcon(primary.Button) == ClassesOf(primary.Button).Contains("with-icon"), primary.Where));
+    }
+
+    /// <summary>
+    /// A secondary or danger button on the line of a large primary button
+    /// is large too, also in a panel nested in that line, so the line has
+    /// one height in every state. A button stacked under the primary one
+    /// keeps its own size. The line is the parent of the primary button,
+    /// so a primary button that a template or a wrapper puts on a line is
+    /// not seen here.
+    /// </summary>
+    [Fact]
+    public void EverySecondaryOrDangerButtonOnTheLineOfALargePrimary_IsLargeToo()
+    {
+        static bool IsStacked(XElement panel) => panel.Name.LocalName == "StackPanel" && (string?)panel.Attribute("Orientation") != "Horizontal";
+        static IEnumerable<XElement> ButtonsOn(XElement line) => line.Elements().SelectMany(element =>
+            element.Name.LocalName == "Button" ? [element] : IsStacked(element) ? [] : ButtonsOn(element));
+
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var onTheLine = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("primary") && ClassesOf(element).Contains("large"))
+                .Select(primary => primary.Parent!)
+                .Distinct()
+                .Where(line => !IsStacked(line))
+                .SelectMany(ButtonsOn)
+                .Where(button => ClassesOf(button).Any(name => name is "secondary" or "danger"))
+                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        Assert.NotEmpty(onTheLine);
+        Assert.All(onTheLine, found => Assert.True(ClassesOf(found.Button).Contains("large"), found.Where));
+    }
+
+    /// <summary>
+    /// A primary, secondary or danger button takes its height and its
+    /// padding from its kind and its size. No view types them on the button.
+    /// </summary>
+    [Fact]
+    public void NoButtonWithWords_SetsItsOwnHeightOrPadding()
+    {
+        string[] own = ["Height", "MinHeight", "MaxHeight", "Padding"];
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var buttons = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Any(name => name is "primary" or "secondary" or "danger"))
+                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        Assert.NotEmpty(buttons);
+        Assert.All(buttons, found => Assert.False(found.Button.Attributes().Any(attribute => own.Contains(attribute.Name.LocalName)), found.Where));
+    }
+
+    /// <summary>
+    /// The back arrow of a breadcrumb is the invisible button around a lone
+    /// icon, with no class of its own, on every page that has one.
+    /// </summary>
+    [Fact]
+    public void EveryBackArrow_IsThePlainButton_WithItsCommandItsTipAndItsName()
+    {
+        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
+        var arrows = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ((string?)FirstContent(element)?.Attribute("Data"))?.Contains("Icon.ArrowLeft") == true)
+                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        // the Instance, Listing, Steward and Pack pages, and two on the page of a mod
+        Assert.Equal(6, arrows.Count);
+        Assert.All(arrows, arrow =>
+        {
+            Assert.True(ClassesOf(arrow.Button) is ["plain"], arrow.Where);
+            Assert.True(arrow.Button.Attribute("Command") is not null, arrow.Where);
+            Assert.True(((string?)arrow.Button.Attribute("ToolTip.Tip"))?.Contains("NavigationBack") == true, arrow.Where);
+            Assert.True(((string?)arrow.Button.Attribute("AutomationProperties.Name"))?.Contains("NavigationBack") == true, arrow.Where);
+        });
     }
 
     private static string[] ClassesOf(XElement element)

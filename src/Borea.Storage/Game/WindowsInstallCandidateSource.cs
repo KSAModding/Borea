@@ -49,13 +49,9 @@ public sealed class WindowsInstallCandidateSource : IInstallCandidateSource
         _modsFolder = modsFolder;
     }
 
-    public IReadOnlyList<string> GetGameDirectories() =>
-        _uninstallEntries()
-            .Where(entry => string.Equals(entry.KeyName, GameUninstallKeyName, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(entry.KeyName, AhwooGameUninstallKeyName, StringComparison.OrdinalIgnoreCase))
-            .Select(entry => entry.InstallLocation)
-            .OfType<string>()
-            .ToList();
+    public IReadOnlyList<string> GetGameDirectories() => InstallLocations(GameUninstallKeyName, AhwooGameUninstallKeyName);
+
+    public IReadOnlyList<string> GetAhwooGameDirectories() => InstallLocations(AhwooGameUninstallKeyName);
 
     public IReadOnlyList<string> GetLoaderDirectories()
     {
@@ -81,6 +77,13 @@ public sealed class WindowsInstallCandidateSource : IInstallCandidateSource
 
         return directories;
     }
+
+    private List<string> InstallLocations(params string[] keyNames) =>
+        _uninstallEntries()
+            .Where(entry => keyNames.Contains(entry.KeyName, StringComparer.OrdinalIgnoreCase))
+            .Select(entry => entry.InstallLocation)
+            .OfType<string>()
+            .ToList();
 
     [SupportedOSPlatform("windows")]
     private static IReadOnlyList<UninstallEntry> ReadUninstallEntries()

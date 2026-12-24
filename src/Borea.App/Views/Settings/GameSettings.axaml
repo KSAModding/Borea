@@ -10,11 +10,11 @@
             <TextBlock Classes="heading-md" Text="{Binding Localization.SetupGameDirectory}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupGameDirectoryHint}" />
             <Grid ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,6,0,0">
-                <TextBox Classes="field" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
-                <Button Grid.Column="2" Classes="text" Content="{Binding Localization.SetupBrowse}" Click="BrowseGameDirectory" />
+                <TextBox Classes="field compact" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
+                <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseGameDirectory" />
                 <Panel Grid.Column="4">
-                    <Button Classes="text primary" Content="{Binding Localization.SetupSave}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding !IsGameDirectorySuggested}" />
-                    <Button Classes="text primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding IsGameDirectorySuggested}" />
+                    <Button Classes="primary" Content="{Binding Localization.SetupSave}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding !IsGameDirectorySuggested}" />
+                    <Button Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding IsGameDirectorySuggested}" />
                 </Panel>
             </Grid>
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundGames}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding HasSeveralDetectedGames}" />
@@ -35,7 +35,7 @@
             <TextBlock Classes="body-sm danger" Text="{Binding GameFolderProblemText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding GameFolderProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Grid ColumnDefinitions="*,8,Auto" Margin="0,2,0,0" IsVisible="{Binding GameFolderBelowText, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock Classes="body-sm secondary" Text="{Binding GameFolderBelowText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <Button Grid.Column="2" Classes="text primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding UseGameFolderBelowCommand}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding UseGameFolderBelowCommand}" VerticalAlignment="Center" />
             </Grid>
             <Border Classes="chip" HorizontalAlignment="Left" Margin="0,6,0,0">
                 <Panel>
@@ -72,13 +72,13 @@
                                         <TextBlock Classes="body-sm secondary" Text="{Binding UsedByText}" TextWrapping="Wrap" IsVisible="{Binding UsedByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <SelectableTextBlock Classes="body-sm secondary" Text="{Binding GameFolderText}" TextWrapping="Wrap" IsVisible="{Binding GameFolderText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
-                                    <Button Grid.Column="2" Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsConfirmingRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsConfirmingRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" VerticalAlignment="Center" />
                                     <!-- Cancel ends the question line, at the right end where the Delete of the row was -->
                                     <Grid Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,4,0,0" IsVisible="{Binding IsConfirmingRemove}">
                                         <TextBlock Classes="body-sm danger" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" IsVisible="{Binding !IsRemoving}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding RemovingText}" TextWrapping="Wrap" IsVisible="{Binding IsRemoving}" />
-                                        <Button Grid.Column="2" Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmRemoveCommand}" VerticalAlignment="Top" />
-                                        <Button Grid.Column="4" Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding !IsRemoving}" VerticalAlignment="Top" />
+                                        <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding ConfirmRemoveCommand}" VerticalAlignment="Top" />
+                                        <Button Grid.Column="4" Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding !IsRemoving}" VerticalAlignment="Top" />
                                     </Grid>
                                     <SelectableTextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="body-sm danger" Text="{Binding RemoveError}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding RemoveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </Grid>
@@ -91,7 +91,7 @@
                 <TextBlock Classes="body-md secondary" Text="{Binding KeptGameBuildMessage}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding KeptGameBuildMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Spacing="6" IsVisible="{Binding ShowsAddGameBuild}">
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupAddGameBuildHint}" TextWrapping="Wrap" Margin="0,12,0,0" />
-                    <Button Classes="text" HorizontalAlignment="Left" Content="{Binding Localization.SetupAddGameBuild}" Click="BrowseGameBuildFolder" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.SetupAddGameBuild}" Click="BrowseGameBuildFolder" />
                 </StackPanel>
                 <SelectableTextBlock Classes="body-md danger" Text="{Binding AddGameBuildError}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding AddGameBuildError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
@@ -120,8 +120,8 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsLoaderRemoveConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingRemove}" />
-                                <Button Classes="text danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding IsConfirmingRemove}" />
+                                <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" IsVisible="{Binding IsConfirmingRemove}" />
                             </StackPanel>
                         </Grid>
                     </DataTemplate>
@@ -130,14 +130,14 @@
 
             <TextBlock Classes="heading-sm" Text="{Binding Localization.SettingsLoaderInstallAnother}" Margin="0,12,0,0" />
             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,6,0,0">
-                <ComboBox ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
+                <ComboBox Classes="compact" ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:DiscoverItem">
                             <TextBlock Text="{Binding Name}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <ComboBox ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
+                <ComboBox Classes="compact" ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:LoaderReleaseChoice">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -155,13 +155,13 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Button Classes="text primary" Content="{Binding Localization.SetupInstallLoader}" Command="{Binding InstallLoaderCommand}" IsEnabled="{Binding CanInstallLoader}" VerticalAlignment="Center" />
+                <Button Classes="primary" Content="{Binding Localization.SetupInstallLoader}" Command="{Binding InstallLoaderCommand}" IsEnabled="{Binding CanInstallLoader}" VerticalAlignment="Center" />
             </WrapPanel>
             <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0" IsVisible="{Binding IsSetupBusy}">
                 <ProgressBar Height="6" VerticalAlignment="Center" Value="{Binding SetupProgress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <Button Classes="text" Content="{Binding LoaderInstallRun.PauseText}" Command="{Binding LoaderInstallRun.TogglePauseCommand}" />
-                    <Button Classes="text" Content="{Binding LoaderInstallRun.StopText}" Command="{Binding LoaderInstallRun.StopCommand}" />
+                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.PauseText}" Command="{Binding LoaderInstallRun.TogglePauseCommand}" />
+                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.StopText}" Command="{Binding LoaderInstallRun.StopCommand}" />
                 </StackPanel>
             </Grid>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" IsVisible="{Binding SetupProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -174,8 +174,8 @@
             <StackPanel Margin="0,6,0,0" Spacing="8">
                 <TextBox Classes="field" Text="{Binding LoaderDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupLoaderDirectory}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="text" Content="{Binding Localization.SetupBrowse}" Click="BrowseLoaderDirectory" />
-                    <Button Classes="text" Content="{Binding Localization.SetupUseExisting}" Command="{Binding AdoptLoaderCommand}" />
+                    <Button Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseLoaderDirectory" />
+                    <Button Classes="secondary" Content="{Binding Localization.SetupUseExisting}" Command="{Binding AdoptLoaderCommand}" />
                 </StackPanel>
             </StackPanel>
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundLoader}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsLoaderDirectorySuggested}" />
@@ -195,8 +195,8 @@
                             <TextBlock Grid.Column="2" Classes="label-md" Text="{Binding VersionText}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsPresetsDeleteConfirm}" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingDelete}" />
-                                <Button Classes="text danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding DeleteCommand}" />
-                                <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelDeleteCommand}" IsVisible="{Binding IsConfirmingDelete}" />
+                                <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding DeleteCommand}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelDeleteCommand}" IsVisible="{Binding IsConfirmingDelete}" />
                             </StackPanel>
                         </Grid>
                     </DataTemplate>

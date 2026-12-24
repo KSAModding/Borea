@@ -163,7 +163,7 @@ public sealed partial class ListingEditor
 
     public string? ShareVersionOnlineText => _askedShareListing?.Version is { } version ? Localization.FormatShareVersionOnline(version) : null;
 
-    public string? ShareAsNewVersionText => _askedShareListing is { } asked ? Localization.FormatShareAsNewVersion(asked.Name) : null;
+    public string? ShareAsNewVersionText => _askedShareListing is null ? null : Localization.ShareAsNewVersion;
 
     public string ShareIsDifferentText => IsSave ? Localization.ShareIsDifferentSave : Localization.ShareIsDifferentVehicle;
 

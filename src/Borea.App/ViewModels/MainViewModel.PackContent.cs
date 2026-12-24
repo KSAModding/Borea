@@ -43,7 +43,7 @@ public partial class MainViewModel
     public string? NameModalExplanation => NamingPackContent?.Explanation;
 
     /// <summary>The button that closes the modal and lets the pack go on without the item.</summary>
-    public string? NameModalSkipText => NamingPackContent is { IsPackMember: true } naming ? Localization.FormatPackContentSkip(naming.Name) : null;
+    public string? NameModalSkipText => NamingPackContent is { IsPackMember: true } ? Localization.PackContentSkip : null;
 
     /// <summary>Fills the vehicle and save rows of the open pack.</summary>
     private async Task LoadPackContentAsync(PackItem pack)

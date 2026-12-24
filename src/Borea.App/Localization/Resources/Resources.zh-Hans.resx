@@ -3924,8 +3924,8 @@
   <data name="ShareVersionOnlineFormat" xml:space="preserve">
     <value>版本 {0} 已发布。</value>
   </data>
-  <data name="ShareAsNewVersionFormat" xml:space="preserve">
-    <value>作为 {0} 的新版本分享</value>
+  <data name="ShareAsNewVersion" xml:space="preserve">
+    <value>作为新版本分享</value>
   </data>
   <data name="ShareIsDifferentVehicle" xml:space="preserve">
     <value>这是另一辆载具</value>
@@ -4850,9 +4850,6 @@
   </data>
   <data name="InstalledSavePickFormat" xml:space="preserve">
     <value>双击 {0}。游戏会在加载存档前要求确认。</value>
-  </data>
-  <data name="InstalledPlayFormat" xml:space="preserve">
-    <value>游玩 {0}</value>
   </data>
   <data name="InstallReleaseChannelFormat" xml:space="preserve">
     <value>发布版本 {0} 的状态为 {1}，不在你所选发布通道提供的范围内。</value>
@@ -6051,8 +6048,8 @@
   <data name="PackContentSkippedFormat" xml:space="preserve">
     <value>已跳过 {0} {1}：{2}</value>
   </data>
-  <data name="PackContentSkipFormat" xml:space="preserve">
-    <value>不安装 {0} 并继续</value>
+  <data name="PackContentSkip" xml:space="preserve">
+    <value>不安装并继续</value>
   </data>
   <data name="PackContentNameConfirm" xml:space="preserve">
     <value>使用此名称</value>
@@ -6399,8 +6396,8 @@
   <data name="LaunchWrapperStoppedFormat" xml:space="preserve">
     <value>Wine 封装程序 '{0}' 在 {1} 启动游戏前停止，输出内容见详细信息。</value>
   </data>
-  <data name="LaunchDisableModFormat" xml:space="preserve">
-    <value>禁用 {0}</value>
+  <data name="LaunchDisableMod" xml:space="preserve">
+    <value>禁用该模组</value>
   </data>
   <data name="LaunchDisableModsFormat" xml:space="preserve">
     <value>禁用 {0} 个模组</value>

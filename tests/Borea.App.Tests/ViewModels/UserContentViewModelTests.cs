@@ -446,7 +446,7 @@ public sealed class UserContentViewModelTests
         Assert.Equal($"Where to find {name}", notice.Heading);
         Assert.Equal(["1.", "2.", "3."], notice.Steps.Select(step => step.Number));
         Assert.Equal(["Start the game from Main.", menu, pick], notice.Steps.Select(step => step.Text));
-        Assert.Equal("Play Main", row.InstalledPlayText);
+        Assert.Equal("Play", row.InstalledPlayText);
 
         row.DismissInstallStepsNoticeCommand.Execute(null);
 

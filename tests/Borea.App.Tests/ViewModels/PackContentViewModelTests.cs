@@ -53,7 +53,7 @@ public sealed class PackContentViewModelTests
         Assert.True(viewModel.ShowsGameSaveNameRules);
         Assert.Equal(harness.Localization.FormatPackContentNameTitle("Example Rover"), viewModel.NameModalTitle);
         Assert.Equal(taken, viewModel.NameModalExplanation);
-        Assert.Equal(harness.Localization.FormatPackContentSkip("Example Rover"), viewModel.NameModalSkipText);
+        Assert.Equal(harness.Localization.PackContentSkip, viewModel.NameModalSkipText);
         Assert.Equal(harness.Localization.PackContentNameConfirm, viewModel.NameModalConfirmText);
         Assert.Equal("Example Rover 2", viewModel.ModalInstanceName);
         Assert.Contains(taken, pack.InstallWarning);

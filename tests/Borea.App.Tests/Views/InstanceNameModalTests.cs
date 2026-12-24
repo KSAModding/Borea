@@ -106,7 +106,7 @@ public sealed class InstanceNameModalTests
             window.Show();
             window.UpdateLayout();
             var picker = modal.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == harness.Localization.ModalGameBuildLabel && box.IsEffectivelyVisible);
-            var confirm = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("cta"));
+            var confirm = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("primary") && button.Classes.Contains("large"));
             var positions = (picker.TranslatePoint(new Point(0, picker.Bounds.Height), modal)!.Value.Y, confirm.TranslatePoint(default, modal)!.Value.Y);
             viewModel.CancelNameModalCommand.Execute(null);
             window.Close();
@@ -131,7 +131,7 @@ public sealed class InstanceNameModalTests
             window.Show();
             window.UpdateLayout();
             var shown = Texts(modal);
-            var confirm = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("cta"));
+            var confirm = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("primary") && button.Classes.Contains("large"));
             var skip = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && Equals(button.Content, viewModel.NameModalSkipText));
             var rows = (Grid.GetRow((Control)skip.Parent!), Grid.GetRow((Control)confirm.Parent!));
             viewModel.CancelNameModalCommand.Execute(null);

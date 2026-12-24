@@ -51,8 +51,8 @@
       },
       "Markdig": {
         "type": "Transitive",
-        "resolved": "1.6.0",
-        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
+        "resolved": "1.8.0",
+        "contentHash": "FSbvOVANd1gIM1kPUaMnAQra4kxmvy/OVj3tS7ZpijDH5rk8Hs253y7aMpmQwGy8myOXM/a6VMcACu45hzP/OQ=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -120,7 +120,7 @@
       "borea.core": {
         "type": "Project",
         "dependencies": {
-          "Markdig": "[1.6.0, )"
+          "Markdig": "[1.8.0, )"
         }
       },
       "borea.preview": {

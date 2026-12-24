@@ -415,8 +415,8 @@ public sealed class LoaderConfigurator : ILoaderConfigurator, ILoaderConfigurati
     }
 
     /// <summary>
-    /// The parser merges dotted keys and repeated headers into one table, and
-    /// each table array member is a table of its own.
+    /// The parser merges dotted keys into their table and refuses a table header
+    /// that repeats one, and each table array member is a table of its own.
     /// </summary>
     private static string? DuplicateKey(string text, TomlSerializerOptions options)
     {

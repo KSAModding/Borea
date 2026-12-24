@@ -84,15 +84,15 @@
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLibraryFolderHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
             <SelectableTextBlock Classes="body-md" Text="{Binding LibraryFolder}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0" IsEnabled="{Binding !IsChangingLibraryFolder}">
-                <Button Classes="text" Content="{Binding Localization.SettingsLibraryFolderMove}" Click="BrowseLibraryFolder" ToolTip.Tip="{Binding Localization.SettingsLibraryFolderMoveToolTip}" AutomationProperties.HelpText="{Binding Localization.SettingsLibraryFolderMoveToolTip}" />
-                <Button Classes="text" Content="{Binding Localization.LibraryOpenFolder}" Command="{Binding OpenLibraryFolderCommand}" ToolTip.Tip="{Binding Localization.SettingsLibraryFolderOpenToolTip}" AutomationProperties.HelpText="{Binding Localization.SettingsLibraryFolderOpenToolTip}" />
-                <Button Classes="text" Content="{Binding Localization.SettingsLibraryFolderUseDefault}" Command="{Binding UseDefaultLibraryFolderCommand}" IsVisible="{Binding !IsDefaultLibraryFolder}" />
+                <Button Classes="secondary" Content="{Binding Localization.SettingsLibraryFolderMove}" Click="BrowseLibraryFolder" ToolTip.Tip="{Binding Localization.SettingsLibraryFolderMoveToolTip}" AutomationProperties.HelpText="{Binding Localization.SettingsLibraryFolderMoveToolTip}" />
+                <Button Classes="secondary" Content="{Binding Localization.LibraryOpenFolder}" Command="{Binding OpenLibraryFolderCommand}" ToolTip.Tip="{Binding Localization.SettingsLibraryFolderOpenToolTip}" AutomationProperties.HelpText="{Binding Localization.SettingsLibraryFolderOpenToolTip}" />
+                <Button Classes="secondary" Content="{Binding Localization.SettingsLibraryFolderUseDefault}" Command="{Binding UseDefaultLibraryFolderCommand}" IsVisible="{Binding !IsDefaultLibraryFolder}" />
             </WrapPanel>
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding IsChangingLibraryFolder}">
                 <ProgressBar Height="6" Value="{Binding LibraryFolderProgress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
                 <Grid ColumnDefinitions="*,8,Auto">
                     <TextBlock Classes="body-sm secondary" Text="{Binding LibraryFolderProgressText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Classes="text" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelLibraryFolderChangeCommand}" IsVisible="{Binding CanCancelLibraryFolderChange}" />
+                    <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelLibraryFolderChangeCommand}" IsVisible="{Binding CanCancelLibraryFolderChange}" />
                 </Grid>
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding LibraryFolderMessage}" TextWrapping="Wrap" IsVisible="{Binding LibraryFolderMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -118,16 +118,16 @@
                 <StackPanel Spacing="6" IsVisible="{Binding !IsGitHubSignedIn}">
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
                     <TextBlock Classes="body-md secondary" Text="{Binding Localization.SettingsGitHubResuming}" TextWrapping="Wrap" IsVisible="{Binding IsGitHubResuming}" />
-                    <Button Classes="text" Content="{Binding Localization.SettingsGitHubSignIn}" Command="{Binding SignInToGitHubCommand}" IsEnabled="{Binding CanStartGitHubSignIn}" />
+                    <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubSignIn}" Command="{Binding SignInToGitHubCommand}" IsEnabled="{Binding CanStartGitHubSignIn}" />
                 </StackPanel>
                 <StackPanel Spacing="6" IsVisible="{Binding IsGitHubSignedIn}">
                     <TextBlock Classes="body-md" Text="{Binding GitHubSignedInText}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubSteward}" TextWrapping="Wrap" IsVisible="{Binding IsGitHubSteward}" />
-                    <Button Classes="text" Content="{Binding Localization.SettingsGitHubStewardTools}" Command="{Binding OpenStewardPageCommand}" IsVisible="{Binding IsGitHubSteward}" />
+                    <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubStewardTools}" Command="{Binding OpenStewardPageCommand}" IsVisible="{Binding IsGitHubSteward}" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubSignOutHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
                     <WrapPanel ItemSpacing="8" LineSpacing="4">
-                        <Button Classes="text" Content="{Binding Localization.SettingsGitHubSignOut}" Command="{Binding SignOutOfGitHubCommand}" />
-                        <Button Classes="link" Command="{Binding OpenGitHubAccessCommand}" ToolTip.Tip="{Binding GitHubManageAccessUrl}">
+                        <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubSignOut}" Command="{Binding SignOutOfGitHubCommand}" />
+                        <Button Classes="tertiary" Command="{Binding OpenGitHubAccessCommand}" ToolTip.Tip="{Binding GitHubManageAccessUrl}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.SettingsGitHubManageAccess}" />
                         </Button>
                     </WrapPanel>

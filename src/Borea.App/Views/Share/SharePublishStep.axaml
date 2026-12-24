@@ -23,7 +23,7 @@
         <DataTemplate x:Key="ShareHostFacts" x:DataType="vm:ShareHostRow">
             <WrapPanel ItemSpacing="12" LineSpacing="4">
                 <TextBlock Classes="body-sm secondary" Text="{Binding LimitText}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding LimitText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button Classes="link" Margin="-8,0,0,0" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ListingEditor.OpenShareHostRulesCommand}" CommandParameter="{Binding Host}" IsVisible="{Binding RulesText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ListingEditor.OpenShareHostRulesCommand}" CommandParameter="{Binding Host}" IsVisible="{Binding RulesText, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <TextBlock Classes="action-md" Text="{Binding RulesText}" />
                 </Button>
             </WrapPanel>
@@ -43,7 +43,7 @@
                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareSummaryModsText}" TextWrapping="Wrap" />
                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareSummaryPicturesText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareSummaryPicturesText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareNeedsBuildText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareNeedsBuildText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.BackToShareDescribeCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.BackToShareDescribeCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareEdit}" />
                 </Button>
             </StackPanel>
@@ -64,10 +64,10 @@
                     <StackPanel Grid.Column="2" Spacing="8">
                         <TextBlock Classes="body-md" Text="{Binding Localization.ShareCoverHint}" TextWrapping="Wrap" />
                         <WrapPanel ItemSpacing="4" LineSpacing="4" Margin="-8,0,0,0" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
-                            <Button Classes="link" Command="{Binding ListingEditor.AddSharePictureCommand}">
+                            <Button Classes="tertiary" Command="{Binding ListingEditor.AddSharePictureCommand}">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.ShareCoverOwn}" />
                             </Button>
-                            <Button Classes="link" Command="{Binding ListingEditor.LeaveOutShareCoverCommand}">
+                            <Button Classes="tertiary" Command="{Binding ListingEditor.LeaveOutShareCoverCommand}">
                                 <TextBlock Classes="action-md" Text="{Binding Localization.ShareCoverLeaveOut}" />
                             </Button>
                         </WrapPanel>
@@ -75,14 +75,14 @@
                 </Grid>
                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.ShowsShareCoverLeftOut}">
                     <TextBlock Classes="body-md" Text="{Binding Localization.ShareCoverLeftOut}" TextWrapping="Wrap" />
-                    <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.UseShareCoverCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
+                    <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.UseShareCoverCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareCoverUseDrawn}" />
                     </Button>
                 </StackPanel>
                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.ShowsShareCoverMissing}">
                     <TextBlock Classes="body-md" Text="{Binding Localization.ShareCoverMissing}" TextWrapping="Wrap" IsVisible="{Binding !ListingEditor.IsShareCoverNewerPartFormat}" />
                     <TextBlock Classes="body-md" Text="{Binding Localization.ShareCoverNewerPartFormat}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsShareCoverNewerPartFormat}" />
-                    <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
+                    <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsVisible="{Binding !ListingEditor.IsSendingSharePublish}">
                         <TextBlock Classes="action-md" Text="{Binding Localization.ShareCoverOwn}" />
                     </Button>
                 </StackPanel>
@@ -95,7 +95,7 @@
                 <StackPanel Spacing="8" IsVisible="{Binding ListingEditor.ShareNoHostText, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareNoHostText}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Classes="text" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.RetryShareHostsCommand}" />
+                        <Button Classes="secondary" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.RetryShareHostsCommand}" />
                         <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" IsVisible="{Binding ListingEditor.RetryShareHostsCommand.IsRunning}" />
                     </StackPanel>
                 </StackPanel>
@@ -116,7 +116,7 @@
                     </ListBox>
                     <WrapPanel ItemSpacing="12" LineSpacing="4" IsVisible="{Binding ListingEditor.ShareSignedInText, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareSignedInText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Classes="link" Margin="-8,0,0,0" VerticalAlignment="Center" Command="{Binding ListingEditor.SignOutOfShareHostCommand}" IsEnabled="{Binding !ListingEditor.IsSharing}">
+                        <Button Classes="tertiary" Margin="-8,0,0,0" VerticalAlignment="Center" Command="{Binding ListingEditor.SignOutOfShareHostCommand}" IsEnabled="{Binding !ListingEditor.IsSharing}">
                             <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareSignOutText}" />
                         </Button>
                     </WrapPanel>
@@ -128,10 +128,10 @@
                     <StackPanel Grid.Column="2" Spacing="4">
                         <SelectableTextBlock Classes="body-md danger" Text="{Binding ListingEditor.ShareHostError}" TextWrapping="Wrap" />
                         <SelectableTextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareHostErrorDetail}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareHostErrorDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RunShareErrorActionCommand}" IsVisible="{Binding ListingEditor.ShareErrorActionText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RunShareErrorActionCommand}" IsVisible="{Binding ListingEditor.ShareErrorActionText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareErrorActionText}" />
                         </Button>
-                        <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RunShareOtherActionCommand}" IsVisible="{Binding ListingEditor.ShareOtherActionText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RunShareOtherActionCommand}" IsVisible="{Binding ListingEditor.ShareOtherActionText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareOtherActionText}" TextWrapping="Wrap" />
                         </Button>
                     </StackPanel>
@@ -158,7 +158,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RenameForShareCommand}" IsVisible="{Binding ListingEditor.ShowsShareRename}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.RenameForShareCommand}" IsVisible="{Binding ListingEditor.ShowsShareRename}">
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareRenameAndCheck}" />
                 </Button>
 
@@ -168,7 +168,7 @@
                 </Grid>
 
                 <!-- the rest stays closed, because a player does not need it to go on -->
-                <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareDetailsCommand}" AutomationProperties.Name="{Binding Localization.LaunchShowDetails}" IsVisible="{Binding ListingEditor.HasShareDetails}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareDetailsCommand}" AutomationProperties.Name="{Binding Localization.LaunchShowDetails}" IsVisible="{Binding ListingEditor.HasShareDetails}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Classes="action-md" Text="{Binding Localization.LaunchShowDetails}" VerticalAlignment="Center" />
                         <Path Classes="icon size-16" Classes.opened="{Binding ListingEditor.IsShareDetailsOpen}" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
@@ -198,7 +198,7 @@
                 <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding ListingEditor.HasShareUpload}">
                     <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding !ListingEditor.IsEditingShareVersion}">
                         <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareVersionLineText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Grid.Column="2" Classes="link" VerticalAlignment="Center" Command="{Binding ListingEditor.EditShareVersionCommand}">
+                        <Button Grid.Column="2" Classes="tertiary" VerticalAlignment="Center" Command="{Binding ListingEditor.EditShareVersionCommand}">
                             <TextBlock Classes="action-md" Text="{Binding Localization.ShareChange}" />
                         </Button>
                     </Grid>
@@ -224,7 +224,7 @@
         <!-- a file for authors who host it themselves, which publishes nothing -->
         <StackPanel Spacing="4" IsVisible="{Binding !ListingEditor.IsSharing}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Classes="link" Margin="-8,0,0,0" Command="{Binding ListingEditor.SaveShareArchiveCommand}">
+                <Button Classes="tertiary" Margin="-8,0,0,0" Command="{Binding ListingEditor.SaveShareArchiveCommand}">
                     <TextBlock Classes="action-md" Text="{Binding Localization.ShareSaveZipInstead}" />
                 </Button>
                 <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" IsVisible="{Binding ListingEditor.SaveShareArchiveCommand.IsRunning}" />

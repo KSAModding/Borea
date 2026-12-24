@@ -106,7 +106,7 @@
         </DataTemplate>
         <!-- the end of a long list, where the margin keeps the text on the left edge of the list and the hover pill goes past that edge -->
         <DataTemplate x:Key="StatisticsShowAll" x:DataType="vm:StewardStatisticsList">
-            <Button Classes="link" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding CanShowAll}">
+            <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding CanShowAll}">
                 <TextBlock Classes="action-md" Text="{Binding ShowAllText}" />
             </Button>
         </DataTemplate>
@@ -202,7 +202,7 @@
                 <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="24">
                         <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                            <Button Classes="plain back" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
+                            <Button Classes="plain" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
                                 <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
                             </Button>
                             <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
@@ -210,7 +210,7 @@
                             <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
                             <TextBlock Classes="label-lg" Text="{Binding Review.NumberText}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
                         </StackPanel>
-                        <Button Grid.Column="1" Classes="link" Command="{Binding RefreshTabCommand}">
+                        <Button Grid.Column="1" Classes="tertiary" Command="{Binding RefreshTabCommand}">
                             <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}" VerticalAlignment="Center" />
                         </Button>
                     </Grid>
@@ -251,7 +251,7 @@
                                 </Button>
                                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                     <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Classes="switch" IsChecked="{Binding ShowAllOpen}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" />
+                                    <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowAllOpen}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" />
                                 </StackPanel>
                             </WrapPanel>
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
@@ -280,7 +280,7 @@
                                             <StackPanel Spacing="6">
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Item.Url}">
+                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Item.Url}">
                                                         <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
                                                     </Button>
                                                 </WrapPanel>
@@ -325,7 +325,7 @@
                             <TextBlock Classes="body-md secondary" Text="{Binding HintText}" TextWrapping="Wrap" Margin="0,16,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0">
                                 <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" VerticalAlignment="Center" />
-                                <ToggleSwitch Classes="switch" IsChecked="{Binding ShowClosed}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" />
+                                <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowClosed}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
                                 <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
@@ -349,7 +349,7 @@
                                                     <Border Classes="chip" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding KindText}" />
                                                     </Border>
-                                                    <Button Classes="link" Command="{Binding OpenContentCommand}" IsVisible="{Binding CanOpenContent}">
+                                                    <Button Classes="tertiary" Command="{Binding OpenContentCommand}" IsVisible="{Binding CanOpenContent}">
                                                         <TextBlock Classes="heading-md" Text="{Binding ContentName}" />
                                                     </Button>
                                                     <SelectableTextBlock Classes="heading-md" Text="{Binding Report.Id}" VerticalAlignment="Center" IsVisible="{Binding IsIdUnknown}" />
@@ -359,7 +359,7 @@
                                                 <TextBlock Classes="body-md danger" Text="{Binding UnreadableIdText}" TextWrapping="Wrap" IsVisible="{Binding UnreadableIdText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="link" Command="{Binding AnswerCommand}" ToolTip.Tip="{Binding Report.Url}">
+                                                    <Button Classes="tertiary" Command="{Binding AnswerCommand}" ToolTip.Tip="{Binding Report.Url}">
                                                         <TextBlock Classes="action-md" Text="{Binding Report.Title}" TextWrapping="Wrap" />
                                                     </Button>
                                                 </WrapPanel>
@@ -395,21 +395,21 @@
                                                 <!-- the report actions for a steward of content-index while GitHub lets Borea write to issues, else Answer on GitHub, and the status actions on an open report -->
                                                 <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0">
                                                     <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).StewardPage.Reports.CanWriteIssues}">
-                                                        <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionComment}" Command="{Binding CommentCommand}" />
+                                                        <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionComment}" Command="{Binding CommentCommand}" />
                                                         <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding IsOpen}">
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportCloseCompleted}" Command="{Binding CloseCompletedCommand}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportCloseNotPlanned}" Command="{Binding CloseNotPlannedCommand}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportCloseCompleted}" Command="{Binding CloseCompletedCommand}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportCloseNotPlanned}" Command="{Binding CloseNotPlannedCommand}" />
                                                         </WrapPanel>
-                                                        <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportReopen}" Command="{Binding ReopenCommand}" IsVisible="{Binding !IsOpen}" />
+                                                        <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportReopen}" Command="{Binding ReopenCommand}" IsVisible="{Binding !IsOpen}" />
                                                     </WrapPanel>
-                                                    <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportAnswer}" Command="{Binding AnswerCommand}" IsVisible="{Binding !$parent[Window].((vm:MainViewModel)DataContext).StewardPage.Reports.CanWriteIssues}" />
-                                                    <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportOpenForums}" Command="{Binding OpenForumsCommand}" IsVisible="{Binding CanOpenForums}" />
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportAnswer}" Command="{Binding AnswerCommand}" IsVisible="{Binding !$parent[Window].((vm:MainViewModel)DataContext).StewardPage.Reports.CanWriteIssues}" />
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportOpenForums}" Command="{Binding OpenForumsCommand}" IsVisible="{Binding CanOpenForums}" />
                                                     <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanEditIndexStatus}">
                                                         <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding CanChangeStatus}">
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardDispute}" Command="{Binding DisputeCommand}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardDelist}" Command="{Binding DelistCommand}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardRetract}" Command="{Binding RetractCommand}" IsVisible="{Binding HasVersion}" />
-                                                            <Button Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportLeavePack}" Command="{Binding LeavePackCommand}" IsVisible="{Binding IsLeavePack}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardDispute}" Command="{Binding DisputeCommand}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardDelist}" Command="{Binding DelistCommand}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardRetract}" Command="{Binding RetractCommand}" IsVisible="{Binding HasVersion}" />
+                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportLeavePack}" Command="{Binding LeavePackCommand}" IsVisible="{Binding IsLeavePack}" />
                                                         </WrapPanel>
                                                     </WrapPanel>
                                                 </WrapPanel>
@@ -452,7 +452,7 @@
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-md secondary" Text="{Binding Reason}" TextWrapping="Wrap" IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                             </StackPanel>
-                                            <Button Grid.Column="2" Classes="text" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardLift}" Command="{Binding LiftCommand}" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanEditIndexStatus}" />
+                                            <Button Grid.Column="2" Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardLift}" Command="{Binding LiftCommand}" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanEditIndexStatus}" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -470,7 +470,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardPullRequest">
                                         <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                            <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding PullRequest.Url}">
+                                            <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding PullRequest.Url}">
                                                 <TextBlock Classes="action-md" Text="{Binding Text}" TextWrapping="Wrap" />
                                             </Button>
                                             <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusConflict}" VerticalAlignment="Center" IsVisible="{Binding Conflicts}" />
@@ -487,7 +487,7 @@
                             <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherHint}" TextWrapping="Wrap" Margin="0,16,0,0" />
                             <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,8,0,0">
                                 <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherBackfill}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="link" Command="{Binding OpenWorkflowCommand}" ToolTip.Tip="{Binding WorkflowUrl}">
+                                <Button Classes="tertiary" Command="{Binding OpenWorkflowCommand}" ToolTip.Tip="{Binding WorkflowUrl}">
                                     <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherWorkflow}" />
                                 </Button>
                             </WrapPanel>
@@ -519,7 +519,7 @@
                                                 <TextBlock Classes="body-md danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherNotTicking}" TextWrapping="Wrap" />
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
+                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
                                                         <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
                                                     </Button>
                                                 </WrapPanel>
@@ -544,7 +544,7 @@
                                         <Border Classes="card" Padding="24,16">
                                             <StackPanel Spacing="6">
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                                    <Button Classes="link" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
+                                                    <Button Classes="tertiary" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
                                                         <TextBlock Classes="heading-md" Text="{Binding ListingName}" />
                                                     </Button>
                                                     <SelectableTextBlock Classes="heading-md" Text="{Binding Issue.ListingId}" VerticalAlignment="Center" IsVisible="{Binding IsListingUnknown}" />
@@ -553,7 +553,7 @@
                                                 </WrapPanel>
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
+                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
                                                         <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
                                                     </Button>
                                                 </WrapPanel>
@@ -578,7 +578,7 @@
                                     <DataTemplate x:DataType="vm:StewardGoneListing">
                                         <Border Classes="card" Padding="24,16">
                                             <StackPanel Spacing="6">
-                                                <Button Classes="link" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
+                                                <Button Classes="tertiary" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
                                                     <TextBlock Classes="heading-md" Text="{Binding Name}" />
                                                 </Button>
                                                 <SelectableTextBlock Classes="heading-md" Text="{Binding Name}" IsVisible="{Binding IsListingUnknown}" />
@@ -813,7 +813,7 @@
                         <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,8,0,0">
                             <TextBlock Classes="body-md secondary" Text="{Binding ByText}" VerticalAlignment="Center" IsVisible="{Binding ByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-md secondary" Text="{Binding FromText}" VerticalAlignment="Center" IsVisible="{Binding FromText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Url}">
+                            <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Url}">
                                 <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" />
                             </Button>
                         </WrapPanel>
@@ -845,13 +845,13 @@
                                     <Border Classes="chip" Classes.positive="{Binding IsValidateSuccess}" Classes.incompatible="{Binding IsValidateBad}" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding ValidateText}" TextWrapping="Wrap" />
                                     </Border>
-                                    <Button Classes="link" Command="{Binding OpenValidateDetailsCommand}" ToolTip.Tip="{Binding ValidateDetails}" VerticalAlignment="Center" IsVisible="{Binding ValidateDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <Button Classes="tertiary" Command="{Binding OpenValidateDetailsCommand}" ToolTip.Tip="{Binding ValidateDetails}" VerticalAlignment="Center" IsVisible="{Binding ValidateDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewValidateDetails}" />
                                     </Button>
                                 </WrapPanel>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ValidateDescription}" TextWrapping="Wrap" IsVisible="{Binding ValidateDescription, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="4" IsVisible="{Binding CanRunChecks}">
-                                    <Button Classes="link" Command="{Binding RunChecksCommand}" ToolTip.Tip="{Binding ChecksWorkflowUrl}" VerticalAlignment="Center">
+                                    <Button Classes="tertiary" Command="{Binding RunChecksCommand}" ToolTip.Tip="{Binding ChecksWorkflowUrl}" VerticalAlignment="Center">
                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewRunChecks}" />
                                     </Button>
                                     <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewRunChecksHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -862,13 +862,13 @@
                         <!-- the steward actions, each with a confirmation, and why Merge is off -->
                         <StackPanel Spacing="8" Margin="0,16,0,0" IsVisible="{Binding CanAct}">
                             <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                <Button Classes="cta" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}">
+                                <Button Classes="primary large" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}">
                                     <TextBlock Classes="action-lg" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionMerge}" VerticalAlignment="Center" />
                                 </Button>
-                                <Button Classes="text tall" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionApprove}" Command="{Binding ApproveCommand}" VerticalAlignment="Center" />
-                                <Button Classes="text tall" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionRequestChanges}" Command="{Binding RequestChangesCommand}" VerticalAlignment="Center" />
-                                <Button Classes="text tall" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionComment}" Command="{Binding CommentCommand}" VerticalAlignment="Center" />
-                                <Button Classes="text tall" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionClose}" Command="{Binding ClosePullRequestCommand}" VerticalAlignment="Center" />
+                                <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionApprove}" Command="{Binding ApproveCommand}" VerticalAlignment="Center" />
+                                <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionRequestChanges}" Command="{Binding RequestChangesCommand}" VerticalAlignment="Center" />
+                                <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionComment}" Command="{Binding CommentCommand}" VerticalAlignment="Center" />
+                                <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionClose}" Command="{Binding ClosePullRequestCommand}" VerticalAlignment="Center" />
                             </WrapPanel>
                             <TextBlock Classes="body-sm secondary" Text="{Binding MergeBlockedText}" TextWrapping="Wrap" IsVisible="{Binding MergeBlockedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-sm" Text="{Binding OwnWarning}" TextWrapping="Wrap" IsVisible="{Binding OwnWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -956,26 +956,13 @@
                                                         </Panel>
                                                     </Border>
 
-                                                    <StackPanel Spacing="10" IsVisible="{Binding !!Links.Count}">
-                                                        <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" />
-                                                        <ItemsControl ItemsSource="{Binding Links}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:ContentLink">
-                                                                    <Button Classes="filter" Command="{Binding $parent[ItemsControl].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                            <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </StackPanel>
+                                                    <views:ActionList Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" Wraps="True" ItemsSource="{Binding Links}" IsVisible="{Binding !!Links.Count}">
+                                                        <views:ActionList.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:ContentLink">
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                                            </DataTemplate>
+                                                        </views:ActionList.ItemTemplate>
+                                                    </views:ActionList>
 
                                                     <StackPanel Spacing="10" IsVisible="{Binding !!Members.Count}">
                                                         <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMods}" />
@@ -1012,23 +999,13 @@
                                                     <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOwnership}" />
                                                     <TextBlock Classes="body-md" Classes.positive="{Binding IsOwnershipVerified}" Text="{Binding OwnershipText}" TextWrapping="Wrap" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding OwnershipDetail}" TextWrapping="Wrap" IsVisible="{Binding OwnershipDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                    <ItemsControl ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.ItemTemplate>
+                                                    <views:ActionList Wraps="True" ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
+                                                        <views:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <Button Classes="filter" Command="{Binding $parent[ItemsControl].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                        <Path Classes="icon size-16" Data="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" />
-                                                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                                    </StackPanel>
-                                                                </Button>
+                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
+                                                        </views:ActionList.ItemTemplate>
+                                                    </views:ActionList>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -1092,7 +1069,7 @@
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding StatusText}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding ChangesText}" VerticalAlignment="Center" />
                                                     </WrapPanel>
-                                                    <Button Grid.Column="2" Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding File.DiffUrl}" VerticalAlignment="Top">
+                                                    <Button Grid.Column="2" Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding File.DiffUrl}" VerticalAlignment="Top">
                                                         <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" />
                                                     </Button>
                                                 </Grid>

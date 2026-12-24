@@ -78,6 +78,13 @@ public sealed partial class ListingEditor : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ReadSourceCommand))]
     private string _sourceText = string.Empty;
 
+    /// <summary>
+    /// The tag_prefix that the source is read with, so that in a repository where several mods release, the form fills
+    /// from the newest release of this mod and not from the newest release of the repository.
+    /// </summary>
+    [ObservableProperty]
+    private string _sourceTagPrefix = string.Empty;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
     private bool _isReadingSource;
@@ -383,8 +390,13 @@ public sealed partial class ListingEditor : ObservableObject
                 if (IsReadingSource)
                     SourceProgress = Localization.FormatListingDownloading(SizeText(value.BytesDownloaded));
             });
-            var source = await services.ListingSources.ReadAsync(reference, installRoot: null, listingId: null, tagPrefix: null, progress, cancel.Token);
+            var tagPrefix = Empty(SourceTagPrefix);
+            var source = await services.ListingSources.ReadAsync(reference, installRoot: null, listingId: null, tagPrefix, progress, cancel.Token);
             var draft = ListingPrefill.Apply(NewDraft(), source, _snapshot, services.InstalledVersion.GetInstalledVersion()?.Version);
+
+            // Only a GitHub repository has tags, and the index refuses a tag_prefix without one.
+            if (tagPrefix is not null && draft.Releases is { GitHub: not null } releases)
+                draft = draft with { Releases = releases with { TagPrefix = tagPrefix } };
             if (draft.LinkOf("forums") is { } forums && _snapshot is { } snapshot)
             {
                 var prefixes = await services.ForumThreads.GetPrefixesAsync(forums, cancel.Token);
@@ -1042,7 +1054,11 @@ public sealed partial class ListingEditor : ObservableObject
 
     partial void OnReleasesSinceChanged(string value) => Refresh();
 
-    partial void OnReleasesTagPrefixChanged(string value) => Refresh();
+    partial void OnReleasesTagPrefixChanged(string value)
+    {
+        ReleasesHostChanged();
+        Refresh();
+    }
 
     partial void OnGameMinChanged(string value) => Refresh();
 

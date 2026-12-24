@@ -6,6 +6,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Borea.App.Links;
 using Borea.App.ViewModels;
 using Borea.Core.Game;
 using Borea.Core.Instances;
@@ -622,6 +623,110 @@ public sealed class GameBuildBannerTests
         var viewModel = harness.ViewModel;
         var opened = new List<string>();
         viewModel.OpenWithSystem = opened.Add;
+
+        viewModel.OpenGameBuildDownloadCommand.Execute(null);
+
+        Assert.Equal(["https://ksa.ahwoo.com/"], opened);
+        Assert.Null(viewModel.GamePatchNotesError);
+    }
+
+    /// <summary>Opens the patch notes of a game folder that the Ahwoo client updates when <paramref name="ahwooGame"/> is set, and waits for the check.</summary>
+    private static async Task<MainViewModel> OpenWithAhwooAsync(ViewModelHarness harness, bool ahwooGame, bool handler)
+    {
+        var viewModel = harness.ViewModel;
+        harness.Candidates.AhwooGames.Add(ahwooGame ? harness.Services.Settings.GameDirectoryPath! + Path.DirectorySeparatorChar : Path.Combine(harness.Services.Settings.GameDirectoryPath!, "Other"));
+        viewModel.HasAhwooLinkHandler = () => handler;
+        await viewModel.OpenGamePatchNotesCommand.ExecuteAsync(null);
+        await viewModel.WhenAhwooCheckedAsync();
+        return viewModel;
+    }
+
+    [Fact]
+    public async Task Download_GameOfTheAhwooClient_OpensItsGamePage()
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438", "ahwoo://nav/games/details/other"));
+        var viewModel = await OpenWithAhwooAsync(harness, ahwooGame: true, handler: true);
+        var opened = new List<string>();
+        viewModel.OpenWithSystem = opened.Add;
+
+        Assert.Equal("Open in Ahwoo", viewModel.GameBuildDownloadActionText);
+        Assert.Null(viewModel.GameBuildDownloadToolTip);
+
+        viewModel.OpenGameBuildDownloadCommand.Execute(null);
+
+        Assert.Equal(["ahwoo://nav/games/details/0197f25e-1171-7476-944d-fdf8091a8edc"], opened);
+        Assert.Null(viewModel.GamePatchNotesError);
+
+        harness.Localization.TrySetCulture("de");
+        Assert.Equal(harness.Localization.GameBuildOpenInAhwoo, viewModel.GameBuildDownloadActionText);
+        Assert.Equal(harness.Localization.GameBuildOpenInAhwoo, viewModel.GameBuildOpenInAhwooText);
+    }
+
+    /// <summary>The banner offers the client without the patch notes, and it offers no web page of its own.</summary>
+    [Theory]
+    [InlineData(true, "Open in Ahwoo")]
+    [InlineData(false, null)]
+    public async Task Load_OffersTheAhwooClientInTheBanner(bool ahwooGame, string? action)
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = harness.ViewModel;
+        if (ahwooGame)
+            harness.Candidates.AhwooGames.Add(harness.Services.Settings.GameDirectoryPath!);
+        viewModel.HasAhwooLinkHandler = () => true;
+
+        await viewModel.LoadAsync();
+        await viewModel.WhenAhwooCheckedAsync();
+
+        Assert.True(viewModel.ShowGameBuildBanner);
+        Assert.False(viewModel.IsGamePatchNotesOpen);
+        Assert.Equal(action, viewModel.GameBuildOpenInAhwooText);
+    }
+
+    [Fact]
+    public async Task Download_FromTheBannerAndNothingOpens_ShowsAToast()
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = harness.ViewModel;
+        viewModel.OpenWithSystem = _ => throw new Win32Exception("No browser is set.");
+
+        viewModel.OpenGameBuildDownloadCommand.Execute(null);
+
+        Assert.Single(viewModel.Toasts.Items);
+        Assert.Null(viewModel.GamePatchNotesError);
+    }
+
+    /// <summary>An update in the client does not reach a game that it did not install, and without a handler the link opens nothing.</summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task Download_OtherInstallOrNoLinkHandler_OpensTheWebPage(bool ahwooGame, bool handler)
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = await OpenWithAhwooAsync(harness, ahwooGame, handler);
+        var opened = new List<string>();
+        viewModel.OpenWithSystem = opened.Add;
+
+        Assert.Equal("Download", viewModel.GameBuildDownloadActionText);
+        Assert.Equal("https://ksa.ahwoo.com/", viewModel.GameBuildDownloadToolTip);
+
+        viewModel.OpenGameBuildDownloadCommand.Execute(null);
+
+        Assert.Equal(["https://ksa.ahwoo.com/"], opened);
+    }
+
+    [Fact]
+    public async Task Download_AhwooClientDoesNotOpen_OpensTheWebPage()
+    {
+        using var harness = await CreateAsync(MasterServer("2026.9.10.5438"));
+        var viewModel = await OpenWithAhwooAsync(harness, ahwooGame: true, handler: true);
+        var opened = new List<string>();
+        viewModel.OpenWithSystem = target =>
+        {
+            if (target == AhwooLink.GamePage)
+                throw new Win32Exception("The client is gone.");
+
+            opened.Add(target);
+        };
 
         viewModel.OpenGameBuildDownloadCommand.Execute(null);
 

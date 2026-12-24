@@ -92,7 +92,8 @@ internal sealed class LinkHandler(ILinkRegistrar registrar, string executablePat
         return copy.ToArray();
     }
 
-    private static string? RunXdgMime(IReadOnlyList<string> arguments)
+    /// <summary>Runs xdg-mime with the arguments and returns its output, or null when xdg-mime is missing.</summary>
+    internal static string? RunXdgMime(IReadOnlyList<string> arguments)
     {
         var start = new ProcessStartInfo("xdg-mime") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         foreach (var argument in arguments)
