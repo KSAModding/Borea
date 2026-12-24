@@ -55,6 +55,11 @@
       "build": "2026.12.7.6067",
       "checked_on": "2026-12-11",
       "note": "Checked against the decompiled game diff from 2026.11.25.5949. The fixtures stay copies from 2026.9.10.5438."
+    },
+    {
+      "build": "2026.12.16.6121",
+      "checked_on": "2026-12-24",
+      "note": "Checked against the decompiled game diff from 2026.12.7.6067. The fixtures stay copies from 2026.9.10.5438."
     }
   ]
 }
