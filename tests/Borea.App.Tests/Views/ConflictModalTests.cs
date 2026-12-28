@@ -72,7 +72,7 @@ public sealed class ConflictModalTests
             try
             {
                 window.UpdateLayout();
-                var modal = window.GetVisualDescendants().OfType<Border>().Last(border => border.Classes.Contains("modal") && border.IsEffectivelyVisible);
+                var modal = window.GetVisualDescendants().OfType<Borea.UI.Dialog>().Last(dialog => dialog.IsEffectivelyVisible);
                 return Task.FromResult(modal.GetVisualAncestors().OfType<UserControl>().First().GetType());
             }
             finally

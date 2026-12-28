@@ -1,15 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:ui="using:Borea.UI"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.InstallChoices"
              x:DataType="vm:InstallChoices">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <StackPanel Spacing="8">
         <StackPanel Spacing="2" IsVisible="{Binding HasRecommended}">
-            <TextBlock Classes="label-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesRecommended}" />
+            <TextBlock Classes="mono-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesRecommended}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesRecommendedHint}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Recommended}">
                 <ItemsControl.ItemTemplate>
@@ -25,7 +23,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:AlternativeChoice">
                     <StackPanel Spacing="2" IsVisible="{Binding IsRequired}">
-                        <TextBlock Classes="label-md" Text="{Binding Text}" TextWrapping="Wrap" />
+                        <TextBlock Classes="mono-md secondary" Text="{Binding Text}" TextWrapping="Wrap" />
                         <!-- the view model keeps one option selected, so the buttons need no group name -->
                         <ItemsControl ItemsSource="{Binding Options}">
                             <ItemsControl.ItemTemplate>
@@ -41,7 +39,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
         <StackPanel Spacing="2" IsVisible="{Binding HasSuggested}">
-            <TextBlock Classes="label-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesSuggested}" />
+            <TextBlock Classes="mono-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesSuggested}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallChoicesSuggestedHint}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Suggested}">
                 <ItemsControl.ItemTemplate>
@@ -51,13 +49,14 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </StackPanel>
-        <TextBlock Classes="body-sm danger" Text="{Binding BlockedText}" TextWrapping="Wrap">
-            <TextBlock.IsVisible>
+        <!-- the choices also stand in a row that opens a page, and a click on the words still does -->
+        <ui:Banner Classes="compact danger" IsHitTestVisible="False" Message="{Binding BlockedText}">
+            <ui:Banner.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="BlockedText" Converter="{x:Static ObjectConverters.IsNotNull}" />
                     <Binding Path="$parent[views:InstallChoices].ShowsBlockedText" />
                 </MultiBinding>
-            </TextBlock.IsVisible>
-        </TextBlock>
+            </ui:Banner.IsVisible>
+        </ui:Banner>
     </StackPanel>
 </UserControl>

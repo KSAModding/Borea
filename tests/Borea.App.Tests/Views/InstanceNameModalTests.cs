@@ -124,7 +124,7 @@ public sealed class InstanceNameModalTests
         await viewModel.LoadAsync();
         viewModel.NamingPackContent = new PackContentNaming("ExampleRover", "Example Rover", "The name is taken.", new Dictionary<string, string>(), () => Task.CompletedTask, IsPackMember: true);
 
-        var (texts, skipRow, confirmRow) = await HeadlessApp.RunAsync(harness, () =>
+        var (texts, skipGroup, confirmGroup) = await HeadlessApp.RunAsync(harness, () =>
         {
             var modal = new InstanceNameModal { DataContext = viewModel };
             var window = new Window { Width = 1280, Height = 832, Content = modal };
@@ -133,16 +133,16 @@ public sealed class InstanceNameModalTests
             var shown = Texts(modal);
             var confirm = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("primary") && button.Classes.Contains("large"));
             var skip = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && Equals(button.Content, viewModel.NameModalSkipText));
-            var rows = (Grid.GetRow((Control)skip.Parent!), Grid.GetRow((Control)confirm.Parent!));
+            var group = (skip.Parent as Borea.UI.ButtonGroup, confirm.Parent as Borea.UI.ButtonGroup);
             viewModel.CancelNameModalCommand.Execute(null);
             window.Close();
-            return Task.FromResult((shown, rows.Item1, rows.Item2));
+            return Task.FromResult((shown, group.Item1, group.Item2));
         });
 
         Assert.Contains("The name is taken.", texts);
         Assert.Contains(harness.Localization.GameSaveNameRules, texts);
-        Assert.Equal(3, skipRow);
-        Assert.Equal(3, confirmRow);
+        Assert.NotNull(skipGroup);
+        Assert.Same(skipGroup, confirmGroup);
     }
 
     [Fact]

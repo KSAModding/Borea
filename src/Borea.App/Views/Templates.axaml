@@ -142,6 +142,15 @@
     <!-- the changelog of one release an update passes, as Markdown or as a link -->
     <DataTemplate x:Key="ChangelogEntry" x:DataType="vm:ReleaseChangelog">
         <StackPanel Spacing="4">
+            <TextBlock Classes="mono-md secondary" Text="{Binding Title}" IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <views:MarkdownView IsCompact="True" Markdown="{Binding Text}" IsVisible="{Binding Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Classes="tertiary" Content="{Binding Link.Label}" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Link}" ToolTip.Tip="{Binding Link.Url}" IsVisible="{Binding Link, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- the same in the old look, for the rows of the instance page -->
+    <DataTemplate x:Key="LegacyChangelogEntry" x:DataType="vm:ReleaseChangelog">
+        <StackPanel Spacing="4">
             <TextBlock Classes="label-md" Text="{Binding Title}" IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <views:MarkdownView IsCompact="True" Markdown="{Binding Text}" IsVisible="{Binding Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Link}" ToolTip.Tip="{Binding Link.Url}" IsVisible="{Binding Link, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -352,7 +361,7 @@
                     </StackPanel>
                 </StackPanel>
                 <ContentControl Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="6" Margin="0,8,0,0" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <ItemsControl Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="6" Margin="0,8,0,0" ItemsSource="{Binding Changelogs}" ItemTemplate="{StaticResource ChangelogEntry}" IsVisible="{Binding HasChangelogs}">
+                <ItemsControl Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="6" Margin="0,8,0,0" ItemsSource="{Binding Changelogs}" ItemTemplate="{StaticResource LegacyChangelogEntry}" IsVisible="{Binding HasChangelogs}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="12" />

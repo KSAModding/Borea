@@ -10,6 +10,7 @@ using Borea.Core.Dependencies;
 using Borea.Core.Game;
 using Borea.Core.Mods;
 using Borea.Core.Planning;
+using Borea.UI;
 using static Borea.App.Tests.ViewModels.UpdateAllChangesTests;
 
 namespace Borea.App.Tests.Views;
@@ -59,7 +60,7 @@ public sealed class UpdateAllModalTests
             .Single(button => button.IsEffectivelyVisible && (button.Content as string == label || button.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == label)));
 
     private static ScrollViewer ScrollerOf(UpdateAllModal modal)
-        => modal.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "Scroller");
+        => modal.GetVisualDescendants().OfType<Borea.UI.Dialog>().Single().Scroll!;
 
     private static double TopOf(Visual inner, Visual root) => inner.TranslatePoint(default, root)!.Value.Y;
 
@@ -169,7 +170,7 @@ public sealed class UpdateAllModalTests
             await updateAll.UpdateCommand.ExecuteAsync(null);
             updateAll.PendingPlan = WithReleases(updateAll.PendingPlan!, 30);
             await SettleAsync(window);
-            var scroller = modal.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "Scroller");
+            var scroller = modal.GetVisualDescendants().OfType<Borea.UI.Dialog>().Single().Scroll!;
             return (
                 ConfirmBottom: BottomOf(VisibleButton(modal, updateAll.ConfirmUpdateText), window),
                 CancelBottom: BottomOf(VisibleButton(modal, localization.LibraryCancel), window),
@@ -195,7 +196,7 @@ public sealed class UpdateAllModalTests
             await updateAll.UpdateCommand.ExecuteAsync(null);
             await SettleAsync(window);
             var confirm = VisibleButton(modal, updateAll.ConfirmUpdateText);
-            var scroller = modal.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "Scroller");
+            var scroller = modal.GetVisualDescendants().OfType<Borea.UI.Dialog>().Single().Scroll!;
             return (updateAll.Changes[0].IsExpanded, Bottom: BottomOf(confirm, window), confirm.IsEffectivelyEnabled, scroller.ScrollBarMaximum.Y);
         });
 
@@ -254,7 +255,7 @@ public sealed class UpdateAllModalTests
             await SettleAsync(window);
 
             var cancel = VisibleButton(modal, localization.LibraryCancel);
-            var close = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CloseButton");
+            var close = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "PART_CloseButton");
             var confirm = VisibleButton(modal, confirmText);
             var stop = VisibleButton(modal, localization.InstallStop);
             var offAndBusy = (cancel.IsEffectivelyEnabled, close.IsEffectivelyEnabled, confirm.IsEffectivelyEnabled, Stop: stop.IsEffectivelyEnabled, Busy: VisibleTexts(modal).Contains(localization.UpdateChecking));
@@ -445,7 +446,7 @@ public sealed class UpdateAllModalTests
 
         var marks = await InWindowAsync(harness, 1000, 832, async (window, modal) =>
         {
-            int Marks() => modal.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Count(path => path.Name == "BreakingMark" && path.IsEffectivelyVisible);
+            int Marks() => modal.GetVisualDescendants().OfType<Borea.UI.Banner>().Count(banner => banner.Classes.Contains("danger") && banner.IsEffectivelyVisible);
             await updateAll.UpdateCommand.ExecuteAsync(null);
             var plan = updateAll.PendingPlan!;
             var compatibility = new PlanningMessage("alpha", PlanningMessageKind.Compatibility);
@@ -507,7 +508,43 @@ public sealed class UpdateAllModalTests
             return (focused?.Name, Same: ReferenceEquals(plan, updateAll.PendingPlan), updateAll.IsConfirmingUpdate);
         });
 
-        Assert.Equal(("Scroller", true, true), seen);
+        Assert.Equal(("PART_Scroll", true, true), seen);
+    }
+
+    [Fact]
+    public async Task TheCaretOfARow_StandsAfterTheVersions_AndTurnsUpWhileTheRowIsOpen()
+    {
+        using var harness = await HoldingAsync(more: [Release("beta", "1.0.0"), Release("beta", "1.1.0")]);
+        await InstalledContent.AddAsync(harness, "beta", activate: true, ownership: ModInstallOwnership.Borea, version: "1.0.0");
+        await harness.ViewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        var updateAll = harness.ViewModel.UpdateAll!;
+
+        var seen = await InWindowAsync(harness, 1000, 832, async (window, modal) =>
+        {
+            await updateAll.UpdateCommand.ExecuteAsync(null);
+            await SettleAsync(window);
+            var alpha = updateAll.Changes.Single(item => item.Name == "alpha");
+            var caret = modal.GetVisualDescendants().OfType<Borea.UI.Icon>().Single(icon => icon.Kind == Borea.UI.IconKind.CaretDown && icon.IsEffectivelyVisible);
+            var versions = modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text == "1.1.0").ToList();
+            bool Turned() => caret.RenderTransform is { } turn && turn.Value == Matrix.CreateRotation(Math.PI);
+
+            var closed = Turned();
+            var lefts = versions.Select(version => version.TranslatePoint(default, window)!.Value.X).ToList();
+            var end = versions.Max(version => version.TranslatePoint(new Point(version.Bounds.Width, 0), window)!.Value.X);
+            var after = caret.TranslatePoint(default, window)!.Value.X >= end;
+            alpha.ToggleCommand.Execute(null);
+            await SettleAsync(window);
+            var open = Turned();
+            alpha.ToggleCommand.Execute(null);
+            await SettleAsync(window);
+            return (Row: caret.DataContext == alpha, after, lefts, Turned: (closed, open, Turned()));
+        });
+
+        Assert.True(seen.Row, "The caret belongs to the mod with release notes.");
+        Assert.True(seen.after, "The caret must stand after the versions.");
+        Assert.Equal(2, seen.lefts.Count);
+        Assert.Equal(seen.lefts[0], seen.lefts[1]);
+        Assert.Equal((false, true, false), seen.Turned);
     }
 
     [Fact]

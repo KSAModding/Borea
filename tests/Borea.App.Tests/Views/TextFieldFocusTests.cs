@@ -205,6 +205,39 @@ public sealed class TextFieldFocusTests
         Assert.False(open);
     }
 
+    /// <summary>The message of a banner can be selected, so a press gives it the focus, unlike the label above.</summary>
+    [Fact]
+    public async Task ClickOnABannersMessageInAModal_ThenEscape_ClosesTheModal()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+
+        var (focused, open) = await OnMainWindowAsync(harness, window =>
+        {
+            viewModel.BeginCreateInstanceCommand.Execute(null);
+            window.UpdateLayout();
+            var modal = window.GetVisualDescendants().OfType<InstanceNameModal>().Single();
+            var field = modal.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible);
+            var banner = new Borea.UI.Banner { Classes = { "compact", "danger" }, Message = "The folder could not be written." };
+            var column = (Panel)field.FindAncestorOfType<Borea.UI.Field>()!.Parent!;
+            column.Children.Add(banner);
+            window.UpdateLayout();
+            // a press finds what the last frame drew
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            ClickCenter(window, field);
+            var message = banner.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
+            Click(window, message, new Point(10, message.Bounds.Height / 2));
+            var focused = message.IsFocused;
+
+            Press(window, PhysicalKey.Escape, RawInputModifiers.None);
+            return (focused, viewModel.IsNameModalOpen);
+        });
+
+        Assert.True(focused);
+        Assert.False(open);
+    }
+
     private static async Task<ViewModelHarness> OpenDiscoverAsync()
     {
         var harness = await ViewModelHarness.CreateAsync();

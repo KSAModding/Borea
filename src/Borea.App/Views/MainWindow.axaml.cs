@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnPrimaryPressed, RoutingStrategies.Tunnel);
         FocusSink.KeyDown += OnFocusSinkKeyDown;
+        KeyDown += OnKeyDown;
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -90,10 +91,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Escape)
         {
-            if (modal is Dialog dialog)
-                e.Handled = dialog.TryClose();
-            else if (modal.GetVisualAncestors().OfType<Panel>().FirstOrDefault(panel => ModalBackdrop.GetCloseButton(panel) is not null) is { } backdrop)
-                e.Handled = ModalBackdrop.TryClose(backdrop);
+            e.Handled = TryClose(modal);
             return;
         }
 
@@ -107,6 +105,21 @@ public partial class MainWindow : Window
         if (target?.Focus(NavigationMethod.Tab) == true)
             e.Handled = true;
     }
+
+    /// <summary>
+    /// A selectable text takes the focus on a press, such as the message of a banner, and has no use for Escape, so
+    /// Escape closes the modal from there too.
+    /// </summary>
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is { Key: Key.Escape, Source: SelectableTextBlock } && TopModal() is { } modal)
+            e.Handled = TryClose(modal);
+    }
+
+    private static bool TryClose(Control modal) =>
+        modal is Dialog dialog
+            ? dialog.TryClose()
+            : modal.GetVisualAncestors().OfType<Panel>().FirstOrDefault(panel => ModalBackdrop.GetCloseButton(panel) is not null) is { } backdrop && ModalBackdrop.TryClose(backdrop);
 
     /// <summary>A control that takes the focus itself, or one whose press must leave it where it is.</summary>
     private static bool KeepsTheFocus(Visual visual) =>

@@ -6,13 +6,16 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
-using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Borea.App.ViewModels;
 using Borea.Core.Listings;
+using Borea.UI;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
+using CodeBlock = Markdig.Syntax.CodeBlock;
+using Table = Markdig.Extensions.Tables.Table;
+using TableRow = Markdig.Extensions.Tables.TableRow;
 
 namespace Borea.App.Views;
 
@@ -30,8 +33,6 @@ public sealed class MarkdownView : StackPanel
 
     public static readonly StyledProperty<bool> IsCompactProperty =
         AvaloniaProperty.Register<MarkdownView, bool>(nameof(IsCompact));
-
-    internal static readonly FontFamily MonoFont = new("avares://Borea.App/Assets/Fonts#IBM Plex Mono");
 
     private const string Bullet = "\u2022";
 
@@ -171,7 +172,7 @@ public sealed class MarkdownView : StackPanel
                     MarkdownText.Write(target, paragraph.Inline, textClass: null, images, metrics);
                     break;
                 case CodeBlock code:
-                    target.Add(Code(code.Lines.ToString(), metrics));
+                    target.Add(new Borea.UI.CodeBlock { Content = code.Lines.ToString() });
                     break;
                 case HtmlBlock html when MarkdownText.HtmlBlockText(html) is { Length: > 0 } text:
                     var body = MarkdownText.Body(metrics);
@@ -179,7 +180,7 @@ public sealed class MarkdownView : StackPanel
                     target.Add(body);
                     break;
                 case ThematicBreakBlock:
-                    target.Add(new Border { Height = 1, Background = Resource<IBrush>("Brush.BorderStrong") });
+                    target.Add(new Separator());
                     break;
                 case ListBlock list:
                     target.Add(List(list, images, metrics));
@@ -187,9 +188,7 @@ public sealed class MarkdownView : StackPanel
                 case QuoteBlock quote:
                     target.Add(new Border
                     {
-                        BorderBrush = Resource<IBrush>("Brush.BorderStrong"),
-                        BorderThickness = new Thickness(3, 0, 0, 0),
-                        Padding = new Thickness(16, 0, 0, 0),
+                        Classes = { "quote" },
                         Child = Blocks(quote, images, metrics),
                     });
                     break;
@@ -222,7 +221,7 @@ public sealed class MarkdownView : StackPanel
                 ColumnDefinitions = new ColumnDefinitions("Auto,*"),
                 Children =
                 {
-                    new TextBlock { Text = marker + "  ", Classes = { "body-md" }, FontSize = metrics.BodySize, LineHeight = metrics.BodyLineHeight },
+                    new TextBlock { Text = marker + "  ", Classes = { metrics.BodyClass, "prose" } },
                     content,
                 },
             });
@@ -235,50 +234,44 @@ public sealed class MarkdownView : StackPanel
     /// The header row decides the number of columns, as GFM does. Each column gets a share of the width by the
     /// longest cell in it, so the cells wrap inside the view instead of pushing it wider.
     /// </summary>
-    private static Border Table(Table table, DescriptionImages? images, MarkdownMetrics metrics)
+    private static Borea.UI.Table Table(Table table, DescriptionImages? images, MarkdownMetrics metrics)
     {
         var rows = table.OfType<TableRow>().ToList();
         var columns = rows.Count > 0 ? rows[0].Count : 0;
-        var grid = new Grid();
-        for (var column = 0; column < columns; column++)
-        {
-            var longest = rows.Max(row => column < row.Count ? row[column].Span.Length : 0);
-            grid.ColumnDefinitions.Add(new ColumnDefinition(Math.Clamp(longest, 4, 40), GridUnitType.Star));
-        }
+        var shares = Enumerable.Range(0, columns)
+            .Select(column => Math.Clamp(rows.Max(row => column < row.Count ? row[column].Span.Length : 0), 4, 40))
+            .ToList();
 
-        for (var index = 0; index < rows.Count; index++)
+        var shown = new Borea.UI.Table();
+        var body = new StackPanel();
+        foreach (var row in rows)
         {
-            var row = rows[index];
-            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var cells = new Grid { ColumnSpacing = 16 };
             for (var column = 0; column < columns; column++)
             {
-                var cell = new Border
-                {
-                    BorderBrush = Resource<IBrush>("Brush.BorderStrong"),
-                    BorderThickness = new Thickness(column > 0 ? 1 : 0, index > 0 ? 1 : 0, 0, 0),
-                    Padding = metrics.TableCellPadding,
-                    Child = column < row.Count ? Blocks((TableCell)row[column], images, metrics) : new StackPanel(),
-                };
-                if (row.IsHeader)
-                {
-                    cell.Background = Resource<IBrush>("Brush.SurfaceRaised");
-                    TextElement.SetFontWeight(cell, FontWeight.SemiBold);
-                }
+                cells.ColumnDefinitions.Add(new ColumnDefinition(shares[column], GridUnitType.Star));
+                if (column >= row.Count)
+                    continue;
 
-                Grid.SetRow(cell, index);
+                var cell = Blocks((TableCell)row[column], images, metrics);
                 Grid.SetColumn(cell, column);
-                grid.Children.Add(cell);
+                cells.Children.Add(cell);
+            }
+
+            if (row.IsHeader)
+            {
+                foreach (var text in cells.Children.OfType<StackPanel>().SelectMany(cell => cell.Children.OfType<TextBlock>()))
+                    text.Classes.Add("secondary");
+                shown.Header = cells;
+            }
+            else
+            {
+                body.Children.Add(new Borea.UI.TableRow { Children = { cells } });
             }
         }
 
-        return new Border
-        {
-            BorderBrush = Resource<IBrush>("Brush.BorderStrong"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            ClipToBounds = true,
-            Child = grid,
-        };
+        shown.Content = body;
+        return shown;
     }
 
     internal static Control Figure(ListingImage image, string alternativeText)
@@ -287,8 +280,7 @@ public sealed class MarkdownView : StackPanel
         {
             Image = image,
             LayoutFromRecord = true,
-            Background = Resource<IBrush>("Brush.Surface"),
-            Child = new Path { Classes = { "icon", "size-32" }, Data = Resource<Geometry>("Icon.Image") },
+            Child = new Icon { Kind = IconKind.Image },
         };
         AutomationProperties.SetName(view, alternativeText);
 
@@ -310,7 +302,7 @@ public sealed class MarkdownView : StackPanel
                 Classes = { "tertiary" },
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Command = image.OpenSourceCommand,
-                Content = new TextBlock { Text = new Uri(source).Host, Classes = { "action-md" } },
+                Content = new Uri(source).Host,
             };
             ToolTip.SetTip(link, source);
             AutomationProperties.SetName(link, source);
@@ -322,7 +314,7 @@ public sealed class MarkdownView : StackPanel
 
     internal static Border MissingImage(string alternativeText)
     {
-        var glyph = new Path { Classes = { "icon" }, Data = Resource<Geometry>("Icon.Image"), Margin = new Thickness(0, 0, 8, 0) };
+        var glyph = new Icon { Kind = IconKind.Image, Size = 24, Margin = new Thickness(0, 0, 8, 0) };
         DockPanel.SetDock(glyph, Dock.Left);
         var row = new DockPanel { Children = { glyph } };
         if (alternativeText.Length > 0)
@@ -332,20 +324,4 @@ public sealed class MarkdownView : StackPanel
         AutomationProperties.SetName(placeholder, alternativeText);
         return placeholder;
     }
-
-    /// <summary>The text classes style only a TextBlock, so the selectable code block takes the font of label-md itself.</summary>
-    private static SelectableTextBlock Code(string code, MarkdownMetrics metrics) => new()
-    {
-        Text = code,
-        FontFamily = MonoFont,
-        Foreground = Resource<IBrush>("Brush.TextSecondary"),
-        FontSize = metrics.CodeBlockSize,
-        TextWrapping = TextWrapping.Wrap,
-        Padding = new Thickness(12),
-        Background = Resource<IBrush>("Brush.SurfaceHeader"),
-    };
-
-    internal static T? Resource<T>(string key)
-        where T : class
-        => Application.Current?.TryFindResource(key, out var value) == true ? value as T : null;
 }

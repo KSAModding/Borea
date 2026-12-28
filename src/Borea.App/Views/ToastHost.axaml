@@ -3,13 +3,12 @@
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.ToastHost"
-             x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
+             x:DataType="vm:MainViewModel"
+             ClipToBounds="False">
+    <!-- nothing around a toast cuts at its edge, so the shadow of a toast shows whole -->
     <Panel Width="360">
         <TextBlock Height="0" Text="{Binding Toasts.Announcement}" TextWrapping="Wrap" Opacity="0" IsHitTestVisible="False" AutomationProperties.LiveSetting="Polite" />
-        <ItemsControl ItemsSource="{Binding Toasts.Items}" VerticalAlignment="Bottom">
+        <ItemsControl ItemsSource="{Binding Toasts.Items}" VerticalAlignment="Bottom" ClipToBounds="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Spacing="8" />

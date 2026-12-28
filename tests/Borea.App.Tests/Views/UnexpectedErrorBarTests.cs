@@ -48,7 +48,7 @@ public sealed class UnexpectedErrorBarTests
                 var left = bar.TranslatePoint(new Point(8, bar.Bounds.Height / 2), window)!.Value;
                 var top = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, 5), window)!.Value;
                 Color[] padding = [Pixel(buffer, left), Pixel(buffer, top)];
-                var expected = Over(Token(bar, "Color.DangerSoft"), Token(bar, "Color.Window"));
+                var expected = Over(Token(bar, "Color.DangerFill"), Token(bar, "Color.Background"));
                 return Task.FromResult((padding, expected, Token(bar, "Color.Danger")));
             }
             finally

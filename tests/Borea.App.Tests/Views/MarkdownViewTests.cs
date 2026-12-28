@@ -18,12 +18,19 @@ using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.Core.Index;
 using Borea.Core.Listings;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
 [Collection(HeadlessCollection.Name)]
 public sealed partial class MarkdownViewTests
 {
+    private static FontFamily MonoFont => Resource<FontFamily>("Font.Mono")!;
+
+    private static T? Resource<T>(string key)
+        where T : class
+        => Application.Current!.Styles.TryGetResource(key, null, out var value) ? value as T : null;
+
     private static DescriptionImages Images(params DescriptionImage[] records) =>
         new(new MainViewModel(), new ContentImages(icon: null, records));
 
@@ -51,7 +58,7 @@ public sealed partial class MarkdownViewTests
         });
 
     [Theory]
-    [InlineData(false, 16, 14, 16, 26, 12, 12, 20)]
+    [InlineData(false, 16, 14, 14, 22, 12, 12, 20)]
     [InlineData(true, 14, 12, 12, 18, 6, 2, 12)]
     public async Task IsCompact_SetsTheSizesOfTheBlocks(bool compact, double heading, double smallHeading, double body, double lineHeight, double blockSpacing, double itemSpacing, double indent)
     {
@@ -114,7 +121,7 @@ public sealed partial class MarkdownViewTests
             Click(window, text, link);
             Click(window, text, Text(text).IndexOf("first", StringComparison.Ordinal));
             var run = text.Inlines!.OfType<Run>().Single(item => item.Text == "the guide");
-            return (tip, ReferenceEquals(run.TextDecorations, TextDecorations.Underline), run.Foreground == MarkdownView.Resource<IBrush>("Brush.Accent"));
+            return (tip, ReferenceEquals(run.TextDecorations, TextDecorations.Underline), run.Foreground == Resource<IBrush>("Brush.Accent"));
         }, viewModel: viewModel);
 
         Assert.Equal(["https://example.com/guide"], opened);
@@ -242,15 +249,14 @@ public sealed partial class MarkdownViewTests
         var children = await RenderAsync("Above\n\n---\n\nBelow", (_, view) => view.Children.Select(child => child switch
         {
             TextBlock text => Text(text),
-            Border { Height: 1, Background: not null } => "divider",
             _ => child.GetType().Name,
         }).ToList());
 
-        Assert.Equal(["Above", "divider", "Below"], children);
+        Assert.Equal(["Above", "Separator", "Below"], children);
     }
 
     [Fact]
-    public async Task Table_DrawsAGridWhoseCellsWrap()
+    public async Task Table_IsTheSharedTable_WithColumnsInLineAndCellsThatWrap()
     {
         const string markdown = """
             | File | SHA-256 |
@@ -259,24 +265,28 @@ public sealed partial class MarkdownViewTests
             | Short.zip | |
             """;
 
-        var (columns, cells, texts, hashLines, header, fits) = await RenderAsync(markdown, (_, view) =>
+        var (rows, texts, headerLeft, hashLeft, hashLines, header, cell, fits) = await RenderAsync(markdown, (_, view) =>
         {
-            var grid = Assert.Single(view.GetVisualDescendants().OfType<Grid>());
-            var hash = Find(view, "cb6f786b");
+            var table = Assert.Single(view.GetVisualDescendants().OfType<Table>());
+            double Left(string text) => Find(view, text).TranslatePoint(default, view)!.Value.X;
+            (FontWeight, bool Grey) Look(string text) => (Find(view, text).FontWeight, ReferenceEquals(Find(view, text).Foreground, Resource<IBrush>("Brush.TextSecondary")));
             return (
-                grid.ColumnDefinitions.Count,
-                grid.Children.Count,
-                TextBlocks(view).Select(Text).ToList(),
-                hash.TextLayout.TextLines.Count,
-                Find(view, "File").FontWeight,
-                grid.Bounds.Width <= view.Bounds.Width);
+                table.GetVisualDescendants().OfType<TableRow>().Count(),
+                TextBlocks(view).Where(text => text.IsEffectivelyVisible).Select(Text).ToList(),
+                Left("SHA-256"),
+                Left("cb6f786b"),
+                Find(view, "cb6f786b").TextLayout.TextLines.Count,
+                Look("File"),
+                Look("Short.zip"),
+                table.Bounds.Width <= view.Bounds.Width);
         }, width: 360);
 
-        Assert.Equal(2, columns);
-        Assert.Equal(6, cells);
+        Assert.Equal(2, rows);
         Assert.Equal(["File", "SHA-256", "AdvancedFlightComputer-0.9.1.zip", "cb6f786bb37e99e6993bfc4dd74ac012e0e6d21ccc5411a260c00c9ed90907cd", "Short.zip"], texts);
+        Assert.Equal(headerLeft, hashLeft);
         Assert.True(hashLines > 1);
-        Assert.Equal(FontWeight.SemiBold, header);
+        Assert.Equal((FontWeight.Normal, true), header);
+        Assert.Equal((FontWeight.Normal, false), cell);
         Assert.True(fits);
     }
 
@@ -301,12 +311,12 @@ public sealed partial class MarkdownViewTests
     public async Task HeadingsKeepTheirLevelAndCodeItsLinesInTheMonoFont()
     {
         var blocks = await RenderAsync("# One\ntext `inline`\n### Three\n```json\n{ \"a\": 1 }\n  # not a heading\n```\n\n    indented", (_, view) =>
-            TextBlocks(view).Select(text => (Text(text), string.Join(' ', text.Classes), text.FontFamily == MarkdownView.MonoFont)).ToList());
+            TextBlocks(view).Select(text => (Text(text), string.Join(' ', text.Classes), text.FontFamily == MonoFont)).ToList());
 
         Assert.Equal(
             [
                 ("One", "heading-lg", false),
-                ("text inline", string.Empty, false),
+                ("text inline", "body-md prose", false),
                 ("Three", "heading-sm", false),
                 ("{ \"a\": 1 }\n  # not a heading", string.Empty, true),
                 ("indented", string.Empty, true),
@@ -330,18 +340,18 @@ public sealed partial class MarkdownViewTests
     }
 
     [Fact]
-    public async Task Code_TakesTheSurfacesOfTheTheme()
+    public async Task Code_IsInlineCodeInALineAndACodeBlockOnItsOwn()
     {
         var (inline, block) = await RenderAsync("text `inline`\n\n```\nblock\n```", (_, view) =>
         {
             var texts = TextBlocks(view).ToList();
-            var run = texts[0].Inlines!.OfType<Run>().Single(item => item.FontFamily == MarkdownView.MonoFont);
-            return (ReferenceEquals(run.Background, MarkdownView.Resource<IBrush>("Brush.SurfaceRaised")),
-                ReferenceEquals(texts[1].Background, MarkdownView.Resource<IBrush>("Brush.SurfaceHeader")));
+            var run = texts[0].Inlines!.OfType<Run>().Single(item => item.FontFamily == MonoFont);
+            return (IsCode(run) && ReferenceEquals(run.Background, Resource<IBrush>("Brush.Well")),
+                texts[1].FindAncestorOfType<Borea.UI.CodeBlock>() is not null);
         });
 
-        Assert.True(inline, "inline code takes Brush.SurfaceRaised");
-        Assert.True(block, "a code block takes Brush.SurfaceHeader");
+        Assert.True(inline, "code in a line is inline code, with the fill of a code block");
+        Assert.True(block, "code on its own is a code block");
     }
 
     [Fact]
@@ -474,6 +484,15 @@ public sealed partial class MarkdownViewTests
         var parts = await RenderAsync("![The old map](ksa-image:Settings-Window) Still shown.", (_, view) => view.Children.Select(Describe).ToList(), Images(Record("settings-window")));
 
         Assert.Equal(["missing The old map", " Still shown."], parts);
+    }
+
+    /// <summary>The icon stands beside the words, so it keeps its own size in a thumbnail that would make it larger.</summary>
+    [Fact]
+    public async Task MissingImage_KeepsItsIconSmall()
+    {
+        var size = await RenderAsync("![The old map](ksa-image:old-map)", (_, view) => view.GetVisualDescendants().OfType<Icon>().Single().Size, Images(Record("settings-window")));
+
+        Assert.Equal(24, size);
     }
 
     [Fact]
@@ -720,9 +739,9 @@ public sealed partial class MarkdownViewTests
 
     /// <summary>The text of a block outside code, where Markdown characters are part of the text.</summary>
     private static string Prose(TextBlock text) =>
-        text.FontFamily == MarkdownView.MonoFont || text.Inlines is not { Count: > 0 } inlines
+        text.FontFamily == MonoFont || text.Inlines is not { Count: > 0 } inlines
             ? string.Empty
-            : string.Concat(inlines.OfType<Run>().Where(run => run.FontFamily != MarkdownView.MonoFont).Select(run => run.Text));
+            : string.Concat(inlines.OfType<Run>().Where(run => !IsCode(run)).Select(run => run.Text));
 
     /// <summary>The descriptions and release notes of the published index on 2026-10-02, cut down to their Markdown.</summary>
     private static List<(string Kind, string Where, string Markdown)> IndexTexts()
@@ -767,6 +786,7 @@ public sealed partial class MarkdownViewTests
         {
             TextBlock text => $"{Kind(text)} {Inlines(text)}{text.Text}",
             ListingImageView image => $"{Kind(image)} {image.Image?.Record.Url}",
+            Borea.UI.CodeBlock code => $"{Kind(code)} {code.Content}",
             _ => $"{Kind(control)} {AutomationProperties.GetName(control)}",
         }).ToList();
 
@@ -776,10 +796,13 @@ public sealed partial class MarkdownViewTests
 
     private static string Inline(Inline inline) => inline is Run run ? $"{Style(run)}[{run.Text}]" : inline.GetType().Name;
 
-    /// <summary>The bold, the italic, the underline of a link and the mono font of code, which are the styles the view gives a run.</summary>
+    /// <summary>The bold, the italic and the classes of a link and of code, which are the styles the view gives a run.</summary>
     private static string Style(Run run) => string.Concat(
         run.FontWeight == FontWeight.Bold ? "b" : string.Empty,
         run.FontStyle == FontStyle.Italic ? "i" : string.Empty,
-        run.TextDecorations is not null ? "u" : string.Empty,
-        run.FontFamily == MarkdownView.MonoFont ? "m" : string.Empty);
+        run.Classes.Contains("inline-link") ? "l" : string.Empty,
+        IsCode(run) ? "c" : string.Empty);
+
+    /// <summary>The class and not the font, because a view that no window shows has no styles yet.</summary>
+    private static bool IsCode(Run run) => run.Classes.Contains("inline-code");
 }

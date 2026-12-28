@@ -1,49 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.FoundGameModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- the games Borea found on a start without a usable game folder -->
-    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
-        <Border Classes="modal" Width="561" Margin="80,0,0,0">
-            <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
-                    <TextBlock Classes="heading-lg" Text="{Binding Localization.SetupBannerAction}" VerticalAlignment="Center" />
-                    <Button x:Name="CloseButton" Grid.Column="1" Classes="icon" Command="{Binding DismissFoundGameCommand}" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.ModalClose}">
-                        <Path Classes="icon" Data="{StaticResource Icon.Close}" />
-                    </Button>
-                </Grid>
-                <Border Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
-                <StackPanel Margin="36,32,24,32" Spacing="16">
-                    <TextBlock Classes="body-md" Text="{Binding FoundGameText}" TextWrapping="Wrap" />
-                    <ListBox ItemsSource="{Binding FoundGames}" SelectedItem="{Binding SelectedFoundGame}" MaxHeight="240" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.SetupFoundGames}" IsVisible="{Binding HasSeveralFoundGames}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:FoundGameItem">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Classes="label-md">
-                                        <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding Version}" />
-                                    </TextBlock>
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding DirectoryText}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding SetupError}" TextWrapping="Wrap" IsVisible="{Binding SetupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="secondary large" Content="{Binding Localization.SetupLater}" Command="{Binding DismissFoundGameCommand}" IsEnabled="{Binding !IsSetupBusy}" VerticalAlignment="Center" />
-                        <Button Classes="primary large" Command="{Binding UseFoundGameCommand}" IsEnabled="{Binding SelectedFoundGame, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Panel VerticalAlignment="Center">
-                                <TextBlock Classes="action-lg" Text="{Binding Localization.SetupUseFoundGame}" IsVisible="{Binding !HasSeveralFoundGames}" />
-                                <TextBlock Classes="action-lg" Text="{Binding Localization.SetupUseSelectedGame}" IsVisible="{Binding HasSeveralFoundGames}" />
-                            </Panel>
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Panel>
+    <ui:Dialog Title="{Binding Localization.SetupBannerAction}" CloseCommand="{Binding DismissFoundGameCommand}" CloseText="{Binding Localization.ModalClose}" IsCloseEnabled="{Binding !IsSetupBusy}">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="body-md" Text="{Binding FoundGameText}" TextWrapping="Wrap" />
+            <!-- the room under the last row scrolls with the rows, so a long list reaches the line -->
+            <ui:Table Padding="0" IsVisible="{Binding HasSeveralFoundGames}">
+                <ListBox Classes="radio-rows" ItemsSource="{Binding FoundGames}" SelectedItem="{Binding SelectedFoundGame}" Padding="0,0,0,4" MaxHeight="240" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.SetupFoundGames}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FoundGameItem">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="mono-md secondary">
+                                    <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding Version}" />
+                                </TextBlock>
+                                <TextBlock Classes="body-sm secondary" Text="{Binding DirectoryText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ui:Table>
+            <ui:Banner Classes="compact danger" Message="{Binding SetupError}" IsVisible="{Binding SetupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="secondary large" Content="{Binding Localization.SetupLater}" Command="{Binding DismissFoundGameCommand}" IsEnabled="{Binding !IsSetupBusy}" VerticalAlignment="Center" />
+                <Button Classes="primary large" Command="{Binding UseFoundGameCommand}" IsEnabled="{Binding SelectedFoundGame, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Panel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Localization.SetupUseFoundGame}" IsVisible="{Binding !HasSeveralFoundGames}" />
+                        <TextBlock Text="{Binding Localization.SetupUseSelectedGame}" IsVisible="{Binding HasSeveralFoundGames}" />
+                    </Panel>
+                </Button>
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
 </UserControl>

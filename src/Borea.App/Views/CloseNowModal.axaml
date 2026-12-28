@@ -1,47 +1,33 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.CloseNowModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
-    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
-        <Border Classes="modal" Width="561" Margin="80,0,0,0">
-            <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
-                    <TextBlock Classes="heading-lg" Text="{Binding Localization.CloseNowTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Button x:Name="CloseButton" Grid.Column="1" Classes="icon" Command="{Binding KeepWaitingCommand}" AutomationProperties.Name="{Binding Localization.CloseNowKeepWaiting}">
-                        <Path Classes="icon" Data="{StaticResource Icon.Close}" />
-                    </Button>
-                </Grid>
-                <Border Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
-                <StackPanel Margin="36,32,24,32" Spacing="16">
-                    <TextBlock Classes="body-md" Text="{Binding Localization.CloseNowText}" TextWrapping="Wrap" />
-                    <StackPanel Spacing="4">
-                        <ItemsControl ItemsSource="{Binding CloseWaitsFor}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:TaskItem">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="body-md" Text="{Binding Title}" TextWrapping="Wrap" />
-                                        <TextBlock Grid.Column="1" Classes="body-md secondary" Margin="12,0,0,0" Text="{Binding Run.StopText}" IsVisible="{Binding Run.IsStopping, FallbackValue=False}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Classes="body-md" Text="{Binding Localization.CloseNowSavingHistory}" TextWrapping="Wrap" IsVisible="{Binding IsCloseWaitingForHistory}" />
-                    </StackPanel>
-                    <TextBlock Classes="body-md secondary" Text="{Binding Localization.CloseNowInstallWarning}" TextWrapping="Wrap" IsVisible="{Binding CloseStopsInstall}" />
-                    <TextBlock Classes="body-md secondary" Text="{Binding CloseNowGameBuildKeepWarningText}" TextWrapping="Wrap" IsVisible="{Binding CloseNowGameBuildKeepWarningText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="danger large" Content="{Binding Localization.CloseNowConfirm}" Command="{Binding CloseNowCommand}" VerticalAlignment="Center" />
-                        <Button Classes="primary large" Command="{Binding KeepWaitingCommand}">
-                            <TextBlock Classes="action-lg" Text="{Binding Localization.CloseNowKeepWaiting}" VerticalAlignment="Center" />
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
+    <ui:Dialog Title="{Binding Localization.CloseNowTitle}" CloseCommand="{Binding KeepWaitingCommand}" CloseText="{Binding Localization.CloseNowKeepWaiting}">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="body-md" Text="{Binding Localization.CloseNowText}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+                <ItemsControl ItemsSource="{Binding CloseWaitsFor}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TaskItem">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="body-md" Text="{Binding Title}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Classes="body-md secondary" Margin="12,0,0,0" Text="{Binding Run.StopText}" IsVisible="{Binding Run.IsStopping, FallbackValue=False}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="body-md" Text="{Binding Localization.CloseNowSavingHistory}" TextWrapping="Wrap" IsVisible="{Binding IsCloseWaitingForHistory}" />
             </StackPanel>
-        </Border>
-    </Panel>
+            <TextBlock Classes="body-md secondary" Text="{Binding Localization.CloseNowInstallWarning}" TextWrapping="Wrap" IsVisible="{Binding CloseStopsInstall}" />
+            <TextBlock Classes="body-md secondary" Text="{Binding CloseNowGameBuildKeepWarningText}" TextWrapping="Wrap" IsVisible="{Binding CloseNowGameBuildKeepWarningText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="danger large" Content="{Binding Localization.CloseNowConfirm}" Command="{Binding CloseNowCommand}" VerticalAlignment="Center" />
+                <Button Classes="primary large" Content="{Binding Localization.CloseNowKeepWaiting}" Command="{Binding KeepWaitingCommand}" />
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
 </UserControl>

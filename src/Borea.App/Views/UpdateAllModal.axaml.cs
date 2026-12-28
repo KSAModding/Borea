@@ -24,8 +24,8 @@ public partial class UpdateAllModal : UserControl
         // the focus leaves the link that opened the modal, or Enter would plan again behind it, and it stays off the main button, so that a warning is not one Enter away
         if (change.Property == IsVisibleProperty && IsVisible)
         {
-            Scroller.Offset = default;
-            Dispatcher.UIThread.Post(() => Scroller.Focus(), DispatcherPriority.Loaded);
+            ScrollToTop();
+            Dispatcher.UIThread.Post(FocusTheBody, DispatcherPriority.Loaded);
         }
     }
 
@@ -35,13 +35,30 @@ public partial class UpdateAllModal : UserControl
         if (e.Property == ItemsControl.ItemsSourceProperty
             && e.NewValue is IEnumerable<UpdateWarningLine> lines
             && lines.Except(e.OldValue as IEnumerable<UpdateWarningLine> ?? []).Any())
-            Scroller.Offset = default;
+            ScrollToTop();
     }
 
-    // the window hears Escape only while its focus sink has the focus
+    // the dialog has no scroll area before it has been shown once, and then it starts at the top anyway
+    private void ScrollToTop()
+    {
+        if (Dialog.Scroll is { } scroll)
+            scroll.Offset = default;
+    }
+
+    // the body takes the focus, so the arrow keys scroll it
+    private void FocusTheBody()
+    {
+        if (Dialog.Scroll is not { } scroll)
+            return;
+
+        scroll.Focusable = true;
+        scroll.Focus();
+    }
+
+    // the window hears Escape only from its focus sink and from a selectable text, and here the scroll area can have the focus
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)
-            e.Handled = ModalBackdrop.TryClose(Backdrop);
+            e.Handled = Dialog.TryClose();
     }
 }

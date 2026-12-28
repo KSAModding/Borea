@@ -72,6 +72,19 @@ public sealed class ListingImageViewTests
     }
 
     [Fact]
+    public async Task AView_TakesItsFillAndThePulseColorFromItsTheme()
+    {
+        var taken = await HeadlessApp.RunAsync(() =>
+        {
+            var view = Show(new ListingImage(new MainViewModel(), Icon(256, 256)));
+            return Task.FromResult((Fill: view.Background is { } fill && ReferenceEquals(fill, view.FindResource("Brush.Surface")),
+                Pulse: view.PulseBrush is { } pulse && ReferenceEquals(pulse, view.FindResource("Brush.Raised"))));
+        });
+
+        Assert.Equal((true, true), taken);
+    }
+
+    [Fact]
     public async Task Render_ClipsTheBackgroundAndTheImageToTheCornerRadius()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
