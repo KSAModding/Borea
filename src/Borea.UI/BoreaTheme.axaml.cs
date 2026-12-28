@@ -13,6 +13,11 @@ namespace Borea.UI;
 /// </summary>
 public sealed class BoreaTheme : Styles
 {
+    static BoreaTheme()
+    {
+        DropdownAnimation.Register();
+    }
+
     public BoreaTheme(IServiceProvider? serviceProvider = null)
     {
         AvaloniaXamlLoader.Load(serviceProvider, this);

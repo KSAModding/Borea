@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A pill cut in two, 2 apart: the main action at the left and a caret that opens the menu at the right. Each
+         half is a primary button, so it takes that button's fill, its hover and its off state. The template is our
+         own because Fluent's draws one box with a line in it. Each half takes the keyboard focus, so Tab reaches the
+         menu. It is as wide as its words need. -->
+    <ControlTheme x:Key="{x:Type ui:SplitButton}" TargetType="ui:SplitButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="2">
+                    <Button Name="PART_PrimaryButton" Classes="primary"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Command="{TemplateBinding Command}" CommandParameter="{TemplateBinding CommandParameter}"
+                            IsEnabled="{TemplateBinding IsPrimaryEnabled}" />
+                    <Button Name="PART_SecondaryButton" Grid.Column="1" Classes="primary" VerticalAlignment="Stretch">
+                        <ui:Icon Kind="CaretDown" Size="16" Weight="Bold" Foreground="{Binding $parent[Button].Foreground}" />
+                    </Button>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- the shape of each half; the selectors name the primary look so that they win over its own shape -->
+        <Style Selector="^ /template/ Button.primary#PART_PrimaryButton">
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="CornerRadius" Value="100,0,0,100" />
+        </Style>
+        <Style Selector="^ /template/ Button.primary#PART_SecondaryButton">
+            <Setter Property="Padding" Value="8,0,12,0" />
+            <Setter Property="CornerRadius" Value="0,100,100,0" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

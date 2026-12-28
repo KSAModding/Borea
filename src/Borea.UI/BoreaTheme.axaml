@@ -13,6 +13,9 @@
                 <ResourceInclude Source="avares://Borea.UI/Themes/Fonts.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Themes/Fluent.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Icons/Icon.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Button/Button.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/IconText/IconText.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
@@ -29,4 +32,5 @@
     <StyleInclude Source="avares://Borea.UI/Themes/Base.axaml" />
     <StyleInclude Source="avares://Borea.UI/Themes/Type.axaml" />
     <StyleInclude Source="avares://Borea.UI/Themes/Popup.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/Button/ButtonContent.axaml" />
 </Styles>
