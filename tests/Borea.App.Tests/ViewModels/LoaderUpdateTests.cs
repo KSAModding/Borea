@@ -947,6 +947,10 @@ public sealed class LoaderUpdateTests
         Assert.Equal((40, "Downloading StarMap 0.4.6"), (row.Progress, row.ProgressStatus));
         Assert.Contains(nameof(row.Progress), changed);
         Assert.Contains(nameof(row.ProgressStatus), changed);
+        changed.Clear();
+        viewModel.SetupProgressDetail = "12.4 of 38.0 MB";
+        Assert.Equal("12.4 of 38.0 MB", row.ProgressDetail);
+        Assert.Contains(nameof(row.ProgressDetail), changed);
         viewModel.SetupProgressStatus = null;
         Assert.Equal(row.InstallingText, row.ProgressStatus);
 
