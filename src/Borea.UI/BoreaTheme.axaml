@@ -29,6 +29,7 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Menu/Menu.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Dialog/Dialog.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/CodeBlock/CodeBlock.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Banner/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Toast/Toast.axaml" />
