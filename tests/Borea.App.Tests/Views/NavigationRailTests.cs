@@ -37,7 +37,7 @@ public sealed class NavigationRailTests
             var measured = window.GetVisualDescendants()
                 .OfType<Button>()
                 .Where(button => button.Classes.Contains("nav"))
-                .Select(button => (Lifted: button.Content is StyledElement icon && icon.Classes.Contains("optical-lift"), Center: IconCenter(button)))
+                .Select(button => (House: button.Content is Borea.UI.Icon { Kind: Borea.UI.IconKind.House }, Center: IconCenter(button)))
                 .ToArray();
 
             window.Close();
@@ -45,8 +45,8 @@ public sealed class NavigationRailTests
         }, timeout.Token);
 
         Assert.Equal(6, icons.Length);
-        var house = icons.Single(icon => icon.Lifted).Center;
-        var others = icons.Where(icon => !icon.Lifted).Average(icon => icon.Center);
+        var house = icons.Single(icon => icon.House).Center;
+        var others = icons.Where(icon => !icon.House).Average(icon => icon.Center);
         Assert.InRange(house - others, 0, Tolerance);
     }
 

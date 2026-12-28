@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Borea.UI"
         xmlns:vm="using:Borea.App.ViewModels"
         xmlns:views="using:Borea.App.Views"
         xmlns:pages="using:Borea.App.Views.Pages"
@@ -15,14 +16,19 @@
         Width="1280" Height="832"
         MinWidth="860" MinHeight="480"
         Title="Borea">
-    <Window.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </Window.Styles>
+
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
+
+    <Window.Styles>
+        <!-- a dialog's card keeps 24 from the window and from the rail, which is 80 wide, so it stands in the middle of the pages -->
+        <Style Selector="ui|Dialog">
+            <Setter Property="Inset" Value="104,24,24,24" />
+        </Style>
+    </Window.Styles>
 
     <!-- Every page and modal is its own control under Pages/ and Settings/; the rows they share are in Templates.axaml. -->
     <Panel>
@@ -32,36 +38,37 @@
     <Grid ColumnDefinitions="80,*">
 
         <!-- c/nav-bar -->
-        <Border Grid.Column="0" Background="{StaticResource Brush.Rail}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
             <DockPanel Margin="16,24">
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8">
                     <Panel>
                         <Button x:Name="TasksButton" Classes="nav" Classes.active="{Binding IsTasksOpen}" Command="{Binding ToggleTasksCommand}" ToolTip.Tip="{Binding Localization.NavigationTasks}" AutomationProperties.Name="{Binding Localization.NavigationTasks}">
-                            <Path Classes="icon size-32" Data="{StaticResource Icon.Terminal}" />
+                            <ui:Icon Kind="TerminalWindow" Size="32" />
                         </Button>
-                        <ProgressBar Width="32" MinWidth="0" Height="4" MinHeight="0" Margin="0,0,0,2" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False" IsVisible="{Binding Tasks.IsBusy}" IsIndeterminate="{Binding !Tasks.HasProgress}" Value="{Binding Tasks.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
+                        <ProgressBar Classes="small" Width="32" Margin="0,0,0,2" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False" IsVisible="{Binding Tasks.IsBusy}" IsIndeterminate="{Binding !Tasks.HasProgress}" Value="{Binding Tasks.Progress}" Maximum="100" />
                     </Panel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,3" />
+                    <Separator Margin="0,3" />
                     <Button Classes="nav" Classes.active="{Binding IsSettingsOpen}" Command="{Binding SetMainWindowSettings}" ToolTip.Tip="{Binding Localization.NavigationSettings}" AutomationProperties.Name="{Binding Localization.NavigationSettings}">
-                        <Path Classes="icon size-32" Data="{StaticResource Icon.Settings}" />
+                        <ui:Icon Kind="Gear" Size="32" />
                     </Button>
                 </StackPanel>
                 <!-- the steward entry sits just above Tasks but outside the bottom stack, so no other entry moves when it appears after the steward check -->
                 <Panel>
                     <StackPanel VerticalAlignment="Center" Spacing="16">
                         <Button Classes="nav" Classes.active="{Binding IsHomeSection}" Command="{Binding SetMainWindowHome}" ToolTip.Tip="{Binding Localization.NavigationHome}" AutomationProperties.Name="{Binding Localization.NavigationHome}">
-                            <Path Classes="icon size-32 optical-lift" Data="{StaticResource Icon.Home}" />
+                            <!-- The house keeps its weight under the roof, so it is lifted one pixel inside its 32px box, between where its box sits and where its weight does. -->
+                            <ui:Icon Kind="House" Size="32" Margin="0,-1,0,1" />
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsDiscoverSection}" Command="{Binding SetMainWindowDiscover}" ToolTip.Tip="{Binding Localization.NavigationDiscover}" AutomationProperties.Name="{Binding Localization.NavigationDiscover}">
-                            <Path Classes="icon size-32" Data="{StaticResource Icon.Compass}" />
+                            <ui:Icon Kind="Compass" Size="32" />
                         </Button>
                         <!-- the library stays lit while an instance page is open -->
                         <Button Classes="nav" Classes.active="{Binding IsLibrarySection}" Command="{Binding SetMainWindowLibrary}" ToolTip.Tip="{Binding Localization.NavigationLibrary}" AutomationProperties.Name="{Binding Localization.NavigationLibrary}">
-                            <Path Classes="icon size-32" Data="{StaticResource Icon.Library}" />
+                            <ui:Icon Kind="HardDrives" Size="32" />
                         </Button>
                     </StackPanel>
                     <Button x:Name="StewardButton" Classes="nav" Classes.active="{Binding CurrentWindowSteward}" IsVisible="{Binding IsGitHubSteward}" Command="{Binding OpenStewardPageCommand}" ToolTip.Tip="{Binding Localization.NavigationSteward}" AutomationProperties.Name="{Binding Localization.NavigationSteward}" VerticalAlignment="Bottom" Margin="0,0,0,8">
-                        <Path Classes="icon size-32" Data="{StaticResource Icon.ShieldCheck}" />
+                        <ui:Icon Kind="ShieldCheck" Size="32" />
                     </Button>
                 </Panel>
             </DockPanel>
@@ -213,11 +220,8 @@
     <views:CopySettingsToGameModal IsVisible="{Binding IsCopySettingsToGameModalOpen}" />
 
     <!-- the window stays open until the running installs reached a safe point -->
-    <Border Background="{StaticResource Brush.SurfaceRaised}" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="96,0,24,16" VerticalAlignment="Bottom" IsVisible="{Binding IsClosing}">
-        <Grid ColumnDefinitions="Auto,12,*">
-            <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-            <TextBlock Grid.Column="2" Classes="body-md" Text="{Binding Localization.InstallClosing}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        </Grid>
+    <Border Background="{StaticResource Brush.Raised}" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="16,10" Margin="96,0,24,16" VerticalAlignment="Bottom" IsVisible="{Binding IsClosing}">
+        <ui:BusyIndicator Text="{Binding Localization.InstallClosing}" />
     </Border>
 
     <!-- modal: a second close request while Borea still waits -->
