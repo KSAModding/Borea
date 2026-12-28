@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -50,5 +51,35 @@ public sealed class ToastHostTests
         Assert.Equal([harness.Localization.DiscoverOpenLibrary], actions);
         Assert.True(viewModel.CurrentWindowLibrary);
         Assert.Empty(viewModel.Toasts.Items);
+    }
+
+    /// <summary>The shadow falls outside the toast, so a clip on the toast or on anything around it, up to the host, cuts the shadow off.</summary>
+    [Fact]
+    public async Task NothingAroundAToast_CutsItsShadow()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        harness.ViewModel.ShowInstanceHintToast();
+
+        var clips = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var host = new ToastHost();
+            var window = new Window { Width = 800, Height = 600, DataContext = harness.ViewModel, Content = host };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                return Task.FromResult(host.GetVisualDescendants().OfType<Toast>().Single().GetSelfAndVisualAncestors()
+                    .TakeWhile(visual => visual != host.GetVisualParent())
+                    .Where(visual => visual.ClipToBounds)
+                    .Select(visual => visual.GetType().Name)
+                    .ToList());
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Empty(clips);
     }
 }
