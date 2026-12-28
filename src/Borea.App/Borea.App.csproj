@@ -62,7 +62,6 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
@@ -75,6 +74,7 @@
     <ProjectReference Include="..\Borea.Composition\Borea.Composition.csproj" />
     <ProjectReference Include="..\Borea.Core\Borea.Core.csproj" />
     <ProjectReference Include="..\Borea.Preview\Borea.Preview.csproj" />
+    <ProjectReference Include="..\Borea.UI\Borea.UI.csproj" />
   </ItemGroup>
 
   <!-- The App runs the command line itself, so the host files of the referenced borea program stay out.

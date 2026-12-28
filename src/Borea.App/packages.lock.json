@@ -27,15 +27,6 @@
           "Avalonia.X11": "12.2.2"
         }
       },
-      "Avalonia.Themes.Fluent": {
-        "type": "Direct",
-        "requested": "[12.2.2, )",
-        "resolved": "12.2.2",
-        "contentHash": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA==",
-        "dependencies": {
-          "Avalonia": "12.2.2"
-        }
-      },
       "AvaloniaUI.DiagnosticsSupport": {
         "type": "Direct",
         "requested": "[2.2.3, )",
@@ -112,6 +103,14 @@
           "SkiaSharp": "3.119.4",
           "SkiaSharp.NativeAssets.Linux": "3.119.4",
           "SkiaSharp.NativeAssets.WebAssembly": "3.119.4"
+        }
+      },
+      "Avalonia.Themes.Fluent": {
+        "type": "Transitive",
+        "resolved": "12.2.2",
+        "contentHash": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA==",
+        "dependencies": {
+          "Avalonia": "12.2.2"
         }
       },
       "Avalonia.Win32": {
@@ -308,6 +307,13 @@
           "Borea.Core": "[1.0.0, )",
           "JsonSchema.Net": "[9.7.3, )",
           "Tomlyn": "[2.11.6, )"
+        }
+      },
+      "borea.ui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "Avalonia.Themes.Fluent": "[12.2.2, )"
         }
       }
     },

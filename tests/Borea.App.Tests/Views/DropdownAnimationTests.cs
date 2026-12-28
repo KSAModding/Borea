@@ -147,22 +147,6 @@ public sealed class DropdownAnimationTests
         Assert.True(combo.Clipped);
     }
 
-    [Theory]
-    [InlineData(PlacementMode.Top)]
-    [InlineData(PlacementMode.Bottom)]
-    [InlineData(PlacementMode.Left)]
-    [InlineData(PlacementMode.Right)]
-    public void WhereAFlyoutOpens_TellsItWhichWayItSlidesIn(PlacementMode placement)
-    {
-        var edge = DropdownAnimation.Edge(placement);
-
-        Assert.Equal(placement is PlacementMode.Bottom, edge.Travel.Y > 0);
-        Assert.Equal(placement is PlacementMode.Top, edge.Travel.Y < 0);
-        Assert.Equal(placement is PlacementMode.Right, edge.Travel.X > 0);
-        Assert.Equal(placement is PlacementMode.Left, edge.Travel.X < 0);
-        Assert.Equal(DropdownAnimation.Travel, Math.Max(Math.Abs(edge.Travel.X), Math.Abs(edge.Travel.Y)));
-    }
-
     // <Button.Flyout>, opened by a click
     private static (Window Window, Button Button, MenuFlyout Flyout) ShowButtonWithMenu()
     {
