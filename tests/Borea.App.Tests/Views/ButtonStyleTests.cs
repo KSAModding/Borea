@@ -388,6 +388,36 @@ public sealed class ButtonStyleTests
     }
 
     /// <summary>
+    /// A secondary or danger button on the line of a large primary button
+    /// is large too, also in a panel nested in that line, so the line has
+    /// one height in every state. A button stacked under the primary one
+    /// keeps its own size. A plain Panel only lets buttons take turns in one
+    /// place, so the line is the panel around it.
+    /// </summary>
+    [Fact]
+    public void EverySecondaryOrDangerButtonOnTheLineOfALargePrimary_IsLargeToo()
+    {
+        static bool IsStacked(XElement panel) => panel.Name.LocalName == "StackPanel" && (string?)panel.Attribute("Orientation") != "Horizontal";
+        static IEnumerable<XElement> ButtonsOn(XElement line) => line.Elements().SelectMany(element =>
+            element.Name.LocalName == "Button" ? [element] : IsStacked(element) ? [] : ButtonsOn(element));
+
+        var onTheLine = SourceFiles.Of(".axaml")
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Contains("Gallery"))
+            .SelectMany(file => XDocument.Load(Path.Combine(SourceFiles.Folder, file), LoadOptions.SetLineInfo).Descendants()
+                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("primary") && ClassesOf(element).Contains("large"))
+                .Select(primary => primary.Ancestors().First(ancestor => ancestor.Name.LocalName != "Panel"))
+                .Distinct()
+                .Where(line => !IsStacked(line))
+                .SelectMany(ButtonsOn)
+                .Where(button => ClassesOf(button).Any(name => name is "secondary" or "danger"))
+                .Select(button => (Where: $"{file} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
+            .ToList();
+
+        Assert.NotEmpty(onTheLine);
+        Assert.All(onTheLine, found => Assert.True(ClassesOf(found.Button).Contains("large"), found.Where));
+    }
+
+    /// <summary>
     /// A primary, secondary or danger button takes its height and its
     /// padding from its kind and its size. No view types them on the button.
     /// </summary>
