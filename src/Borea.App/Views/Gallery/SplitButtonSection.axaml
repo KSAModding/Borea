@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.SplitButtonSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The split button is written the way Home writes it, in the app's own words: on, with its main half off and
+         off as a whole. -->
+    <gallery:GalleryPage Title="SplitButton" Element="&lt;ui:SplitButton&gt;" Markup="{x:Static gallery:SplitButtonSection.Markup}"
+                         About="A main action with, behind a caret, a menu of other ways to do it. It extends Avalonia's SplitButton and is drawn as a primary pill cut in two.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words of the main half. For an icon before the words, an IconText." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="What the main half does when clicked. While it cannot run, the main half is off." />
+                <gallery:GalleryRow Name="CommandParameter" Type="object?" About="The value the command receives." />
+                <gallery:GalleryRow Name="Flyout" Type="FlyoutBase?" About="The menu the caret opens." />
+                <gallery:GalleryRow Name="IsPrimaryEnabled" Type="bool" Default="True" About="False turns the main half off and leaves the menu half on, for a main action that cannot run now beside others that can." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns both halves off." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="On, with the main half off, and off as a whole. Each half shows the primary button's hover, and Tab stops on each.">
+                <Grid ColumnDefinitions="180,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="18">
+                    <TextBlock Classes="body-sm" Text="On" VerticalAlignment="Center" />
+                    <ui:SplitButton Grid.Column="1">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding LaunchActiveInstance}" />
+                        <ui:SplitButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="{Binding LaunchActiveInstance}" ToggleType="Radio" IsChecked="True" />
+                                <MenuItem Header="{Binding LaunchWithoutModLoader}" ToggleType="Radio" />
+                            </MenuFlyout>
+                        </ui:SplitButton.Flyout>
+                    </ui:SplitButton>
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="IsPrimaryEnabled False" VerticalAlignment="Center" />
+                    <ui:SplitButton Grid.Row="1" Grid.Column="1" IsPrimaryEnabled="False">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding LaunchActiveInstance}" />
+                        <ui:SplitButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="{Binding LaunchActiveInstance}" IsEnabled="False" ToggleType="Radio" IsChecked="True" />
+                                <MenuItem Header="{Binding LaunchWithoutModLoader}" ToggleType="Radio" />
+                            </MenuFlyout>
+                        </ui:SplitButton.Flyout>
+                    </ui:SplitButton>
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ui:SplitButton Grid.Row="2" Grid.Column="1" IsEnabled="False">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding LaunchActiveInstance}" />
+                    </ui:SplitButton>
+                </Grid>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

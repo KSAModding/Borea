@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.DropDownButtonSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The dropdown button is written the way the library page writes it, in the app's own words, on and off. -->
+    <gallery:GalleryPage Title="DropDownButton" Element="&lt;ui:DropDownButton&gt;" Markup="{x:Static gallery:DropDownButtonSection.Markup}"
+                         About="A label, the chosen value and a caret in one quiet line, which opens a menu of the values: the order of a list, or what a list shows.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="string?" About="The label before the value. The button adds the colon, and a screen reader takes it as the button's name." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="The chosen value, in words. The item of the menu with the same words is marked as the chosen one." />
+                <gallery:GalleryRow Name="Flyout" Type="FlyoutBase?" About="The menu of the values, a MenuFlyout with small items." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the button off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A click opens the menu. The button gets the layer of a button under the pointer.">
+                <Grid ColumnDefinitions="140,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="24" RowSpacing="18">
+                    <TextBlock Classes="body-sm" Text="On" VerticalAlignment="Center" />
+                    <ui:DropDownButton Grid.Column="1" Header="{Binding DiscoverSortBy}" Content="{Binding LibrarySortName}">
+                        <ui:DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Classes="small" Header="{Binding LibrarySortName}" />
+                                <MenuItem Classes="small" Header="{Binding LibrarySortLastPlayed}" />
+                            </MenuFlyout>
+                        </ui:DropDownButton.Flyout>
+                    </ui:DropDownButton>
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ui:DropDownButton Grid.Row="1" Grid.Column="1" Header="{Binding DiscoverSortBy}" Content="{Binding LibrarySortName}" IsEnabled="False" />
+                </Grid>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

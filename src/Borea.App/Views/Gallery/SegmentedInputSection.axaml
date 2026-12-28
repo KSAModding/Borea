@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.SegmentedInputSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Both sizes, a part under the pointer, off, stretched, and on each surface. -->
+    <gallery:GalleryPage Title="SegmentedInput" Element="&lt;ui:SegmentedInput&gt;" Markup="{x:Static gallery:SegmentedInputSection.Markup}"
+                         About="A row of a few choices that sets a value, in the box of a field. Its parts are buttons with the segment look; the screen marks the chosen one active and keeps which one it is.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="32 high, as a small text field." />
+                <gallery:GalleryRow Name="segment" About="On a Button in the input: one part of it, grey words, in the text color under the pointer." />
+                <gallery:GalleryRow Name="active" About="On a part: the chosen one, raised, with words in the text color." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Items" Type="ItemCollection" About="The parts, written inside the input: buttons with the segment look. A hidden part leaves no gap." />
+                <gallery:GalleryRow Name="HorizontalAlignment" Type="HorizontalAlignment" Default="Left" About="Stretch makes the input fill its place; its parts stay equal." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns every part off: each keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Both sizes. Move the pointer over a part for its hover; the parts here do not change the choice, since the screen keeps it.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="640" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="38, the default" VerticalAlignment="Center" />
+                    <ui:SegmentedInput Grid.Row="0" Grid.Column="1">
+                        <Button Classes="segment active" Content="{Binding ListingMemberTypeMods}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                    </ui:SegmentedInput>
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="small" VerticalAlignment="Center" />
+                    <ui:SegmentedInput Grid.Row="1" Grid.Column="1" Classes="small">
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeMods}" />
+                        <Button Classes="segment active" Content="{Binding ListingMemberTypeVehicles}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                    </ui:SegmentedInput>
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ui:SegmentedInput Grid.Row="2" Grid.Column="1" IsEnabled="False">
+                        <Button Classes="segment active" Content="{Binding ListingMemberTypeMods}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                    </ui:SegmentedInput>
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Stretched" VerticalAlignment="Center" />
+                    <ui:SegmentedInput Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch">
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeMods}" />
+                        <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                        <Button Classes="segment active" Content="{Binding ListingMemberTypeSaves}" />
+                    </ui:SegmentedInput>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="460">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ui:SegmentedInput>
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                            <ui:SegmentedInput Classes="small">
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="460">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ui:SegmentedInput>
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                            <ui:SegmentedInput Classes="small">
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="460">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ui:SegmentedInput>
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                            <ui:SegmentedInput Classes="small">
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeMods}" />
+                                <Button Classes="segment active" Content="{Binding ListingMemberTypeVehicles}" />
+                                <Button Classes="segment" Content="{Binding ListingMemberTypeSaves}" />
+                            </ui:SegmentedInput>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

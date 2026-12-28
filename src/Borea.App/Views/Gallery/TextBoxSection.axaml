@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TextBoxSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each field is written the way a screen writes it, in the app's own words: its sizes and states, and on each
+         surface, since the fill is see-through. -->
+    <gallery:GalleryPage Title="TextBox" Element="&lt;TextBox&gt;" Markup="{x:Static gallery:TextBoxSection.Markup}"
+                         About="A field for words the player types. Every text box takes Borea's look without a class, its height and its padding too.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="32 high, the height of a medium button: for a side panel and for a field on a line with medium buttons." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Text" Type="string?" About="The words in the field." />
+                <gallery:GalleryRow Name="PlaceholderText" Type="string?" About="Grey words that show while the field is empty." />
+                <gallery:GalleryRow Name="IsReadOnly" Type="bool" Default="False" About="True keeps the box and shows the words grey and in italic; they can still be selected." />
+                <gallery:GalleryRow Name="AcceptsReturn" Type="bool" Default="False" About="True for a field of several lines; set MinHeight for how many it shows at first." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the field off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Sizes and states. Move the pointer over a field for its grey line, and click into it for the line of focus.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="Empty, with a placeholder" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="0" Grid.Column="1" PlaceholderText="{Binding LibraryNewInstancePlaceholder}" />
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="With words" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="Orbital tools" />
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="small" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Classes="small" Text="Orbital tools" />
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="IsReadOnly" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="orbital-tools" IsReadOnly="True" />
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="With an error" VerticalAlignment="Center" />
+                    <ui:Field Grid.Row="4" Grid.Column="1" Error="{Binding ModalNameTaken}">
+                        <TextBox Text="Orbital tools" />
+                    </ui:Field>
+                    <TextBlock Grid.Row="5" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="5" Grid.Column="1" Text="Orbital tools" IsEnabled="False" />
+                    <TextBlock Grid.Row="6" Classes="body-sm" Text="Several lines" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="6" Grid.Column="1" Text="A set of tools for orbits.&#10;Works with every loader." AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface. The fill is a see-through dark layer, so a field reads one step behind whatever holds it.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <TextBox PlaceholderText="{Binding LibraryNewInstancePlaceholder}" />
+                            <TextBox Text="Orbital tools" />
+                            <TextBox Classes="small" Text="Orbital tools" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <TextBox PlaceholderText="{Binding LibraryNewInstancePlaceholder}" />
+                            <TextBox Text="Orbital tools" />
+                            <TextBox Classes="small" Text="Orbital tools" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <TextBox PlaceholderText="{Binding LibraryNewInstancePlaceholder}" />
+                            <TextBox Text="Orbital tools" />
+                            <TextBox Classes="small" Text="Orbital tools" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

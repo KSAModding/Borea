@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.RadioButtonSection"
+             x:DataType="loc:LocalizationService">
+    <!-- A group as a form writes it, each state, and on each surface. -->
+    <gallery:GalleryPage Title="RadioButton" Element="&lt;RadioButton&gt;" Markup="{x:Static gallery:RadioButtonSection.Markup}"
+                         About="One choice out of a few that all show at once. Every radio takes Borea's look without a class. A small set of fixed options in a form is a plain list of radios.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words beside the radio, in body text." />
+                <gallery:GalleryRow Name="IsChecked" Type="bool?" Default="False" About="True for the chosen one." />
+                <gallery:GalleryRow Name="GroupName" Type="string?" About="Radios with one name choose among themselves." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the radio off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A group, and a group that is off.">
+                <StackPanel Orientation="Horizontal" Spacing="64">
+                    <StackPanel Spacing="8">
+                        <RadioButton GroupName="GalleryLoaderA" Content="{Binding StewardAmendChecked}" IsChecked="True" />
+                        <RadioButton GroupName="GalleryLoaderA" Content="{Binding StewardAmendUpTo}" />
+                        <RadioButton GroupName="GalleryLoaderA" Content="{Binding StewardAmendAll}" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <RadioButton GroupName="GalleryLoaderB" Content="{Binding StewardAmendChecked}" IsChecked="True" IsEnabled="False" />
+                        <RadioButton GroupName="GalleryLoaderB" Content="{Binding StewardAmendUpTo}" IsEnabled="False" />
+                        <RadioButton GroupName="GalleryLoaderB" Content="{Binding StewardAmendAll}" IsEnabled="False" />
+                    </StackPanel>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <RadioButton GroupName="GalleryBackground" Content="{Binding StewardAmendChecked}" IsChecked="True" />
+                            <RadioButton GroupName="GalleryBackground" Content="{Binding StewardAmendAll}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <RadioButton GroupName="GallerySurface" Content="{Binding StewardAmendChecked}" IsChecked="True" />
+                            <RadioButton GroupName="GallerySurface" Content="{Binding StewardAmendAll}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <RadioButton GroupName="GalleryRaised" Content="{Binding StewardAmendChecked}" IsChecked="True" />
+                            <RadioButton GroupName="GalleryRaised" Content="{Binding StewardAmendAll}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

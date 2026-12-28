@@ -20,6 +20,26 @@ public partial class GalleryWindow : Window
             ("Text", () => new TextSection()),
             ("Icon", () => new IconSection()),
         ]),
+        ("Actions",
+        [
+            ("Button", () => new ButtonSection()),
+            ("SplitButton", () => new SplitButtonSection()),
+            ("DropDownButton", () => new DropDownButtonSection()),
+            ("MenuFlyout", () => new MenuFlyoutSection()),
+            ("ButtonGroup", () => new ButtonGroupSection()),
+        ]),
+        ("Forms",
+        [
+            ("Field", () => new FieldSection()),
+            ("TextBox", () => new TextBoxSection()),
+            ("SearchBox", () => new SearchBoxSection()),
+            ("ComboBox", () => new ComboBoxSection()),
+            ("MultiSelect", () => new MultiSelectSection()),
+            ("SegmentedInput", () => new SegmentedInputSection()),
+            ("ToggleSwitch", () => new ToggleSwitchSection()),
+            ("CheckBox", () => new CheckBoxSection()),
+            ("RadioButton", () => new RadioButtonSection()),
+        ]),
     ];
 
     private readonly (string Name, Func<Control> Make)[] _pages = Groups.SelectMany(group => group.Pages).ToArray();

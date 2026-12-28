@@ -1,0 +1,253 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ButtonSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each button is written the way a screen writes it, in the app's own words: every kind and size, on and off,
+         on each surface, and with words longer than their place. -->
+    <gallery:GalleryPage Title="Button" Element="&lt;Button&gt;" Markup="{x:Static gallery:ButtonSection.Markup}"
+                         About="An action the user clicks. A class picks its look, so every button has one, and its words are written as Content.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="primary" About="The main action of a screen." />
+                <gallery:GalleryRow Name="secondary" About="Any other action." />
+                <gallery:GalleryRow Name="danger" About="An action that removes or destroys something." />
+                <gallery:GalleryRow Name="tertiary" About="A quiet action, in a row or a line of text. With plain it has no box: a link on a line of its own, whose words line up with the text above it." />
+                <gallery:GalleryRow Name="icon" About="An action shown by its icon alone." />
+                <gallery:GalleryRow Name="plain" About="A clickable area that draws nothing of its own, around a title, a thumbnail or a row." />
+                <gallery:GalleryRow Name="large" About="With primary, secondary or danger: the main action of a page or a dialog, and the buttons beside it." />
+                <gallery:GalleryRow Name="small" About="With tertiary: a link in a row of small type." />
+                <gallery:GalleryRow Name="neutral" About="With tertiary: its words in the text color, for an action on a colored surface such as a status banner." />
+                <gallery:GalleryRow Name="dropdown" About="The label, the chosen value and the caret of a DropDownButton, which takes the class itself. Its page is DropDownButton." />
+                <gallery:GalleryRow Name="segment" About="One part of a segmented input, with active on the chosen one. Its page is SegmentedInput." />
+                <gallery:GalleryRow Name="add" About="The disc at the end of a row that adds what the row shows. It colors its icon. With installed: the same disc once the thing is there, which opens a menu." />
+                <gallery:GalleryRow Name="chip" About="A chip that is clicked, such as a filter that a click takes away. With action: its words in the accent, for a chip that acts among the chips of a row." />
+                <gallery:GalleryRow Name="info" About="The round &quot;?&quot; of an InfoButton, which takes the class itself. Its page is InfoButton." />
+                <gallery:GalleryRow Name="card" About="A card that is clicked: the whole card is the button. Its page is Card." />
+                <gallery:GalleryRow Name="nav" About="An entry of the rail: a 48 box around a 32 icon. With active: its icon in the accent, for the entry whose place is open." />
+                <gallery:GalleryRow Name="menu" About="An entry of a list of sections, as in Settings: its words alone. With active: in the accent, for the section that is open." />
+                <gallery:GalleryRow Name="tab" About="A tab of a tab bar. Its page is TabBar." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words. For an icon before the words, an IconText; for an icon button, an Icon. An underscore is drawn, not read as an access key." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="What the button does when clicked." />
+                <gallery:GalleryRow Name="CommandParameter" Type="object?" About="The value the command receives." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False, or a command that cannot run, turns the button off: it fades, except card and a plain that is not tertiary, and cannot be clicked." />
+                <gallery:GalleryRow Name="AutomationProperties.Name" Type="string?" About="The name for a screen reader, for a button that holds no words or more than words: icon, add, nav, plain and card." />
+                <gallery:GalleryRow Name="TextBlock.TextWrapping" Type="TextWrapping" Default="NoWrap" About="Wrap, for a title or a link: words that do not fit take another line, instead of ending in “…”." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Each kind and size, on and off. Pointer over and pressed show under the pointer.">
+                <StackPanel Spacing="24">
+                    <!-- every kind in medium, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="Auto,40,40,40,40,40,40" ColumnSpacing="24" RowSpacing="8">
+                        <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="On" />
+                        <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="Off" />
+
+                        <TextBlock Grid.Row="1" Classes="body-sm" Text="primary" VerticalAlignment="Center" />
+                        <Button Grid.Row="1" Grid.Column="1" Classes="primary" Content="{Binding InstancePlay}" />
+                        <Button Grid.Row="1" Grid.Column="2" Classes="primary" Content="{Binding InstancePlay}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="2" Classes="body-sm" Text="secondary" VerticalAlignment="Center" />
+                        <Button Grid.Row="2" Grid.Column="1" Classes="secondary" Content="{Binding LibraryCancel}" />
+                        <Button Grid.Row="2" Grid.Column="2" Classes="secondary" Content="{Binding LibraryCancel}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="3" Classes="body-sm" Text="danger" VerticalAlignment="Center" />
+                        <Button Grid.Row="3" Grid.Column="1" Classes="danger" Content="{Binding ContentRemove}" />
+                        <Button Grid.Row="3" Grid.Column="2" Classes="danger" Content="{Binding ContentRemove}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="4" Classes="body-sm" Text="tertiary" VerticalAlignment="Center" />
+                        <Button Grid.Row="4" Grid.Column="1" Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                        <Button Grid.Row="4" Grid.Column="2" Classes="tertiary" Content="{Binding LibraryOpenFolder}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="5" Classes="body-sm" Text="icon" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}">
+                                <ui:Icon Kind="X" />
+                            </Button>
+                            <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}">
+                                <ui:Icon Kind="X" Size="16" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Row="5" Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}" IsEnabled="False">
+                                <ui:Icon Kind="X" />
+                            </Button>
+                            <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}" IsEnabled="False">
+                                <ui:Icon Kind="X" Size="16" />
+                            </Button>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="6" Classes="body-sm" Text="plain" VerticalAlignment="Center" />
+                        <Button Grid.Row="6" Grid.Column="1" Classes="plain">
+                            <TextBlock Classes="heading-sm" Text="MeasureTools" />
+                        </Button>
+                        <Button Grid.Row="6" Grid.Column="2" Classes="plain" IsEnabled="False">
+                            <TextBlock Classes="heading-sm" Text="MeasureTools" />
+                        </Button>
+                    </Grid>
+
+                    <!-- large, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="40,40,40" ColumnSpacing="24" RowSpacing="8">
+                        <TextBlock Classes="body-sm" Text="primary large" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="primary large" Content="{Binding InstancePlay}" />
+                        <Button Grid.Column="2" Classes="primary large" Content="{Binding InstancePlay}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="1" Classes="body-sm" Text="secondary large" VerticalAlignment="Center" />
+                        <Button Grid.Row="1" Grid.Column="1" Classes="secondary large" Content="{Binding LibraryCancel}" />
+                        <Button Grid.Row="1" Grid.Column="2" Classes="secondary large" Content="{Binding LibraryCancel}" IsEnabled="False" />
+
+                        <TextBlock Grid.Row="2" Classes="body-sm" Text="danger large" VerticalAlignment="Center" />
+                        <Button Grid.Row="2" Grid.Column="1" Classes="danger large" Content="{Binding ContentRemove}" />
+                        <Button Grid.Row="2" Grid.Column="2" Classes="danger large" Content="{Binding ContentRemove}" IsEnabled="False" />
+                    </Grid>
+
+                    <!-- tertiary plain: a link on a line of its own, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" ColumnSpacing="24">
+                        <TextBlock Classes="body-sm" Text="tertiary plain" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="tertiary plain" Content="{Binding LibraryOpenFolder}" />
+                        <Button Grid.Column="2" Classes="tertiary plain" Content="{Binding LibraryOpenFolder}" IsEnabled="False" />
+                    </Grid>
+
+                    <!-- small: a tertiary in a row of small type, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" ColumnSpacing="24">
+                        <TextBlock Classes="body-sm" Text="tertiary small" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="tertiary small" Content="{Binding LibraryOpenFolder}" />
+                        <Button Grid.Column="2" Classes="tertiary small" Content="{Binding LibraryOpenFolder}" IsEnabled="False" />
+                    </Grid>
+
+                    <!-- add: the disc at the end of a row, and the disc of a thing that is there, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="24" RowSpacing="18">
+                        <TextBlock Classes="body-sm" Text="add" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="add" HorizontalAlignment="Left" AutomationProperties.Name="{Binding DiscoverAdd}">
+                            <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
+                        </Button>
+                        <Button Grid.Column="2" Classes="add" HorizontalAlignment="Left" AutomationProperties.Name="{Binding DiscoverAdd}" IsEnabled="False">
+                            <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
+                        </Button>
+
+                        <TextBlock Grid.Row="1" Classes="body-sm" Text="add installed" VerticalAlignment="Center" />
+                        <Button Grid.Row="1" Grid.Column="1" Classes="add installed" HorizontalAlignment="Left" AutomationProperties.Name="{Binding DiscoverInstalled}">
+                            <ui:Icon Kind="Check" Size="16" Weight="Bold" />
+                        </Button>
+                        <Button Grid.Row="1" Grid.Column="2" Classes="add installed" HorizontalAlignment="Left" AutomationProperties.Name="{Binding DiscoverInstalled}" IsEnabled="False">
+                            <ui:Icon Kind="Check" Size="16" Weight="Bold" />
+                        </Button>
+                    </Grid>
+
+                    <!-- chip: a chip that is clicked, in grey and as an action, on and off -->
+                    <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="24" RowSpacing="18">
+                        <TextBlock Classes="body-sm" Text="chip" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="chip">
+                            <ui:IconText Icon="X" Text="{Binding DiscoverClearAll}" />
+                        </Button>
+                        <Button Grid.Column="2" Classes="chip" IsEnabled="False">
+                            <ui:IconText Icon="X" Text="{Binding DiscoverClearAll}" />
+                        </Button>
+
+                        <TextBlock Grid.Row="1" Classes="body-sm" Text="chip action" VerticalAlignment="Center" />
+                        <Button Grid.Row="1" Grid.Column="1" Classes="chip action">
+                            <ui:IconText Icon="ArrowUp" Text="{Binding ContentUpdate}" />
+                        </Button>
+                        <Button Grid.Row="1" Grid.Column="2" Classes="chip action" IsEnabled="False">
+                            <ui:IconText Icon="ArrowUp" Text="{Binding ContentUpdate}" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface, since the quiet kinds draw no fill of their own.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Content="{Binding InstancePlay}" />
+                                <Button Classes="secondary" Content="{Binding LibraryCancel}" />
+                                <Button Classes="danger" Content="{Binding ContentRemove}" />
+                                <Button Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                                <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}">
+                                    <ui:Icon Kind="X" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Content="{Binding InstancePlay}" />
+                                <Button Classes="secondary" Content="{Binding LibraryCancel}" />
+                                <Button Classes="danger" Content="{Binding ContentRemove}" />
+                                <Button Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                                <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}">
+                                    <ui:Icon Kind="X" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Content="{Binding InstancePlay}" />
+                                <Button Classes="secondary" Content="{Binding LibraryCancel}" />
+                                <Button Classes="danger" Content="{Binding ContentRemove}" />
+                                <Button Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                                <Button Classes="icon" AutomationProperties.Name="{Binding ModalClose}">
+                                    <ui:Icon Kind="X" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="In a narrow place, words that do not fit end in “…”. The place has to limit the width, which a horizontal StackPanel and an Auto column do not. A title or a link can ask to wrap instead, and the button grows.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="248" HorizontalAlignment="Left">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="body-sm secondary" Text="Surface, 248 wide" />
+                        <Button Classes="primary large">
+                            <ui:IconText Icon="GithubLogo" Text="{Binding ListingOpenPullRequest}" />
+                        </Button>
+                        <Button Classes="secondary" Content="{Binding SettingsLibraryFolderUseDefault}" />
+                        <Button Classes="tertiary" Content="{Binding ListingCopyForumList}" />
+                        <TextBlock Classes="body-sm secondary" Text="Asked to wrap" />
+                        <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding ListingCopyForumList}" />
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Entries that lead somewhere: the rail's, and a list of sections. The first of each is the one that is open, the last is off.">
+                <StackPanel Orientation="Horizontal" Spacing="48">
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="16,24">
+                        <StackPanel Spacing="16">
+                            <Button Classes="nav active" ToolTip.Tip="{Binding NavigationHome}" AutomationProperties.Name="{Binding NavigationHome}">
+                                <ui:Icon Kind="House" Size="32" />
+                            </Button>
+                            <Button Classes="nav" ToolTip.Tip="{Binding NavigationDiscover}" AutomationProperties.Name="{Binding NavigationDiscover}">
+                                <ui:Icon Kind="Compass" Size="32" />
+                            </Button>
+                            <Button Classes="nav" IsEnabled="False" ToolTip.Tip="{Binding NavigationLibrary}" AutomationProperties.Name="{Binding NavigationLibrary}">
+                                <ui:Icon Kind="HardDrives" Size="32" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24">
+                        <StackPanel Spacing="24">
+                            <Button Classes="menu active" Content="{Binding SettingsGeneral}" />
+                            <Button Classes="menu" Content="{Binding SettingsGame}" />
+                            <Button Classes="menu" Content="{Binding SettingsAbout}" />
+                            <Button Classes="menu" IsEnabled="False" Content="{Binding SettingsHelp}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ButtonGroupSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The group in a box as wide as a dialog's footer, and in one too narrow for its row. -->
+    <gallery:GalleryPage Title="ButtonGroup" Element="&lt;ui:ButtonGroup&gt;" Markup="{x:Static gallery:ButtonGroupSection.Markup}"
+                         About="The buttons that end a dialog or a form: at the right, 8 apart, Cancel first and the main button last. It only places them; each button writes its own look and size.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="ItemSpacing" Type="double" Default="8" About="The gap between two buttons." />
+                <gallery:GalleryRow Name="LineSpacing" Type="double" Default="8" About="The gap between two lines, when the row wraps." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="At the right, in reading order. A button that is hidden leaves no gap.">
+                <Border Classes="card" Width="512" HorizontalAlignment="Left">
+                    <ui:ButtonGroup>
+                        <Button Classes="secondary large" Content="{Binding LibraryCancel}" />
+                        <Button Classes="secondary large" Content="{Binding DiscoverIndexRetry}" IsVisible="False" />
+                        <Button Classes="primary large" Content="{Binding LibrarySave}" />
+                    </ui:ButtonGroup>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A row that does not fit wraps, and the main button keeps the right end of the last line.">
+                <Border Classes="card" Width="340" HorizontalAlignment="Left">
+                    <ui:ButtonGroup>
+                        <Button Classes="secondary large" Content="{Binding LibraryCancel}" />
+                        <Button Classes="secondary large" Content="{Binding LaunchPlayAnyway}" />
+                        <Button Classes="primary large" Content="{Binding LaunchUseAutomaticLoader}" />
+                    </ui:ButtonGroup>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>
