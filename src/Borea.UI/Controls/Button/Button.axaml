@@ -1,0 +1,389 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Borea.UI">
+    <!-- the fill of a button under the pointer and while pressed -->
+    <ui:LayerConverter x:Key="ButtonLayer" Hover="{StaticResource Opacity.HoverLayer}" Pressed="{StaticResource Opacity.PressedLayer}" />
+    <!-- the same for a button filled with the accent or the positive color, which needs more to show -->
+    <ui:LayerConverter x:Key="FilledButtonLayer" Hover="0.3" Pressed="0.5" />
+
+    <!-- A button is Fluent's, with Borea's looks as classes: primary, secondary and danger hold words on a pill,
+         tertiary is the quiet one with accent words, icon a round button that holds an icon alone, plain a clickable
+         area that draws nothing of its own. tertiary plain is a quiet button without the box, for a link that lines up
+         with the text above it. Sizes: small for tertiary, large for primary, secondary and danger.
+         dropdown is the look of a ui:DropDownButton. segment is one part of a ui:SegmentedInput. add is the disc at
+         the end of a row that adds what the row shows. chip is a chip that is clicked, and info the "?" of a
+         ui:InfoButton.
+         card is a card that is clicked, and plain table-row a row of a table that is clicked. nav is an entry of the
+         rail, menu an entry of a list of sections and tab a tab of a ui:TabBar.
+         A button with no class has Fluent's shape and shows no hover, so every button names its look.
+         The button sets the size, weight and color of its words, so a call site writes them as Content; a TextBlock
+         inside takes them too. The words are drawn as written: an underscore is not read as an access key.
+         Words that do not fit end in "…". A title or a link that should wrap instead asks for it on the button, with
+         TextBlock.TextWrapping.
+         Under the pointer and while pressed, every kind shows one layer, its words' color over its fill, but primary
+         and add installed, which lay the text color over theirs, plain, which draws nothing, card, which is raised, and
+         tertiary plain and the choices of a set, segment, menu and tab, which change their words alone. While off a
+         button keeps its colors and fades whole, but for card and a plain that is not tertiary, which keep their look. -->
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+
+        <!-- the words of the kinds that name no color of their own -->
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="RecognizesAccessKey" Value="False" />
+        </Style>
+
+        <!-- Fluent swaps a button's colors in every state. Here a button keeps its own, so the kinds below only name what
+             a state changes. -->
+        <Style Selector="^:pointerover, ^:pressed, ^:disabled">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="Background" Value="{TemplateBinding Background}" />
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+                <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+            </Style>
+        </Style>
+        <Style Selector="^:disabled:not(.plain):not(.card) /template/ ContentPresenter, ^.tertiary:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+        </Style>
+        <!-- grey words that take the text color under the pointer and while pressed, but for the chosen one -->
+        <Style Selector="^.menu:not(.active), ^.tab:not(.active), ^.segment:not(.active)">
+            <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            </Style>
+        </Style>
+
+        <!-- words that do not fit end in "…"; set on the part that holds them, it reaches the words of an IconText too -->
+        <Style Selector="^.secondary /template/ ContentPresenter, ^.primary /template/ ContentPresenter, ^.danger /template/ ContentPresenter, ^.tertiary /template/ ContentPresenter, ^.segment /template/ ContentPresenter, ^.chip /template/ ContentPresenter">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- a hover and a press fade in and out, instead of switching at once, and primary, secondary, danger, segment,
+             menu and tab fade into their off state too. The fade sits on the part that the state styles change, so the words fade with
+             their fill -->
+        <Style Selector="^.secondary /template/ ContentPresenter, ^.primary /template/ ContentPresenter, ^.danger /template/ ContentPresenter, ^.segment /template/ ContentPresenter, ^.menu /template/ ContentPresenter, ^.tab /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ui:BrushFade Property="Background" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                    <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                    <DoubleTransition Property="Opacity" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^.tertiary /template/ ContentPresenter, ^.icon /template/ ContentPresenter, ^.plain /template/ ContentPresenter, ^.dropdown /template/ ContentPresenter, ^.add /template/ ContentPresenter, ^.chip /template/ ContentPresenter, ^.info /template/ ContentPresenter, ^.card /template/ ContentPresenter, ^.nav /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ui:BrushFade Property="Background" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- primary, secondary and danger share a shape; the grey look is where each starts from.
+             32 high with one line of words, which the padding alone leaves at 31. These and
+             tertiary have a least height in every size, not a fixed one, so words that wrap make the button grow -->
+        <Style Selector="^.secondary, ^.primary, ^.danger">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <!-- under the pointer and while pressed, every kind but primary, add installed, plain, segment, card, menu and tab
+             lays its words' color over its fill, stronger while pressed; over no fill the layer is see-through, so it
+             shows on any surface -->
+        <Style Selector="^.secondary, ^.danger, ^.tertiary:not(.plain), ^.icon, ^.dropdown, ^.add, ^.chip, ^.info, ^.nav">
+            <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+                <Setter Property="Background">
+                    <MultiBinding Converter="{StaticResource ButtonLayer}">
+                        <Binding Path="$parent[Button].Background" />
+                        <Binding Path="$parent[Button].Foreground" />
+                        <Binding Path="$parent[Button].IsPressed" />
+                    </MultiBinding>
+                </Setter>
+            </Style>
+        </Style>
+        <!-- a button filled with the accent or the positive color lays the text color over it instead: its own words are
+             black in the dark theme, and would darken it -->
+        <Style Selector="^.primary, ^.add.installed">
+            <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+                <Setter Property="Background">
+                    <MultiBinding Converter="{StaticResource FilledButtonLayer}">
+                        <Binding Path="$parent[Button].Background" />
+                        <Binding Source="{StaticResource Brush.Text}" />
+                        <Binding Path="$parent[Button].IsPressed" />
+                    </MultiBinding>
+                </Setter>
+            </Style>
+        </Style>
+
+        <!-- primary: the accent -->
+        <Style Selector="^.primary">
+            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.OnAccent}" />
+        </Style>
+
+        <!-- danger: red words on the danger fill -->
+        <Style Selector="^.danger">
+            <Setter Property="Background" Value="{StaticResource Brush.DangerFill}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        </Style>
+
+        <!-- large: the main action of a page or a dialog and the buttons beside it, 38 high, with more room and larger
+             words, so the buttons of a pair read as one -->
+        <Style Selector="^.primary.large, ^.secondary.large, ^.danger.large">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="22,6" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- tertiary: accent words with no fill -->
+        <Style Selector="^.tertiary">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- neutral: a tertiary with its words in the text color, for an action on a colored surface such as a
+             status banner, where the accent would fight the status's color -->
+        <Style Selector="^.tertiary.neutral">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+
+        <!-- small: a tertiary 24 high, for a link in a row of small type -->
+        <Style Selector="^.tertiary.small">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="6,2" />
+        </Style>
+
+        <!-- the kinds that hold an icon alone, in the middle -->
+        <Style Selector="^.icon, ^.add, ^.info, ^.nav">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- icon: a round 32 button that holds an icon alone -->
+        <Style Selector="^.icon">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+
+        <!-- add: a 38 disc at the end of a row, which adds what the row shows: an icon in the accent on the sunken
+             fill. installed: the same disc once the thing is there, an icon on the positive fill; it opens a menu. -->
+        <Style Selector="^.add">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Background" Value="{StaticResource Brush.Sunken}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+        <Style Selector="^.add.installed">
+            <Setter Property="Background" Value="{StaticResource Brush.Positive}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.OnPositive}" />
+        </Style>
+
+        <!-- chip: a chip that is clicked, such as a filter that a click takes away: a chip's box and its mono words,
+             in grey. action: the words in the accent, for a chip that acts among the chips of a row. -->
+        <Style Selector="^.chip">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="^.chip.action">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+
+        <!-- info: the round 24 button of a ui:InfoButton, with its question mark -->
+        <Style Selector="^.info">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Content">
+                <Template>
+                    <ui:Icon Kind="Question" Size="16" />
+                </Template>
+            </Setter>
+        </Style>
+
+        <!-- card: a card that is clicked. The button is the card, with the card's fill and corner, cut at its
+             corners, and its padding by kind: 24 around content, 12 with row. It fills the width
+             it is given. Under the pointer it rises part of the way, and while pressed all of it: the words' color over
+             a fill this large would hide the lines of the chips it holds. As wide as a row, it keeps its size while
+             pressed, because the press scale would pull its edge away from the pointer. Off, it keeps its look: a row
+             that cannot open is still read -->
+        <Style Selector="^.card">
+            <Setter Property="Padding" Value="24" />
+            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Large}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^.card.row">
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style Selector="^.card /template/ ContentPresenter">
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="^.card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+        </Style>
+        <Style Selector="^.card:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
+        </Style>
+        <Style Selector="^.card:pressed">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+
+        <!-- nav: an entry of the rail, a 48 box around a 32 icon. The icon of the entry that is open, which the screen
+             marks active, is in the accent -->
+        <Style Selector="^.nav">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Medium}" />
+        </Style>
+
+        <!-- menu: an entry of a list of sections, as in Settings: grey words without a box, in the text color under
+             the pointer and while pressed, and in the accent for the section that is open, which the screen marks
+             active -->
+        <Style Selector="^.menu">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="^.menu.active">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+
+        <!-- tab: a tab of a ui:TabBar. Grey words, in the text color under the pointer and while pressed. The chosen one,
+             which the screen marks active, keeps its look in every state: its words are in the accent, or with filled it
+             is a pill in the accent, for a page with no main action of its own. The bar gives the room at the sides of
+             the words, so the tab has none. A tab whose words the bar has to cut ends them in "…" -->
+        <Style Selector="^.tab">
+            <Setter Property="Padding" Value="0,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^.tab.active">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+        <Style Selector="^.tab.filled.active">
+            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.OnAccent}" />
+        </Style>
+        <Style Selector="^.tab.cut /template/ ContentPresenter">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- plain: an invisible button around text, an icon or a thumbnail; it keeps its content's look while off.
+             table-row: a plain button around a row of a table, as wide as the row, which keeps its size while pressed as
+             a card does -->
+        <Style Selector="^.plain">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^.plain.table-row">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^.plain.table-row:pressed">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+
+        <!-- tertiary plain: accent words without the box, for a link that lines up with the text above it. Its words get
+             brighter as the fill of a primary button does -->
+        <Style Selector="^.tertiary.plain">
+            <Style Selector="^ /template/ ContentPresenter">
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                    </Transitions>
+                </Setter>
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter, ^:pressed /template/ ContentPresenter">
+                <Setter Property="Foreground">
+                    <MultiBinding Converter="{StaticResource FilledButtonLayer}">
+                        <Binding Path="$parent[Button].Foreground" />
+                        <Binding Source="{StaticResource Brush.Text}" />
+                        <Binding Path="$parent[Button].IsPressed" />
+                    </MultiBinding>
+                </Setter>
+            </Style>
+        </Style>
+
+        <!-- dropdown: the label, the chosen value and the caret of a ui:DropDownButton in one line, without a box -->
+        <Style Selector="^.dropdown">
+            <Setter Property="ContentTemplate">
+                <DataTemplate x:DataType="x:Object">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Classes="body-md secondary" Text="{Binding $parent[ui:DropDownButton].Header, StringFormat='{}{0}:'}" VerticalAlignment="Center" />
+                        <TextBlock Classes="body-md" Text="{Binding}" VerticalAlignment="Center" />
+                        <ui:Icon Kind="CaretDown" Size="16" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter>
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- segment: one part of a ui:SegmentedInput. It fills its part of the box, with grey words; the chosen one,
+             which the screen marks active, is raised with words in the text color. The corner of 6 follows the box's 8 from
+             3 further in. Under the pointer and while pressed its words take the text color and it gets no fill, so a
+             raised part is always the chosen one. -->
+        <Style Selector="^.segment">
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^.segment.active">
+            <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

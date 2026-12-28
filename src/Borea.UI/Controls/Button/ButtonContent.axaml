@@ -1,0 +1,37 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:ui="using:Borea.UI">
+    <!-- What a button's look does to the content a screen puts in it, which the button's theme cannot reach.
+         The icon of an add button takes the color of the disc's words, where an icon by itself is grey. -->
+    <Style Selector="Button.add > ui|Icon">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Button.add.installed > ui|Icon">
+        <Setter Property="Foreground" Value="{StaticResource Brush.OnPositive}" />
+    </Style>
+    <!-- A plain button that is only a title or an icon turns it to the accent under the pointer. The words of a tertiary
+         one are in the accent already, and its theme makes them brighter. -->
+    <Style Selector="Button.plain:not(.tertiary) > TextBlock">
+        <Setter Property="Transitions">
+            <Transitions>
+                <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.plain:not(.tertiary):pointerover > TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Button.plain:not(.tertiary) > ui|Icon">
+        <Setter Property="Transitions">
+            <Transitions>
+                <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.plain:not(.tertiary):pointerover > ui|Icon">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+    </Style>
+    <!-- The icon of the rail's entry that is open is in the accent. -->
+    <Style Selector="Button.nav.active ui|Icon">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+    </Style>
+</Styles>

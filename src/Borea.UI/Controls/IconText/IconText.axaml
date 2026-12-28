@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The icon at 16 and the words 6 apart. The icon is drawn in the words' color, which
+         comes from the place that holds them, such as a button. Most icons leave about 2 of empty space at the
+         left of their box at 16, where words leave none, so the icon sits 2 past the control's left edge and its shape
+         starts where words would; the control doesn't clip, so the icon still draws whole.
+         The words get a line of 20, which leaves whole pixels around the icon. The margin of 1 above the icon moves it
+         half a unit down, to the middle of the capital letters; without scaling, that rounds away.
+         The words take the room that is left, so a button can end them in "…" or wrap them. A screen reader finds
+         them. The whole control takes the pointer, the space after the icon too, for a tooltip on it. -->
+    <ControlTheme x:Key="{x:Type ui:IconText}" TargetType="ui:IconText">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Background="Transparent">
+                    <ui:Icon Kind="{TemplateBinding Icon}" Weight="{TemplateBinding IconWeight}" Size="16" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="-2,1,0,0" />
+                    <TextBlock Grid.Column="1" LineHeight="20" Text="{TemplateBinding Text}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Content" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- a fact about the thing beside it, such as its size or age: small grey mono words, 4 after an icon that stays
+             in its place, ending in "…" where they do not fit -->
+        <Style Selector="^.meta">
+            <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="TextBlock.TextTrimming" Value="CharacterEllipsis" />
+            <Style Selector="^ /template/ Grid">
+                <Setter Property="ColumnSpacing" Value="4" />
+            </Style>
+            <Style Selector="^ /template/ ui|Icon">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            <Style Selector="^ /template/ TextBlock">
+                <Setter Property="LineHeight" Value="NaN" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

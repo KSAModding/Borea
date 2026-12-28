@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A progress bar is Fluent's, 6 high, the accent on a see-through track, rounded as a pill.
+         Its width is the screen's: no minimum. -->
+    <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Divider}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+
+        <!-- Fluent holds a horizontal bar at least 200 wide; the theme lifts that -->
+        <Style Selector="^:horizontal">
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
+
+        <!-- small: 4 high, for a bar under an icon -->
+        <Style Selector="^.small">
+            <Setter Property="Height" Value="4" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

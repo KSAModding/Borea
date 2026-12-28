@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- One size: 24 high with a corner of 8, mono words at 11. An icon sits before the words as in a ui:IconText:
+         at 16, 6 before the words and 2 past the left edge of its place. Words that do not fit end in "…".
+         With no class the chip names a thing: a grey line, no fill, grey words. A status is a class, named as the
+         colors are: positive, warning, danger, info and alt-info. It takes that status's fill and line, and its main
+         color for the words and the icon. -->
+    <ControlTheme x:Key="{x:Type ui:Chip}" TargetType="ui:Chip">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <ui:Icon Kind="{TemplateBinding Icon}" Size="16" Foreground="{TemplateBinding Foreground}"
+                                 Margin="-2,0,6,0" VerticalAlignment="Center"
+                                 IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Grid.Column="1" Text="{TemplateBinding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Content" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.positive">
+            <Setter Property="Background" Value="{StaticResource Brush.PositiveFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.PositiveLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Positive}" />
+        </Style>
+        <Style Selector="^.warning">
+            <Setter Property="Background" Value="{StaticResource Brush.WarningFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.WarningLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+        </Style>
+        <Style Selector="^.danger">
+            <Setter Property="Background" Value="{StaticResource Brush.DangerFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.DangerLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        </Style>
+        <Style Selector="^.info">
+            <Setter Property="Background" Value="{StaticResource Brush.InfoFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.InfoLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Info}" />
+        </Style>
+        <Style Selector="^.alt-info">
+            <Setter Property="Background" Value="{StaticResource Brush.AltInfoFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.AltInfoLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.AltInfo}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

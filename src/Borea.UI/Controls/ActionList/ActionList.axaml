@@ -1,0 +1,95 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The rows reach past the list on both sides and above and below by the padding of a row, so their words line up with the heading and the highlight of a row has room around them. -->
+    <ControlTheme x:Key="{x:Type ui:ActionList}" TargetType="ui:ActionList">
+        <!-- a templated control cuts off what reaches past it, and with it the pointer over that part -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="10">
+                    <TextBlock Name="PART_Header" Classes="heading-md" Text="{TemplateBinding Header}" IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Name="PART_Description" Classes="body-sm secondary" Text="{TemplateBinding Description}" TextWrapping="Wrap" IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Margin="-8,-3" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+        <!-- side by side: the padding of the rows keeps their words 16px apart, and the lines are as far apart as the rows of a list that does not wrap -->
+        <Style Selector="^[Wraps=True]">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+    </ControlTheme>
+
+    <!-- The words take their brush from the row, so no class style may set it: a style with a class outranks a template binding. The trailing text has such a class on purpose and keeps its colour. -->
+    <ControlTheme x:Key="{x:Type ui:ActionRow}" TargetType="ui:ActionRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <!-- the words name the row for a screen reader, unless the row is given a name of its own -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Row" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <ui:BrushFade Property="Background" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <!-- a row without an icon is as high as one with it -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="16">
+                        <ui:Icon Name="PART_Icon" Kind="{TemplateBinding Icon}" Size="16" IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Name="PART_Text" Grid.Column="1" Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" VerticalAlignment="Center">
+                            <TextBlock.Transitions>
+                                <Transitions>
+                                    <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                                </Transitions>
+                            </TextBlock.Transitions>
+                        </TextBlock>
+                        <TextBlock Name="PART_TrailingText" Grid.Column="2" Classes="mono-sm secondary" Text="{TemplateBinding TrailingText}" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{TemplateBinding TrailingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <!-- 8px between the icon and the words -->
+        <Style Selector="^ /template/ ui|Icon#PART_Icon">
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ui:BrushFade Property="Foreground" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <!-- under the pointer and while pressed, the layer of the buttons: the words' color over the row -->
+        <Style Selector="^:pointerover /template/ Border#PART_Row, ^:pressed /template/ Border#PART_Row">
+            <Setter Property="Background">
+                <MultiBinding Converter="{StaticResource ButtonLayer}">
+                    <Binding Path="$parent[ui:ActionRow].Background" />
+                    <Binding Path="$parent[ui:ActionRow].Foreground" />
+                    <Binding Path="$parent[ui:ActionRow].IsPressed" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+        <Style Selector="^:selected /template/ ui|Icon#PART_Icon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^[IsLink=True]">
+            <Setter Property="AutomationProperties.ControlTypeOverride" Value="Hyperlink" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
