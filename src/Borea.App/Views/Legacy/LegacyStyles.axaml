@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Borea.UI"
         xmlns:views="using:Borea.App.Views"
         xmlns:legacy="using:Borea.App.Views.Legacy">
     <!-- The look of the screens that do not use Borea.UI yet. Each of them includes this file, and a screen that moves to Borea.UI drops that line. -->
@@ -1176,5 +1177,9 @@
     <Style Selector="views|MarkdownView Separator">
         <Setter Property="Margin" Value="0" />
         <Setter Property="Background" Value="{StaticResource Brush.Divider}" />
+    </Style>
+    <!-- the banner of the install choices keeps its red words -->
+    <Style Selector="ui|Banner.danger /template/ SelectableTextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
     </Style>
 </Styles>

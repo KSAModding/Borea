@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
@@ -294,7 +295,7 @@ public sealed class StewardViewsTests
             {
                 window.UpdateLayout();
                 var shown = modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToList();
-                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && (button.Content as TextBlock)?.Text == harness.Localization.ListingPublish);
+                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == harness.Localization.ListingPublish);
                 var point = open.TranslatePoint(new Point(open.Bounds.Width / 2, open.Bounds.Height / 2), window)!.Value;
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);
@@ -344,6 +345,7 @@ public sealed class StewardViewsTests
             try
             {
                 window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
                 var shown = modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToList();
                 var placeholders = modal.GetVisualDescendants().OfType<ComboBox>().Where(box => box.IsEffectivelyVisible).Select(box => box.PlaceholderText).ToList();
                 return Task.FromResult((shown, placeholders));
@@ -467,7 +469,8 @@ public sealed class StewardViewsTests
         var lefts = await HeadlessApp.RunAsync(harness, () =>
         {
             var modal = new ReleaseAmendmentModal();
-            var window = new Window { Width = 860, Height = 832, Content = modal, DataContext = viewModel };
+            // the smallest width of the app's window, less its rail
+            var window = new Window { Width = 780, Height = 832, Content = modal, DataContext = viewModel };
             window.Show();
             try
             {
@@ -664,7 +667,7 @@ public sealed class StewardViewsTests
                 var confirm = modal.GetVisualDescendants().OfType<CheckBox>().Single(box => box.IsEffectivelyVisible);
                 confirm.IsChecked = true;
                 window.UpdateLayout();
-                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && (button.Content as TextBlock)?.Text == harness.Localization.ListingPublish);
+                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == harness.Localization.ListingPublish);
                 var point = open.TranslatePoint(new Point(open.Bounds.Width / 2, open.Bounds.Height / 2), window)!.Value;
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);
