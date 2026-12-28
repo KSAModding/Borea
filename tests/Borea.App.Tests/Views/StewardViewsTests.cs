@@ -11,6 +11,9 @@ using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.Core.Listings;
 using Borea.Core.Stewardship;
+using Borea.UI;
+using ActionRow = Borea.UI.ActionRow;
+using Banner = Borea.UI.Banner;
 using StewardPageView = Borea.App.Views.Pages.StewardPage;
 
 namespace Borea.App.Tests.Views;
@@ -165,6 +168,38 @@ public sealed class StewardViewsTests
         Assert.Contains("MIT", texts);
         Assert.DoesNotContain("Maxi", texts);
         Assert.DoesNotContain(harness.Localization.StewardQueueHint, texts);
+    }
+
+    /// <summary>The Upkeep table has a row for each listing it shows, and one more at its end for the link to all of them, only when the list is longer.</summary>
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(8, 9)]
+    public async Task StatisticsTab_TheUpkeepTable_HasARowForShowAll_OnlyWhenTheListIsLonger(int copies, int expected)
+    {
+        using var harness = await CreateAsync(json => ViewModelHarness.WithCopies(json, "MeasureTools", copies));
+        var viewModel = harness.ViewModel;
+        viewModel.OpenStewardPageCommand.Execute(null);
+        await viewModel.StewardPage.Queue.WhenLoadedAsync();
+        await viewModel.StewardPage.ShowStatisticsCommand.ExecuteAsync(null);
+        await viewModel.StewardPage.Statistics.WhenLoadedAsync();
+
+        var rows = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var window = new Window { Width = 1280, Height = 832, Content = new StewardPageView(), DataContext = viewModel };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                var table = window.GetVisualDescendants().OfType<Borea.UI.Table>().Single(table => table.IsEffectivelyVisible && table.DataContext is StewardStatisticsUpkeep);
+                return Task.FromResult(table.GetVisualDescendants().OfType<TableRow>().Count(row => row.IsEffectivelyVisible));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal(expected, rows);
     }
 
     [Fact]
@@ -554,6 +589,47 @@ public sealed class StewardViewsTests
     }
 
     [Fact]
+    public async Task ReviewPage_TheAccountOfAnOwnerRecord_IsABannerOnlyWhenItIsWrong()
+    {
+        _queue.Items.Add(FakeStewardQueue.Item(5));
+        using var harness = await CreateAsync();
+        _reviews.Reviews[("KSAModding/content-index", 5)] = FakePullRequestReviews.Review(5) with
+        {
+            OwnerRecords =
+            [
+                new("packs/my-pack/owner.json", Owner("alice", 5), Owner("bob", 7), new PackOwnerAccount(PackOwnerAccountState.Same, "bob"), IsFirstClaim: false),
+                new("packs/other-pack/owner.json", Owner("alice", 5), Owner("bob", 7), new PackOwnerAccount(PackOwnerAccountState.OtherLogin, "carol"), IsFirstClaim: false),
+            ],
+        };
+        var viewModel = harness.ViewModel;
+        viewModel.OpenStewardPageCommand.Execute(null);
+        await viewModel.StewardPage.Queue.WhenLoadedAsync();
+        await viewModel.StewardPage.Queue.Items[0].OpenCommand.ExecuteAsync(null);
+
+        var accounts = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var window = new Window { Width = 1280, Height = 832, Content = new StewardPageView(), DataContext = viewModel };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                return Task.FromResult(window.GetVisualDescendants().OfType<TextBlock>()
+                    .Where(text => text.IsEffectivelyVisible && text.Text?.StartsWith("GitHub account 7", StringComparison.Ordinal) == true)
+                    .Select(text => (SaysCarol: text.Text!.Contains("carol", StringComparison.Ordinal), InABanner: text.FindAncestorOfType<Banner>() is not null))
+                    .ToList());
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal([(false, false), (true, true)], accounts);
+
+        static PackOwnerText Owner(string login, long id) => new(new ListingPackOwner(login, id).ToJson(), new ListingPackOwner(login, id));
+    }
+
+    [Fact]
     public async Task ReviewPage_TheLinksOfADocumentAreRowsThatOpenThem()
     {
         const string Listing = "spec_version = 1\nid = \"MyMod\"\nname = \"My Mod\"\nabstract = \"Adds a thing.\"\n\n[links]\nwiki = \"https://example.com/wiki\"\nforums = \"https://example.com/forums\"\n";
@@ -757,7 +833,7 @@ public sealed class StewardViewsTests
                 window.UpdateLayout();
                 var shown = window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToList();
                 var visible = window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-                var mergeButton = visible.Single(button => (button.Content as TextBlock)?.Text == harness.Localization.StewardActionMerge);
+                var mergeButton = visible.Single(button => button.Content as string == harness.Localization.StewardActionMerge);
                 return Task.FromResult((shown, visible.Select(button => button.Content as string).ToList(), mergeButton.IsEffectivelyEnabled));
             }
             finally

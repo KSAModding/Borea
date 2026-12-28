@@ -328,7 +328,16 @@ public sealed partial class StewardReviewDocument
     /// </summary>
     public IReadOnlyList<string> Tags => _draft is not { } draft ? []
         : IsVehicleOrSave ? draft.Tags.Select(TagText.Display).ToList()
-        : DiscoverItem.DisplayTags(_owner, Document.Kind == StewardQueueKind.Pack ? ContentType.ModPack : ContentType.Mod, draft.Tags);
+        : DiscoverItem.DisplayTags(_owner, Type, draft.Tags);
+
+    /// <summary>The type whose icon stands in for the picture in the preview.</summary>
+    public ContentType Type => Document.Kind switch
+    {
+        StewardQueueKind.Pack => ContentType.ModPack,
+        StewardQueueKind.Vehicle => ContentType.Vehicle,
+        StewardQueueKind.Save => ContentType.Save,
+        _ => ContentType.Mod,
+    };
 
     public bool IsVehicleOrSave => Document.Kind is StewardQueueKind.Vehicle or StewardQueueKind.Save;
 

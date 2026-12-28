@@ -1,80 +1,63 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Share.ShareDescribeStep"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <Style Selector="Path.opened">
-            <Setter Property="RenderTransform" Value="rotate(180deg)" />
-        </Style>
-    </UserControl.Styles>
     <StackPanel Spacing="16">
-        <Border Classes="card" Padding="24">
+        <Border Classes="card">
             <StackPanel Spacing="6">
                 <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareDescribeHeading}" Margin="0,0,0,6" IsVisible="{Binding ListingEditor.ShowsShareFields}" />
                 <Grid ColumnDefinitions="*,8,Auto">
                     <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareItemText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Classes="tertiary" VerticalAlignment="Center" Command="{Binding ListingEditor.BackToShareChooseCommand}">
-                        <TextBlock Classes="action-md" Text="{Binding Localization.ShareChange}" />
-                    </Button>
+                    <Button Grid.Column="2" Classes="tertiary" Content="{Binding Localization.ShareChange}" VerticalAlignment="Center" Command="{Binding ListingEditor.BackToShareChooseCommand}" />
                 </Grid>
 
                 <!-- a new version keeps the description of its listing -->
                 <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareNewVersionText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsNewVersionShare}" />
 
                 <!-- a share that started from its listing asked no question, so it offers the other answer here -->
-                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewListingInsteadCommand}" IsVisible="{Binding ListingEditor.ShowsShareAsNewListing}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.ShareAsNewListingInstead}" />
-                </Button>
+                <Button Classes="tertiary plain" Content="{Binding Localization.ShareAsNewListingInstead}" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewListingInsteadCommand}" IsVisible="{Binding ListingEditor.ShowsShareAsNewListing}" />
 
                 <!-- the answer decides which fields follow -->
                 <StackPanel Spacing="8" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.IsAskingShareListing}">
                     <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareLooksLikeText}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareVersionOnlineText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareVersionOnlineText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button Classes="primary large" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}">
-                        <TextBlock Classes="action-lg" Text="{Binding ListingEditor.ShareAsNewVersionText}" VerticalAlignment="Center" />
-                    </Button>
+                    <Button Classes="primary large" Content="{Binding ListingEditor.ShareAsNewVersionText}" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ShareAsNewVersionCommand}" />
                     <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding ListingEditor.ShareIsDifferentText}" Command="{Binding ListingEditor.ShareIsDifferentCommand}" />
                 </StackPanel>
 
                 <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.ShowsShareFields}">
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingName}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareNameHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.Name}" AutomationProperties.Name="{Binding Localization.ListingName}" />
+                    <ui:Field Header="{Binding Localization.ListingName}" Description="{Binding Localization.ShareNameHint}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ListingEditor.Name}" />
+                    </ui:Field>
 
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ShareYourName}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareYourNameHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.Authors}" AutomationProperties.Name="{Binding Localization.ShareYourName}" />
+                    <ui:Field Header="{Binding Localization.ShareYourName}" Description="{Binding Localization.ShareYourNameHint}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ListingEditor.Authors}" />
+                    </ui:Field>
 
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ShareOneSentence}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareOneSentenceHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.Abstract}" TextWrapping="Wrap" PlaceholderText="{Binding ListingEditor.ShareSentenceExample}" AutomationProperties.Name="{Binding Localization.ShareOneSentence}" />
-                    <Grid ColumnDefinitions="*,8,Auto">
-                        <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.ShareSentenceError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareSentenceError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding ListingEditor.ShareSentenceCount}" />
-                    </Grid>
+                    <ui:Field Header="{Binding Localization.ShareOneSentence}" Description="{Binding Localization.ShareOneSentenceHint}" Error="{Binding ListingEditor.ShareSentenceError}" Count="{Binding ListingEditor.ShareSentenceCount}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ListingEditor.Abstract}" TextWrapping="Wrap" PlaceholderText="{Binding ListingEditor.ShareSentenceExample}" />
+                    </ui:Field>
 
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingLicense}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareLicenseHint}" TextWrapping="Wrap" />
-                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ListingEditor.ShareLicenseChoices}" SelectedItem="{Binding ListingEditor.SelectedShareLicense}" PlaceholderText="{Binding Localization.ShareLicensePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingLicense}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ShareLicenseChoice">
-                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.IsOtherShareLicense}">
-                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingLicenseHint}" TextWrapping="Wrap" />
-                        <TextBox Classes="field" Text="{Binding ListingEditor.License}" AutomationProperties.Name="{Binding Localization.ListingLicense}" />
-                        <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.ShareLicenseError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareLicenseError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </StackPanel>
+                    <ui:Field Header="{Binding Localization.ListingLicense}" Description="{Binding Localization.ShareLicenseHint}" Margin="0,10,0,0">
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ListingEditor.ShareLicenseChoices}" SelectedItem="{Binding ListingEditor.SelectedShareLicense}" PlaceholderText="{Binding Localization.ShareLicensePlaceholder}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ShareLicenseChoice">
+                                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </ui:Field>
+                    <ui:Field Description="{Binding Localization.ListingLicenseHint}" Error="{Binding ListingEditor.ShareLicenseError}" IsVisible="{Binding ListingEditor.IsOtherShareLicense}">
+                        <TextBox Text="{Binding ListingEditor.License}" AutomationProperties.Name="{Binding Localization.ListingLicense}" />
+                    </ui:Field>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <Border Classes="card" Padding="24" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
+        <Border Classes="card" IsVisible="{Binding !ListingEditor.IsAskingShareListing}">
             <StackPanel Spacing="8">
                 <TextBlock Classes="heading-md" Text="{Binding Localization.ShareModsHeading}" />
                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ShareModsHint}" TextWrapping="Wrap" IsVisible="{Binding !!ListingEditor.Dependencies.Count}" />
@@ -87,19 +70,29 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ListingDependencyRow">
-                            <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12">
+                            <Border Classes="card inset">
                                 <Grid ColumnDefinitions="*,8,Auto">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Classes="heading-sm" Text="{Binding ModName}" TextWrapping="Wrap" IsVisible="{Binding HasModName}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding PreservedText}" TextWrapping="Wrap" IsVisible="{Binding IsPreserved}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding ShareVersionText}" TextWrapping="Wrap" IsVisible="{Binding ShareVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding ShareKindText}" TextWrapping="Wrap" IsVisible="{Binding ShareKindText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding NoteText}" TextWrapping="Wrap" IsVisible="{Binding HasNotes}" />
-                                        <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ShareModProblem}" TextWrapping="Wrap" IsVisible="{Binding HasShareProblem}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="2" Classes="tertiary" Command="{Binding RemoveCommand}" VerticalAlignment="Top">
-                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" />
-                                    </Button>
+                                    <WrapPanel ItemsAlignment="Justify" ItemSpacing="24" LineSpacing="8">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <!-- a mod with no id can have nothing to say, and then the error starts the row -->
+                                            <StackPanel.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                    <Binding Path="HasModName" />
+                                                    <Binding Path="IsPreserved" />
+                                                    <Binding Path="ShareVersionText" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                                    <Binding Path="ShareKindText" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                                    <Binding Path="HasNotes" />
+                                                </MultiBinding>
+                                            </StackPanel.IsVisible>
+                                            <TextBlock Classes="heading-sm" Text="{Binding ModName}" TextWrapping="Wrap" IsVisible="{Binding HasModName}" />
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding PreservedText}" TextWrapping="Wrap" IsVisible="{Binding IsPreserved}" />
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding ShareVersionText}" TextWrapping="Wrap" IsVisible="{Binding ShareVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding ShareKindText}" TextWrapping="Wrap" IsVisible="{Binding ShareKindText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding NoteText}" TextWrapping="Wrap" IsVisible="{Binding HasNotes}" />
+                                        </StackPanel>
+                                        <ui:Banner Classes="compact danger" VerticalAlignment="Center" Message="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ShareModProblem}" IsVisible="{Binding HasShareProblem}" />
+                                    </WrapPanel>
+                                    <Button Grid.Column="2" Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" Command="{Binding RemoveCommand}" VerticalAlignment="Top" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -114,14 +107,14 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
                             <Grid ColumnDefinitions="Auto,8,*">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.Question}" VerticalAlignment="Top" />
+                                <ui:Icon Kind="Question" Size="16" VerticalAlignment="Top" />
                                 <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding}" TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding ListingEditor.HasShareExtraFiles}">
-                    <Path Classes="icon size-16" Data="{StaticResource Icon.Question}" VerticalAlignment="Top" />
+                    <ui:Icon Kind="Question" Size="16" VerticalAlignment="Top" />
                     <StackPanel Grid.Column="2" Spacing="4">
                         <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingShareExtraFiles}" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding ListingEditor.ShareExtraFiles}">
@@ -138,7 +131,7 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card" Padding="24" IsVisible="{Binding ListingEditor.ShowsSharePictures}">
+        <Border Classes="card" IsVisible="{Binding ListingEditor.ShowsSharePictures}">
             <StackPanel Spacing="8">
                 <TextBlock Classes="heading-md" Text="{Binding Localization.SharePicturesHeading}" />
                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.SharePicturesHint}" TextWrapping="Wrap" />
@@ -150,29 +143,24 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SharePictureRow">
-                            <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12">
+                            <Border Classes="card inset">
                                 <Grid ColumnDefinitions="Auto,12,*,8,Auto">
-                                    <Border Width="96" Height="54" CornerRadius="8" ClipToBounds="True" Background="{StaticResource Brush.Surface}">
+                                    <Border Width="96" Height="54" CornerRadius="{StaticResource Radius.Small}" ClipToBounds="True" Background="{StaticResource Brush.Surface}">
                                         <views:SharePictureView Bytes="{Binding Bytes}" Stretch="UniformToFill" />
                                     </Border>
                                     <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Classes="heading-sm" Text="{Binding Name}" TextWrapping="Wrap" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SharePictureCover}" IsVisible="{Binding IsCover}" />
                                     </StackPanel>
-                                    <Button Grid.Column="4" Classes="tertiary" Command="{Binding RemoveCommand}" VerticalAlignment="Center">
-                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" />
-                                    </Button>
+                                    <Button Grid.Column="4" Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" Command="{Binding RemoveCommand}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.SharePictureError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.SharePictureError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsEnabled="{Binding ListingEditor.CanAddSharePicture}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                        <TextBlock Classes="action-md" Text="{Binding Localization.SharePictureAdd}" VerticalAlignment="Center" />
-                    </StackPanel>
+                <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.SharePictureError}" IsVisible="{Binding ListingEditor.SharePictureError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Classes="tertiary plain" HorizontalAlignment="Left" Command="{Binding ListingEditor.AddSharePictureCommand}" IsEnabled="{Binding ListingEditor.CanAddSharePicture}">
+                    <ui:IconText Icon="Plus" Text="{Binding Localization.SharePictureAdd}" />
                 </Button>
                 <!-- the newest screenshots of the instance, one click each; a share without them builds no tiles -->
                 <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.ShownShareScreenshots, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -185,11 +173,11 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ShareScreenshotChoice">
-                                <Button Classes="plain screenshot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding AddCommand}" AutomationProperties.Name="{Binding TakenText}">
-                                    <Border Classes="thumbnail" views:RoundedClip.IsEnabled="True">
-                                        <views:AspectRatioPanel>
+                                <Button Classes="plain thumbnail" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding AddCommand}" AutomationProperties.Name="{Binding TakenText}">
+                                    <Border Classes="thumbnail">
+                                        <ui:AspectRatioPanel>
                                             <views:ScreenshotThumbnail Screenshot="{Binding Screenshot}" />
-                                        </views:AspectRatioPanel>
+                                        </ui:AspectRatioPanel>
                                     </Border>
                                 </Button>
                             </DataTemplate>
@@ -199,29 +187,22 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card" Padding="24" IsVisible="{Binding ListingEditor.ShowsShareFields}">
-            <StackPanel Spacing="6">
-                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareMoreOptionsCommand}" AutomationProperties.Name="{Binding Localization.ShareMoreOptions}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Classes="action-md" Text="{Binding Localization.ShareMoreOptions}" VerticalAlignment="Center" />
-                        <Path Classes="icon size-16" Classes.opened="{Binding ListingEditor.IsShareMoreOptionsOpen}" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.IsShareMoreOptionsOpen}">
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ShareShortName}" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareShortNameHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.Id}" AutomationProperties.Name="{Binding Localization.ShareShortName}" />
-                    <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.ShareIdError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareIdError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Border Classes="card" IsVisible="{Binding ListingEditor.ShowsShareFields}">
+            <Expander Header="{Binding Localization.ShareMoreOptions}" IsExpanded="{Binding ListingEditor.IsShareMoreOptionsOpen}">
+                <StackPanel Spacing="6">
+                    <ui:Field Header="{Binding Localization.ShareShortName}" Description="{Binding Localization.ShareShortNameHint}" Error="{Binding ListingEditor.ShareIdError}">
+                        <TextBox Text="{Binding ListingEditor.Id}" />
+                    </ui:Field>
 
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingDescription}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareDescriptionHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" AutomationProperties.Name="{Binding Localization.ListingDescription}" />
+                    <ui:Field Header="{Binding Localization.ListingDescription}" Description="{Binding Localization.ShareDescriptionHint}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ListingEditor.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" />
+                    </ui:Field>
 
-                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingTags}" Margin="0,10,0,0" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingMoreTagsHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field" Text="{Binding ListingEditor.FreeTags}" AutomationProperties.Name="{Binding Localization.ListingTags}" />
+                    <ui:Field Header="{Binding Localization.ListingTags}" Description="{Binding Localization.ListingMoreTagsHint}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ListingEditor.FreeTags}" />
+                    </ui:Field>
                 </StackPanel>
-            </StackPanel>
+            </Expander>
         </Border>
     </StackPanel>
 </UserControl>

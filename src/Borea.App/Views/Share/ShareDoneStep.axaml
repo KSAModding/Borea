@@ -1,48 +1,34 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:share="using:Borea.App.Views.Share"
              x:Class="Borea.App.Views.Share.ShareDoneStep"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <Style Selector="Path.opened">
-            <Setter Property="RenderTransform" Value="rotate(180deg)" />
-        </Style>
-    </UserControl.Styles>
-    <Border Classes="card" Padding="24">
+    <Border Classes="card">
         <StackPanel Spacing="8">
             <Grid ColumnDefinitions="Auto,8,*">
-                <Path Classes="icon" Data="{StaticResource Icon.CheckCircle}" Stroke="{StaticResource Brush.Positive}" VerticalAlignment="Top" />
+                <ui:Icon Kind="CheckCircle" Foreground="{StaticResource Brush.Positive}" VerticalAlignment="Top" />
                 <TextBlock Grid.Column="2" Classes="heading-md" Text="{Binding ListingEditor.ShareDoneHeadingText}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </Grid>
             <TextBlock Classes="body-md" Text="{Binding ListingEditor.ShareDoneStateText}" TextWrapping="Wrap" />
-            <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding ListingEditor.ShareHostError, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Path Classes="icon size-16" Data="{StaticResource Icon.XCircle}" Stroke="{StaticResource Brush.Danger}" VerticalAlignment="Top" />
-                <SelectableTextBlock Grid.Column="2" Classes="body-md danger" Text="{Binding ListingEditor.ShareHostError}" TextWrapping="Wrap" />
-            </Grid>
+            <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.ShareHostError}" IsVisible="{Binding ListingEditor.ShareHostError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.ShareDoneDiscoverText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ShareDoneDiscoverText, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
             <!-- the host took the publish from this account, so the player owns the listing -->
             <StackPanel Spacing="4" Margin="0,8,0,0">
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.ShareManageDoneHint}" TextWrapping="Wrap" />
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.ShareDoneLaterHint}" TextWrapping="Wrap" />
-                <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="-8,0,0,0">
-                    <Button Classes="tertiary" Command="{Binding ListingEditor.ChangeShareDoneOnHostCommand}">
-                        <TextBlock Classes="action-md" Text="{Binding Localization.ShareManageChange}" />
-                    </Button>
-                    <Button Classes="tertiary" Command="{Binding ListingEditor.TakeDownShareDoneCommand}" IsVisible="{Binding ListingEditor.ShareDoneTakeDownText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareDoneTakeDownText}" />
-                    </Button>
-                    <Button Classes="tertiary" Command="{Binding ListingEditor.OpenShareDoneManagePageCommand}" IsVisible="{Binding ListingEditor.ShareDoneManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink">
-                        <TextBlock Classes="action-md" Text="{Binding ListingEditor.ShareDoneManageOnHostText}" />
-                    </Button>
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                    <Button Classes="tertiary" Content="{Binding Localization.ShareManageChange}" Command="{Binding ListingEditor.ChangeShareDoneOnHostCommand}" />
+                    <Button Classes="tertiary" Content="{Binding ListingEditor.ShareDoneTakeDownText}" Command="{Binding ListingEditor.TakeDownShareDoneCommand}" IsVisible="{Binding ListingEditor.ShareDoneTakeDownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Button Classes="tertiary" Content="{Binding ListingEditor.ShareDoneManageOnHostText}" Command="{Binding ListingEditor.OpenShareDoneManagePageCommand}" IsVisible="{Binding ListingEditor.ShareDoneManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.ControlTypeOverride="Hyperlink" />
                 </WrapPanel>
             </StackPanel>
 
             <!-- the pictures go up after the publish, and what is published stays when one of them fails -->
             <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding !!ListingEditor.SharePictures.Count}">
-                <TextBlock Classes="heading-sm" Text="{Binding Localization.SharePicturesHeading}" />
+                <TextBlock Classes="heading-md" Text="{Binding Localization.SharePicturesHeading}" />
                 <ItemsControl ItemsSource="{Binding ListingEditor.SharePictures}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -51,39 +37,31 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SharePictureRow">
-                            <Grid ColumnDefinitions="16,8,*">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.CheckCircle}" Stroke="{StaticResource Brush.Positive}" VerticalAlignment="Top" IsVisible="{Binding IsSent}" />
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.XCircle}" Stroke="{StaticResource Brush.Danger}" VerticalAlignment="Top" IsVisible="{Binding HasError}" />
-                                <StackPanel Grid.Column="2" Spacing="2">
-                                    <TextBlock Classes="body-sm" Text="{Binding Name}" TextWrapping="Wrap" />
-                                    <SelectableTextBlock Classes="body-sm danger" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
-                                </StackPanel>
-                            </Grid>
+                            <!-- an error stands beside the name, and goes under it when both do not fit -->
+                            <WrapPanel ItemsAlignment="Justify" LineSpacing="4">
+                                <Grid ColumnDefinitions="16,8,*" VerticalAlignment="Center">
+                                    <ui:Icon Kind="CheckCircle" Size="16" Foreground="{StaticResource Brush.Positive}" VerticalAlignment="Top" IsVisible="{Binding IsSent}" />
+                                    <ui:Icon Kind="XCircle" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" IsVisible="{Binding HasError}" />
+                                    <TextBlock Grid.Column="2" Classes="body-sm" Text="{Binding Name}" TextWrapping="Wrap" />
+                                </Grid>
+                                <ui:Banner Classes="compact danger" Margin="24,0,0,0" Message="{Binding Error}" IsVisible="{Binding HasError}" />
+                            </WrapPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
-            <Grid ColumnDefinitions="Auto,8,*,8,Auto" IsVisible="{Binding ListingEditor.IsSendingSharePictures}">
-                <ProgressBar Width="38" MinWidth="0" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding ListingEditor.ShareHostProgressText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <Button Grid.Column="4" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.CanCancelShareHost}" />
+            <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding ListingEditor.IsSendingSharePictures}">
+                <ui:BusyIndicator Text="{Binding ListingEditor.ShareHostProgressText}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelShareHostCommand}" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.CanCancelShareHost}" />
             </Grid>
             <share:ShareSignInCode />
             <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.SharePicturesResultText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.SharePicturesResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.RetrySharePicturesCommand}" IsVisible="{Binding ListingEditor.CanRetrySharePictures}" />
 
             <!-- the request is for those who follow it, and a player does not need it -->
-            <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.SharePullRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.ToggleShareDetailsCommand}" AutomationProperties.Name="{Binding Localization.ShareTechnicalDetails}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Classes="action-md" Text="{Binding Localization.ShareTechnicalDetails}" VerticalAlignment="Center" />
-                        <Path Classes="icon size-16" Classes.opened="{Binding ListingEditor.IsShareDetailsOpen}" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenSharePullRequestCommand}" ToolTip.Tip="{Binding ListingEditor.SharePullRequest}" IsVisible="{Binding ListingEditor.IsShareDetailsOpen}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.ShareShowRequest}" />
-                </Button>
-            </StackPanel>
+            <Expander Header="{Binding Localization.ShareTechnicalDetails}" IsExpanded="{Binding ListingEditor.IsShareDetailsOpen}" IsVisible="{Binding ListingEditor.SharePullRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Button Classes="tertiary plain" Content="{Binding Localization.ShareShowRequest}" HorizontalAlignment="Left" Command="{Binding ListingEditor.OpenSharePullRequestCommand}" ToolTip.Tip="{Binding ListingEditor.SharePullRequest}" />
+            </Expander>
         </StackPanel>
     </Border>
 </UserControl>

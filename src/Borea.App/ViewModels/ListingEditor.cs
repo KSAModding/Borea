@@ -131,7 +131,7 @@ public sealed partial class ListingEditor : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUseLoader), nameof(IsPack), nameof(IsNewPack), nameof(NewTitle), nameof(PullRequestText), nameof(HasDeclaredHelp))]
-    [NotifyPropertyChangedFor(nameof(IsVehicleOrSave), nameof(ForumsHint), nameof(GameHint), nameof(IsVehicle), nameof(IsSave))]
+    [NotifyPropertyChangedFor(nameof(IsVehicleOrSave), nameof(ForumsHint), nameof(GameHint), nameof(IsVehicle), nameof(IsSave), nameof(PreviewType))]
     [NotifyPropertyChangedFor(nameof(IntroText), nameof(IdHint), nameof(GameMaxHint), nameof(DependenciesHint))]
     private string _type = ListingDraft.ModType;
 

@@ -11,7 +11,10 @@ using Borea.App.Views.Share;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.Core.Sharing;
+using Borea.UI;
+using Banner = Borea.UI.Banner;
 using ContentPage = Borea.App.Views.Pages.ContentPage;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -159,7 +162,7 @@ public sealed class GameSaveShareViewTests
         await GameSaveShareTests.OpenAsync(harness);
         await Assert.Single(harness.ViewModel.VehiclesSection.Items).ShareCommand.ExecuteAsync(null);
 
-        var (available, step, startOver) = await HeadlessApp.RunAsync(harness, () =>
+        var (place, step, startOver) = await HeadlessApp.RunAsync(harness, () =>
         {
             var page = new ListingPage { DataContext = harness.ViewModel };
             var window = new Window { Width = width, Height = 832, Content = page, DataContext = harness.ViewModel };
@@ -168,14 +171,18 @@ public sealed class GameSaveShareViewTests
             var body = page.GetVisualDescendants().OfType<PageBodyPanel>().First();
             var describe = page.GetVisualDescendants().OfType<ShareDescribeStep>().Single();
             var button = page.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Command == harness.ViewModel.ListingEditor.StartOverCommand);
-            var found = (body.Bounds.Width, BoundsIn(describe, body), BoundsIn(button, body));
+            // a body with one child, beside a side panel and as wide as the page's, shows where a body sits
+            var mark = new Border();
+            var empty = new PageBodyPanel { HasSidePanel = true, Children = { mark } };
+            empty.Measure(body.Bounds.Size);
+            empty.Arrange(new Rect(body.Bounds.Size));
+            var found = (mark.Bounds, BoundsIn(describe, body), BoundsIn(button, body));
             window.Close();
             return Task.FromResult(found);
         });
 
-        var (left, bodyWidth) = PageBodyPanel.Place(available, hasSidePanel: true);
-        Assert.Equal(left, step.Left, 1);
-        Assert.Equal(bodyWidth, step.Width, 1);
+        Assert.Equal(place.Left, step.Left, 1);
+        Assert.Equal(place.Width, step.Width, 1);
         Assert.Equal(step.Right, startOver.Right, 1);
     }
 
@@ -380,9 +387,25 @@ public sealed class GameSaveShareViewTests
         await GameSaveShareTests.OpenAsync(harness);
         await Assert.Single(harness.ViewModel.VehiclesSection.Items).ShareCommand.ExecuteAsync(null);
 
-        harness.ViewModel.ListingEditor.Dependencies.Single().Id = string.Empty;
+        var mod = harness.ViewModel.ListingEditor.Dependencies.Single();
+        mod.Id = string.Empty;
+        mod.Min = string.Empty;
 
         Assert.Contains(harness.Localization.ShareModProblem, await PageTextsAsync(harness));
+
+        var (row, error) = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var page = new ListingPage { DataContext = harness.ViewModel };
+            var window = new Window { Width = 1280, Height = 900, Content = page, DataContext = harness.ViewModel };
+            window.Show();
+            window.UpdateLayout();
+            var banner = page.GetVisualDescendants().OfType<Banner>().Single(banner => banner.IsEffectivelyVisible && banner.Message == harness.Localization.ShareModProblem);
+            var found = (BoundsIn(banner.FindAncestorOfType<WrapPanel>()!, page), BoundsIn(banner, page));
+            window.Close();
+            return Task.FromResult(found);
+        });
+
+        Assert.Equal(row.Left, error.Left, 1.0);
     }
 
     [Fact]
@@ -411,6 +434,62 @@ public sealed class GameSaveShareViewTests
         Assert.Contains(harness.Localization.ShareModsHeading, texts);
         Assert.DoesNotContain(harness.Localization.ShareYourName, texts);
         Assert.DoesNotContain(harness.Localization.ShareMoreOptions, texts);
+    }
+
+    /// <summary>
+    /// "More options" follows the editor both ways: a click on its words opens and closes it
+    /// for the editor too, and the editor still opens it when a field inside needs attention.
+    /// </summary>
+    [Fact]
+    public async Task ListingPage_MoreOptions_OpensOnAClick_AndWhenTheEditorAsks()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        await GameSaveShareTests.CreateInstanceAsync(harness, "Example Rover");
+        await GameSaveShareTests.OpenAsync(harness);
+        await Assert.Single(harness.ViewModel.VehiclesSection.Items).ShareCommand.ExecuteAsync(null);
+        var editor = harness.ViewModel.ListingEditor;
+        var localization = harness.Localization;
+
+        var look = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var page = new ListingPage { DataContext = harness.ViewModel };
+            var window = new Window { Width = 1280, Height = 832, Content = page, DataContext = harness.ViewModel };
+            window.Show();
+            try
+            {
+                window.UpdateLayout();
+                var expander = page.GetVisualDescendants().OfType<Expander>().Single(expander => expander.IsEffectivelyVisible && expander.Header as string == localization.ShareMoreOptions);
+                var header = expander.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single();
+                (bool Open, bool ShowsTheField) Read()
+                {
+                    window.UpdateLayout();
+                    return (editor.IsShareMoreOptionsOpen, page.GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == localization.ShareShortName));
+                }
+
+                void Click()
+                {
+                    header.BringIntoView();
+                    window.UpdateLayout();
+                    var middle = header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), window)!.Value;
+                    window.MouseDown(middle, MouseButton.Left);
+                    window.MouseUp(middle, MouseButton.Left);
+                }
+
+                var closed = Read();
+                Click();
+                var opened = Read();
+                Click();
+                var closedAgain = Read();
+                editor.ShareIdError = "Taken.";
+                return Task.FromResult((closed, opened, closedAgain, ByTheEditor: Read()));
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        Assert.Equal(((false, false), (true, true), (false, false), (true, true)), look);
     }
 
     [Fact]
@@ -515,6 +594,42 @@ public sealed class GameSaveShareViewTests
         Assert.Contains(harness.Localization.ShareCoverOwn, texts);
         Assert.Contains(harness.Localization.ShareCoverLeaveOut, texts);
         Assert.DoesNotContain(harness.Localization.ShareCoverLeftOut, texts);
+    }
+
+    [Theory]
+    [InlineData(1280, true)]
+    [InlineData(860, false)]
+    public async Task DoneStep_ThePictureThatFailed_HasItsErrorBesideItsName_OrUnderIt(double width, bool beside)
+    {
+        using var harness = await ShareHostShareTests.PictureHarnessAsync(publish: true);
+        var failed = harness.ViewModel.ListingEditor.SharePictures[1];
+        failed.IsSent = false;
+        failed.Error = "ksamods.gg says that this picture is too large, and asks for a smaller one.";
+
+        var (name, error, row) = await HeadlessApp.RunAsync(harness, () =>
+        {
+            var page = new ListingPage { DataContext = harness.ViewModel };
+            var window = new Window { Width = width, Height = 900, Content = page, DataContext = harness.ViewModel };
+            window.Show();
+            window.UpdateLayout();
+            var words = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == failed.Name);
+            var banner = page.GetVisualDescendants().OfType<Banner>().Single(banner => banner.IsEffectivelyVisible && banner.Message == failed.Error);
+            var found = (BoundsIn(words, page), BoundsIn(banner, page), BoundsIn(banner.FindAncestorOfType<WrapPanel>()!, page));
+            window.Close();
+            return Task.FromResult(found);
+        });
+
+        if (beside)
+        {
+            Assert.True(error.Left >= name.Right);
+            Assert.Equal(row.Right, error.Right, 1.0);
+            Assert.Equal(name.Center.Y, error.Center.Y, 1.0);
+        }
+        else
+        {
+            Assert.True(error.Top >= name.Bottom);
+            Assert.Equal(name.Left, error.Left, 1.0);
+        }
     }
 
     [Fact]

@@ -792,6 +792,24 @@ public sealed class ListingEditorTests
         Assert.DoesNotContain("sha256", editor.DocumentText, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(ListingFolders.VehicleType, ContentType.Vehicle)]
+    [InlineData(ListingFolders.SaveType, ContentType.Save)]
+    [InlineData(ListingDraft.ModPackType, ContentType.ModPack)]
+    [InlineData(ListingDraft.ModLoaderType, ContentType.Mod)]
+    public async Task PreviewType_FollowsTheType(string type, ContentType expected)
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var (editor, _, _) = await ValidNewListingAsync(harness);
+        var changed = new List<string?>();
+        editor.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        editor.Type = type;
+
+        Assert.Equal(expected, editor.PreviewType);
+        Assert.Contains(nameof(ListingEditor.PreviewType), changed);
+    }
+
     [Fact]
     public async Task DescriptionPreview_WhileOn_FollowsTheDescriptionAsTheFileHoldsIt()
     {

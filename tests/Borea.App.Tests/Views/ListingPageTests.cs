@@ -14,6 +14,10 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Listings;
 using Borea.Network.GitHub;
+using Borea.UI;
+using ActionRow = Borea.UI.ActionRow;
+using Banner = Borea.UI.Banner;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -33,6 +37,26 @@ public sealed class ListingPageTests
         Assert.Contains(harness.Localization.ListingStartPack, texts);
         Assert.Contains(harness.Localization.ListingChangeTitle, texts);
         Assert.DoesNotContain(harness.Localization.ListingSteps, texts);
+    }
+
+    [Fact]
+    public async Task BackToTop_CentersOverTheWholeStartStep_AndClearOfThePanelBesideTheForm()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var editor = harness.ViewModel.ListingEditor;
+        await harness.ViewModel.OpenListingAsync();
+
+        var (start, form) = await OnPageAsync(harness, (_, page) =>
+        {
+            var button = page.GetVisualDescendants().OfType<ScrollToTopButton>().Single();
+            var start = button.Margin;
+            editor.StartEmptyCommand.Execute(null);
+            return Task.FromResult((start, button.Margin));
+        });
+
+        Assert.True(editor.IsFormStep);
+        Assert.Equal(PageBodyPanel.FloatingBottomMargin, start);
+        Assert.Equal(PageBodyPanel.BesideSidePanelBottomMargin, form);
     }
 
     [Fact]
@@ -132,12 +156,12 @@ public sealed class ListingPageTests
             var rows = results.GetVisualDescendants().OfType<ListBoxItem>().ToList();
             var controls = new List<Control> { search, results }
                 .Concat(search.GetVisualParent()!.GetVisualChildren().OfType<Button>())
-                .Concat(rows.SelectMany(row => row.GetVisualDescendants().OfType<Control>().Where(control => control is TextBlock || control.Classes.Contains("chip"))))
+                .Concat(rows.SelectMany(row => row.GetVisualDescendants().OfType<Control>().Where(control => control is TextBlock or Chip)))
                 .Where(control => control.IsEffectivelyVisible)
                 .ToList();
             var result = new SearchLayout(
                 rows.Count,
-                controls.Count(control => control is Border),
+                controls.Count(control => control is Chip),
                 controls.Where(control => !Fits(control, card)).Select(control => control.ToString() ?? string.Empty).ToList(),
                 controls.OfType<TextBlock>().Any(text => text.TextLayout.TextLines.Any(line => line.HasCollapsed)));
             window.Close();
@@ -199,6 +223,24 @@ public sealed class ListingPageTests
         Assert.Contains(localization.ListingOpenPullRequest, texts);
         Assert.Contains(localization.ListingNewPullRequestText, texts);
         Assert.DoesNotContain(localization.ListingEditPullRequestText, texts);
+    }
+
+    [Fact]
+    public async Task FormStep_EachStepHasTheCircledIconOfItsState()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var editor = harness.ViewModel.ListingEditor;
+        await harness.ViewModel.OpenListingAsync();
+        FillValidListing(editor);
+        editor.License = "my own";
+        editor.Forums = "";
+
+        var icons = await OnPageAsync(harness, (_, page) => Task.FromResult(page.GetVisualDescendants().OfType<Icon>()
+            .Where(icon => icon.IsEffectivelyVisible && icon.DataContext is ListingStepItem)
+            .Select(icon => (((ListingStepItem)icon.DataContext!).State, icon.Kind))
+            .Distinct().OrderBy(step => step.State).ToList()));
+
+        Assert.Equal([(ListingStepState.Done, IconKind.CheckCircle), (ListingStepState.ToDo, IconKind.Circle), (ListingStepState.Fix, IconKind.WarningCircle), (ListingStepState.Optional, IconKind.Circle)], icons);
     }
 
     [Fact]
@@ -452,6 +494,51 @@ public sealed class ListingPageTests
         Assert.Contains(localization.ListingStateRejected, texts);
         Assert.Contains(verdict, texts);
         Assert.DoesNotContain(localization.ListingSignIn, texts);
+
+        // a state that went wrong is a banner, any other is plain text
+        var (rejected, merged) = await OnPageAsync(harness, (window, page) =>
+        {
+            var rejected = InABanner(localization.ListingStateRejected);
+            editor.PullRequestStatus = new ListingPullRequestStatus(ListingPullRequestState.Merged, null);
+            window.UpdateLayout();
+            return Task.FromResult((rejected, InABanner(localization.ListingStateMerged)));
+
+            bool InABanner(string state) =>
+                page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == state).FindAncestorOfType<Banner>() is not null;
+        });
+
+        Assert.True(rejected);
+        Assert.False(merged);
+    }
+
+    [Fact]
+    public async Task ChangedImage_TheBannerTakesTheNewImage()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var editor = harness.ViewModel.ListingEditor;
+        await harness.ViewModel.OpenListingAsync();
+        FillValidListing(editor);
+        editor.AddIconCommand.Execute(null);
+        var icon = editor.Icon!;
+        icon.Url = "https://example.com/icon.png";
+        icon.Found = ListingImageMeasurement.Of(ListingEditorTests.Png(512, 512), ListingImageRole.Icon);
+
+        var (message, stillShown) = await OnPageAsync(harness, (window, page) =>
+        {
+            var banner = page.GetVisualDescendants().OfType<Banner>().Single(banner => banner.IsEffectivelyVisible && banner.DataContext == icon);
+            var message = banner.Message;
+            var use = banner.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible);
+            use.BringIntoView();
+            window.UpdateLayout();
+            Click(window, use);
+            window.UpdateLayout();
+            return Task.FromResult((message, banner.IsEffectivelyVisible));
+        });
+
+        Assert.StartsWith("The image at the address changed", message, StringComparison.Ordinal);
+        Assert.False(stillShown);
+        Assert.False(icon.HasChange);
+        Assert.True(icon.IsMeasured);
     }
 
     [Theory]
@@ -479,8 +566,8 @@ public sealed class ListingPageTests
                 var header = (Grid)box.GetVisualParent()!;
                 var texts = header.Children.OfType<StackPanel>().Single().Children.OfType<TextBlock>().ToList();
                 var remove = header.Children.OfType<Button>().Single();
-                var mark = card.GetVisualDescendants().OfType<TextBlock>()
-                    .Single(text => text.Text == ((ListingPackMemberRow)box.DataContext!).SelectedMark && text.IsEffectivelyVisible && !text.GetVisualAncestors().OfType<ComboBox>().Any());
+                var mark = card.GetVisualDescendants().OfType<Banner>()
+                    .Single(banner => banner.Message == ((ListingPackMemberRow)box.DataContext!).SelectedMark && banner.IsEffectivelyVisible);
 
                 box.IsDropDownOpen = true;
                 await HeadlessApp.FramesAsync(5);

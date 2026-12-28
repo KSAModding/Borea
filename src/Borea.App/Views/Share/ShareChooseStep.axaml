@@ -1,62 +1,63 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:ui="using:Borea.UI"
              xmlns:views="using:Borea.App.Views"
+             xmlns:vm="using:Borea.App.ViewModels"
              x:Class="Borea.App.Views.Share.ShareChooseStep"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <StackPanel Spacing="16">
-        <Border Classes="card" Padding="24">
+        <Border Classes="card">
             <StackPanel Spacing="8">
                 <TextBlock Classes="heading-md" Text="{Binding ListingEditor.ShareChooseHeadingText}" TextWrapping="Wrap" />
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.ShareChooseHint}" TextWrapping="Wrap" />
-                <WrapPanel ItemSpacing="4" LineSpacing="4" Margin="0,4,0,0">
-                    <Button Classes="tab" Classes.active="{Binding ListingEditor.IsShareChooseVehicle}" Content="{Binding Localization.ContentTypeVehicle}" Command="{Binding ListingEditor.ShowShareChooseVehiclesCommand}" IsVisible="{Binding VehiclesSection.CanShare}" />
-                    <Button Classes="tab" Classes.active="{Binding ListingEditor.IsShareChooseSave}" Content="{Binding Localization.ContentTypeSave}" Command="{Binding ListingEditor.ShowShareChooseSavesCommand}" IsVisible="{Binding SavesSection.CanShare}" />
-                </WrapPanel>
+                <ui:SegmentedInput Margin="0,4,0,0">
+                    <Button Classes="segment" Classes.active="{Binding ListingEditor.IsShareChooseVehicle}" Content="{Binding Localization.ContentTypeVehicle}" Command="{Binding ListingEditor.ShowShareChooseVehiclesCommand}" IsVisible="{Binding VehiclesSection.CanShare}" />
+                    <Button Classes="segment" Classes.active="{Binding ListingEditor.IsShareChooseSave}" Content="{Binding Localization.ContentTypeSave}" Command="{Binding ListingEditor.ShowShareChooseSavesCommand}" IsVisible="{Binding SavesSection.CanShare}" />
+                </ui:SegmentedInput>
                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareSaveHoldsAll}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsShareChooseSave}" />
 
-                <views:Banner Kind="Outline" Margin="0,8,0,0" Message="{Binding Localization.ShareGameRunning}" ActionText="{Binding Localization.DiscoverIndexRetry}" ActionCommand="{Binding ListingEditor.CheckShareGameRunningCommand}" IsVisible="{Binding ListingEditor.IsShareGameRunning}" />
+                <ui:Banner Classes="warning" Margin="0,8,0,0" Message="{Binding Localization.ShareGameRunning}" IsVisible="{Binding ListingEditor.IsShareGameRunning}">
+                    <Button Classes="tertiary neutral" Content="{Binding Localization.DiscoverIndexRetry}" Command="{Binding ListingEditor.CheckShareGameRunningCommand}" />
+                </ui:Banner>
 
-                <ListBox ItemsSource="{Binding ListingEditor.ShareChooseRows}" SelectedItem="{Binding ListingEditor.SelectedShareRow}" Margin="0,8,0,0" AutomationProperties.Name="{Binding ListingEditor.ShareChooseHeadingText}" IsVisible="{Binding !!ListingEditor.ShareChooseRows.Count}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ShareChooseRow">
-                            <StackPanel Spacing="6">
-                                <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding InstanceName, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <TextBlock Classes="label-md" Text="{Binding InstanceName}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                    <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsFirstOfActiveInstance}">
-                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryActiveHeading}" />
-                                    </Border>
-                                </WrapPanel>
+                <ui:Table Margin="0,8,0,0" IsVisible="{Binding !!ListingEditor.ShareChooseRows.Count}">
+                    <ListBox Classes="radio-rows" ItemsSource="{Binding ListingEditor.ShareChooseRows}" SelectedItem="{Binding ListingEditor.SelectedShareRow}" AutomationProperties.Name="{Binding ListingEditor.ShareChooseHeadingText}">
+                        <ListBox.Styles>
+                            <!-- the instance, above its first row -->
+                            <Style Selector="ListBoxItem" x:DataType="vm:ShareChooseRow">
+                                <Setter Property="ui:RadioRow.Header" Value="{Binding InstanceName}" />
+                                <Setter Property="ui:RadioRow.HeaderTemplate">
+                                    <DataTemplate x:DataType="x:String">
+                                        <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                            <TextBlock Classes="body-md secondary" Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <ui:Chip VerticalAlignment="Center" IsVisible="{Binding $parent[ListBoxItem].((vm:ShareChooseRow)DataContext).IsFirstOfActiveInstance}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryActiveHeading}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </Setter>
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShareChooseRow">
                                 <Grid ColumnDefinitions="Auto,12,*">
-                                    <Path Classes="icon" Data="{StaticResource Icon.Cylinder}" VerticalAlignment="Top" IsVisible="{Binding Item.IsVehicle}" />
-                                    <Path Classes="icon" Data="{StaticResource Icon.Planet}" VerticalAlignment="Top" IsVisible="{Binding !Item.IsVehicle}" />
+                                    <ui:Icon Kind="{Binding Item.Type, Converter={x:Static views:ContentIcon.FromType}}" VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="2" Spacing="4">
                                         <TextBlock Classes="heading-sm" Text="{Binding Item.Name}" TextWrapping="Wrap" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding Item.UpdatedText}" TextWrapping="Wrap" />
                                         <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                            <Border Classes="chip" ToolTip.Tip="{Binding FromText}" IsVisible="{Binding FromText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <TextBlock Text="{Binding FromText}" TextTrimming="CharacterEllipsis" />
-                                            </Border>
-                                            <Border Classes="chip" ToolTip.Tip="{Binding NeedsNewNameTip}" IsVisible="{Binding NeedsNewName}">
-                                                <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ShareNeedsNewName}" />
-                                            </Border>
-                                            <Border Classes="chip" IsVisible="{Binding Item.SharedOnText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <TextBlock Text="{Binding Item.SharedOnText}" />
-                                            </Border>
+                                            <ui:Chip IsVisible="{Binding FromText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding FromText}" />
+                                            <ui:Chip ToolTip.Tip="{Binding NeedsNewNameTip}" IsVisible="{Binding NeedsNewName}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ShareNeedsNewName}" />
+                                            <ui:Chip IsVisible="{Binding Item.SharedOnText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Item.SharedOnText}" />
                                         </WrapPanel>
+                                        <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding NoteText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <ui:Icon Kind="Question" Size="16" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding NoteText}" TextWrapping="Wrap" />
+                                        </Grid>
                                     </StackPanel>
                                 </Grid>
-                                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding NoteText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Question}" VerticalAlignment="Top" />
-                                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding NoteText}" TextWrapping="Wrap" />
-                                </Grid>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ui:Table>
 
                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ShareChooseLoading}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsLoadingShareChoose}" />
 
@@ -66,10 +67,7 @@
                     <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.ToastOpenInstance}" Command="{Binding ListingEditor.OpenShareProfileInstanceCommand}" IsVisible="{Binding ListingEditor.ShareProfileInstance, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
 
-                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding ListingEditor.ShareChooseError, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <Path Classes="icon size-16" Data="{StaticResource Icon.XCircle}" Stroke="{StaticResource Brush.Danger}" VerticalAlignment="Top" />
-                    <SelectableTextBlock Grid.Column="2" Classes="body-md danger" Text="{Binding ListingEditor.ShareChooseError}" TextWrapping="Wrap" />
-                </Grid>
+                <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.ShareChooseError}" IsVisible="{Binding ListingEditor.ShareChooseError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
         </Border>
     </StackPanel>
