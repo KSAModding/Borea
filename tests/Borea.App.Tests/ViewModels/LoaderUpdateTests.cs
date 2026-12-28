@@ -531,8 +531,6 @@ public sealed class LoaderUpdateTests
         Assert.Equal(harness.Localization.FormatSettingsLoaderRatedForGameFolder(GameBuild), unused.CompatibilityToolTip);
 
         await unused.RemoveCommand.ExecuteAsync(null);
-        Assert.True(unused.IsConfirmingRemove);
-        await unused.RemoveCommand.ExecuteAsync(null);
 
         Assert.Null(viewModel.SetupError);
         Assert.Equal(harness.Localization.FormatSettingsLoaderRemoved("StarMap", "0.4.7"), viewModel.SetupMessage);
@@ -543,7 +541,7 @@ public sealed class LoaderUpdateTests
     }
 
     [Fact]
-    public async Task GameSettings_BoreaFolderRecordedAsAdopted_OffersRemoveWithAConfirmNotForget()
+    public async Task GameSettings_BoreaFolderRecordedAsAdopted_OffersRemoveNotForget()
     {
         // Borea 0.5.1 recorded its own Loaders/StarMap as adopted after "Use existing", and the uninstaller deletes that folder
         using var harness = await CreateAsync(knownVersion: false);
@@ -554,11 +552,6 @@ public sealed class LoaderUpdateTests
         Assert.False(row.IsAdopted);
         Assert.Equal(harness.Localization.ContentRemove, row.RemoveText);
         Assert.Equal(string.Empty, viewModel.LoaderDirectoryInput);
-
-        await row.RemoveCommand.ExecuteAsync(null);
-
-        Assert.True(row.IsConfirmingRemove);
-        Assert.True(Directory.Exists(row.Version.DirectoryPath));
     }
 
     [Fact]
@@ -570,7 +563,6 @@ public sealed class LoaderUpdateTests
         harness.IsGameProcessRunning = () => true;
 
         await unused.RemoveCommand.ExecuteAsync(null);
-        await unused.RemoveCommand.ExecuteAsync(null);
 
         Assert.Equal(harness.Localization.LoaderUpdateGameRunning, viewModel.SetupError);
         Assert.True(Directory.Exists(unused.Version.DirectoryPath));
@@ -578,7 +570,7 @@ public sealed class LoaderUpdateTests
     }
 
     /// <summary>StarMap 0.4.6, which an instance pins, and 0.4.7 beside it from Settings, which no instance starts.</summary>
-    private static async Task<(ViewModelHarness Harness, MainViewModel ViewModel, Instance Pinned)> CreateWithTwoVersionsAsync()
+    internal static async Task<(ViewModelHarness Harness, MainViewModel ViewModel, Instance Pinned)> CreateWithTwoVersionsAsync()
     {
         var harness = await CreateAsync();
         var pinned = (await harness.Services.Instances.CreateAsync("Pinned", InstanceSource.Custom.Value)).Instance;

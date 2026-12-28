@@ -794,7 +794,7 @@ public sealed class GameSaveShareViewTests
             var window = new Window { Width = 1280, Height = 832, Content = modal, DataContext = viewModel };
             window.Show();
             window.UpdateLayout();
-            var focused = modal.GetVisualDescendants().OfType<TextBox>().Where(box => box.Classes.Contains("field")).ElementAt(field).Focus();
+            var focused = modal.GetVisualDescendants().OfType<TextBox>().Where(box => box.TemplatedParent is null).ElementAt(field).Focus();
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             window.Close();
             return Task.FromResult(focused);

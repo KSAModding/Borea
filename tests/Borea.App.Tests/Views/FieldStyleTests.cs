@@ -377,9 +377,9 @@ public sealed class FieldStyleTests
     }
 
     /// <summary>
-    /// A field on a line with a regular button is compact, so the line has one height. The line is the
-    /// parent of the field, and a row of a grid is a line of its own; a field stacked over its buttons
-    /// keeps the default size.
+    /// A field on a line with a regular button is compact, or small on a screen of Borea.UI, so the line
+    /// has one height. The line is the parent of the field, and a row of a grid is a line of its own; a
+    /// field stacked over its buttons keeps the default size.
     /// </summary>
     [Fact]
     public void EveryFieldOnTheLineOfARegularButton_IsCompact()
@@ -400,7 +400,7 @@ public sealed class FieldStyleTests
         // Settings, Game: the game folder and the two selects of another loader; the Listing page: the source,
         // the search of listed mods and of members; the search for a dependency
         Assert.Equal(7, onALine.Count);
-        Assert.All(onALine, found => Assert.True(ClassesOf(found.Field).Contains("compact"), found.Where));
+        Assert.All(onALine, found => Assert.True(ClassesOf(found.Field).Any(name => name is "compact" or "small"), found.Where));
     }
 
     /// <summary>The fields, selects, select buttons and switches of every view, and whether the view is a page.</summary>

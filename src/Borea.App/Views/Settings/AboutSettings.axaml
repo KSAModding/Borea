@@ -1,50 +1,46 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:loc="using:Borea.App.Localization"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Settings.AboutSettings"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- About: what is installed, where it lives, where to report a problem -->
     <ScrollViewer>
         <StackPanel Margin="32,32,44,24" Spacing="6">
             <TextBlock Classes="heading-lg" Text="Borea" />
             <Grid ColumnDefinitions="Auto,16,*" RowDefinitions="Auto,4,Auto,4,Auto,4,Auto,4,Auto,4,Auto" Margin="0,8,0,0">
-                <TextBlock Classes="label-md" Text="{Binding Localization.AboutVersion}" VerticalAlignment="Center" />
+                <TextBlock Classes="mono-md secondary" Text="{Binding Localization.AboutVersion}" VerticalAlignment="Center" />
                 <SelectableTextBlock Grid.Column="2" Classes="body-md" Text="{Binding BoreaVersion}" />
-                <TextBlock Grid.Row="2" Classes="label-md" Text="{Binding Localization.AboutRuntime}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Classes="mono-md secondary" Text="{Binding Localization.AboutRuntime}" VerticalAlignment="Center" />
                 <SelectableTextBlock Grid.Row="2" Grid.Column="2" Classes="body-md" Text="{Binding RuntimeText}" />
-                <TextBlock Grid.Row="4" Classes="label-md" Text="{Binding Localization.AboutSystem}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Classes="mono-md secondary" Text="{Binding Localization.AboutSystem}" VerticalAlignment="Center" />
                 <SelectableTextBlock Grid.Row="4" Grid.Column="2" Classes="body-md" Text="{Binding SystemText}" />
-                <TextBlock Grid.Row="6" Classes="label-md" Text="{Binding Localization.AboutGame}" VerticalAlignment="Center" />
-                <Border Grid.Row="6" Grid.Column="2" Classes="chip" HorizontalAlignment="Left">
-                    <Panel>
-                        <TextBlock IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding InstalledVersionText}" />
-                        </TextBlock>
-                        <TextBlock IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" Text="{Binding Localization.HomeNoGameVersion}" />
-                    </Panel>
-                </Border>
-                <TextBlock Grid.Row="8" Classes="label-md" Text="{Binding Localization.AboutContentIndex}" VerticalAlignment="Top" />
+                <TextBlock Grid.Row="6" Classes="mono-md secondary" Text="{Binding Localization.AboutGame}" VerticalAlignment="Center" />
+                <!-- the game's version, or that there is none -->
+                <Panel Grid.Row="6" Grid.Column="2" HorizontalAlignment="Left">
+                    <ui:Chip Text="{Binding InstalledVersionText, StringFormat='KSA {0}'}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Chip Text="{Binding Localization.HomeNoGameVersion}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+                <TextBlock Grid.Row="8" Classes="mono-md secondary" Text="{Binding Localization.AboutContentIndex}" VerticalAlignment="Top" />
                 <StackPanel Grid.Row="8" Grid.Column="2" Spacing="2">
                     <SelectableTextBlock Classes="body-md" Text="{Binding IndexUpdatedText}" />
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding IndexFailureText}" TextWrapping="Wrap" IsVisible="{Binding IndexFailureText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Banner Classes="compact danger" Margin="0,4,0,0" Message="{Binding IndexFailureText}" IsVisible="{Binding IndexFailureText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
-                <TextBlock Grid.Row="10" Classes="label-md" Text="{Binding Localization.AboutTranslationFiles}" VerticalAlignment="Top" IsVisible="{Binding TranslationFilesText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Grid.Row="10" Classes="mono-md secondary" Text="{Binding Localization.AboutTranslationFiles}" VerticalAlignment="Top" IsVisible="{Binding TranslationFilesText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <SelectableTextBlock Grid.Row="10" Grid.Column="2" Classes="body-md" Text="{Binding TranslationFilesText}" TextWrapping="Wrap" IsVisible="{Binding TranslationFilesText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </Grid>
-            <views:Banner Margin="0,12,0,0" Message="{Binding AvailableUpdateText}" ActionText="{Binding Localization.UpdateViewRelease}" ActionCommand="{Binding OpenAboutLinkCommand}" ActionCommandParameter="{Binding AvailableUpdateUrl}" IsVisible="{Binding HasAvailableUpdate}" />
+            <ui:Banner Margin="0,12,0,0" Message="{Binding AvailableUpdateText}" IsVisible="{Binding HasAvailableUpdate}">
+                <Button Classes="tertiary" Content="{Binding Localization.UpdateViewRelease}" Command="{Binding OpenAboutLinkCommand}" CommandParameter="{Binding AvailableUpdateUrl}" />
+            </ui:Banner>
             <StackPanel x:Name="AboutActions" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
                 <Button Classes="secondary" Content="{Binding Localization.AboutCopyDiagnostics}" Click="CopyDiagnostics" />
                 <Button Classes="secondary" Content="{Binding Localization.AboutWhatsNew}" Command="{Binding OpenWhatsNewCommand}" />
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding AboutMessage}" TextWrapping="Wrap" IsVisible="{Binding AboutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <SelectableTextBlock Classes="body-md danger" Text="{Binding AboutError}" TextWrapping="Wrap" IsVisible="{Binding AboutError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding AboutError}" IsVisible="{Binding AboutError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,18,0,12" />
+            <Separator />
 
             <TextBlock Classes="heading-md" Text="{Binding Localization.AboutFolders}" />
             <SelectableTextBlock Classes="body-sm secondary" Text="{Binding BoreaFolderText}" Margin="0,4,0,0" />
@@ -59,48 +55,54 @@
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding FolderMessage}" TextWrapping="Wrap" IsVisible="{Binding FolderMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,18,0,12" />
+            <Separator />
 
             <!-- the page is far wider than the links, so the list is only as wide as its longest row -->
-            <views:ActionList Header="{Binding Localization.AboutLinks}" HorizontalAlignment="Left">
-                <views:ActionRow Text="{Binding Localization.AboutSourceCode}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.RepositoryUrl}" />
-                <views:ActionRow Text="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
-                <views:ActionRow Text="{Binding Localization.AboutReleases}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ReleasesUrl}" />
-                <views:ActionRow Text="{Binding Localization.AboutCommunity}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.CommunityUrl}" />
-                <views:ActionRow Text="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
-            </views:ActionList>
+            <ui:ActionList Header="{Binding Localization.AboutLinks}" HorizontalAlignment="Left">
+                <ui:ActionRow Text="{Binding Localization.AboutSourceCode}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.RepositoryUrl}" />
+                <ui:ActionRow Text="{Binding Localization.AboutReportBug}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ReportBugUrl}" />
+                <ui:ActionRow Text="{Binding Localization.AboutReleases}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.ReleasesUrl}" />
+                <ui:ActionRow Text="{Binding Localization.AboutCommunity}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.CommunityUrl}" />
+                <ui:ActionRow Text="{Binding Localization.AboutDiscord}" Command="{Binding OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.DiscordUrl}" />
+            </ui:ActionList>
 
-            <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,18,0,12" />
+            <Separator />
 
             <TextBlock Classes="heading-md" Text="{Binding Localization.AboutTranslators}" />
-            <ItemsControl x:Name="TranslatorCreditsList" ItemsSource="{Binding TranslatorCredits}" Margin="0,8,0,0">
+            <!-- the rows of the links reach a little past their list, and an ItemsControl would cut that off -->
+            <ItemsControl x:Name="TranslatorCreditsList" ItemsSource="{Binding TranslatorCredits}" Margin="0,8,0,0" ClipToBounds="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="10" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="loc:LanguageTranslatorCredits">
-                        <Grid ColumnDefinitions="160,*" Margin="0,0,0,10">
-                            <TextBlock Classes="label-md" Text="{Binding Language.DisplayName}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <Grid ColumnDefinitions="160,*">
+                            <TextBlock Classes="mono-md secondary" Text="{Binding Language.DisplayName}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <StackPanel Grid.Column="1">
-                                <views:ActionList IsVisible="{Binding IsOriginalLanguage}" HorizontalAlignment="Left">
-                                    <views:ActionRow Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.AboutOriginalRepository}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.RepositoryUrl}" ToolTip.Tip="{x:Static vm:MainViewModel.RepositoryUrl}" />
-                                </views:ActionList>
+                                <ui:ActionList IsVisible="{Binding IsOriginalLanguage}" HorizontalAlignment="Left">
+                                    <ui:ActionRow Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.AboutOriginalRepository}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{x:Static vm:MainViewModel.RepositoryUrl}" ToolTip.Tip="{x:Static vm:MainViewModel.RepositoryUrl}" />
+                                </ui:ActionList>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.AboutTranslatorNotListed}" IsVisible="{Binding IsUncredited}" TextWrapping="Wrap" />
-                                <views:ActionList Wraps="True" ItemsSource="{Binding Translators}">
-                                    <views:ActionList.ItemTemplate>
+                                <ui:ActionList Wraps="True" ItemsSource="{Binding Translators}">
+                                    <ui:ActionList.ItemTemplate>
                                         <DataTemplate x:DataType="loc:TranslatorCredit">
                                             <Panel>
-                                                <views:ActionRow Text="{Binding Name}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}" IsVisible="{Binding HasUrl}" />
+                                                <ui:ActionRow Text="{Binding Name}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}" IsVisible="{Binding HasUrl}" />
                                                 <!-- a name with no link is no row: it has the type of a row in the quieter colour, and the padding of a row as its margin, so it stands in line with the rows -->
-                                                <TextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" Margin="8,3" IsVisible="{Binding !HasUrl}" VerticalAlignment="Center" />
+                                                <TextBlock Classes="heading-xs secondary" Text="{Binding Name}" TextWrapping="Wrap" Margin="8,3" IsVisible="{Binding !HasUrl}" VerticalAlignment="Center" />
                                             </Panel>
                                         </DataTemplate>
-                                    </views:ActionList.ItemTemplate>
-                                </views:ActionList>
+                                    </ui:ActionList.ItemTemplate>
+                                </ui:ActionList>
                             </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <Border Height="1" Background="{StaticResource Brush.BorderStrong}" Margin="0,8,0,12" />
+            <Separator />
 
             <TextBlock Classes="heading-md" Text="{Binding Localization.AboutCredits}" />
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.AboutCreditsHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
@@ -108,14 +110,14 @@
                 <Button Classes="secondary" Content="{Binding Localization.AboutOpenNotices}" Command="{Binding OpenThirdPartyNoticesCommand}" />
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding NoticesMessage}" TextWrapping="Wrap" IsVisible="{Binding NoticesMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <SelectableTextBlock Classes="body-md danger" Text="{Binding NoticesError}" TextWrapping="Wrap" IsVisible="{Binding NoticesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <views:ActionList Wraps="True" ItemsSource="{Binding Credits}" Margin="0,8,0,0">
-                <views:ActionList.ItemTemplate>
+            <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding NoticesError}" IsVisible="{Binding NoticesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ui:ActionList Wraps="True" ItemsSource="{Binding Credits}" Margin="0,8,0,0">
+                <ui:ActionList.ItemTemplate>
                     <DataTemplate x:DataType="vm:Credit">
-                        <views:ActionRow Text="{Binding Name}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}" />
+                        <ui:ActionRow Text="{Binding Name}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAboutLinkCommand}" IsLink="True" CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}" />
                     </DataTemplate>
-                </views:ActionList.ItemTemplate>
-            </views:ActionList>
+                </ui:ActionList.ItemTemplate>
+            </ui:ActionList>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

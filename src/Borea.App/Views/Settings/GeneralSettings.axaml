@@ -1,90 +1,72 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:formatting="using:Borea.App.Formatting"
              x:Class="Borea.App.Views.Settings.GeneralSettings"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- General -->
     <ScrollViewer>
-        <StackPanel Margin="32,32,44,24" Spacing="6">
+        <StackPanel Margin="32,32,44,24" Spacing="6" Width="340" HorizontalAlignment="Left">
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsLanguageLabel}" />
-            <ComboBox ItemsSource="{Binding Localization.SupportedCultures}" SelectedItem="{Binding Localization.SelectedCulture, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsLanguageLabel}" Width="340" Margin="0,4,0,0" />
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,8,0,0">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsMarkUntranslatedTexts}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding MarkUntranslatedTexts}" AutomationProperties.Name="{Binding Localization.SettingsMarkUntranslatedTexts}" />
-            </Grid>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsMarkUntranslatedTextsHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+            <ComboBox ItemsSource="{Binding Localization.SupportedCultures}" SelectedItem="{Binding Localization.SelectedCulture, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsLanguageLabel}" HorizontalAlignment="Stretch" />
+            <ToggleSwitch Content="{Binding Localization.SettingsMarkUntranslatedTexts}" IsChecked="{Binding MarkUntranslatedTexts}" HorizontalAlignment="Stretch" Margin="0,10,0,0" />
+            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsMarkUntranslatedTextsHint}" TextWrapping="Wrap" />
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsRegionalFormatLabel}" Margin="0,18,0,0" />
-            <ComboBox ItemsSource="{Binding RegionalFormat.SupportedFormats}" SelectedItem="{Binding SelectedRegionalFormat, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsRegionalFormatLabel}" MaxDropDownHeight="300" Width="340" Margin="0,4,0,0">
+            <ComboBox ItemsSource="{Binding RegionalFormat.SupportedFormats}" SelectedItem="{Binding SelectedRegionalFormat, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsRegionalFormatLabel}" MaxDropDownHeight="300" HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="formatting:RegionalFormatOption">
                         <TextBlock Text="{Binding DisplayName}" />
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <SelectableTextBlock Classes="body-md danger" Text="{Binding PreferenceSaveError}" TextWrapping="Wrap" IsVisible="{Binding PreferenceSaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding PreferenceSaveError}" IsVisible="{Binding PreferenceSaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsThemeLabel}" Margin="0,18,0,0" />
-            <ComboBox ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding CurrentTheme}" AutomationProperties.Name="{Binding Localization.SettingsThemeLabel}" Width="340" Margin="0,4,0,0" />
+            <ComboBox ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding CurrentTheme}" AutomationProperties.Name="{Binding Localization.SettingsThemeLabel}" HorizontalAlignment="Stretch" />
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsGameStartLabel}" Margin="0,18,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGameStartHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
-            <ComboBox ItemsSource="{Binding GameStartOptions}" SelectedItem="{Binding SelectedGameStart, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsGameStartLabel}" Width="340" Margin="0,4,0,0">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:GameStartOption">
-                        <TextBlock Text="{Binding Text}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding IsCloseOnGameStart}">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsReopenAfterGame}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding ReopenAfterGame}" AutomationProperties.Name="{Binding Localization.SettingsReopenAfterGame}" />
-            </Grid>
+            <ui:Field Description="{Binding Localization.SettingsGameStartHint}">
+                <ComboBox ItemsSource="{Binding GameStartOptions}" SelectedItem="{Binding SelectedGameStart, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsGameStartLabel}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameStartOption">
+                            <TextBlock Text="{Binding Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:Field>
+            <ToggleSwitch Content="{Binding Localization.SettingsReopenAfterGame}" IsChecked="{Binding ReopenAfterGame}" HorizontalAlignment="Stretch" Margin="0,10,0,0" IsVisible="{Binding IsCloseOnGameStart}" />
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsUpdatesLabel}" Margin="0,18,0,0" />
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,4,0,0">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsCheckForUpdatesAtStart}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding CheckForUpdatesAtStart}" AutomationProperties.Name="{Binding Localization.SettingsCheckForUpdatesAtStart}" />
-            </Grid>
-            <TextBlock Classes="body-md" Text="{Binding Localization.SettingsUpdateChannelLabel}" Margin="0,12,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsUpdateChannelHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
-            <ComboBox ItemsSource="{Binding UpdateChannelOptions}" SelectedItem="{Binding SelectedUpdateChannel, Mode=TwoWay}" IsEnabled="{Binding CheckForUpdatesAtStart}" AutomationProperties.Name="{Binding Localization.SettingsUpdateChannelLabel}" Width="340" Margin="0,4,0,0">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:BoreaUpdateChannelOption">
-                        <TextBlock Text="{Binding Text}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
+            <ToggleSwitch Content="{Binding Localization.SettingsCheckForUpdatesAtStart}" IsChecked="{Binding CheckForUpdatesAtStart}" HorizontalAlignment="Stretch" />
+            <ui:Field Header="{Binding Localization.SettingsUpdateChannelLabel}" Description="{Binding Localization.SettingsUpdateChannelHint}" Margin="0,10,0,0">
+                <ComboBox ItemsSource="{Binding UpdateChannelOptions}" SelectedItem="{Binding SelectedUpdateChannel, Mode=TwoWay}" IsEnabled="{Binding CheckForUpdatesAtStart}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BoreaUpdateChannelOption">
+                            <TextBlock Text="{Binding Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:Field>
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsNewsLabel}" Margin="0,18,0,0" />
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,4,0,0">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsFetchAnnouncements}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding FetchAnnouncements}" AutomationProperties.Name="{Binding Localization.SettingsFetchAnnouncements}" />
-            </Grid>
+            <ToggleSwitch Content="{Binding Localization.SettingsFetchAnnouncements}" IsChecked="{Binding FetchAnnouncements}" HorizontalAlignment="Stretch" />
             <StackPanel Spacing="6" IsVisible="{Binding CanRegisterLinks}">
                 <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsLinksLabel}" Margin="0,18,0,0" />
-                <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,4,0,0">
-                    <TextBlock Classes="body-md" Text="{Binding Localization.SettingsOpenBoreaLinks}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding OpenBoreaLinks}" AutomationProperties.Name="{Binding Localization.SettingsOpenBoreaLinks}" />
-                </Grid>
-                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsOpenBoreaLinksHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+                <ToggleSwitch Content="{Binding Localization.SettingsOpenBoreaLinks}" IsChecked="{Binding OpenBoreaLinks}" HorizontalAlignment="Stretch" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsOpenBoreaLinksHint}" TextWrapping="Wrap" />
             </StackPanel>
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsReleaseChannelLabel}" Margin="0,18,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsReleaseChannelHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
-            <ComboBox ItemsSource="{Binding ReleaseChannelOptions}" SelectedItem="{Binding SelectedReleaseChannel, Mode=TwoWay}" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.SettingsReleaseChannelLabel}" Width="340" Margin="0,4,0,0">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ReleaseChannelOption">
-                        <TextBlock Text="{Binding Text}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
+            <ui:Field Description="{Binding Localization.SettingsReleaseChannelHint}">
+                <ComboBox ItemsSource="{Binding ReleaseChannelOptions}" SelectedItem="{Binding SelectedReleaseChannel, Mode=TwoWay}" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.SettingsReleaseChannelLabel}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ReleaseChannelOption">
+                            <TextBlock Text="{Binding Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:Field>
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsImagesLabel}" Margin="0,18,0,0" />
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,4,0,0">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsLoadImagesFromAuthorHosts}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding LoadImagesFromAuthorHosts}" AutomationProperties.Name="{Binding Localization.SettingsLoadImagesFromAuthorHosts}" />
-            </Grid>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLoadImagesFromAuthorHostsHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+            <ToggleSwitch Content="{Binding Localization.SettingsLoadImagesFromAuthorHosts}" IsChecked="{Binding LoadImagesFromAuthorHosts}" HorizontalAlignment="Stretch" />
+            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLoadImagesFromAuthorHostsHint}" TextWrapping="Wrap" />
             <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsLibraryFolderLabel}" Margin="0,18,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLibraryFolderHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLibraryFolderHint}" TextWrapping="Wrap" />
             <SelectableTextBlock Classes="body-md" Text="{Binding LibraryFolder}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0" IsEnabled="{Binding !IsChangingLibraryFolder}">
                 <Button Classes="secondary" Content="{Binding Localization.SettingsLibraryFolderMove}" Click="BrowseLibraryFolder" ToolTip.Tip="{Binding Localization.SettingsLibraryFolderMoveToolTip}" AutomationProperties.HelpText="{Binding Localization.SettingsLibraryFolderMoveToolTip}" />
@@ -92,34 +74,31 @@
                 <Button Classes="secondary" Content="{Binding Localization.SettingsLibraryFolderUseDefault}" Command="{Binding UseDefaultLibraryFolderCommand}" IsVisible="{Binding !IsDefaultLibraryFolder}" />
             </WrapPanel>
             <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding IsChangingLibraryFolder}">
-                <ProgressBar Height="6" Value="{Binding LibraryFolderProgress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
+                <ProgressBar Value="{Binding LibraryFolderProgress}" Maximum="100" />
                 <Grid ColumnDefinitions="*,8,Auto">
                     <TextBlock Classes="body-sm secondary" Text="{Binding LibraryFolderProgressText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelLibraryFolderChangeCommand}" IsVisible="{Binding CanCancelLibraryFolderChange}" />
                 </Grid>
             </StackPanel>
             <TextBlock Classes="body-md secondary" Text="{Binding LibraryFolderMessage}" TextWrapping="Wrap" IsVisible="{Binding LibraryFolderMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <SelectableTextBlock Classes="body-md danger" Text="{Binding LibraryFolderError}" TextWrapping="Wrap" IsVisible="{Binding LibraryFolderError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <TextBlock Classes="body-md" Text="{Binding Localization.SettingsBackupRetentionLabel}" Margin="0,12,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsBackupRetentionHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
-            <ComboBox ItemsSource="{Binding BackupRetentionOptions}" SelectedItem="{Binding SelectedBackupRetention, Mode=TwoWay}" AutomationProperties.Name="{Binding Localization.SettingsBackupRetentionLabel}" Width="340" Margin="0,4,0,0">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:BackupRetentionOption">
-                        <TextBlock Text="{Binding Text}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,12,0,0">
-                <TextBlock Classes="body-md" Text="{Binding Localization.SettingsSharedModStore}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding UseSharedModStore}" IsEnabled="{Binding !IsSetupBusy}" AutomationProperties.Name="{Binding Localization.SettingsSharedModStore}" />
-            </Grid>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsSharedModStoreHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+            <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding LibraryFolderError}" IsVisible="{Binding LibraryFolderError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ui:Field Header="{Binding Localization.SettingsBackupRetentionLabel}" Description="{Binding Localization.SettingsBackupRetentionHint}" Margin="0,10,0,0">
+                <ComboBox ItemsSource="{Binding BackupRetentionOptions}" SelectedItem="{Binding SelectedBackupRetention, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BackupRetentionOption">
+                            <TextBlock Text="{Binding Text}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:Field>
+            <ToggleSwitch Content="{Binding Localization.SettingsSharedModStore}" IsChecked="{Binding UseSharedModStore}" IsEnabled="{Binding !IsSetupBusy}" HorizontalAlignment="Stretch" Margin="0,10,0,0" />
+            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsSharedModStoreHint}" TextWrapping="Wrap" />
             <TextBlock Classes="body-md secondary" Text="{Binding Localization.SharedModStoreTurningOff}" TextWrapping="Wrap" IsVisible="{Binding IsChangingSharedModStore}" />
-            <SelectableTextBlock Classes="body-md danger" Text="{Binding SharedModStoreError}" TextWrapping="Wrap" IsVisible="{Binding SharedModStoreError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding SharedModStoreError}" IsVisible="{Binding SharedModStoreError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Spacing="6" Margin="0,18,0,0" IsVisible="{Binding IsGitHubAccountAvailable}">
                 <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsGitHubLabel}" />
                 <StackPanel Spacing="6" IsVisible="{Binding !IsGitHubSignedIn}">
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubHint}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-md secondary" Text="{Binding Localization.SettingsGitHubResuming}" TextWrapping="Wrap" IsVisible="{Binding IsGitHubResuming}" />
                     <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubSignIn}" Command="{Binding SignInToGitHubCommand}" IsEnabled="{Binding CanStartGitHubSignIn}" />
                 </StackPanel>
@@ -127,21 +106,16 @@
                     <TextBlock Classes="body-md" Text="{Binding GitHubSignedInText}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubSteward}" TextWrapping="Wrap" IsVisible="{Binding IsGitHubSteward}" />
                     <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubStewardTools}" Command="{Binding OpenStewardPageCommand}" IsVisible="{Binding IsGitHubSteward}" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubSignOutHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
+                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubSignOutHint}" TextWrapping="Wrap" />
                     <WrapPanel ItemSpacing="8" LineSpacing="4">
                         <Button Classes="secondary" Content="{Binding Localization.SettingsGitHubSignOut}" Command="{Binding SignOutOfGitHubCommand}" />
-                        <Button Classes="tertiary" Command="{Binding OpenGitHubAccessCommand}" ToolTip.Tip="{Binding GitHubManageAccessUrl}">
-                            <TextBlock Classes="action-md" Text="{Binding Localization.SettingsGitHubManageAccess}" />
-                        </Button>
+                        <Button Classes="tertiary" Content="{Binding Localization.SettingsGitHubManageAccess}" Command="{Binding OpenGitHubAccessCommand}" ToolTip.Tip="{Binding GitHubManageAccessUrl}" />
                     </WrapPanel>
                 </StackPanel>
-                <Grid ColumnDefinitions="*,16,Auto" Width="340" HorizontalAlignment="Left" Margin="0,6,0,0">
-                    <TextBlock Classes="body-md" Text="{Binding Localization.SettingsGitHubStaySignedIn}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding StaySignedInToGitHub}" AutomationProperties.Name="{Binding Localization.SettingsGitHubStaySignedIn}" />
-                </Grid>
-                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubStaySignedInHint}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" />
-                <TextBlock Classes="body-sm secondary" Text="{Binding GitHubKeepSignedInProblemText}" TextWrapping="Wrap" Width="340" HorizontalAlignment="Left" IsVisible="{Binding GitHubKeepSignedInProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <SelectableTextBlock Classes="body-md danger" Text="{Binding GitHubAccountError}" TextWrapping="Wrap" IsVisible="{Binding GitHubAccountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ToggleSwitch Content="{Binding Localization.SettingsGitHubStaySignedIn}" IsChecked="{Binding StaySignedInToGitHub}" HorizontalAlignment="Stretch" Margin="0,10,0,0" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGitHubStaySignedInHint}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding GitHubKeepSignedInProblemText}" TextWrapping="Wrap" IsVisible="{Binding GitHubKeepSignedInProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding GitHubAccountError}" IsVisible="{Binding GitHubAccountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

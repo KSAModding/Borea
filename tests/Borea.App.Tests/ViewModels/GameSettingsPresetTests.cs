@@ -184,18 +184,13 @@ public sealed class GameSettingsPresetTests
     }
 
     [Fact]
-    public async Task DeletePreset_AsksOnceAndThenRemovesIt()
+    public async Task DeletePreset_RemovesIt()
     {
         using var harness = await CreateAsync();
         var viewModel = harness.ViewModel;
         await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceFile(harness));
         await viewModel.LoadGameSettingsPresetsAsync();
         var row = Assert.Single(viewModel.SavedGameSettingsPresets);
-
-        await row.DeleteCommand.ExecuteAsync(null);
-
-        Assert.True(row.IsConfirmingDelete);
-        Assert.NotEmpty(await harness.Services.GameSettingsPresets.ListAsync());
 
         await row.DeleteCommand.ExecuteAsync(null);
 

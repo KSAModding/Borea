@@ -562,7 +562,6 @@ public partial class MainViewModel
         if (_services is not { } services || IsSetupBusy)
             return;
 
-        item.IsConfirmingRemove = false;
         if (IsGameRunning(services))
         {
             SetupMessage = null;
@@ -884,24 +883,9 @@ public sealed partial class LoaderVersionItem : ObservableObject
 
     public string RemoveText => IsAdopted ? _owner.Localization.SettingsLoaderForget : _owner.Localization.ContentRemove;
 
-    /// <summary>Remove deletes files, so it asks once, the way the presets delete does. Forget deletes nothing and does not ask.</summary>
-    [ObservableProperty]
-    private bool _isConfirmingRemove;
-
+    /// <summary>Remove deletes files, so the row asks first. Forget deletes nothing and does not ask.</summary>
     [RelayCommand]
-    private Task RemoveAsync()
-    {
-        if (!IsAdopted && !IsConfirmingRemove)
-        {
-            IsConfirmingRemove = true;
-            return Task.CompletedTask;
-        }
-
-        return _owner.RemoveLoaderVersionAsync(this);
-    }
-
-    [RelayCommand]
-    private void CancelRemove() => IsConfirmingRemove = false;
+    private Task RemoveAsync() => _owner.RemoveLoaderVersionAsync(this);
 
     /// <summary>Every text in the new language.</summary>
     internal void RefreshText() => OnPropertyChanged(string.Empty);

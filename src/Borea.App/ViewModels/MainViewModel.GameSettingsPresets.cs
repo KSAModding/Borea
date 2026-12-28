@@ -346,10 +346,6 @@ public sealed partial class GameSettingsPresetItem : ObservableObject
     /// <summary>What a new instance starts with when this row is picked.</summary>
     public InstanceSettingsSource Source { get; }
 
-    /// <summary>Delete asks once, the way the other destructive actions do.</summary>
-    [ObservableProperty]
-    private bool _isConfirmingDelete;
-
     public GameSettingsPresetItem(MainViewModel owner, GameSettingsPreset preset)
     {
         _owner = owner;
@@ -372,18 +368,7 @@ public sealed partial class GameSettingsPresetItem : ObservableObject
     internal static GameSettingsPresetItem GameDefaults(MainViewModel owner) =>
         new(owner, owner.Localization.GameSettingsGameDefaults, InstanceSettingsSource.GameDefaults.Value);
 
+    /// <summary>Deletes the preset, after its row asked.</summary>
     [RelayCommand]
-    private Task DeleteAsync()
-    {
-        if (!IsConfirmingDelete)
-        {
-            IsConfirmingDelete = true;
-            return Task.CompletedTask;
-        }
-
-        return _owner.DeleteGameSettingsPresetAsync(this);
-    }
-
-    [RelayCommand]
-    private void CancelDelete() => IsConfirmingDelete = false;
+    private Task DeleteAsync() => _owner.DeleteGameSettingsPresetAsync(this);
 }

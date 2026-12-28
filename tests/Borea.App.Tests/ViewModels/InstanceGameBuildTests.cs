@@ -377,7 +377,7 @@ public sealed class InstanceGameBuildTests
     }
 
     [Fact]
-    public async Task RemoveKeptBuild_AsksFirstThenDeletesAndNamesWhatIsFree()
+    public async Task RemoveKeptBuild_NamesTheBuildInItsQuestion_ThenDeletesAndNamesWhatIsFree()
     {
         using var harness = await CreateWithKeptBuildAsync();
         var viewModel = harness.ViewModel;
@@ -388,13 +388,10 @@ public sealed class InstanceGameBuildTests
         var row = Assert.Single(viewModel.KeptGameBuilds);
         var size = row.SizeText;
 
-        row.RemoveCommand.Execute(null);
-
-        Assert.True(row.IsConfirmingRemove);
         Assert.Equal(harness.Localization.FormatSettingsGameBuildRemoveConfirm(KeptBuild.ToString(), size), row.RemoveConfirmText);
         Assert.True(Directory.Exists(folder));
 
-        await row.ConfirmRemoveCommand.ExecuteAsync(null);
+        await row.RemoveCommand.ExecuteAsync(null);
 
         Assert.Empty(viewModel.KeptGameBuilds);
         Assert.False(Directory.Exists(folder));
@@ -412,9 +409,8 @@ public sealed class InstanceGameBuildTests
         await viewModel.ShowGameSettingsCommand.ExecuteAsync(null);
         await viewModel.WhenKeptGameBuildsLoadedAsync();
         var row = Assert.Single(viewModel.KeptGameBuilds);
-        row.RemoveCommand.Execute(null);
 
-        var remove = row.ConfirmRemoveCommand.ExecuteAsync(null);
+        var remove = row.RemoveCommand.ExecuteAsync(null);
 
         Assert.True(Directory.Exists(folder));
         Assert.False(remove.IsCompleted);
@@ -485,8 +481,7 @@ public sealed class InstanceGameBuildTests
         Assert.True(row.CanRemove);
 
         await CreateInstanceAsync(harness, "Kept", KeptBuild);
-        row.RemoveCommand.Execute(null);
-        await row.ConfirmRemoveCommand.ExecuteAsync(null);
+        await row.RemoveCommand.ExecuteAsync(null);
 
         var reloaded = Assert.Single(viewModel.KeptGameBuilds);
         Assert.Equal(harness.Localization.SettingsGameBuildInUse, reloaded.RemoveError);

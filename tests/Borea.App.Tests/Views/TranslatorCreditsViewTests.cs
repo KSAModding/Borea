@@ -7,8 +7,8 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Borea.App.Localization;
 using Borea.App.Tests.ViewModels;
-using Borea.App.Views;
 using Borea.App.Views.Settings;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
