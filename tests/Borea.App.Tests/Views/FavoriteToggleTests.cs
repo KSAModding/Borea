@@ -131,8 +131,8 @@ public sealed class FavoriteToggleTests
             try
             {
                 page.UpdateLayout();
-                var stars = page.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
-                    .Where(path => AutomationProperties.GetName(path) == harness.Localization.DiscoverFavorite)
+                var stars = page.GetVisualDescendants().OfType<Borea.UI.Icon>()
+                    .Where(icon => AutomationProperties.GetName(icon) == harness.Localization.DiscoverFavorite)
                     .ToList();
                 Assert.True(stars.Count > 1);
                 return Task.FromResult(stars.Where(path => path.IsEffectivelyVisible).Select(path => ((DiscoverItem)path.DataContext!).ModId).ToList());

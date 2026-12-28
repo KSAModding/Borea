@@ -211,7 +211,7 @@ public sealed class DiscoverScaleTests
             int built = 0, styled = 0;
             using var builds = TemplatedControl.TemplateAppliedEvent.AddClassHandler<Button>((button, _) =>
             {
-                if (button.Classes.Contains("card-button"))
+                if (button.Classes.Contains("card"))
                     built++;
             });
 
@@ -290,8 +290,8 @@ public sealed class DiscoverScaleTests
 
     /// <summary>The names of the rows that the viewport of the page shows, top to bottom.</summary>
     private static List<string> RowsInView(DiscoverPage page, ScrollViewer scroller) =>
-        page.GetVisualDescendants().OfType<Border>()
-            .Where(border => border.Classes.Contains("card") && border.DataContext is DiscoverItem)
+        page.GetVisualDescendants().OfType<Button>()
+            .Where(row => row.Classes.Contains("card") && row.DataContext is DiscoverItem)
             .Select(border => (Top: border.TranslatePoint(default, scroller)!.Value.Y, border.Bounds.Height, ((DiscoverItem)border.DataContext!).Name))
             .Where(row => row.Top + row.Height > 0 && row.Top < scroller.Viewport.Height)
             .OrderBy(row => row.Top)
@@ -341,8 +341,8 @@ public sealed class DiscoverScaleTests
         {
             var (_, page, window, scroller) = ShowLongList();
             window.UpdateLayout();
-            var cards = page.GetVisualDescendants().OfType<Border>()
-                .Where(border => border.Classes.Contains("card") && border.DataContext is DiscoverItem)
+            var cards = page.GetVisualDescendants().OfType<Button>()
+                .Where(row => row.Classes.Contains("card") && row.DataContext is DiscoverItem)
                 .Select(border => (Top: border.TranslatePoint(default, scroller)!.Value.Y, border.Bounds.Height))
                 .OrderBy(row => row.Top)
                 .Take(4)

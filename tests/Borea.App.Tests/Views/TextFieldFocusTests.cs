@@ -267,7 +267,7 @@ public sealed class TextFieldFocusTests
     private static DiscoverPage Page(Window window) => window.GetVisualDescendants().OfType<DiscoverPage>().Single();
 
     private static TextBox SearchField(Window window) =>
-        Page(window).GetVisualDescendants().OfType<TextBox>().Single(box => box.Classes.Contains("search"));
+        Page(window).GetVisualDescendants().OfType<Borea.UI.SearchBox>().Single();
 
     /// <summary>A point of the list column below its last row, where nothing can take the focus.</summary>
     private static Point BelowTheRows(Window window)

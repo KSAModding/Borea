@@ -9,10 +9,11 @@ using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
-/// <summary>An installed mod or pack row on Discover shows a green disc with a black check and leads its tags with Installed.</summary>
+/// <summary>An installed mod or pack row on Discover shows a green disc with a check, black in dark and white in light, and leads its tags with Installed.</summary>
 [Collection(HeadlessCollection.Name)]
 public sealed class InstalledRowTests
 {
@@ -27,7 +28,7 @@ public sealed class InstalledRowTests
         Color Card,
         Color Surface,
         Color Compatible,
-        Color OnCompatible,
+        Color OnPositive,
         string? DiscName,
         int InstalledChips);
 
@@ -43,7 +44,7 @@ public sealed class InstalledRowTests
 
         var look = await LookAsync(harness, theme, row);
 
-        AssertInstalled(harness, look, row.Name);
+        AssertInstalled(harness, look, row.Name, theme);
     }
 
     [Theory]
@@ -57,7 +58,7 @@ public sealed class InstalledRowTests
 
         var look = await LookAsync(harness, theme, pack);
 
-        AssertInstalled(harness, look, pack.Name);
+        AssertInstalled(harness, look, pack.Name, theme);
     }
 
     [Fact]
@@ -90,15 +91,15 @@ public sealed class InstalledRowTests
         Assert.Equal(0, look.InstalledChips);
     }
 
-    private static void AssertInstalled(ViewModelHarness harness, RowLook look, string name)
+    private static void AssertInstalled(ViewModelHarness harness, RowLook look, string name, string theme)
     {
         Assert.True(look.DiscShown);
         Assert.Equal(harness.Localization.FormatDiscoverInstalledMod(name), look.DiscName);
         Assert.Equal(look.Compatible, look.Disc);
         Assert.True(look.Hovered);
         Assert.Equal(look.Compatible, look.DiscOver);
-        Assert.Equal(Colors.Black, look.OnCompatible);
-        Assert.Equal(look.OnCompatible, look.Check);
+        Assert.Equal(theme == "Light" ? Colors.White : Colors.Black, look.OnPositive);
+        Assert.Equal(look.OnPositive, look.Check);
         Assert.Equal(harness.Localization.DiscoverInstalled, look.FirstChip);
         Assert.True(look.FirstChipPositive);
 
@@ -128,23 +129,22 @@ public sealed class InstalledRowTests
             {
                 window.UpdateLayout();
                 var row = page.GetVisualDescendants().OfType<Button>()
-                    .Single(button => button.Classes.Contains("card-button") && ReferenceEquals(button.DataContext, item));
-                var card = row.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("card"));
+                    .Single(button => button.Classes.Contains("card") && ReferenceEquals(button.DataContext, item));
                 // a mod row builds its disc only while the mod is installed
                 var disc = row.GetVisualDescendants().OfType<Button>()
                     .SingleOrDefault(button => button.Classes.Contains("add") && button.Classes.Contains("installed"));
                 var tags = row.GetVisualDescendants().OfType<TagChipRow>().Single();
-                var first = tags.Children.OfType<Border>()
+                var first = tags.Children.OfType<Borea.UI.Chip>()
                     .Where(chip => chip.Bounds.Width > 0)
                     .OrderBy(chip => chip.Bounds.X)
                     .FirstOrDefault();
                 var shown = disc?.IsEffectivelyVisible == true;
                 var discColor = shown ? Fill(Presenter(disc!).Background) : null;
-                var check = shown ? Fill(disc!.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single().Stroke) : null;
-                var cardColor = Fill(card.Background)!.Value;
-                var installedChips = row.GetVisualDescendants().OfType<Border>()
+                var check = shown ? Fill(disc!.GetVisualDescendants().OfType<Borea.UI.Icon>().Single().Foreground) : null;
+                var cardColor = Fill(Presenter(row).Background)!.Value;
+                var installedChips = row.GetVisualDescendants().OfType<Borea.UI.Chip>()
                     .Count(chip => chip.IsEffectivelyVisible && chip.Bounds.Width > 0 && chip.Classes.Contains("positive")
-                        && (chip.Child as TextBlock)?.Text == harness.Localization.DiscoverInstalled);
+                        && chip.Text == harness.Localization.DiscoverInstalled);
 
                 Color? over = null;
                 var hovered = false;
@@ -162,12 +162,12 @@ public sealed class InstalledRowTests
                     over,
                     hovered,
                     check,
-                    (first?.Child as TextBlock)?.Text,
+                    first?.Text,
                     first?.Classes.Contains("positive") == true,
                     cardColor,
                     Token(page, "Color.Surface"),
-                    Token(page, "Color.Compatible"),
-                    Token(page, "Color.OnCompatible"),
+                    Token(page, "Color.Positive"),
+                    Token(page, "Color.OnPositive"),
                     shown ? AutomationProperties.GetName(disc!) : null,
                     installedChips));
             }

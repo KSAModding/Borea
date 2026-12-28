@@ -34,7 +34,7 @@ public sealed class PackNewerReleasesViewTests
 
         var outside = await RenderAsync(harness, () => new DiscoverPage(), windowWidth, page =>
         {
-            var row = page.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("card"));
+            var row = page.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("card"));
             return [.. Outside(row, Shown(page, text))];
         });
 
