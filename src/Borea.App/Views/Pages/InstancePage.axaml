@@ -5,6 +5,7 @@
              x:Class="Borea.App.Views.Pages.InstancePage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <!-- these are style setters, because a value set on the row itself would win over the marked state. The bottom border of a marked row takes 1 px of its padding, so the rows below stay in place -->
         <Style Selector="Border.game-save-row">
             <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />

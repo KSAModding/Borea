@@ -7,7 +7,7 @@ namespace Borea.App.Tests.Views;
 /// <summary>
 /// A view takes its colours from the tokens in App.axaml and types no hex colour of its own, so a colour
 /// is changed in one place and follows the theme. App.axaml holds the palette, so its hex colours are
-/// the allowed ones and its styles are not covered here. Its palettes are read for the rule of depth.
+/// the allowed ones. It and the old styles that came out of it are not covered here. Its palettes are read for the rule of depth.
 /// </summary>
 public sealed partial class ColorTokenTests
 {
@@ -17,7 +17,7 @@ public sealed partial class ColorTokenTests
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
         var views = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .Where(path => Path.GetRelativePath(app, path) != "App.axaml")
+            .Where(path => Path.GetFileName(path) is not ("App.axaml" or "LegacyStyles.axaml"))
             .ToList();
 
         var typed = views

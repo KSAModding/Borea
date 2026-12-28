@@ -230,7 +230,7 @@ public sealed class FieldStyleTests
         var seen = await HeadlessApp.RunAsync(async () =>
         {
             var field = new TextBox { Classes = { "field", "invalid" }, Text = "Orbital", IsReadOnly = readOnly, Width = 200 };
-            var window = new Window { Width = 400, Height = 200, Content = Column([field]) };
+            var window = new OldScreenWindow { Width = 400, Height = 200, Content = Column([field]) };
             window.Show();
             try
             {
@@ -263,7 +263,7 @@ public sealed class FieldStyleTests
             var field = new TextBox { Classes = { "field" }, Text = "orbital-tools", IsReadOnly = true, Width = 200 };
             if (onPage)
                 field.Classes.Add("on-page");
-            var window = new Window { Width = 400, Height = 200, Content = Column([field]) };
+            var window = new OldScreenWindow { Width = 400, Height = 200, Content = Column([field]) };
             window.Show();
             try
             {
@@ -342,7 +342,7 @@ public sealed class FieldStyleTests
             var inPanel = Fields();
             var panel = new Border { Classes = { "side-panel" }, Child = Column(inPanel) };
             var lines = new TextBox { Classes = { "field" }, Text = "One\nTwo\nThree", AcceptsReturn = true, Width = 200 };
-            var window = new Window { Width = 800, Height = 600, Content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { Column([.. regular, lines]), Column(compact), panel } } };
+            var window = new OldScreenWindow { Width = 800, Height = 600, Content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { Column([.. regular, lines]), Column(compact), panel } } };
             window.Show();
             try
             {
@@ -490,7 +490,7 @@ public sealed class FieldStyleTests
         {
             var original = Application.Current!.RequestedThemeVariant;
             Application.Current.RequestedThemeVariant = theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
-            var window = new Window { Width = 400, Height = 400 };
+            var window = new OldScreenWindow { Width = 400, Height = 400 };
             window.Show();
             try
             {

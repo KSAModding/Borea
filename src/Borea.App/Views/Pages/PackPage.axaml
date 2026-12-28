@@ -6,6 +6,7 @@
              x:Class="Borea.App.Views.Pages.PackPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
         <!-- the columns of the Mods tab. Styles set the place of a cell, so that a narrow page can move it -->
         <Style Selector=":is(Control).member-version">

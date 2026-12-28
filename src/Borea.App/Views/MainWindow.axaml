@@ -15,7 +15,9 @@
         Width="1280" Height="832"
         MinWidth="860" MinHeight="480"
         Title="Borea">
-
+    <Window.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </Window.Styles>
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->

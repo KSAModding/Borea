@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using Borea.App.Views;
 
 namespace Borea.App.Tests.Views;
 
@@ -37,6 +36,29 @@ public sealed class DropdownAnimationTests
         Assert.Equal(1, seen.arrived.Opacity);
         Assert.Null(seen.arrived.Transform);
         Assert.True(seen.Closed, "A flyout must close at once; only the opening is animated.");
+    }
+
+    [Fact]
+    public async Task TheMenuOfASplitButton_FadesInFromItsClosedLook()
+    {
+        var seen = await HeadlessApp.RunAsync(async () =>
+        {
+            var flyout = new MenuFlyout { Items = { new MenuItem { Header = "First" } } };
+            var split = new Borea.UI.SplitButton { Content = "Play", Flyout = flyout };
+            var window = new Window { Width = 400, Height = 300, Content = split };
+            window.Show();
+            window.UpdateLayout();
+            var looks = LooksOnOpen(flyout);
+            Click(window, split.GetVisualDescendants().OfType<Button>().Single(half => half.Name == "PART_SecondaryButton"));
+            var panel = PanelOf(flyout);
+            await HeadlessApp.FramesUntilAsync(() => panel.RenderTransform is null);
+            var result = (OnArrival: looks.Single(), panel.Opacity);
+            window.Close();
+            return result;
+        });
+
+        Assert.Equal((0, true), seen.OnArrival);
+        Assert.Equal(1, seen.Opacity);
     }
 
     [Fact]
@@ -128,14 +150,14 @@ public sealed class DropdownAnimationTests
             Click(window, button);
             var presenter = (MenuFlyoutPresenter)PanelOf(flyout);
             var menu = (Corner: presenter.CornerRadius,
-                Clipped: presenter.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "LayoutRoot").ClipToBounds);
+                Clipped: presenter.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "LayoutRoot").Child!.Clip is not null);
             flyout.Hide();
             window.Close();
 
             var (comboWindow, box) = ShowComboBox();
             box.IsDropDownOpen = true;
             var border = PanelOf(box);
-            var combo = (Corner: border.CornerRadius, Clipped: border.ClipToBounds);
+            var combo = (Corner: border.CornerRadius, Clipped: border.Child!.Clip is not null);
             box.IsDropDownOpen = false;
             comboWindow.Close();
             return await Task.FromResult((menu, combo));
@@ -153,7 +175,7 @@ public sealed class DropdownAnimationTests
         var flyout = new MenuFlyout();
         flyout.Items.Add(new MenuItem { Header = "First" });
         flyout.Items.Add(new MenuItem { Header = "Second" });
-        var button = new Button { Classes = { "dropdown" }, Content = "Open", Width = 100, Height = 30, Flyout = flyout };
+        var button = new Borea.UI.DropDownButton { Content = "Open", Width = 100, Height = 30, Flyout = flyout };
         var window = new Window { Width = 400, Height = 300, Content = button };
         window.Show();
         window.UpdateLayout();

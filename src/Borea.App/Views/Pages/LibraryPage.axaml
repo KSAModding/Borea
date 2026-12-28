@@ -5,6 +5,7 @@
              x:Class="Borea.App.Views.Pages.LibraryPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <!-- the sort row sits closer below the tab row than below the header. Both margins are style setters, because a value set on the button itself would win over the setter of the tab row state -->
         <Style Selector="Button.library-sort">
             <Setter Property="Margin" Value="0,24,0,0" />

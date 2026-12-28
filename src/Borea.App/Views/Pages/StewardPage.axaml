@@ -6,6 +6,7 @@
              x:Class="Borea.App.Views.Pages.StewardPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <!-- the marks of the Statistics tab are thin and take one hue from the accent, and their values stay in the text colors.
              The second part of a two-part mark is a paler step of that hue, which each theme sets for its own surface. -->
         <Style Selector="TextBlock.stat-value">

@@ -8,6 +8,7 @@
              x:Class="Borea.App.Views.Pages.ListingPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
         <!-- the start step has no side panel, so the button centers over the whole page -->
         <Style Selector="views|ScrollToTopButton.beside-panel">

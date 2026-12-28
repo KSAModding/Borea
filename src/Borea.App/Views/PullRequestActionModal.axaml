@@ -4,6 +4,9 @@
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.PullRequestActionModal"
              x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <!-- modal: a steward action on the pull request of the review, which names the repository, the pull request and the head commit -->
     <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" Width="561" Margin="80,0,0,0" DataContext="{Binding StewardAction}" x:DataType="vm:PullRequestActionDialog">

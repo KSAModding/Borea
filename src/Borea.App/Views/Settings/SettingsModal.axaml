@@ -5,6 +5,9 @@
              xmlns:settings="using:Borea.App.Views.Settings"
              x:Class="Borea.App.Views.Settings.SettingsModal"
              x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <!-- modal: settings -->
     <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" MaxWidth="786" MaxHeight="760" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="80,24,0,24">
