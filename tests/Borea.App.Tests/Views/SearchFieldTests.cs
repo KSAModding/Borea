@@ -123,7 +123,7 @@ public sealed class SearchFieldTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                var box = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
+                var box = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<Borea.UI.SearchBox>().Single();
                 var clear = ClearButton(box);
                 var result = (AutomationProperties.GetName(clear), clear.IsEffectivelyVisible);
                 ClickCenter(window, clear);
@@ -159,8 +159,8 @@ public sealed class SearchFieldTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                var round = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
-                return Task.FromResult((round.CornerRadius, round.Bounds.Height, round.Classes.Contains("field")));
+                var round = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<Borea.UI.SearchBox>().Single();
+                return Task.FromResult((round.CornerRadius, round.Bounds.Height));
             }
             finally
             {
@@ -176,14 +176,14 @@ public sealed class SearchFieldTests
                 .Select(field => (File: Path.GetFileName(path), Round: ((string?)field.Attribute("Classes") ?? "").Split(' ').Contains("round"))))
             .ToList();
 
-        Assert.Equal((new CornerRadius(16), 38d, true), discover);
+        Assert.Equal((new CornerRadius(16), 38d), discover);
         // Discover, the Listing page twice and the search for a dependency
         Assert.Equal(4, searchFields.Count);
         Assert.Equal([("DiscoverPage.axaml", true)], searchFields.Where(field => field.Round));
     }
 
-    private static Button ClearButton(SearchBox box) =>
-        box.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("search-clear"));
+    private static Button ClearButton(TextBox box) =>
+        box.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("search-clear") || button.Name == "PART_ClearButton");
 
     private static void ClickCenter(Window window, Visual target)
     {

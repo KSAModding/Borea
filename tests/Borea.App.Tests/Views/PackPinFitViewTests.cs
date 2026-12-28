@@ -2,9 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
-using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Game;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -48,7 +48,7 @@ public sealed class PackPinFitViewTests
                 var body = page.GetVisualDescendants().OfType<PageBodyPanel>().Single().GetVisualChildren().OfType<StackPanel>().Single();
                 var panel = page.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("side-panel"));
                 var chip = Assert.Single(Shown(body, harness.Localization.CompatibilityIncompatible));
-                Assert.Equal(fit, ToolTip.GetTip(chip.GetVisualAncestors().OfType<Border>().First()));
+                Assert.Equal(fit, ToolTip.GetTip(chip.GetVisualAncestors().OfType<Borea.UI.Chip>().First()));
                 return Task.FromResult<List<string>>([.. Outside(panel, Assert.Single(Shown(panel, fit))), .. Outside(body, chip)]);
             }
             finally

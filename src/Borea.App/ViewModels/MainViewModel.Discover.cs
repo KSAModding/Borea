@@ -1119,12 +1119,6 @@ public sealed partial class DiscoverItem : ObservableObject, IContentPlanRow
 
     public ContentType Type => _listing.Type;
 
-    public bool IsVehicle => Type == ContentType.Vehicle;
-
-    public bool IsSave => Type == ContentType.Save;
-
-    public bool IsVehicleOrSave => Type.IsVehicleOrSave();
-
     /// <summary>The curated tags in the words and order of the vocabulary, then the free-form tags.</summary>
     public IReadOnlyList<string> AllTags { get; private set; }
 
@@ -1185,7 +1179,7 @@ public sealed partial class DiscoverItem : ObservableObject, IContentPlanRow
     public string? PreviewStillNote => PreviewStillMissingMods ? _owner.Localization.DiscoverStillMissingMods : null;
 
     /// <summary>A listing icon always wins, so only a vehicle without one shows a still.</summary>
-    internal bool HasDrawnStill => IsVehicle && Images?.Icon is null;
+    internal bool HasDrawnStill => Type == ContentType.Vehicle && Images?.Icon is null;
 
     /// <summary>Says that the row came near the window or moved in it, so the queue can draw its still.</summary>
     internal void ShowNearWindow(bool inView) => _owner.PreviewStills.Show(this, inView);

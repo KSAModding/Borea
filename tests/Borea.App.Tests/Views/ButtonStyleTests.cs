@@ -364,7 +364,7 @@ public sealed class ButtonStyleTests
         {
             var template = (Avalonia.Controls.Templates.IDataTemplate)Application.Current!.FindResource("InstalledPlayButton")!;
             var host = new ContentControl { Content = template.Build(null) };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = host };
+            var window = new Window { Width = 400, Height = 300, Content = host };
             window.Show();
             window.UpdateLayout();
             var play = host.GetVisualDescendants().OfType<Button>().Single();
@@ -481,8 +481,8 @@ public sealed class ButtonStyleTests
                 .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
             .ToList();
 
-        // the Listing, Steward and Pack pages, and two on the page of a mod
-        Assert.Equal(5, arrows.Count);
+        // the Listing and Steward pages
+        Assert.Equal(2, arrows.Count);
         Assert.All(arrows, arrow =>
         {
             Assert.True(ClassesOf(arrow.Button) is ["plain"], arrow.Where);

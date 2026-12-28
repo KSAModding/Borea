@@ -44,27 +44,22 @@
     <DataTemplate x:Key="InstanceHint" x:DataType="vm:MainViewModel">
         <WrapPanel ItemSpacing="12" LineSpacing="4">
             <TextBlock Classes="body-md secondary" Text="{Binding InstanceHintText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Classes="tertiary" Command="{Binding FollowInstanceHintCommand}" VerticalAlignment="Center" AutomationProperties.Name="{Binding InstanceHintActionText}">
-                <TextBlock Classes="action-md" Text="{Binding InstanceHintActionText}" />
-            </Button>
+            <Button Classes="tertiary" Content="{Binding InstanceHintActionText}" Command="{Binding FollowInstanceHintCommand}" VerticalAlignment="Center" AutomationProperties.Name="{Binding InstanceHintActionText}" />
         </WrapPanel>
     </DataTemplate>
-    <!-- the kept build of the active instance is not found: one line, and the way out -->
+    <!-- the kept build of the active instance is not found, and the way out -->
     <DataTemplate x:Key="ActiveKeptBuildUnavailable" x:DataType="vm:MainViewModel">
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="body-md danger" Text="{Binding ActiveInstance.AddRefusalText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding ActiveInstance.BeginUseCurrentGameBuildCommand}">
-                <TextBlock Classes="action-md" Text="{Binding Localization.InstanceUseCurrentGameBuild}" />
-            </Button>
-        </Grid>
+        <ui:Banner Classes="danger" Message="{Binding ActiveInstance.AddRefusalText}">
+            <Button Classes="tertiary neutral" Content="{Binding Localization.InstanceUseCurrentGameBuild}" Command="{Binding ActiveInstance.BeginUseCurrentGameBuildCommand}" />
+        </ui:Banner>
     </DataTemplate>
     <!-- the page header names the instance that Add goes into, and leads to the Library to change it -->
     <DataTemplate x:Key="AddingTo" x:DataType="vm:MainViewModel">
         <Button Classes="plain" HorizontalAlignment="Right" Margin="16,0,0,0" Command="{Binding SetMainWindowLibraryCommand}" IsVisible="{Binding HasActiveInstance}" ToolTip.Tip="{Binding AddingToText}" AutomationProperties.Name="{Binding AddingToText}" AutomationProperties.HelpText="{Binding Localization.DiscoverOpenLibrary}">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <TextBlock Classes="label-lg" Text="{Binding AddingToBefore}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="label-lg" Text="{Binding ActiveInstance.Name}" Foreground="{StaticResource Brush.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Classes="label-lg" Text="{Binding AddingToAfter}" VerticalAlignment="Center" />
+                <TextBlock Classes="mono-lg secondary" Text="{Binding AddingToBefore}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="mono-lg" Text="{Binding ActiveInstance.Name}" Foreground="{StaticResource Brush.Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="mono-lg secondary" Text="{Binding AddingToAfter}" VerticalAlignment="Center" />
             </Grid>
         </Button>
     </DataTemplate>
@@ -163,10 +158,7 @@
         <StackPanel Spacing="4">
             <!-- a follow-up and not the main action of its page, so it is the regular size, as the Dismiss beside it -->
             <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding PlayInstalledCommand}" IsEnabled="{Binding CanPlayInstalled}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
-                    <TextBlock Classes="action-md" Foreground="{StaticResource Brush.SurfaceHeader}" Text="{Binding InstalledPlayText}" VerticalAlignment="Center" />
-                </StackPanel>
+                <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstalledPlayText}" />
             </Button>
             <!-- the launch line shows on Home, in the Library and on the instance page, and this button is on none of them -->
             <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).LaunchMessage}" TextWrapping="Wrap" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsLaunching}" />
@@ -327,7 +319,7 @@
     <DataTemplate x:Key="AuthorLink" x:DataType="vm:AuthorLink">
         <Button Classes="plain" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).FilterByAuthorCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Hint}">
             <!-- the comma is in the same text as the name, so it trims with the name and never stays alone -->
-            <TextBlock Classes="body-sm secondary" TextTrimming="CharacterEllipsis">
+            <TextBlock Classes="heading-xs secondary" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
                 <Run Text="{Binding Name}" /><Run Text="{Binding Separator}" Foreground="{StaticResource Brush.TextSecondary}" />
             </TextBlock>
         </Button>
@@ -352,303 +344,232 @@
 
     <!-- c/content-row on Discover -->
     <DataTemplate x:Key="DiscoverRow" x:DataType="vm:DiscoverItem">
-        <Button Classes="plain card-button" views:RowButton.IgnoresDisabled="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
-            <Border Classes="card" Padding="12">
-                <Grid ColumnDefinitions="100,16,*" MinHeight="100">
-                    <Border Classes="thumbnail" Width="100" Height="100">
-                        <!-- a vehicle without an icon shows its still, and every other row shows its icon -->
-                        <views:PreviewStillView StillPath="{Binding PreviewStillPath}" Note="{Binding PreviewStillNote}" Background="{StaticResource Brush.Surface}">
-                            <views:ListingImageView Image="{Binding Icon}" Background="{StaticResource Brush.Surface}">
-                                <Panel>
-                                    <Path Classes="icon size-32" Data="{StaticResource Icon.PuzzlePiece}" IsVisible="{Binding !IsVehicleOrSave}" />
-                                    <Path Classes="icon size-32" Data="{StaticResource Icon.Cylinder}" IsVisible="{Binding IsVehicle}" />
-                                    <Path Classes="icon size-32" Data="{StaticResource Icon.Planet}" IsVisible="{Binding IsSave}" />
-                                </Panel>
-                            </views:ListingImageView>
-                        </views:PreviewStillView>
-                    </Border>
-                    <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
-                        <Grid ColumnDefinitions="*,16,Auto">
-                            <StackPanel Spacing="4">
-                                <DockPanel>
-                                    <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" VerticalAlignment="Center" />
-                                    <Path Classes="icon size-16 favorite" Data="{StaticResource Icon.Star}" DockPanel.Dock="Left" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFavorite}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" />
-                                    <DockPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorBefore}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" Margin="0,0,3,0" VerticalAlignment="Center" />
-                                        <!-- one line of 16 px, so an author that does not fit on it drops out whole -->
-                                        <ItemsControl ItemsSource="{Binding AuthorLinks}" ItemTemplate="{StaticResource RowAuthorLink}" ItemsPanel="{StaticResource RowAuthorLinksPanel}" DockPanel.Dock="Left" MaxHeight="16" ClipToBounds="True" VerticalAlignment="Center" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorAfter}" TextTrimming="CharacterEllipsis" Margin="3,0,0,0" VerticalAlignment="Center" />
-                                    </DockPanel>
+        <Button Classes="card row" views:RowButton.IgnoresDisabled="True" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+            <Grid ColumnDefinitions="100,16,*" MinHeight="100">
+                <Border Classes="thumbnail large">
+                    <!-- a vehicle without an icon shows its still, and every other row shows its icon -->
+                    <views:PreviewStillView StillPath="{Binding PreviewStillPath}" Note="{Binding PreviewStillNote}">
+                        <views:ListingImageView Image="{Binding Icon}">
+                            <ui:Icon Kind="{Binding Type, Converter={x:Static views:ContentIcon.FromType}}" />
+                        </views:ListingImageView>
+                    </views:PreviewStillView>
+                </Border>
+                <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
+                    <Grid ColumnDefinitions="*,16,Auto">
+                        <StackPanel Spacing="4">
+                            <DockPanel>
+                                <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                <ui:Icon Kind="Star" Size="16" Weight="Fill" Foreground="{StaticResource Brush.Accent}" DockPanel.Dock="Left" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFavorite}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" />
+                                <DockPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorBefore}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" Margin="0,0,3,0" VerticalAlignment="Center" />
+                                    <!-- one line of 16 px, so an author that does not fit on it drops out whole -->
+                                    <ItemsControl ItemsSource="{Binding AuthorLinks}" ItemTemplate="{StaticResource RowAuthorLink}" ItemsPanel="{StaticResource RowAuthorLinksPanel}" DockPanel.Dock="Left" MaxHeight="16" ClipToBounds="True" VerticalAlignment="Center" />
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorAfter}" TextTrimming="CharacterEllipsis" Margin="3,0,0,0" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <TextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" LineHeight="18" />
-                            </StackPanel>
-                            <!-- c/button-icon-add -->
-                            <Panel Grid.Column="2" VerticalAlignment="Top">
-                                <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                                </Button>
-                                <!-- the list styles every control of a row again each time it shows the row, so a part that only some rows show waits in a template, which a hidden content control does not build -->
-                                <ContentControl Content="{Binding}" IsVisible="{Binding IsInstalling}">
-                                    <ContentControl.ContentTemplate>
-                                        <DataTemplate x:DataType="vm:DiscoverItem">
-                                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" Value="{Binding Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                                <Button Classes="icon" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.PauseText}" AutomationProperties.Name="{Binding Run.PauseText}">
-                                                    <Panel>
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Pause}" IsVisible="{Binding !Run.IsPaused, FallbackValue={x:True}}" />
-                                                        <Path Classes="icon-filled size-16" Data="{StaticResource Icon.Play}" IsVisible="{Binding Run.IsPaused, FallbackValue={x:False}}" />
-                                                    </Panel>
-                                                </Button>
-                                                <Button Classes="icon" Command="{Binding Run.StopCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.StopText}" AutomationProperties.Name="{Binding Run.StopText}">
-                                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Close}" />
-                                                </Button>
-                                                <TextBlock Classes="body-sm secondary" Text="{Binding Run.StopText}" VerticalAlignment="Center" IsVisible="{Binding Run.IsStopping, FallbackValue={x:False}}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ContentControl.ContentTemplate>
-                                </ContentControl>
-                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsVisible="{Binding IsRemoving}" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                                <ContentControl Content="{Binding}">
-                                    <ContentControl.IsVisible>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="IsInstalled" />
-                                            <Binding Path="!IsRemoving" />
-                                        </MultiBinding>
-                                    </ContentControl.IsVisible>
-                                    <ContentControl.ContentTemplate>
-                                        <DataTemplate x:DataType="vm:DiscoverItem">
-                                            <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                                                <Button.Flyout>
-                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                        <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
-                                                        <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangeVersion}" Command="{Binding ChangeVersionCommand}" IsVisible="{Binding CanChangeVersion}" />
-                                                        <Separator />
-                                                        <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
-                                                        <MenuItem IsEnabled="False" IsVisible="{Binding RemoveBlockedText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                            <MenuItem.Header>
-                                                                <TextBlock Classes="body-sm secondary" Text="{Binding RemoveBlockedText}" TextWrapping="Wrap" MaxWidth="260" />
-                                                            </MenuItem.Header>
-                                                        </MenuItem>
-                                                    </MenuFlyout>
-                                                </Button.Flyout>
-                                                <Path Classes="icon size-16" Data="{StaticResource Icon.Check}" />
-                                            </Button>
-                                        </DataTemplate>
-                                    </ContentControl.ContentTemplate>
-                                </ContentControl>
-                            </Panel>
-                        </Grid>
-                        <ContentControl Grid.Row="1" Margin="0,8" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <!-- the row's actions and status, on a line of their own so that they never reach past the card, each in a template like the install progress above -->
-                        <StackPanel Grid.Row="2">
-                            <!-- the question and the two buttons keep one line while they fit, and the buttons take the next line when they do not -->
-                            <ContentControl Content="{Binding}" IsVisible="{Binding IsConfirmingRemove}">
+                            </DockPanel>
+                            <TextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
+                        </StackPanel>
+                        <!-- c/button-icon-add -->
+                        <Panel Grid.Column="2" VerticalAlignment="Top">
+                            <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
+                                <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
+                            </Button>
+                            <!-- the list styles every control of a row again each time it shows the row, so a part that only some rows show waits in a template, which a hidden content control does not build -->
+                            <ContentControl Content="{Binding}" IsVisible="{Binding IsInstalling}">
                                 <ContentControl.ContentTemplate>
                                     <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8" Margin="0,0,4,8">
-                                            <TextBlock Classes="body-sm danger" Text="{Binding RemoveConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding ConfirmRemoveCommand}" />
-                                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" />
-                                            </StackPanel>
-                                        </WrapPanel>
+                                        <views:InstallProgressView />
                                     </DataTemplate>
                                 </ContentControl.ContentTemplate>
                             </ContentControl>
-                            <ContentControl Margin="0,0,4,8" Content="{Binding RemoveSteps}" ContentTemplate="{StaticResource StepList}">
+                            <ProgressBar Width="38" VerticalAlignment="Center" IsVisible="{Binding IsRemoving}" IsIndeterminate="True" />
+                            <ContentControl Content="{Binding}">
                                 <ContentControl.IsVisible>
                                     <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="IsConfirmingRemove" />
-                                        <Binding Path="RemoveSteps" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                        <Binding Path="IsInstalled" />
+                                        <Binding Path="!IsRemoving" />
                                     </MultiBinding>
                                 </ContentControl.IsVisible>
-                            </ContentControl>
-                            <ContentControl Content="{Binding}" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <ContentControl.ContentTemplate>
                                     <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8">
-                                            <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" ToolTip.Tip="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        </Grid>
+                                        <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" ui:ConfirmationFlyout.IsAsked="{Binding IsConfirmingRemove}">
+                                            <Button.Flyout>
+                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                    <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
+                                                    <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangeVersion}" Command="{Binding ChangeVersionCommand}" IsVisible="{Binding CanChangeVersion}" />
+                                                    <Separator />
+                                                    <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" ToolTip.Tip="{Binding RemoveBlockedText}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                            <FlyoutBase.AttachedFlyout>
+                                                <ui:ConfirmationFlyout Text="{Binding RemoveConfirmText}" Placement="BottomEdgeAlignedRight">
+                                                    <ui:ConfirmationFlyout.Details>
+                                                        <ContentControl Content="{Binding RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    </ui:ConfirmationFlyout.Details>
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" />
+                                                    <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding ConfirmRemoveCommand}" />
+                                                </ui:ConfirmationFlyout>
+                                            </FlyoutBase.AttachedFlyout>
+                                            <ui:Icon Kind="Check" Size="16" Weight="Bold" />
+                                        </Button>
                                     </DataTemplate>
                                 </ContentControl.ContentTemplate>
                             </ContentControl>
-                            <ItemsControl Margin="0,0,4,8" ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
-                            <!-- the texts take the whole width, because a warning can be long, and the buttons keep their own row -->
-                            <ContentControl Content="{Binding}" IsVisible="{Binding IsConfirmingInstall}">
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <StackPanel Spacing="8" Margin="0,0,4,8">
-                                            <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
-                                            <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
-                                                <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
-                                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
-                                            </WrapPanel>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
-                            <ContentControl Content="{Binding}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <TextBlock Classes="body-sm danger" Text="{Binding InstallError}" ToolTip.Tip="{Binding InstallError}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="0,0,4,8" />
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
-                            <!-- what the author still asks for after an install and where a new vehicle or save is in the game, until the player dismisses it -->
-                            <ContentControl Content="{Binding}" IsVisible="{Binding HasInstallStepsNotice}">
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <StackPanel Spacing="8" Margin="0,0,4,8">
-                                            <ItemsControl ItemsSource="{Binding InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
-                                            <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                                <ContentControl Content="{Binding InstalledPlayRow}" ContentTemplate="{StaticResource InstalledPlayButton}" />
-                                                <Button Classes="secondary" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallStepsDismiss}" Command="{Binding DismissInstallStepsNoticeCommand}" />
-                                            </WrapPanel>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
+                        </Panel>
+                    </Grid>
+                    <ContentControl Grid.Row="1" Margin="0,8" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <!-- the row's actions and status, on a line of their own so that they never reach past the card, each in a template like the install progress above -->
+                    <StackPanel Grid.Row="2">
+                        <ContentControl Content="{Binding}" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverItem">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8">
+                                        <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                        <ItemsControl Margin="0,0,4,8" ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
+                        <!-- the texts take the whole width, because a warning can be long, and the buttons keep their own row -->
+                        <ContentControl Content="{Binding}" IsVisible="{Binding IsConfirmingInstall}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverItem">
+                                    <StackPanel Spacing="8" Margin="0,0,4,8">
+                                        <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                                        <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
+                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                        <ContentControl Content="{Binding}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverItem">
+                                    <ui:Banner Classes="compact danger" IsHitTestVisible="False" HorizontalAlignment="Right" Margin="0,8,4,8" Message="{Binding InstallError}" />
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                        <!-- what the author still asks for after an install and where a new vehicle or save is in the game, until the player dismisses it -->
+                        <ContentControl Content="{Binding}" IsVisible="{Binding HasInstallStepsNotice}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate x:DataType="vm:DiscoverItem">
+                                    <StackPanel Spacing="8" Margin="0,0,4,8">
+                                        <ItemsControl ItemsSource="{Binding InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
+                                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                            <ContentControl Content="{Binding InstalledPlayRow}" ContentTemplate="{StaticResource InstalledPlayButton}" />
+                                            <Button Classes="secondary" VerticalAlignment="Center" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallStepsDismiss}" Command="{Binding DismissInstallStepsNoticeCommand}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                    </StackPanel>
+                    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,0,4,0">
+                        <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" IsVisible="{Binding ShowsCompatibility}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="{Binding CompatibilityToolTip}" Text="{Binding CompatibilityText}" />
+                        <!-- an installed row leads its tags with a green Installed chip -->
+                        <ui:TagChipRow Grid.Column="1" Tags="{Binding AllTags}" Lead="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" ShowsLead="{Binding IsInstalled}" LeadTip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" VerticalAlignment="Center" Margin="0,0,24,0" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <!-- c/meta: the downloads and the age of the newest release, when the index reports them -->
+                            <ui:IconText Classes="meta" Icon="DownloadSimple" Text="{Binding DownloadsText}" VerticalAlignment="Center" IsVisible="{Binding DownloadsText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding DownloadsExactText}" />
+                            <ui:IconText Classes="meta" Icon="ClockCounterClockwise" Text="{Binding UpdatedText}" VerticalAlignment="Center" IsVisible="{Binding UpdatedText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding UpdatedDateText}" />
                         </StackPanel>
-                        <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,0,4,0">
-                            <Border Classes="chip" Classes.compatible="{Binding IsCompatible}" Classes.incompatible="{Binding IsIncompatible}" IsVisible="{Binding ShowsCompatibility}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="{Binding CompatibilityToolTip}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Ellipse />
-                                    <TextBlock Text="{Binding CompatibilityText}" />
-                                </StackPanel>
-                            </Border>
-                            <!-- an installed row leads its tags with a green Installed chip -->
-                            <views:TagChipRow Grid.Column="1" Tags="{Binding AllTags}" Lead="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" ShowsLead="{Binding IsInstalled}" LeadTip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" VerticalAlignment="Center" Margin="0,0,24,0" />
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="8,0,0,0">
-                                <!-- c/meta: the downloads and the age of the newest release, when the index reports them -->
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding DownloadsText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding DownloadsExactText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Download}" />
-                                    <TextBlock Classes="label-md" Text="{Binding DownloadsText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding UpdatedText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding UpdatedDateText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Clock}" />
-                                    <TextBlock Classes="label-md" Text="{Binding UpdatedText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
                     </Grid>
                 </Grid>
-            </Border>
+            </Grid>
         </Button>
     </DataTemplate>
 
     <!-- a pack row: the Discover row with the mod count, and no removal -->
     <DataTemplate x:Key="PackRow" x:DataType="vm:PackItem">
-        <Button Classes="plain card-button" views:RowButton.IgnoresDisabled="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
-            <Border Classes="card" Padding="12">
-                <Grid ColumnDefinitions="100,16,*" MinHeight="100">
-                    <Border Classes="thumbnail" Width="100" Height="100">
-                        <views:ListingImageView Image="{Binding Icon}" Background="{StaticResource Brush.Surface}">
-                            <Path Classes="icon size-32" Data="{StaticResource Icon.Box}" />
-                        </views:ListingImageView>
-                    </Border>
-                    <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
-                        <Grid ColumnDefinitions="*,16,Auto">
-                            <StackPanel Spacing="4">
-                                <DockPanel>
-                                    <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" VerticalAlignment="Center" />
-                                    <Path Classes="icon size-16 favorite" Data="{StaticResource Icon.Star}" DockPanel.Dock="Left" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFavorite}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" />
-                                    <DockPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorBefore}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" Margin="0,0,3,0" VerticalAlignment="Center" />
-                                        <!-- one line of 16 px, so an author that does not fit on it drops out whole -->
-                                        <ItemsControl ItemsSource="{Binding AuthorLinks}" ItemTemplate="{StaticResource RowAuthorLink}" ItemsPanel="{StaticResource RowAuthorLinksPanel}" DockPanel.Dock="Left" MaxHeight="16" ClipToBounds="True" VerticalAlignment="Center" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorAfter}" TextTrimming="CharacterEllipsis" Margin="3,0,0,0" VerticalAlignment="Center" />
-                                    </DockPanel>
+        <Button Classes="card row" views:RowButton.IgnoresDisabled="True" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+            <Grid ColumnDefinitions="100,16,*" MinHeight="100">
+                <Border Classes="thumbnail large">
+                    <views:ListingImageView Image="{Binding Icon}">
+                        <ui:Icon Kind="Cube" />
+                    </views:ListingImageView>
+                </Border>
+                <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto">
+                    <Grid ColumnDefinitions="*,16,Auto">
+                        <StackPanel Spacing="4">
+                            <DockPanel>
+                                <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                <ui:Icon Kind="Star" Size="16" Weight="Fill" Foreground="{StaticResource Brush.Accent}" DockPanel.Dock="Left" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFavorite}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverFavorite}" />
+                                <DockPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorBefore}" TextTrimming="CharacterEllipsis" DockPanel.Dock="Left" Margin="0,0,3,0" VerticalAlignment="Center" />
+                                    <!-- one line of 16 px, so an author that does not fit on it drops out whole -->
+                                    <ItemsControl ItemsSource="{Binding AuthorLinks}" ItemTemplate="{StaticResource RowAuthorLink}" ItemsPanel="{StaticResource RowAuthorLinksPanel}" DockPanel.Dock="Left" MaxHeight="16" ClipToBounds="True" VerticalAlignment="Center" />
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ByAuthorAfter}" TextTrimming="CharacterEllipsis" Margin="3,0,0,0" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <TextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" LineHeight="18" />
-                                <Grid ColumnDefinitions="Auto,4,*" IsVisible="{Binding HasNewerReleases}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowsLeftRight}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding NewerReleasesText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                </Grid>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-                                <Button Classes="add" Command="{Binding NewInstanceCommand}" IsVisible="{Binding !IsInstalling}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Library}" />
-                                </Button>
-                                <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                                </Button>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding IsInstalling}">
-                                    <ProgressBar Width="38" Height="6" VerticalAlignment="Center" Value="{Binding Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="icon" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.PauseText}" AutomationProperties.Name="{Binding Run.PauseText}">
-                                        <Panel>
-                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Pause}" IsVisible="{Binding !Run.IsPaused, FallbackValue={x:True}}" />
-                                            <Path Classes="icon-filled size-16" Data="{StaticResource Icon.Play}" IsVisible="{Binding Run.IsPaused, FallbackValue={x:False}}" />
-                                        </Panel>
-                                    </Button>
-                                    <Button Classes="icon" Command="{Binding Run.StopCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.StopText}" AutomationProperties.Name="{Binding Run.StopText}">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Close}" />
-                                    </Button>
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding Run.StopText}" VerticalAlignment="Center" IsVisible="{Binding Run.IsStopping, FallbackValue={x:False}}" />
-                                </StackPanel>
-                                <!-- the green check of an installed pack, as on a mod row; a pack has no removal, so its menu only marks a favorite -->
-                                <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                                    <Button.IsVisible>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="IsInstalled" />
-                                            <Binding Path="!IsInstalling" />
-                                        </MultiBinding>
-                                    </Button.IsVisible>
-                                    <Button.Flyout>
-                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                            <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
-                                        </MenuFlyout>
-                                    </Button.Flyout>
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Check}" />
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-                        <ContentControl Grid.Row="1" Margin="0,8" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <StackPanel Grid.Row="2">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" ToolTip.Tip="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            </Grid>
-                            <ItemsControl Margin="0,0,4,8" ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
-                            <!-- as the confirmation of a mod row: the warning takes the whole width, and the buttons keep their own row -->
-                            <StackPanel Spacing="8" Margin="0,0,4,8" IsVisible="{Binding IsConfirmingInstall}">
-                                <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
-                                <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
-                                    <Button Classes="tertiary" Command="{Binding ChooseContentNameCommand}" IsVisible="{Binding CanChooseContentName}" VerticalAlignment="Center">
-                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackContentChooseName}" />
-                                    </Button>
-                                    <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
-                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
-                                </WrapPanel>
-                            </StackPanel>
-                            <TextBlock Classes="body-sm danger" Text="{Binding InstallError}" ToolTip.Tip="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="0,0,4,8" />
-                            <TextBlock Classes="body-sm secondary" Text="{Binding InstallNote}" ToolTip.Tip="{Binding InstallNote}" IsVisible="{Binding InstallNote, Converter={x:Static ObjectConverters.IsNotNull}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="0,0,4,8" />
-                            <!-- what the authors of the members still ask for after an install, until the player dismisses it -->
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8" IsVisible="{Binding HasInstallStepsNotice}">
-                                <ItemsControl ItemsSource="{Binding InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
-                                <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallStepsDismiss}" Command="{Binding DismissInstallStepsNoticeCommand}" />
+                            </DockPanel>
+                            <TextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
+                            <Grid ColumnDefinitions="Auto,4,*" IsVisible="{Binding HasNewerReleases}">
+                                <ui:Icon Kind="ArrowsLeftRight" Size="16" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding NewerReleasesText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                             </Grid>
                         </StackPanel>
-                        <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,0,4,0">
-                            <Border Classes="chip" Classes.compatible="{Binding IsCompatible}" Classes.incompatible="{Binding IsIncompatible}" IsVisible="{Binding ShowsCompatibility}" VerticalAlignment="Center" Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Ellipse />
-                                    <TextBlock Text="{Binding CompatibilityText}" />
-                                </StackPanel>
-                            </Border>
-                            <views:TagChipRow Grid.Column="1" Tags="{Binding AllTags}" Lead="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" ShowsLead="{Binding IsInstalled}" LeadTip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" VerticalAlignment="Center" Margin="0,0,24,0" />
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="8,0,0,0">
-                                <TextBlock Classes="label-md" Text="{Binding ModCountText}" VerticalAlignment="Center" />
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{Binding ReleasedDateText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Clock}" />
-                                    <TextBlock Classes="label-md" Text="{Binding ReleasedText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                            <Button Classes="add" Command="{Binding NewInstanceCommand}" IsVisible="{Binding !IsInstalling}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}">
+                                <ui:Icon Kind="HardDrives" Size="16" Weight="Bold" />
+                            </Button>
+                            <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
+                                <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
+                            </Button>
+                            <views:InstallProgressView IsVisible="{Binding IsInstalling}" />
+                            <!-- the green check of an installed pack, as on a mod row; a pack has no removal, so its menu only marks a favorite -->
+                            <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
+                                <Button.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="IsInstalled" />
+                                        <Binding Path="!IsInstalling" />
+                                    </MultiBinding>
+                                </Button.IsVisible>
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <ui:Icon Kind="Check" Size="16" Weight="Bold" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <ContentControl Grid.Row="1" Margin="0,8" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel Grid.Row="2">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
+                        <ItemsControl Margin="0,0,4,8" ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
+                        <!-- as the confirmation of a mod row: the warning takes the whole width, and the buttons keep their own row -->
+                        <StackPanel Spacing="8" Margin="0,0,4,8" IsVisible="{Binding IsConfirmingInstall}">
+                            <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                            <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
+                                <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackContentChooseName}" Command="{Binding ChooseContentNameCommand}" IsVisible="{Binding CanChooseContentName}" VerticalAlignment="Center" />
+                                <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <ui:Banner Classes="compact danger" IsHitTestVisible="False" HorizontalAlignment="Right" Margin="0,8,4,8" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="body-sm secondary" Text="{Binding InstallNote}" IsVisible="{Binding InstallNote, Converter={x:Static ObjectConverters.IsNotNull}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="0,0,4,8" />
+                        <!-- what the authors of the members still ask for after an install, until the player dismisses it -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8" IsVisible="{Binding HasInstallStepsNotice}">
+                            <ItemsControl ItemsSource="{Binding InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
+                            <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstallStepsDismiss}" Command="{Binding DismissInstallStepsNoticeCommand}" />
+                        </Grid>
+                    </StackPanel>
+                    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,0,4,0">
+                        <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" IsVisible="{Binding ShowsCompatibility}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{Binding CompatibilityText}" />
+                        <ui:TagChipRow Grid.Column="1" Tags="{Binding AllTags}" Lead="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" ShowsLead="{Binding IsInstalled}" LeadTip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" VerticalAlignment="Center" Margin="0,0,24,0" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <TextBlock Classes="mono-md secondary" Text="{Binding ModCountText}" VerticalAlignment="Center" />
+                            <ui:IconText Classes="meta" Icon="ClockCounterClockwise" Text="{Binding ReleasedText}" VerticalAlignment="Center" ToolTip.Tip="{Binding ReleasedDateText}" />
+                        </StackPanel>
                     </Grid>
                 </Grid>
-            </Border>
+            </Grid>
         </Button>
     </DataTemplate>
     <!-- the search over the listed mods that adds an entry, on the full form of a listing and on the share steps -->
@@ -685,7 +606,7 @@
     </DataTemplate>
     <!-- over a shown scene of a vehicle: the stage while the textures or the mods load, or why a later step stopped, in the panel of the page and in the expanded view -->
     <DataTemplate x:Key="VehiclePreviewStatus" x:DataType="vm:VehiclePreviewViewModel">
-        <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="12,4" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+        <Border Background="{StaticResource Brush.Sunken}" CornerRadius="{StaticResource Radius.Pill}" Padding="12,4" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="HasScene" />

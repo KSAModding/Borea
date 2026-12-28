@@ -75,7 +75,7 @@ public sealed class RowClickTests
     /// <summary>The button around a whole row, which carries the open command of that row.</summary>
     private static Button Row(Control page, ICommand open)
         => page.GetVisualDescendants().OfType<Button>()
-            .Single(button => (button.Classes.Contains("card") || button.Classes.Contains("table-row") || button.Classes.Contains("card-button")) && ReferenceEquals(button.Command, open));
+            .Single(button => (button.Classes.Contains("card") || button.Classes.Contains("table-row")) && ReferenceEquals(button.Command, open));
 
     private static Button Inside(Visual row, ICommand command)
         => row.GetVisualDescendants().OfType<Button>()
@@ -668,6 +668,27 @@ public sealed class RowClickTests
     }
 
     [Fact]
+    public async Task DiscoverRow_TheWordsOfAnError_OpenTheModPage()
+    {
+        using var harness = await DiscoverAsync();
+        var viewModel = harness.ViewModel;
+        var item = viewModel.DiscoverItems.Single(row => row.ModId == ModId);
+        item.InstallError = "The server did not answer.";
+
+        var running = await OnPageAsync(harness, () => new DiscoverPage(), async (window, page) =>
+        {
+            ClickCenter(window, Row(page, item.OpenCommand).GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == item.InstallError));
+            var running = item.OpenCommand.ExecutionTask;
+            if (running is not null)
+                await running;
+            return running;
+        });
+
+        Assert.NotNull(running);
+        Assert.True(viewModel.CurrentWindowContent);
+    }
+
+    [Fact]
     public async Task DiscoverRow_Add_PlansTheInstallAndLeavesTheModPageClosed()
     {
         using var harness = await DiscoverAsync();
@@ -765,8 +786,7 @@ public sealed class RowClickTests
 
         var (opened, selected) = await OnPageAsync(harness, () => new DiscoverPage(), async (window, page) =>
         {
-            var row = Row(page, item.OpenCommand);
-            ClickCenter(window, Shown(row, harness.Localization.ContentRemove));
+            ClickCenter(window, Answer(window, harness.Localization.ContentRemove));
             if (item.ConfirmRemoveCommand.ExecutionTask is { } running)
                 await running;
             return (item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
@@ -831,6 +851,28 @@ public sealed class RowClickTests
 
         Assert.True(resumed);
         Assert.True(stopped);
+        Assert.Null(opened);
+        Assert.Null(selected);
+    }
+
+    /// <summary>The plan of a vehicle or save has no run, so Pause and Stop have no command and are off, although their IsEnabled stays true.</summary>
+    [Fact]
+    public async Task DiscoverRow_PauseAndStopWhileTheyAreOff_LeaveTheModPageClosed()
+    {
+        using var harness = await DiscoverAsync();
+        var viewModel = harness.ViewModel;
+        var item = viewModel.DiscoverItems.Single(row => row.ModId == ModId);
+        item.IsInstalling = true;
+
+        var (off, opened, selected) = await OnPageAsync(harness, () => new DiscoverPage(), (window, page) =>
+        {
+            var buttons = Row(page, item.OpenCommand).GetVisualDescendants().OfType<Borea.App.Views.InstallProgressView>().Single().GetVisualDescendants().OfType<Button>().ToList();
+            foreach (var button in buttons)
+                ClickCenter(window, button);
+            return Task.FromResult((buttons.Select(button => (button.IsEnabled, button.IsEffectivelyEnabled)).ToArray(), item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
+        });
+
+        Assert.Equal([(true, false), (true, false)], off);
         Assert.Null(opened);
         Assert.Null(selected);
     }

@@ -705,7 +705,7 @@
                                 <views:ActionList Wraps="True" ItemsSource="{Binding ListingEditor.CuratedTags}">
                                     <views:ActionList.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ListingTagChip">
-                                            <views:ActionRow Icon="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}" />
+                                            <views:ActionRow Icon="{Binding Tag, Converter={x:Static views:LegacyCategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}" />
                                         </DataTemplate>
                                     </views:ActionList.ItemTemplate>
                                 </views:ActionList>

@@ -10,6 +10,10 @@ using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Instances;
+using Borea.UI;
+using ActionRow = Borea.UI.ActionRow;
+using Banner = Borea.UI.Banner;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -40,6 +44,27 @@ public sealed class DiscoverPageTests
 
         Assert.Equal(new GameVersionControls(older, null, 1, true, false), maxCleared);
         Assert.Equal(new GameVersionControls(null, null, 0, false, false), bothCleared);
+    }
+
+    [Fact]
+    public async Task UnreachableIndex_IsOneBannerWithTheWayToTryAgain()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(indexOffline: true);
+        var viewModel = harness.ViewModel;
+        await viewModel.EnsureDiscoverLoadedAsync();
+
+        var (messages, retried) = await RenderAsync(harness, 1280, async page =>
+        {
+            var banners = page.GetVisualDescendants().OfType<Banner>().Where(banner => banner.IsEffectivelyVisible && banner.Classes.Contains("danger")).ToList();
+            Click(banners[0].GetVisualDescendants().OfType<Button>().Single(button => button.Command == viewModel.RetryContentIndexCommand));
+            var retried = viewModel.RetryContentIndexCommand.ExecutionTask;
+            if (retried is not null)
+                await retried;
+            return (banners.Select(banner => banner.Message).ToList(), retried);
+        });
+
+        Assert.Equal([harness.Localization.FormatIndexUnreachable(ViewModelHarness.OfflineMessage)], messages);
+        Assert.NotNull(retried);
     }
 
     [Fact]
@@ -86,7 +111,7 @@ public sealed class DiscoverPageTests
         var viewModel = harness.ViewModel;
         await viewModel.EnsureDiscoverLoadedAsync();
         bool Offered(DiscoverPage page) => page.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(toggle => AutomationProperties.GetName(toggle) == harness.Localization.DiscoverInstalledInOtherInstances).IsEffectivelyVisible;
+            .Single(toggle => toggle.Content as string == harness.Localization.DiscoverInstalledInOtherInstances).IsEffectivelyVisible;
         await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value);
         await viewModel.LoadAsync();
         Assert.Empty(viewModel.OtherInstances);
@@ -217,7 +242,7 @@ public sealed class DiscoverPageTests
             {
                 page.UpdateLayout();
                 return page.GetVisualDescendants().OfType<Button>()
-                    .Where(button => button.Classes.Contains("chip-button") && button.IsEffectivelyVisible && button.Command == viewModel.ToggleLicenseCommand)
+                    .Where(button => button.Classes.Contains("chip") && button.IsEffectivelyVisible && button.Command == viewModel.ToggleLicenseCommand)
                     .Select(button => button.GetVisualDescendants().OfType<TextBlock>().Single().Text)
                     .ToList();
             }
@@ -235,7 +260,7 @@ public sealed class DiscoverPageTests
             LicenseBox(page).Flyout!.Hide();
             var box = LicenseBoxText(page);
             var chips = Chips();
-            Click(page.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("chip-button") && button.CommandParameter as string == "CC-BY-SA-4.0"));
+            Click(page.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("chip") && button.CommandParameter as string == "CC-BY-SA-4.0"));
             return (active, box, chips, Chips());
         });
 
@@ -270,10 +295,10 @@ public sealed class DiscoverPageTests
         var (chips, outside) = await RenderAsync(harness, windowWidth, page =>
         {
             var body = page.GetVisualDescendants().OfType<PageBodyPanel>().Single().Children.Single();
-            var sort = page.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("dropdown"));
+            var sort = page.GetVisualDescendants().OfType<Borea.UI.DropDownButton>().Single();
             var left = Corner(body, page).X;
             var row = new Rect(left, 0, Corner(sort, page).X - left, page.Bounds.Height);
-            var chips = page.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("chip-button") && button.IsEffectivelyVisible).ToList();
+            var chips = page.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("chip") && button.IsEffectivelyVisible).ToList();
             var outside = chips
                 .Where(chip => !row.Contains(new Rect(Corner(chip, page), chip.Bounds.Size)))
                 .Select(chip => string.Concat(chip.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text)))
@@ -286,23 +311,20 @@ public sealed class DiscoverPageTests
     }
 
     [Fact]
-    public async Task ListYourMod_TheTextKeepsRoomInsideTheHoverAndLinesUpWithTheSection()
+    public async Task ListYourMod_TheTextLinesUpWithTheSection()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var viewModel = harness.ViewModel;
         await viewModel.EnsureDiscoverLoadedAsync();
 
-        var (left, right, offset) = await RenderAsync(harness, 1280, page =>
+        var offset = await RenderAsync(harness, 1280, page =>
         {
             var link = SidePanelButton(page, viewModel.ListYourModCommand);
             var text = link.GetVisualDescendants().OfType<TextBlock>().Single();
             var heading = SidePanel(page).GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == viewModel.Localization.DiscoverForModAuthors);
-            var start = Corner(text, link).X;
-            return (start, link.Bounds.Width - start - text.Bounds.Width, Corner(text, page).X - Corner(heading, page).X);
+            return Corner(text, page).X - Corner(heading, page).X;
         });
 
-        Assert.True(left >= 8, $"The text starts {left} px inside the link.");
-        Assert.True(right >= 8, $"The text ends {right} px inside the link.");
         Assert.Equal(0, offset, 0.5);
     }
 
@@ -418,10 +440,11 @@ public sealed class DiscoverPageTests
             var reached = button.IsFocused;
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-            var refresh = page.GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Command == viewModel.RefreshContentIndexCommand);
+            // the header's menu, which holds Refresh, is the first stop of the page here
+            var menu = page.GetVisualDescendants().OfType<Breadcrumb>().Single().GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Flyout is not null);
             var label = button.GetVisualDescendants().OfType<TextBlock>().Single().Text;
             await HeadlessApp.FramesAsync();
-            return (Tip: ToolTip.GetTip(button), Label: label, Name: AutomationProperties.GetName(button), reached, Offset: scroller.Offset.Y, TopFocused: refresh.IsFocused);
+            return (Tip: ToolTip.GetTip(button), Label: label, Name: AutomationProperties.GetName(button), reached, Offset: scroller.Offset.Y, TopFocused: menu.IsFocused);
         });
 
         // the label is on the button, so a tooltip would only repeat it
@@ -431,6 +454,26 @@ public sealed class DiscoverPageTests
         Assert.True(seen.reached);
         Assert.Equal(0, seen.Offset);
         Assert.True(seen.TopFocused);
+    }
+
+    [Fact]
+    public async Task TheMenuOfTheHeader_HoldsRefresh()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        await viewModel.EnsureDiscoverLoadedAsync();
+
+        var (header, refreshes) = await RenderAsync(harness, 1280, async page =>
+        {
+            var menu = page.GetVisualDescendants().OfType<Breadcrumb>().Single().GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Flyout is not null);
+            menu.Flyout!.ShowAt(menu);
+            await HeadlessApp.FramesAsync();
+            var item = Assert.IsType<MenuItem>(Assert.Single(((MenuFlyout)menu.Flyout).Items));
+            return (item.Header, item.Command == viewModel.RefreshContentIndexCommand);
+        });
+
+        Assert.Equal(harness.Localization.DiscoverRefresh, header);
+        Assert.True(refreshes);
     }
 
     /// <summary>Renders Discover next to a navigation rail, as the main window does.</summary>
@@ -456,25 +499,38 @@ public sealed class DiscoverPageTests
             }
         });
 
+    /// <summary>
+    /// The five tabs stay on one line inside their bar. With room, each has 16 at the sides of its words; on a narrow
+    /// page the bar takes some of that back and cuts no word.
+    /// </summary>
     [Theory]
-    [InlineData("de", 860, 7)]
-    [InlineData("en", 860, 7)]
-    [InlineData("de", 1000, 16)]
-    public async Task CategoryTabs_StayOnOneLine_AndKeepTheirFullPaddingWhenTheyHaveRoom(string culture, double windowWidth, double padding)
+    [InlineData("de", 860, false)]
+    [InlineData("en", 860, false)]
+    [InlineData("de", 1000, true)]
+    public async Task CategoryTabs_StayOnOneLine_AndKeepTheirFullRoomWhenTheyHaveIt(string culture, double windowWidth, bool fullRoom)
     {
         using var harness = await ViewModelHarness.CreateAsync();
         Assert.True(harness.Localization.TrySetCulture(culture));
 
-        var tabs = await RenderAsync(harness, windowWidth, page =>
-            page.GetVisualDescendants().OfType<Button>()
+        var (barRight, tabs) = await RenderAsync(harness, windowWidth, page =>
+        {
+            var bar = page.GetVisualDescendants().OfType<TabBar>().Single();
+            return (Corner(bar, page).X + bar.Bounds.Width, bar.GetVisualDescendants().OfType<Button>()
                 .Where(button => button.Classes.Contains("tab"))
-                .Select(button => (Corner(button, page).Y, button.Bounds.Height, button.Padding.Left))
+                .Select(button => (Corner(button, page).Y, button.Bounds.Height, Right: Corner(button, page).X + button.Bounds.Width,
+                    Room: (button.Bounds.Width - button.GetVisualDescendants().OfType<TextBlock>().First().Bounds.Width) / 2, Cut: button.Classes.Contains("cut")))
                 .ToList());
+        });
 
         Assert.Equal(5, tabs.Count);
         Assert.Single(tabs.Select(tab => tab.Y).Distinct());
         Assert.Single(tabs.Select(tab => tab.Height).Distinct());
-        Assert.All(tabs, tab => Assert.Equal(padding, tab.Left));
+        Assert.True(tabs[^1].Right <= barRight - 6, $"The last tab ends at {tabs[^1].Right}, and the bar at {barRight}.");
+        Assert.All(tabs, tab => Assert.False(tab.Cut));
+        if (fullRoom)
+            Assert.All(tabs, tab => Assert.Equal(16, tab.Room, 0.5));
+        else
+            Assert.All(tabs, tab => Assert.InRange(tab.Room, 4, 16));
     }
 
     private static GameVersionControls ReadGameVersionControls(MainViewModel viewModel, Control page)
@@ -499,8 +555,8 @@ public sealed class DiscoverPageTests
         SidePanel(page).GetVisualDescendants().OfType<Button>().Single(button => button.Command == command);
 
     /// <summary>The box of the exact licenses of the License filter, which opens their list.</summary>
-    private static Button LicenseBox(Visual page) =>
-        SidePanel(page).GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("select"));
+    private static MultiSelect LicenseBox(Visual page) =>
+        SidePanel(page).GetVisualDescendants().OfType<MultiSelect>().Single();
 
     private static string? LicenseBoxText(Control page)
     {

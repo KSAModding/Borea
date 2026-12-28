@@ -1,7 +1,5 @@
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Data.Converters;
-using Avalonia.Media;
+using Borea.UI;
 
 namespace Borea.App.Views;
 
@@ -11,18 +9,15 @@ namespace Borea.App.Views;
 /// </summary>
 public static class LinkIcon
 {
-    public static FuncValueConverter<string?, Geometry?> FromKey { get; } = new(key =>
-    {
-        var resource = key?.ToLowerInvariant() switch
+    public static FuncValueConverter<string?, IconKind?> FromKey { get; } = new(key =>
+        key?.ToLowerInvariant() switch
         {
-            "forums" => "Icon.Chats",
-            "repository" => "Icon.GithubLogo",
-            "spacedock" => "Icon.Lightning",
-            "bugtracker" => "Icon.Bug",
-            "homepage" => "Icon.Home",
-            "discussions" => "Icon.ChatCircle",
-            _ => "Icon.LinkSimple",
-        };
-        return Application.Current?.TryFindResource(resource, out var value) == true ? value as Geometry : null;
-    });
+            "forums" => IconKind.Chats,
+            "repository" => IconKind.GithubLogo,
+            "spacedock" => IconKind.Lightning,
+            "bugtracker" => IconKind.Bug,
+            "homepage" => IconKind.House,
+            "discussions" => IconKind.ChatCircle,
+            _ => IconKind.LinkSimple,
+        });
 }

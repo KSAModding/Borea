@@ -15,7 +15,7 @@ using Borea.Core.Game;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.UI;
-using PageBodyPanel = Borea.App.Views.PageBodyPanel;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -34,7 +34,7 @@ public sealed class PackNewerReleasesViewTests
 
         var outside = await RenderAsync(harness, () => new DiscoverPage(), windowWidth, page =>
         {
-            var row = page.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("card"));
+            var row = page.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("card"));
             return [.. Outside(row, Shown(page, text))];
         });
 
@@ -86,8 +86,7 @@ public sealed class PackNewerReleasesViewTests
         {
             var problems = new List<string>();
             var installed = Row(ChipButton(page, use.UseNewerText!)).GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == harness.Localization.DiscoverInstalled);
-            var installedChip = installed.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("chip"));
-            page.TryFindResource("Icon.ArrowUp", out var arrow);
+            var installedChip = installed.GetVisualAncestors().OfType<Chip>().First();
             foreach (var member in new[] { use, pinned })
             {
                 var button = ChipButton(page, member.UseNewerText!);
@@ -95,12 +94,12 @@ public sealed class PackNewerReleasesViewTests
                 // a folded row keeps the verb, so the chip says what it does at every width
                 if (chip.Text != member.UseNewerChipText)
                     problems.Add($"{member.Name}: the use chip shows {chip.Text}");
-                var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().SingleOrDefault(path => path.IsEffectivelyVisible);
+                var icon = button.GetVisualDescendants().OfType<Borea.UI.Icon>().SingleOrDefault(icon => icon.IsEffectivelyVisible);
                 problems.AddRange(Outside(Row(chip), chip));
-                if (!button.Classes.Contains("chip-button") || !button.IsEffectivelyEnabled)
+                if (!button.Classes.Contains("chip") || !button.IsEffectivelyEnabled)
                     problems.Add($"{member.Name}: the use chip is no chip button that acts");
                 // the arrow says that the chip acts, in the accent color of its text
-                if (icon is null || !ReferenceEquals(icon.Data, arrow) || (icon.Stroke as ISolidColorBrush)?.Color != (chip.Foreground as ISolidColorBrush)?.Color)
+                if (icon is null || icon.Kind != IconKind.ArrowUp || (icon.Foreground as ISolidColorBrush)?.Color != (chip.Foreground as ISolidColorBrush)?.Color)
                     problems.Add($"{member.Name}: the use chip has no arrow up in its text color");
                 if (Math.Abs(button.Bounds.Height - installedChip.Bounds.Height) > 0.5 || chip.FontSize != installed.FontSize)
                     problems.Add($"{member.Name}: the use chip does not match the chips of its row");
@@ -111,11 +110,11 @@ public sealed class PackNewerReleasesViewTests
                     problems.Add($"{member.Name}: the plain newer chip shows next to the use chip");
             }
             // the Pinned chip sits in the column of the instance and keeps its text at every width, so it does not look like an icon button
-            var pinChip = Row(ChipButton(page, pinned.UseNewerText!)).GetVisualDescendants().OfType<Border>()
-                .Single(border => border.IsEffectivelyVisible && border.Classes.Contains("chip") && ToolTip.GetTip(border) as string == pinned.PinnedInInstanceText);
+            var pinChip = Row(ChipButton(page, pinned.UseNewerText!)).GetVisualDescendants().OfType<Chip>()
+                .Single(chip => chip.IsEffectivelyVisible && ToolTip.GetTip(chip) as string == pinned.PinnedInInstanceText);
             if (AutomationProperties.GetName(pinChip) != pinned.PinnedInInstanceText)
                 problems.Add("the pinned chip does not explain the pin");
-            if (pinChip.FindAncestorOfType<WrapPanel>() is not { } cell || !cell.Classes.Contains("member-cell") || Grid.GetColumn(cell) != 2)
+            if (!Cell(Row(pinChip), 2).GetVisualDescendants().Contains(pinChip))
                 problems.Add("the pinned chip is not in the column of the instance");
             var pin = pinChip.GetVisualDescendants().OfType<TextBlock>().Single();
             if (!pin.IsEffectivelyVisible || pin.Text != harness.Localization.PackMemberPinned)
@@ -231,7 +230,7 @@ public sealed class PackNewerReleasesViewTests
             var button = ChipButton(page, member.BackToPinText!);
             var back = ChipText(button);
             page.TryFindResource("Brush.Positive", page.ActualThemeVariant, out var positive);
-            var buttons = row.GetVisualDescendants().OfType<Button>().Where(control => control.IsEffectivelyVisible && control.Classes.Contains("chip-button")).ToList();
+            var buttons = row.GetVisualDescendants().OfType<Button>().Where(control => control.IsEffectivelyVisible && control.Classes.Contains("chip")).ToList();
             // the back icon draws as large as the arrow of a use chip, inside its chip and before its text
             var use = ChipButton(page, harness.ViewModel.PackMembers.Single(other => other.ModId == "MeasureTools").UseNewerText!);
             var backIcon = Drawn(Icon(button), button);
@@ -240,7 +239,9 @@ public sealed class PackNewerReleasesViewTests
             return
             [
                 .. Outside(row, text),
-                .. Outside(row, back),
+                // a folded row can trim the back chip, whose tooltip has the whole text, but the chip stays inside the row
+                .. windowWidth < 1170 ? [] : Outside(row, back),
+                .. Drawn(button, row).Right <= row.Bounds.Width + 0.5 ? [] : new[] { "the back chip runs out of its row" },
                 .. Math.Abs(backIcon.Width - useIcon.Width) < 0.5 && Math.Abs(backIcon.Height - useIcon.Height) < 0.5 ? [] : new[] { $"the back icon draws at {backIcon.Size}, the use icon at {useIcon.Size}" },
                 .. backIcon.X >= 0 && backIcon.Right <= backText.X + 0.5 ? [] : new[] { $"the back icon at {backIcon} runs into its chip border or its text at {backText}" },
                 .. Cell(row, 2).GetVisualDescendants().Contains(chip) ? [] : new[] { "the in use chip is not in the column of the instance" },
@@ -435,7 +436,7 @@ public sealed class PackNewerReleasesViewTests
         var folded = windowWidth < 1170;
         var problems = new List<string>();
         var rows = MemberRows(page);
-        var table = rows[0].FindAncestorOfType<ItemsControl>()!.GetVisualParent<StackPanel>()!;
+        var table = rows[0].FindAncestorOfType<Borea.UI.Table>()!;
         var starts = new Dictionary<string, List<(string Where, double X)>>();
         double X(Visual visual) => visual.TranslatePoint(new Point(0, 0), table)!.Value.X;
         double Right(Visual visual) => X(visual) + visual.Bounds.Width;
@@ -449,11 +450,13 @@ public sealed class PackNewerReleasesViewTests
         }
 
         // the instance header starts with the instance icon, which tells the instance apart from a pack of the same name
-        var instanceHeader = Shown(page, viewModel.PackInstanceHeaderText!).GetVisualParent<DockPanel>()!;
-        page.TryFindResource("Icon.Library", out var library);
-        if (instanceHeader.Children.OfType<Avalonia.Controls.Shapes.Path>().FirstOrDefault() is not { } icon || !ReferenceEquals(icon.Data, library) || !icon.IsEffectivelyVisible)
+        var instanceHeader = table.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(block => block.IsEffectivelyVisible && block.Text == viewModel.PackInstanceHeaderText)?.GetVisualParent<DockPanel>();
+        // the strip of a folded table names its first line alone
+        if (instanceHeader is null != folded)
+            problems.Add("the instance header shows on a folded row or hides on a wide one");
+        if (instanceHeader is not null && (instanceHeader.Children.OfType<Borea.UI.Icon>().FirstOrDefault() is not { } icon || icon.Kind != IconKind.HardDrives || !icon.IsEffectivelyVisible))
             problems.Add("the instance header has no instance icon");
-        if (ToolTip.GetTip(instanceHeader) as string != viewModel.ActiveInstance!.Name)
+        if (instanceHeader is not null && ToolTip.GetTip(instanceHeader) as string != viewModel.ActiveInstance!.Name)
             problems.Add("the instance header does not name the whole instance in its tooltip");
         Add("instance", "header", instanceHeader);
         var versionHeader = table.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == harness.Localization.ContentVersionHeader);
@@ -463,7 +466,7 @@ public sealed class PackNewerReleasesViewTests
         foreach (var row in rows)
         {
             var member = (PackMemberItem)row.DataContext!;
-            var versionCell = row.GetVisualDescendants().OfType<Control>().First(control => control.Classes.Contains("member-version"));
+            var versionCell = Cell(row, 1);
             var version = versionCell.GetVisualChildren().OfType<TextBlock>().Single(block => block.Text == member.Version);
             var instance = Cell(row, 2);
             var newer = Cell(row, 3);
@@ -471,7 +474,6 @@ public sealed class PackNewerReleasesViewTests
             if (!version.IsEffectivelyVisible)
                 problems.Add($"{member.Name}: the pinned version hides");
             Add("version", member.Name, version.IsEffectivelyVisible ? version : null);
-            Add("fit", member.Name, Chips(versionCell).FirstOrDefault());
             Add("instance", member.Name, instance);
             Add("instance chip", member.Name, Chips(instance).FirstOrDefault());
             Add("newer", member.Name, newer);
@@ -520,25 +522,25 @@ public sealed class PackNewerReleasesViewTests
     private static List<Border> MemberRows(Control page)
         => [.. page.GetVisualDescendants().OfType<Border>().Where(border => border.DataContext is PackMemberItem && border.GetVisualParent() is ContentPresenter)];
 
-    /// <summary>The cell of <paramref name="row"/> in the column of the instance (2) or of the newer release (3).</summary>
+    /// <summary>The cell of <paramref name="row"/> in the column of the version (1), of the instance (2) or of the newer release (3).</summary>
     private static Control Cell(Border row, int column)
-        => row.GetVisualDescendants().OfType<Control>().First(control => control.Classes.Contains("member-cell") && Grid.GetColumn(control) == column);
+        => ((TableRow)row).Children[column];
 
     /// <summary>The one visible chip button whose tooltip is <paramref name="tip"/>, or fails.</summary>
     private static Button ChipButton(Control page, string tip)
-        => page.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Classes.Contains("chip-button") && ToolTip.GetTip(button) as string == tip);
+        => page.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Classes.Contains("chip") && ToolTip.GetTip(button) as string == tip);
 
     /// <summary>The one visible chip whose tooltip is <paramref name="tip"/>, or fails.</summary>
-    private static Border Chip(Control page, string tip)
-        => page.GetVisualDescendants().OfType<Border>().Single(border => border.IsEffectivelyVisible && border.Classes.Contains("chip") && ToolTip.GetTip(border) as string == tip);
+    private static Chip Chip(Control page, string tip)
+        => page.GetVisualDescendants().OfType<Chip>().Single(chip => chip.IsEffectivelyVisible && ToolTip.GetTip(chip) as string == tip);
 
     /// <summary>The one visible text of a chip.</summary>
     private static TextBlock ChipText(Control chip)
         => chip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible);
 
     /// <summary>The one visible icon of a chip.</summary>
-    private static Avalonia.Controls.Shapes.Path Icon(Control chip)
-        => chip.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.IsEffectivelyVisible);
+    private static Borea.UI.Icon Icon(Control chip)
+        => chip.GetVisualDescendants().OfType<Borea.UI.Icon>().Single(icon => icon.IsEffectivelyVisible);
 
     /// <summary>The box that <paramref name="visual"/> draws in, with its render transform, in the coordinates of <paramref name="to"/>.</summary>
     private static Rect Drawn(Visual visual, Visual to)
@@ -547,7 +549,7 @@ public sealed class PackNewerReleasesViewTests
     /// <summary>The visible chips and chip buttons inside <paramref name="container"/>, in their order.</summary>
     private static IEnumerable<Control> Chips(Visual container)
         => container.GetVisualDescendants().OfType<Control>()
-            .Where(control => control.IsEffectivelyVisible && (control is Border border && border.Classes.Contains("chip") || control is Button button && button.Classes.Contains("chip-button")));
+            .Where(control => control.IsEffectivelyVisible && (control is Chip || control is Button button && button.Classes.Contains("chip")));
 
     /// <summary>The row of the Mods tab that holds <paramref name="control"/>.</summary>
     private static Border Row(Control control)

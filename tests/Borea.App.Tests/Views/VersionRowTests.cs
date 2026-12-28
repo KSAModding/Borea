@@ -10,6 +10,7 @@ using Borea.App.ViewModels;
 using Borea.App.Views.Pages;
 using Borea.Core.Game;
 using Borea.Core.Mods;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -32,6 +33,9 @@ public sealed class VersionRowTests
 
         AssertAligned(rows, installed: "0.7.3");
     }
+
+    /// <summary>The columns of the Versions table of a mod, and the one at the end that only a folded table uses.</summary>
+    private const int VersionColumns = 9;
 
     private sealed record DownloadsColumn(List<(double X, string? Text)> Cells, int SizeCells, bool ButtonsInsideRows, bool HeadersApart);
 
@@ -93,9 +97,10 @@ public sealed class VersionRowTests
 
     /// <summary>
     /// The Markdown view of a long changelog holds about a thousand controls, so a row builds it only while the row is open.
+    /// The caret of that row alone turns up.
     /// </summary>
     [Fact]
-    public async Task ModPage_ChangelogView_IsBuiltOnlyWhileTheRowIsOpen()
+    public async Task ModPage_ChangelogView_IsBuiltOnlyWhileTheRowIsOpen_AndTheCaretTurnsUp()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var viewModel = harness.ViewModel;
@@ -117,18 +122,31 @@ public sealed class VersionRowTests
         await viewModel.OpenContentCommand.ExecuteAsync(new DiscoverItem(viewModel, listing!));
         await viewModel.ShowContentVersionsCommand.ExecuteAsync(null);
 
-        var (closed, opened) = await RenderAsync(harness, () => new Borea.App.Views.Pages.ContentPage(), 1280, page =>
+        var (closed, opened, turned) = await RenderAsync(harness, () => new Borea.App.Views.Pages.ContentPage(), 1280, page =>
         {
+            // the versions whose caret points up
+            List<string> Turned() => page.GetVisualDescendants().OfType<Icon>()
+                .Where(icon => icon.Kind == IconKind.CaretDown && icon.DataContext is VersionItem && icon.RenderTransform is { } turn && turn.Value == Matrix.CreateRotation(Math.PI))
+                .Select(icon => ((VersionItem)icon.DataContext!).Version)
+                .ToList();
+
             var closedViews = page.GetVisualDescendants().OfType<Borea.App.Views.MarkdownView>().Count(view => view.Markdown == changelog);
+            var turnedClosed = Turned();
             viewModel.ContentVersions[0].ToggleChangelogCommand.Execute(null);
             page.UpdateLayout();
             var openedViews = page.GetVisualDescendants().OfType<Borea.App.Views.MarkdownView>().Where(view => view.Markdown == changelog).ToList();
-            return (closedViews, openedViews.Count);
+            var turnedOpen = Turned();
+            viewModel.ContentVersions[0].ToggleChangelogCommand.Execute(null);
+            page.UpdateLayout();
+            return (closedViews, openedViews.Count, (Before: turnedClosed, Open: turnedOpen, After: Turned()));
         });
 
         Assert.Equal(20, viewModel.ContentVersions.Count);
         Assert.Equal(0, closed);
         Assert.Equal(1, opened);
+        Assert.Empty(turned.Before);
+        Assert.Equal([viewModel.ContentVersions[0].Version], turned.Open);
+        Assert.Empty(turned.After);
     }
 
     private static List<Row> ContentRows(MainViewModel viewModel, Control page)
@@ -146,29 +164,31 @@ public sealed class VersionRowTests
 
     /// <summary>
     /// The visible cells of the downloads column, header first, the count of visible size cells, whether every Add button of a row
-    /// ends inside its row, and whether each header text fits its cell and ends before the next header starts.
+    /// ends inside its row, and whether each header text shows whole, but for the one that takes the room that is left, and ends before the next header starts.
     /// </summary>
     private static DownloadsColumn ReadDownloadsColumn(Control page)
     {
         var texts = page.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).ToList();
         var cells = texts
-            .Where(text => text.Classes.Contains("downloads"))
+            .Where(text => IsInColumn(text, 5))
             .Select(text => (text.TranslatePoint(default, page)!.Value.X, string.IsNullOrEmpty(text.Text) ? null : text.Text))
             .ToList();
-        var sizeCells = texts.Count(text => text.Classes.Contains("hide-medium"));
-        var rowGrids = page.GetVisualDescendants().OfType<Grid>().Where(grid => grid.DataContext is VersionItem && grid.ColumnDefinitions.Count == 8).ToList();
+        var sizeCells = texts.Count(text => IsInColumn(text, 4));
+        var rowGrids = page.GetVisualDescendants().OfType<Grid>().Where(grid => grid.DataContext is VersionItem && grid.ColumnDefinitions.Count == VersionColumns).ToList();
         var inside = rowGrids.Count > 0 && rowGrids.All(grid => grid.GetVisualDescendants().OfType<Button>()
             .Where(button => button.IsEffectivelyVisible)
             .All(button => button.TranslatePoint(new Point(button.Bounds.Width, 0), grid)!.Value.X <= grid.Bounds.Width + 0.5));
-        var headerGrid = page.GetVisualDescendants().OfType<Grid>().Single(grid => grid.DataContext is MainViewModel && grid.ColumnDefinitions.Count == 8);
-        var headers = headerGrid.Children.OfType<TextBlock>().Where(text => text.IsEffectivelyVisible)
-            .Select(text => (X: text.TranslatePoint(default, page)!.Value.X, text.Bounds.Width, TextWidth: text.TextLayout.Width))
+        var headerGrid = page.GetVisualDescendants().OfType<Grid>().Single(grid => grid.DataContext is MainViewModel && grid.ColumnDefinitions.Count == VersionColumns);
+        var headers = headerGrid.Children.OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text is not null)
+            .Select(text => (X: text.TranslatePoint(default, page)!.Value.X, text.Bounds.Width, IsCut: text.TextLayout.TextLines.Any(line => line.HasCollapsed), TakesTheRest: Grid.GetColumn(text) == 2))
             .OrderBy(header => header.X)
             .ToList();
-        var apart = headers.All(header => header.TextWidth <= header.Width + 0.5)
+        var apart = headers.All(header => !header.IsCut || header.TakesTheRest)
             && headers.Zip(headers.Skip(1)).All(pair => pair.First.X + pair.First.Width <= pair.Second.X + 0.5);
         return new DownloadsColumn(cells, sizeCells, inside, apart);
     }
+
+    private static bool IsInColumn(TextBlock text, int column) => text.Parent is Grid { ColumnDefinitions.Count: VersionColumns } && Grid.GetColumn(text) == column;
 
     [Theory]
     [InlineData(860)]
@@ -190,7 +210,7 @@ public sealed class VersionRowTests
     /// Every control below a query container adds one handler for each query to one event of the container, and Avalonia
     /// copies the whole list each time one of them leaves. With the Versions table inside such a container, taking its
     /// rows away froze Borea for seconds when the player opened another mod. The pages read the width from
-    /// <see cref="Borea.App.Views.PageBodyPanel"/> instead.
+    /// <see cref="PageBodyPanel"/> instead.
     /// </summary>
     [Fact]
     public async Task ModPage_VersionRows_AreInsideNoQueryContainer()
