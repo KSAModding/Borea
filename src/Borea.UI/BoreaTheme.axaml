@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Borea.UI.BoreaTheme">
     <!-- the resources: the colors of each theme, the corner radii, the state opacities, the motion, the fonts,
-         the icons and the Fluent resources set to Borea's colors -->
+         the icons, the Fluent resources set to Borea's colors and the controls' themes -->
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -13,6 +13,7 @@
                 <ResourceInclude Source="avares://Borea.UI/Themes/Fonts.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Themes/Fluent.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Icons/Icon.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>
