@@ -57,13 +57,11 @@ internal sealed partial class MarkdownText
         writer.Flush();
     }
 
-    /// <summary>The text classes style only a TextBlock, so the selectable body text sets its size, line height and color itself.</summary>
+    /// <summary>Text that is not a heading. It can be selected, as a heading can.</summary>
     public static SelectableTextBlock Body(MarkdownMetrics metrics) => new()
     {
         TextWrapping = TextWrapping.Wrap,
-        FontSize = metrics.BodySize,
-        LineHeight = metrics.BodyLineHeight,
-        Foreground = MarkdownView.Resource<IBrush>("Brush.Text"),
+        Classes = { metrics.BodyClass, "prose" },
     };
 
     private TextBlock NewText() => _textClass is null
@@ -90,7 +88,7 @@ internal sealed partial class MarkdownText
                 Append(lineBreak.IsHard ? LineFeed : " ", style);
                 break;
             case CodeInline code:
-                Add(new Run(code.Content) { FontFamily = MarkdownView.MonoFont, FontSize = _metrics.InlineCodeSize, Background = MarkdownView.Resource<IBrush>("Brush.SurfaceRaised") }, style.Link);
+                Add(new Run(code.Content) { Classes = { "inline-code" } }, style.Link);
                 break;
             case AutolinkInline autolink:
                 Append(autolink.Url, style with { Link = MainViewModel.WebLink(autolink.Url) });
@@ -145,8 +143,7 @@ internal sealed partial class MarkdownText
         var length = run.Text!.Length;
         if (link is not null)
         {
-            run.Foreground = MarkdownView.Resource<IBrush>("Brush.Accent");
-            run.TextDecorations = TextDecorations.Underline;
+            run.Classes.Add("inline-link");
             if (_links is [.., var last] && last.Url == link && last.End == _length)
                 _links[^1] = last with { End = _length + length };
             else
