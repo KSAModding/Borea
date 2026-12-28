@@ -169,7 +169,7 @@
                                 <Binding Path="!ShowsNothingSharedYet" />
                             </MultiBinding>
                         </StackPanel.IsVisible>
-                        <TextBlock Classes="body-md muted" Text="{Binding Localization.DiscoverEmpty}" />
+                        <TextBlock Classes="body-md secondary" Text="{Binding Localization.DiscoverEmpty}" />
                         <Button Classes="tertiary plain" Content="{Binding Localization.DiscoverClearSearchAndFilters}" HorizontalAlignment="Left" Command="{Binding ClearDiscoverSearchAndFiltersCommand}" IsVisible="{Binding ShowsClearSearchAndFilters}" />
                     </StackPanel>
 
