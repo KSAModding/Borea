@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A radio is Fluent's, in Borea's colors through Fluent's own keys, set in Themes/Fluent.axaml: the chosen one
+         is filled with the accent. Its words are body text. -->
+    <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+        <Setter Property="Cursor" Value="Hand" />
+
+        <!-- off: the radio keeps its own look and fades whole, where Fluent greys each part -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource RadioButtonForeground}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#OuterEllipse">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonOuterEllipseFill}" />
+                <Setter Property="Stroke" Value="{DynamicResource RadioButtonOuterEllipseStroke}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#CheckOuterEllipse">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonOuterEllipseCheckedFill}" />
+                <Setter Property="Stroke" Value="{DynamicResource RadioButtonOuterEllipseCheckedStroke}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource RadioButtonCheckGlyphFill}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

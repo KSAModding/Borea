@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A checkbox is Fluent's, in Borea's colors through Fluent's own keys, set in Themes/Fluent.axaml: a checked box
+         is filled with the accent, like a chosen radio. Its words are body text. -->
+    <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+        <Setter Property="Cursor" Value="Hand" />
+
+        <!-- off: the checkbox keeps its own look and fades whole. Fluent greys each part that draws it on its own
+             instead, so the colors of rest go back on those parts. -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource CheckBoxForegroundUnchecked}" />
+            </Style>
+            <Style Selector="^:unchecked /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillUnchecked}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundStrokeUnchecked}" />
+            </Style>
+            <!-- Fluent draws the line of a checked box in its fill -->
+            <Style Selector="^:checked /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillChecked}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundFillChecked}" />
+            </Style>
+            <Style Selector="^:checked /template/ Path#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource CheckBoxCheckGlyphForegroundChecked}" />
+            </Style>
+            <Style Selector="^:indeterminate /template/ Border#NormalRectangle">
+                <Setter Property="Background" Value="{DynamicResource CheckBoxCheckBackgroundFillIndeterminate}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CheckBoxCheckBackgroundFillIndeterminate}" />
+            </Style>
+            <Style Selector="^:indeterminate /template/ Path#CheckGlyph">
+                <Setter Property="Fill" Value="{DynamicResource CheckBoxCheckGlyphForegroundIndeterminate}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

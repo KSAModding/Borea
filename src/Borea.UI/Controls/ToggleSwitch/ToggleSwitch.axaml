@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A switch is Fluent's ToggleSwitch with a template of its own, and every ToggleSwitch takes it without a class:
+         its words, which are optional, and 16 after them the track, 40 by 20. Fluent's template puts the words above the
+         track and keeps room for On and Off words beside it. A switch is as wide as its words and its track need; one
+         that fills its place has the words at its left edge and the track at its right. The whole of it is clicked. The
+         parts keep Fluent's names, so Fluent's own styles still move the knob, color the parts and
+         take the 16 away when there are no words.
+         The track of a switch that is off has the fill of a field, the well, and no line at rest. Its corner is typed,
+         half the height: with BackgroundSizing="OuterBorderEdge", Radius.Pill draws an oval. -->
+    <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch" BasedOn="{StaticResource {x:Type ToggleSwitch}}">
+        <Setter Property="Background" Value="{StaticResource Brush.Well}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Background="Transparent" ColumnDefinitions="*,Auto">
+                    <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+                    <Grid x:Name="SwitchAreaGrid" Grid.Column="1" VerticalAlignment="Center" TemplatedControl.IsTemplateFocusTarget="True">
+                        <Border x:Name="OuterBorder" Width="40" Height="20" CornerRadius="10" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{DynamicResource ToggleSwitchOuterBorderStrokeThickness}" />
+                        <Border x:Name="SwitchKnobBounds" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource ToggleSwitchFillOn}" BorderBrush="{DynamicResource ToggleSwitchStrokeOn}" BorderThickness="{DynamicResource ToggleSwitchOnStrokeThickness}" />
+                        <Canvas x:Name="PART_SwitchKnob" Width="20" Height="20" HorizontalAlignment="Left">
+                            <Grid x:Name="PART_MovingKnobs" Width="20" Height="20">
+                                <Ellipse x:Name="SwitchKnobOn" Width="10" Height="10" Fill="{DynamicResource ToggleSwitchKnobFillOn}" />
+                                <Ellipse x:Name="SwitchKnobOff" Width="10" Height="10" Fill="{DynamicResource ToggleSwitchKnobFillOff}" />
+                            </Grid>
+                        </Canvas>
+                    </Grid>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- the words are drawn as written: an underscore is not read as an access key -->
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="RecognizesAccessKey" Value="False" />
+        </Style>
+
+        <!-- the words are body text; a short name in a form or a filter is a label, as the text style of that name -->
+        <Style Selector="^.heading-sm">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- Fluent swaps the fill of the track under the pointer, while pressed and while off; a switch keeps its own -->
+        <Style Selector="^:pointerover, ^:pressed, ^:disabled">
+            <Style Selector="^ /template/ Border#OuterBorder">
+                <Setter Property="Background" Value="{TemplateBinding Background}" />
+            </Style>
+        </Style>
+
+        <!-- off: the switch keeps its own look and fades whole, where Fluent greys each part -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            <Style Selector="^ /template/ Border#OuterBorder">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+            <Style Selector="^ /template/ Border#SwitchKnobBounds">
+                <Setter Property="Background" Value="{DynamicResource ToggleSwitchFillOn}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleSwitchStrokeOn}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#SwitchKnobOn">
+                <Setter Property="Fill" Value="{DynamicResource ToggleSwitchKnobFillOn}" />
+            </Style>
+            <Style Selector="^ /template/ Ellipse#SwitchKnobOff">
+                <Setter Property="Fill" Value="{DynamicResource ToggleSwitchKnobFillOff}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

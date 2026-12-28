@@ -20,6 +20,9 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBox.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBox.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/MultiSelect/MultiSelect.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/ToggleSwitch/ToggleSwitch.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/CheckBox/CheckBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/RadioButton/RadioButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
