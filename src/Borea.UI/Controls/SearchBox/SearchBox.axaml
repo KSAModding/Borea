@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A search field is a text field, with the same look and sizes: the magnifier, the words and the x sit in the
+         middle of its height. -->
+    <ControlTheme x:Key="{x:Type ui:SearchBox}" TargetType="ui:SearchBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+
+        <!-- the search that heads a panel -->
+        <Style Selector="^.round">
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Large}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -16,7 +16,16 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Button/Button.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/IconText/IconText.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ProgressBar/ProgressBar.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/TextBox/TextBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/MultiSelect/MultiSelect.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/ToggleSwitch/ToggleSwitch.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/CheckBox/CheckBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/RadioButton/RadioButton.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/SegmentedInput/SegmentedInput.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Field/Field.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
@@ -37,4 +46,6 @@
     <StyleInclude Source="avares://Borea.UI/Themes/Type.axaml" />
     <StyleInclude Source="avares://Borea.UI/Themes/Popup.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Button/ButtonContent.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBoxContent.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBoxContent.axaml" />
 </Styles>
