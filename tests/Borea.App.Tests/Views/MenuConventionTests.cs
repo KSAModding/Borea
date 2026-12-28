@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Shapes;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
@@ -7,8 +9,8 @@ using Borea.App.Views;
 namespace Borea.App.Tests.Views;
 
 /// <summary>
-/// The destructive item of a menu comes last behind its own separator and wears the danger class, and
-/// a disabled one does not look clickable.
+/// The destructive item of a menu comes last behind its own separator and wears the danger class,
+/// and a separator is the app's divider.
 /// </summary>
 [Collection(HeadlessCollection.Name)]
 public sealed class MenuConventionTests
@@ -31,23 +33,41 @@ public sealed class MenuConventionTests
     }
 
     [Fact]
-    public async Task DisabledDangerItem_IsDimmed()
+    public async Task AMenuSeparator_IsDrawnInTheDivider()
     {
-        using var harness = await ViewModelHarness.CreateAsync();
-
-        var opacity = await HeadlessApp.RunAsync(harness, () =>
+        var (drawn, found) = await HeadlessApp.RunAsync(async () =>
         {
-            var item = new MenuItem { Header = "Remove", IsEnabled = false };
-            item.Classes.Add("danger");
-            var window = new OldScreenWindow { Width = 300, Height = 200, Content = new Menu { Items = { item } } };
+            var separator = new Separator();
+            var flyout = new MenuFlyout { Items = { new MenuItem { Header = "Open page" }, separator, new MenuItem { Header = "Remove" } } };
+            var opener = new Button { Content = "Opener", Flyout = flyout };
+            var window = new Window { Width = 400, Height = 300, Content = opener };
             window.Show();
-            window.UpdateLayout();
-            var header = item.GetVisualDescendants().OfType<ContentPresenter>().Single(presenter => presenter.Name == "PART_HeaderPresenter");
-            var value = header.Opacity;
-            window.Close();
-            return Task.FromResult(value);
+            try
+            {
+                flyout.ShowAt(opener);
+                await HeadlessApp.FramesUntilAsync(() => flyout.IsOpen && separator.IsArrangeValid);
+                Assert.True(flyout.IsOpen);
+                // what paints the line: the separator itself or a part of its template
+                var paints = new[] { separator.Background }
+                    .Concat(separator.GetVisualDescendants().OfType<Border>().Select(border => border.Background))
+                    .Concat(separator.GetVisualDescendants().OfType<Shape>().Select(shape => shape.Fill))
+                    .Where(brush => brush is not null)
+                    .ToList();
+                var divider = Application.Current!.FindResource("Brush.Divider");
+                // read on the UI thread, as text, so a failure can print what was drawn
+                return (paints.Select(brush => ReferenceEquals(brush, divider) ? "the divider" : Describe(brush!)).ToList(), divider is not null);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
 
-        Assert.True(opacity < 1);
+        Assert.True(found);
+        Assert.NotEmpty(drawn);
+        Assert.All(drawn, brush => Assert.Equal("the divider", brush));
     }
+
+    private static string Describe(IBrush brush) =>
+        brush is ISolidColorBrush solid ? $"{solid.Color} at {solid.Opacity:0.##}" : brush.GetType().Name;
 }

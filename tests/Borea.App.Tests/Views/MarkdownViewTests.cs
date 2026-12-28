@@ -29,7 +29,7 @@ public sealed partial class MarkdownViewTests
 
     private static T? Resource<T>(string key)
         where T : class
-        => Application.Current!.Styles.TryGetResource(key, null, out var value) ? value as T : null;
+        => Application.Current?.TryFindResource(key, out var value) == true ? value as T : null;
 
     private static DescriptionImages Images(params DescriptionImage[] records) =>
         new(new MainViewModel(), new ContentImages(icon: null, records));

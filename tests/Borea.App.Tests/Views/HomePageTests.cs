@@ -8,8 +8,6 @@ using Borea.App.Views.Pages;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.UI;
-using Banner = Borea.UI.Banner;
-using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 

@@ -37,7 +37,7 @@ public sealed partial class ResourceKeyTests
             .ToList()));
 
         Assert.True(uses.Count > 100, $"Found only {uses.Count} resource keys; the search has stopped seeing the views.");
-        Assert.True(missing.Count == 0, "These resource keys are not defined in both themes:\n" + string.Join("\n", missing));
+        Assert.True(missing.Count == 0, "These resource keys are not defined in both themes (src/Borea.UI/README.md#keys):\n" + string.Join("\n", missing));
     }
 
     /// <summary>

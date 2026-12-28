@@ -12,7 +12,6 @@ using Borea.Core.Mods;
 using Borea.Core.Planning;
 using Borea.UI;
 using static Borea.App.Tests.ViewModels.UpdateAllChangesTests;
-using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 

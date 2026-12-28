@@ -27,7 +27,7 @@ public sealed partial class ClassNameTests
         var unknown = written.Where(use => !styled.Contains(use.Name)).Select(use => $"{use.Where}: {use.Name}").ToList();
 
         Assert.True(written.Count > 100, $"Found only {written.Count} classes; the search has stopped seeing the views.");
-        Assert.True(unknown.Count == 0, "No style names these classes, so they do nothing. Check the spelling, or add the style:\n" + string.Join("\n", unknown));
+        Assert.True(unknown.Count == 0, "No style names these classes, so they do nothing. Check the spelling, or add the style (src/Borea.UI/README.md#classes-and-properties):\n" + string.Join("\n", unknown));
     }
 
     [Theory]

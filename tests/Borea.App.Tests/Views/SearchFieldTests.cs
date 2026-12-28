@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -26,11 +27,10 @@ public sealed class SearchFieldTests
     {
         var (field, text, icon) = await HeadlessApp.RunAsync(async () =>
         {
-            var magnifier = new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" }, Margin = new Thickness(10, 0, 0, 0) };
             // a placeholder without descenders, so its ink runs from the cap height to the baseline
-            var box = new TextBox { Classes = { "field", "search" }, PlaceholderText = "Search mods", Text = typed, Width = 280, InnerLeftContent = magnifier };
-            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
-            magnifier.Data = (Geometry)window.FindResource("Icon.Search")!;
+            var box = new SearchBox { PlaceholderText = "Search mods", Text = typed, Width = 280 };
+            var magnifier = (Borea.UI.Icon)box.InnerLeftContent!;
+            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             window.Show();
             window.UpdateLayout();
             await Task.Delay(10);
@@ -60,7 +60,7 @@ public sealed class SearchFieldTests
         var seen = await HeadlessApp.RunAsync(() =>
         {
             var box = new SearchBox { Width = 280, ClearText = "Clear search" };
-            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             window.Show();
             window.UpdateLayout();
             var clear = ClearButton(box);
@@ -89,7 +89,7 @@ public sealed class SearchFieldTests
         var (field, button, text) = await HeadlessApp.RunAsync(() =>
         {
             var box = new SearchBox { Width = 280, Text = "KSA" };
-            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             window.Show();
             window.UpdateLayout();
             var clear = ClearButton(box);
@@ -123,7 +123,7 @@ public sealed class SearchFieldTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                var box = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<Borea.UI.SearchBox>().Single();
+                var box = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
                 var clear = ClearButton(box);
                 var result = (AutomationProperties.GetName(clear), clear.IsEffectivelyVisible);
                 ClickCenter(window, clear);
@@ -159,7 +159,7 @@ public sealed class SearchFieldTests
             {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                var round = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<Borea.UI.SearchBox>().Single();
+                var round = window.GetVisualDescendants().OfType<DiscoverPage>().Single().GetVisualDescendants().OfType<SearchBox>().Single();
                 return Task.FromResult((round.CornerRadius, round.Bounds.Height));
             }
             finally
@@ -182,8 +182,8 @@ public sealed class SearchFieldTests
         Assert.Equal([("DiscoverPage.axaml", true)], searchFields.Where(field => field.Round));
     }
 
-    private static Button ClearButton(TextBox box) =>
-        box.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("search-clear") || button.Name == "PART_ClearButton");
+    private static Button ClearButton(SearchBox box) =>
+        box.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "PART_ClearButton");
 
     private static void ClickCenter(Window window, Visual target)
     {

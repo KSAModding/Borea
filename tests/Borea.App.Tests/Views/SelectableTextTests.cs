@@ -127,7 +127,10 @@ public sealed class SelectableTextTests
     [InlineData("body-sm danger")]
     [InlineData("body-md secondary")]
     [InlineData("body-md muted")]
-    [InlineData("label-md")]
+    [InlineData("mono-md")]
+    [InlineData("mono-md secondary")]
+    [InlineData("mono-xl")]
+    [InlineData("heading-xl")]
     [InlineData("heading-lg")]
     [InlineData("heading-md")]
     public async Task TextClasses_GiveASelectableTextTheLookOfATextBlock(string classes)

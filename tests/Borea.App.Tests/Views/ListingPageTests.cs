@@ -15,9 +15,6 @@ using Borea.App.Views.Pages;
 using Borea.Core.Listings;
 using Borea.Network.GitHub;
 using Borea.UI;
-using ActionRow = Borea.UI.ActionRow;
-using Banner = Borea.UI.Banner;
-using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 

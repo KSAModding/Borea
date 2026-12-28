@@ -15,7 +15,6 @@ using Borea.Core.Game;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.UI;
-using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -347,7 +346,7 @@ public sealed class PackNewerReleasesViewTests
             [
                 .. Outside(row, text),
                 .. row.DataContext is ContentItem { ModId: "AdvancedFlightComputer" } ? [] : new[] { "the Detached chip is on another row" },
-                .. (chip.BorderBrush as ISolidColorBrush)?.Color == (chip.FindResource("Brush.BorderStrong") as ISolidColorBrush)?.Color ? [] : new[] { "the Detached chip has a status color" },
+                .. ReferenceEquals(chip.BorderBrush, chip.FindResource("Brush.BorderStrong")) ? [] : new[] { "the Detached chip has a status color" },
                 .. chip.GetVisualDescendants().OfType<Borea.UI.Icon>().Any(icon => icon.IsEffectivelyVisible) ? [] : new[] { "the Detached chip has no icon" },
                 .. ToolTip.GetTip(chip) as string == detached.DetachedText && AutomationProperties.GetName(chip) == detached.DetachedText ? [] : new[] { "the Detached chip does not name the pack" },
             ];

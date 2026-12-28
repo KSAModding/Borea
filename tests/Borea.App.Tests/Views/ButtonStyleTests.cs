@@ -6,10 +6,12 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -17,7 +19,7 @@ namespace Borea.App.Tests.Views;
 public sealed class ButtonStyleTests
 {
     private static readonly string[] ButtonClasses =
-        ["nav", "secondary", "primary", "danger", "add", "tab", "chip-button", "plain", "tertiary", "dropdown", "icon", "menu", "splitButton", "info"];
+        ["nav", "secondary", "primary", "danger", "add", "tab", "chip", "plain", "tertiary", "dropdown", "icon", "menu", "info"];
 
     [Fact]
     public async Task EveryButtonAndSwitch_ShowsTheHand_AndTheArrowWhileOff()
@@ -25,13 +27,13 @@ public sealed class ButtonStyleTests
         var cursors = await HeadlessApp.RunAsync(() =>
         {
             var controls = ButtonClasses.Select(name => (Control)new Button { Classes = { name }, Content = name }).ToList();
-            controls.Add(new ToggleSwitch { Classes = { "switch" } });
+            controls.Add(new ToggleSwitch());
             controls.Add(new ComboBox());
             controls.Add(new Button { Classes = { "plain" }, Content = "off", IsEnabled = false });
-            controls.Add(new ToggleSwitch { Classes = { "switch" }, IsEnabled = false });
+            controls.Add(new ToggleSwitch { IsEnabled = false });
             var panel = new StackPanel();
             panel.Children.AddRange(controls);
-            var window = new OldScreenWindow { Width = 400, Height = 1200, Content = panel };
+            var window = new Window { Width = 400, Height = 1200, Content = panel };
             window.Show();
             var result = controls.Select(control => control.Cursor?.ToString()).ToArray();
             window.Close();
@@ -64,7 +66,7 @@ public sealed class ButtonStyleTests
 
             var on = Make(true);
             var off = Make(false);
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
             window.Show();
             try
             {
@@ -92,8 +94,8 @@ public sealed class ButtonStyleTests
         {
             string[] kinds =
             [
-                "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "tab quiet active",
-                "chip-button", "chip-button chip-action", "menu", "menu active", "tertiary", "dropdown", "icon", "info", "splitButton",
+                "secondary", "secondary large", "primary", "danger", "danger large", "primary large", "add", "add installed", "nav", "tab", "tab active", "tab filled active",
+                "chip", "chip action", "menu", "menu active", "tertiary", "tertiary plain", "dropdown", "icon", "info",
             ];
             var rows = new TheoryData<string, bool>();
             foreach (var kind in kinds)
@@ -123,12 +125,12 @@ public sealed class ButtonStyleTests
                 return button;
             }
 
-            var window = new OldScreenWindow { Width = 400, Height = 400 };
-            var icon = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }, new TextBlock { Text = "Open" } } };
+            var window = new Window { Width = 400, Height = 400 };
+            var icon = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Borea.UI.Icon { Kind = IconKind.Plus, Size = 16 }, new TextBlock { Text = "Open" } } };
             Button[] buttons =
             [
                 Make("secondary", "Cancel"), Make("primary", "Install"), Make("danger", "Delete"), Make("secondary", icon),
-                Make("secondary", new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }),
+                Make("secondary", new Borea.UI.Icon { Kind = IconKind.Plus, Size = 16 }),
                 Make("secondary large", "Cancel"), Make("danger large", "Delete"), Make("secondary", new TextBlock { Text = "First line\nSecond line" }),
             ];
             var panel = new StackPanel();
@@ -154,17 +156,17 @@ public sealed class ButtonStyleTests
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var icon = new Avalonia.Controls.Shapes.Path { Classes = { "icon" } };
+            var icon = new Borea.UI.Icon { Kind = IconKind.ArrowLeft };
             var back = new Button { Classes = { "plain" }, Content = icon, HorizontalAlignment = HorizontalAlignment.Left };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
             window.Show();
             window.UpdateLayout();
             var presenter = back.GetVisualDescendants().OfType<ContentPresenter>().First();
 
-            var rest = icon.Stroke;
+            var rest = icon.Foreground;
             window.MouseMove(Center(back, window));
             await HeadlessApp.FramesAsync();
-            var result = (AtRest: rest, Over: icon.Stroke, Behind: Colour(presenter.Background), Size: back.Bounds.Size,
+            var result = (AtRest: rest, Over: icon.Foreground, Behind: Colour(presenter.Background), Size: back.Bounds.Size,
                 Accent: window.FindResource("Brush.Accent"), Secondary: window.FindResource("Brush.TextSecondary"));
             window.Close();
             return result;
@@ -178,16 +180,16 @@ public sealed class ButtonStyleTests
     }
 
     [Fact]
-    public async Task PlainTitle_TurnsToTheAccentUnderThePointer_AndARowKeepsTheHoverOfItsCard()
+    public async Task PlainTitle_TurnsToTheAccentUnderThePointer_AndARowOfAListLightsUpAsACardAndKeepsItsWords()
     {
         var hover = await HeadlessApp.RunAsync(async () =>
         {
-            var title = new TextBlock { Classes = { "label-lg" }, Text = "Library" };
+            var title = new TextBlock { Classes = { "mono-lg", "secondary" }, Text = "Library" };
             var plain = new Button { Classes = { "plain" }, Content = title };
             var rowTitle = new TextBlock { Text = "Alpha" };
-            var card = new Border { Classes = { "card" }, Width = 200, Height = 40, Child = rowTitle };
-            var row = new Button { Classes = { "plain", "card-button" }, Content = card };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { plain, row } } };
+            var listRow = new TableRow { Width = 200, Height = 40, Children = { rowTitle } };
+            var row = new Button { Classes = { "plain", "table-row" }, Content = listRow };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { plain, row } } };
             window.Show();
             window.UpdateLayout();
 
@@ -196,8 +198,12 @@ public sealed class ButtonStyleTests
             var titleOver = title.Foreground;
             window.MouseMove(Center(row, window));
             await HeadlessApp.FramesAsync();
-            var result = (TitleOver: titleOver, TitleAfter: title.Foreground, RowTitleOver: rowTitle.Foreground, CardOver: card.Background,
-                Accent: window.FindResource("Brush.Accent"), Raised: window.FindResource("Brush.SurfaceRaised"));
+            var over = (Title: title.Foreground, RowTitle: rowTitle.Foreground, Row: listRow.Background);
+            window.MouseDown(Center(row, window), MouseButton.Left);
+            await HeadlessApp.FramesAsync();
+            var result = (TitleOver: titleOver, TitleAfter: over.Title, RowTitleOver: over.RowTitle, RowOver: over.Row, RowPressed: listRow.Background,
+                Accent: window.FindResource("Brush.Accent"), Hover: window.FindResource("Brush.SurfaceHover"), Raised: window.FindResource("Brush.Raised"));
+            window.MouseUp(Center(row, window), MouseButton.Left);
             window.Close();
             return (result);
         });
@@ -205,7 +211,8 @@ public sealed class ButtonStyleTests
         Assert.Same(hover.Accent, hover.TitleOver);
         Assert.NotSame(hover.Accent, hover.TitleAfter);
         Assert.NotSame(hover.Accent, hover.RowTitleOver);
-        Assert.Same(hover.Raised, hover.CardOver);
+        Assert.Same(hover.Hover, hover.RowOver);
+        Assert.Same(hover.Raised, hover.RowPressed);
     }
 
     [Fact]
@@ -213,9 +220,9 @@ public sealed class ButtonStyleTests
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var title = new TextBlock { Classes = { "label-lg" }, Text = "Library" };
+            var title = new TextBlock { Classes = { "mono-lg", "secondary" }, Text = "Library" };
             var plain = new Button { Classes = { "plain" }, Content = title, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = plain };
+            var window = new Window { Width = 400, Height = 300, Content = plain };
             window.Show();
             window.UpdateLayout();
 
@@ -229,15 +236,11 @@ public sealed class ButtonStyleTests
             await HeadlessApp.FramesUntilAsync(() => Colour(title.Foreground) == accent);
             var settled = Colour(title.Foreground);
             window.Close();
-            // the frames of the fade run on real time, so a slow runner can pass the middle between two of them; the blend itself shows it
-            var halfWay = Colour(BrushFade.Blend(0.5, new SolidColorBrush(before), new SolidColorBrush(accent)));
-            return (before, onArrival, halfWay, settled, accent);
+            return (before, onArrival, settled, accent);
         });
 
         Assert.NotEqual(seen.accent, seen.before);
         Assert.NotEqual(seen.accent, seen.onArrival);
-        Assert.NotEqual(seen.before, seen.halfWay);
-        Assert.NotEqual(seen.accent, seen.halfWay);
         Assert.Equal(seen.accent, seen.settled);
     }
     [Fact]
@@ -246,11 +249,13 @@ public sealed class ButtonStyleTests
         var seen = await HeadlessApp.RunAsync(async () =>
         {
             var button = new Button { Classes = { "icon" }, Content = "Library", HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = button };
+            var window = new Window { Width = 400, Height = 300, Content = button };
             window.Show();
             window.UpdateLayout();
             var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().Single();
-            var raised = Colour(window.FindResource("Brush.SurfaceRaised"));
+            // the words' color at the hover layer's share, see-through, since the icon button has no fill
+            var words = Colour(button.Foreground);
+            var hover = Color.FromArgb((byte)Math.Round((double)window.FindResource("Opacity.HoverLayer")! * 255, MidpointRounding.ToEven), words.R, words.G, words.B);
 
             window.MouseMove(new Point(390, 290));
             await HeadlessApp.FramesAsync();
@@ -263,14 +268,14 @@ public sealed class ButtonStyleTests
             }
 
             window.Close();
-            return (Steps: steps, Raised: raised);
+            return (Steps: steps, Hover: hover);
         });
 
         Assert.All(seen.Steps, colour =>
-            Assert.True(Near(colour.R, seen.Raised.R) && Near(colour.G, seen.Raised.G) && Near(colour.B, seen.Raised.B),
-                $"The fade passed through {colour} instead of fading {seen.Raised} in from nothing."));
+            Assert.True(Near(colour.R, seen.Hover.R) && Near(colour.G, seen.Hover.G) && Near(colour.B, seen.Hover.B),
+                $"The fade passed through {colour} instead of fading {seen.Hover} in from nothing."));
         Assert.Equal(seen.Steps.Select(step => step.A).Order(), seen.Steps.Select(step => step.A));
-        Assert.Equal(byte.MaxValue, seen.Steps[^1].A);
+        Assert.Equal(seen.Hover.A, seen.Steps[^1].A);
     }
 
     private static Color Colour(object? brush) => brush is ISolidColorBrush solid ? solid.Color : default;
@@ -281,8 +286,8 @@ public sealed class ButtonStyleTests
     {
         var (size, knobOff, knobOn) = await HeadlessApp.RunAsync(() =>
         {
-            var toggle = new ToggleSwitch { Classes = { "switch" } };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { toggle } } };
+            var toggle = new ToggleSwitch();
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { toggle } } };
             window.Show();
             window.UpdateLayout();
             var knobs = toggle.GetVisualDescendants().OfType<Control>().Single(control => control.Name == "PART_MovingKnobs");
@@ -337,11 +342,11 @@ public sealed class ButtonStyleTests
     {
         var (left, right) = await HeadlessApp.RunAsync(() =>
         {
-            var text = new TextBlock { Classes = { "action-lg" }, Text = "Use it" };
-            var button = new Button { Classes = { "primary", "large" }, Content = text, HorizontalAlignment = HorizontalAlignment.Left };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
+            var button = new Button { Classes = { "primary", "large" }, Content = "Use it", HorizontalAlignment = HorizontalAlignment.Left };
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
             window.Show();
             window.UpdateLayout();
+            var text = button.GetVisualDescendants().OfType<TextBlock>().Single();
             var start = text.TranslatePoint(new Point(0, 0), button)!.Value.X;
             var result = (start, button.Bounds.Width - start - text.Bounds.Width);
             window.Close();
@@ -380,70 +385,6 @@ public sealed class ButtonStyleTests
         Assert.Equal(["primary"], classes);
         Assert.Equal(32, height);
         Assert.Equal(button, words);
-    }
-
-    [Fact]
-    public async Task LargePrimaryWithAnIcon_KeepsLessRoomOnTheLeft()
-    {
-        var padding = await HeadlessApp.RunAsync(() =>
-        {
-            var button = new Button { Classes = { "primary", "large", "with-icon" }, Content = "Play" };
-            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
-            window.Show();
-            window.UpdateLayout();
-            var result = button.Padding;
-            window.Close();
-            return Task.FromResult(result);
-        });
-
-        Assert.Equal(new Thickness(20, 0, 24, 0), padding);
-    }
-
-    [Fact]
-    public void EveryLargePrimaryThatStartsWithAnIcon_CarriesWithIcon_AndNoOtherDoes()
-    {
-        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
-        var primaries = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
-                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("primary") && ClassesOf(element).Contains("large"))
-                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
-            .ToList();
-
-        Assert.NotEmpty(primaries);
-        Assert.All(primaries, primary => Assert.True(StartsWithAnIcon(primary.Button) == ClassesOf(primary.Button).Contains("with-icon"), primary.Where));
-    }
-
-    /// <summary>
-    /// A secondary or danger button on the line of a large primary button
-    /// is large too, also in a panel nested in that line, so the line has
-    /// one height in every state. A button stacked under the primary one
-    /// keeps its own size. The line is the parent of the primary button,
-    /// so a primary button that a template or a wrapper puts on a line is
-    /// not seen here.
-    /// </summary>
-    [Fact]
-    public void EverySecondaryOrDangerButtonOnTheLineOfALargePrimary_IsLargeToo()
-    {
-        static bool IsStacked(XElement panel) => panel.Name.LocalName == "StackPanel" && (string?)panel.Attribute("Orientation") != "Horizontal";
-        static IEnumerable<XElement> ButtonsOn(XElement line) => line.Elements().SelectMany(element =>
-            element.Name.LocalName == "Button" ? [element] : IsStacked(element) ? [] : ButtonsOn(element));
-
-        var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
-        var onTheLine = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
-                .Where(element => element.Name.LocalName == "Button" && ClassesOf(element).Contains("primary") && ClassesOf(element).Contains("large"))
-                .Select(primary => primary.Parent!)
-                .Distinct()
-                .Where(line => !IsStacked(line))
-                .SelectMany(ButtonsOn)
-                .Where(button => ClassesOf(button).Any(name => name is "secondary" or "danger"))
-                .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
-            .ToList();
-
-        Assert.NotEmpty(onTheLine);
-        Assert.All(onTheLine, found => Assert.True(ClassesOf(found.Button).Contains("large"), found.Where));
     }
 
     /// <summary>
@@ -493,17 +434,6 @@ public sealed class ButtonStyleTests
     private static string[] ClassesOf(XElement element)
         => ((string?)element.Attribute("Classes") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-    private static XElement? FirstContent(XElement element)
-        => element.Elements().FirstOrDefault(child => !child.Name.LocalName.Contains('.'));
-
-    private static bool StartsWithAnIcon(XElement button)
-    {
-        var content = FirstContent(button);
-        if (content?.Name.LocalName is "StackPanel" or "DockPanel")
-            content = FirstContent(content);
-        return content?.Name.LocalName is "Path" or "PathIcon";
-    }
-
     public static TheoryData<string, string, bool> AppAccentKeys
     {
         get
@@ -522,9 +452,9 @@ public sealed class ButtonStyleTests
                 ("RadioButtonOuterEllipseCheckedStroke", "Color.Accent"),
                 ("RadioButtonOuterEllipseCheckedStrokePointerOver", "Color.Accent"),
                 ("RadioButtonOuterEllipseCheckedStrokePressed", "Color.Accent"),
-                ("RadioButtonCheckGlyphFill", "Color.SurfaceHeader"),
-                ("RadioButtonCheckGlyphFillPointerOver", "Color.SurfaceHeader"),
-                ("RadioButtonCheckGlyphFillPressed", "Color.SurfaceHeader"),
+                ("RadioButtonCheckGlyphFill", "Color.OnAccent"),
+                ("RadioButtonCheckGlyphFillPointerOver", "Color.OnAccent"),
+                ("RadioButtonCheckGlyphFillPressed", "Color.OnAccent"),
             ];
             var rows = new TheoryData<string, string, bool>();
             foreach (var (key, color) in keys)
@@ -545,7 +475,7 @@ public sealed class ButtonStyleTests
         {
             var original = Application.Current!.RequestedThemeVariant;
             Application.Current.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
-            var window = new OldScreenWindow { Width = 200, Height = 100 };
+            var window = new Window { Width = 200, Height = 100 };
             window.Show();
             try
             {

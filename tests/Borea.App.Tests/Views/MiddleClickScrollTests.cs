@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
 using Borea.App.Views;
+using Borea.UI;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Borea.App.Tests.Views;

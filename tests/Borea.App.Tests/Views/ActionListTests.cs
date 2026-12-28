@@ -10,17 +10,14 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using Borea.App.Views;
+using Borea.UI;
 using CommunityToolkit.Mvvm.Input;
-using Path = Avalonia.Controls.Shapes.Path;
 
 namespace Borea.App.Tests.Views;
 
 [Collection(HeadlessCollection.Name)]
 public sealed class ActionListTests
 {
-    private static Geometry Icon(Window window, string key) => (Geometry)window.FindResource(key)!;
-
     private static T Part<T>(Visual owner, string name) where T : Control =>
         owner.GetVisualDescendants().OfType<T>().Single(control => control.Name == name);
 
@@ -38,6 +35,13 @@ public sealed class ActionListTests
         window.MouseUp(Center(target, window), MouseButton.Left);
     }
 
+    /// <summary>The layer a button lays over no fill: its words' color, see-through by the share of the state.</summary>
+    private static Color Layer(ActionRow row, string words, string share)
+    {
+        var color = ((ISolidColorBrush)row.FindResource(words)!).Color;
+        return Color.FromArgb((byte)Math.Round((double)row.FindResource(share)! * 255, MidpointRounding.ToEven), color.R, color.G, color.B);
+    }
+
     private static ActionRow[] Rows(Visual owner) => owner.GetVisualDescendants().OfType<ActionRow>().ToArray();
 
     /// <summary>A row for each string of a list, with the string as its words.</summary>
@@ -53,15 +57,15 @@ public sealed class ActionListTests
     {
         var parts = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var bare = new ActionRow { Text = "Source code" };
-            var full = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link", TrailingText = "12" };
+            var full = new ActionRow { Icon = IconKind.Copy, Text = "Copy link", TrailingText = "12" };
             window.Content = new ActionList { Items = { bare, full } };
             window.Show();
             window.UpdateLayout();
 
             (bool Icon, bool Trailing) Shown(ActionRow row) =>
-                (Part<Path>(row, "PART_Icon").IsVisible, Part<TextBlock>(row, "PART_TrailingText").IsVisible);
+                (Part<Icon>(row, "PART_Icon").IsVisible, Part<TextBlock>(row, "PART_TrailingText").IsVisible);
 
             var result = (Bare: Shown(bare), Full: Shown(full));
             window.Close();
@@ -73,43 +77,52 @@ public sealed class ActionListTests
     }
 
     [Fact]
-    public async Task Row_KeepsItsColoursUnderThePointer_AndOnlyLightsUp()
+    public async Task Row_LightsUpAsAButtonUnderThePointerAndWhilePressed_AndKeepsItsColours()
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
-            var row = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link" };
+            var window = new Window { Width = 300, Height = 300 };
+            var row = new ActionRow { Icon = IconKind.Copy, Text = "Copy link" };
             var other = new ActionRow { Text = "Share" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { row, other } } } };
             window.Show();
             window.UpdateLayout();
             var border = Part<Border>(row, "PART_Row");
             var text = Part<TextBlock>(row, "PART_Text");
-            var icon = Part<Path>(row, "PART_Icon");
+            var icon = Part<Icon>(row, "PART_Icon");
 
-            var raised = window.FindResource("Brush.SurfaceRaised");
-            var rest = (border.Background, text.Foreground, icon.Stroke);
+            var layer = Layer(row, "Brush.Text", "Opacity.HoverLayer");
+            var rest = (border.Background, text.Foreground, Icon: icon.Foreground);
             // in the part of the row that reaches past the list
             window.MouseMove(row.TranslatePoint(new Point(4, row.Bounds.Height / 2), window)!.Value);
-            await HeadlessApp.FramesUntilAsync(() => border.Background == raised);
-            var over = (border.Background, text.Foreground, icon.Stroke);
+            await HeadlessApp.FramesUntilAsync(() => border.Background is ISolidColorBrush brush && brush.Color == layer);
+            var over = (border.Background, text.Foreground, Icon: icon.Foreground);
+            var middle = Center(row, window);
+            var pressedLayer = Layer(row, "Brush.Text", "Opacity.PressedLayer");
+            window.MouseDown(middle, MouseButton.Left);
+            await HeadlessApp.FramesUntilAsync(() => border.Background is ISolidColorBrush brush && brush.Color == pressedLayer);
+            var pressed = (border.Background, text.Foreground, Icon: icon.Foreground);
+            window.MouseUp(middle, MouseButton.Left);
             window.MouseMove(Center(other, window));
-            await HeadlessApp.FramesUntilAsync(() => border.Background is ISolidColorBrush brush && brush.Color == Colors.Transparent);
-            var after = (border.Background, text.Foreground, icon.Stroke);
+            await HeadlessApp.FramesUntilAsync(() => border.Background is ISolidColorBrush { Color.A: 0 });
+            var after = (border.Background, text.Foreground, Icon: icon.Foreground);
 
-            var result = (AtRest: rest, Over: over, After: after,
-                Text: window.FindResource("Brush.Text"), Secondary: window.FindResource("Brush.TextSecondary"), Raised: raised);
+            var result = (AtRest: rest, Over: over, Pressed: pressed, PressedLayer: pressedLayer, After: after,
+                Text: window.FindResource("Brush.Text"), Secondary: window.FindResource("Brush.TextSecondary"), Layer: layer);
             window.Close();
             return result;
         });
 
         Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(seen.AtRest.Background).Color);
         Assert.Same(seen.Text, seen.AtRest.Foreground);
-        Assert.Same(seen.Secondary, seen.AtRest.Stroke);
-        Assert.Same(seen.Raised, seen.Over.Background);
+        Assert.Same(seen.Secondary, seen.AtRest.Icon);
+        Assert.Equal(seen.Layer, Assert.IsAssignableFrom<ISolidColorBrush>(seen.Over.Background).Color);
         Assert.Same(seen.Text, seen.Over.Foreground);
-        Assert.Same(seen.Secondary, seen.Over.Stroke);
-        Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(seen.After.Background).Color);
+        Assert.Same(seen.Secondary, seen.Over.Icon);
+        Assert.Equal(seen.PressedLayer, Assert.IsAssignableFrom<ISolidColorBrush>(seen.Pressed.Background).Color);
+        Assert.Same(seen.Text, seen.Pressed.Foreground);
+        Assert.Same(seen.Secondary, seen.Pressed.Icon);
+        Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(seen.After.Background).Color.A);
     }
 
     /// <summary>
@@ -121,42 +134,42 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
-            var row = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Parts", TrailingText = "12", IsSelected = true };
+            var window = new Window { Width = 300, Height = 300 };
+            var row = new ActionRow { Icon = IconKind.Copy, Text = "Parts", TrailingText = "12", IsSelected = true };
             window.Content = new ActionList { Items = { row } };
             window.Show();
             window.UpdateLayout();
             var border = Part<Border>(row, "PART_Row");
             var text = Part<TextBlock>(row, "PART_Text");
-            var icon = Part<Path>(row, "PART_Icon");
+            var icon = Part<Icon>(row, "PART_Icon");
             var trailing = Part<TextBlock>(row, "PART_TrailingText");
 
-            var raised = window.FindResource("Brush.SurfaceRaised");
+            var layer = Layer(row, "Brush.Accent", "Opacity.HoverLayer");
             var words = window.FindResource("Brush.Text");
-            var selected = (text.Foreground, icon.Stroke, Trailing: trailing.Foreground);
+            var selected = (text.Foreground, Icon: icon.Foreground, Trailing: trailing.Foreground);
             window.MouseMove(Center(row, window));
-            await HeadlessApp.FramesUntilAsync(() => border.Background == raised);
-            var over = (border.Background, text.Foreground, icon.Stroke, Trailing: trailing.Foreground);
+            await HeadlessApp.FramesUntilAsync(() => border.Background is ISolidColorBrush brush && brush.Color == layer);
+            var over = (border.Background, text.Foreground, Icon: icon.Foreground, Trailing: trailing.Foreground);
             row.IsSelected = false;
             await HeadlessApp.FramesUntilAsync(() => text.Foreground == words);
-            var cleared = (text.Foreground, icon.Stroke);
+            var cleared = (text.Foreground, Icon: icon.Foreground);
 
             var result = (Selected: selected, Over: over, Cleared: cleared,
                 Accent: window.FindResource("Brush.Accent"), Text: words,
-                Secondary: window.FindResource("Brush.TextSecondary"), Raised: raised);
+                Secondary: window.FindResource("Brush.TextSecondary"), Layer: layer);
             window.Close();
             return result;
         });
 
         Assert.Same(seen.Accent, seen.Selected.Foreground);
-        Assert.Same(seen.Accent, seen.Selected.Stroke);
+        Assert.Same(seen.Accent, seen.Selected.Icon);
         Assert.Same(seen.Secondary, seen.Selected.Trailing);
-        Assert.Same(seen.Raised, seen.Over.Background);
+        Assert.Equal(seen.Layer, Assert.IsAssignableFrom<ISolidColorBrush>(seen.Over.Background).Color);
         Assert.Same(seen.Accent, seen.Over.Foreground);
-        Assert.Same(seen.Accent, seen.Over.Stroke);
+        Assert.Same(seen.Accent, seen.Over.Icon);
         Assert.Same(seen.Secondary, seen.Over.Trailing);
         Assert.Same(seen.Text, seen.Cleared.Foreground);
-        Assert.Same(seen.Secondary, seen.Cleared.Stroke);
+        Assert.Same(seen.Secondary, seen.Cleared.Icon);
     }
 
     [Fact]
@@ -166,7 +179,7 @@ public sealed class ActionListTests
         {
             var clicked = new List<string>();
             var command = new RelayCommand<string>(value => clicked.Add(value!));
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var row = new ActionRow { Text = "Forum", Command = command, CommandParameter = "forum" };
             var off = new ActionRow { Text = "Wiki", Command = command, CommandParameter = "wiki", IsEnabled = false };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { row, off } } } };
@@ -192,7 +205,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var row = new ActionRow { Text = "Forum" };
             var named = new ActionRow { Text = "Forum" };
             AutomationProperties.SetName(named, "Forum of the mod");
@@ -227,7 +240,7 @@ public sealed class ActionListTests
         {
             var ran = new List<string>();
             var command = new RelayCommand<string>(value => ran.Add(value!));
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var template = new FuncDataTemplate<string>((_, _) =>
             {
                 var row = new ActionRow { Command = command };
@@ -286,7 +299,7 @@ public sealed class ActionListTests
         {
             var bare = new ActionList { Items = { new ActionRow { Text = "Icon source" } } };
             var full = new ActionList { Header = "Links", Description = "Shared on a host.", Items = { new ActionRow { Text = "Forum" } } };
-            var window = new OldScreenWindow { Width = 300, Height = 300, Content = new StackPanel { Children = { bare, full } } };
+            var window = new Window { Width = 300, Height = 300, Content = new StackPanel { Children = { bare, full } } };
             window.Show();
             window.UpdateLayout();
 
@@ -311,10 +324,10 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 400 };
+            var window = new Window { Width = 300, Height = 400 };
             var template = RowPerString();
             var nested = new ItemsControl { ItemsSource = new[] { "Forum", "Repository" }, ItemTemplate = template };
-            var mixed = new ActionList { Header = "Links", Items = { nested, new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link" } } };
+            var mixed = new ActionList { Header = "Links", Items = { nested, new ActionRow { Icon = IconKind.Copy, Text = "Copy link" } } };
             var bound = new ActionList { Header = "Operating system", ItemsSource = new[] { "Linux", "Windows" }, ItemTemplate = template };
             window.Content = new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { mixed, bound } };
             window.Show();
@@ -326,7 +339,7 @@ public sealed class ActionListTests
             var result = (
                 Header: Left(header, window),
                 Texts: rows.Select(row => Left(Part<TextBlock>(row, "PART_Text"), window)).ToArray(),
-                IconLeft: Left(Part<Path>(rows[2], "PART_Icon"), window),
+                IconLeft: Left(Part<Icon>(rows[2], "PART_Icon"), window),
                 HeaderBottom: Top(header, window) + header.Bounds.Height,
                 FirstTextTop: Top(rows[0], window) + 3,
                 Mixed: Tops(mixed),
@@ -356,7 +369,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 400, Height = 300 };
+            var window = new Window { Width = 400, Height = 300 };
             var list = new ActionList { Header = "Tags", Wraps = true, Width = 200, ItemsSource = new[] { "Parts", "Audio", "Celestial bodies", "Gameplay", "User interface", "Visual" }, ItemTemplate = RowPerString() };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { list } };
             window.Show();
@@ -397,7 +410,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var on = new ActionRow { Text = "Parts", IsSelected = true };
             var off = new ActionRow { Text = "Science" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { on, off } } } };
@@ -418,7 +431,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new OldScreenWindow { Width = 300, Height = 300 };
+            var window = new Window { Width = 300, Height = 300 };
             var link = new ActionRow { Text = "Forum", IsLink = true };
             var row = new ActionRow { Text = "Copy link" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { link, row } } } };

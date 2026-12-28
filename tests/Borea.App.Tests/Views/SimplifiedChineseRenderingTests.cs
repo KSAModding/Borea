@@ -139,7 +139,7 @@ public sealed class SimplifiedChineseRenderingTests
             var text = new TextBlock
             {
                 Text = characters,
-                FontFamily = new FontFamily($"avares://Borea.App/Assets/Fonts#{family}"),
+                FontFamily = new FontFamily($"avares://Borea.UI/Assets/Fonts#{family}"),
                 TextWrapping = TextWrapping.Wrap,
             };
             var window = new Window { Width = 860, Height = 832, Content = text };
