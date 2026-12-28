@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A corner of 12 and padding 16 by 10. The words wrap and are never cut; the icon, the actions and the close
+         button stand on their first line. With no class the banner is neutral: the sunken fill, no line, the title in
+         the text color, the message and the icon grey. A status is a class, named as the colors are: warning and
+         danger. It takes that status's fill and line, its main color for the icon and the words, and the warning
+         triangle, which both share; the close button turns to the text color. compact is the small one, for a dialog, a
+         card or a row: it has no icon. The message can be selected, so an error can be copied into a report, and is no
+         stop for Tab, which goes to the buttons. -->
+    <ControlTheme x:Key="{x:Type ui:Banner}" TargetType="ui:Banner">
+        <Setter Property="Background" Value="{StaticResource Brush.Sunken}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Medium}" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Icon" Value="Info" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ui:BannerPanel>
+                        <ui:Icon Name="PART_Icon" Kind="{TemplateBinding Icon}" Foreground="{TemplateBinding Foreground}"
+                                 IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <!-- 3 above and below put a line of words in the middle of the icon's line -->
+                        <StackPanel Name="PART_Words" Spacing="8" Margin="0,3">
+                            <TextBlock Name="PART_Title" Classes="heading-sm" Text="{TemplateBinding Title}" TextWrapping="Wrap" AutomationProperties.AccessibilityView="Content"
+                                       IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <SelectableTextBlock Name="PART_Message" Classes="body-md" IsTabStop="False" Text="{TemplateBinding Message}" TextWrapping="Wrap"
+                                                 AutomationProperties.AccessibilityView="Content" AutomationProperties.LiveSetting="{TemplateBinding AutomationProperties.LiveSetting}"
+                                                 IsVisible="{TemplateBinding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <ContentPresenter Name="PART_Actions" />
+                        <Button Name="PART_CloseButton" Classes="icon" Command="{TemplateBinding CloseCommand}"
+                                ToolTip.Tip="{TemplateBinding CloseText}" AutomationProperties.Name="{TemplateBinding CloseText}"
+                                IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ui:Icon Name="PART_CloseIcon" Kind="X" Size="16" />
+                        </Button>
+                    </ui:BannerPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ TextBlock#PART_Title">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+
+        <Style Selector="^.warning">
+            <Setter Property="Background" Value="{StaticResource Brush.WarningFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.WarningLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+            <Setter Property="Icon" Value="Warning" />
+        </Style>
+        <Style Selector="^.warning /template/ TextBlock#PART_Title">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+        </Style>
+        <Style Selector="^.danger">
+            <Setter Property="Background" Value="{StaticResource Brush.DangerFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.DangerLine}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+            <Setter Property="Icon" Value="Warning" />
+        </Style>
+        <Style Selector="^.danger /template/ TextBlock#PART_Title">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        </Style>
+        <Style Selector="^.warning /template/ ui|Icon#PART_CloseIcon, ^.danger /template/ ui|Icon#PART_CloseIcon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+
+        <!-- after the statuses, whose icon it takes away -->
+        <Style Selector="^.compact">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Icon" Value="{x:Null}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
