@@ -1,0 +1,57 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Borea.UI">
+    <!-- A ListBox with the class radio-rows is the rows of a table where one is picked: each item is a row of the
+         table with a radio, 12 before what the screen writes. The list does the picking, so a click anywhere on the
+         row and the arrow keys work, and the radio only shows it. A row lights up under the pointer and while
+         pressed. The table has no strip of its own. A row with a RadioRow.Header has a strip above it that looks
+         like a table's strip, which names the group that starts there and takes no click. -->
+    <Style Selector="ListBox.radio-rows">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ItemContainerTheme">
+            <ControlTheme TargetType="ListBoxItem">
+                <Setter Property="Cursor" Value="Hand" />
+                <!-- a fill, so the room between the words takes the click too -->
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <StackPanel>
+                            <Border Name="PART_Strip" Background="{StaticResource Brush.Strip}" BorderBrush="{StaticResource Brush.Divider}" Padding="16,12" IsHitTestVisible="False" IsVisible="{TemplateBinding ui:RadioRow.Header, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <ContentPresenter Content="{TemplateBinding ui:RadioRow.Header}" ContentTemplate="{TemplateBinding ui:RadioRow.HeaderTemplate}">
+                                    <ContentPresenter.DataTemplates>
+                                        <DataTemplate DataType="x:String">
+                                            <TextBlock Classes="body-md secondary" Text="{Binding}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ContentPresenter.DataTemplates>
+                                </ContentPresenter>
+                            </Border>
+                            <Border Classes="table-row" Background="{TemplateBinding Background}" TemplatedControl.IsTemplateFocusTarget="True">
+                                <Grid ColumnDefinitions="Auto,12,*">
+                                    <RadioButton IsChecked="{TemplateBinding IsSelected}" MinWidth="0" Padding="0" VerticalAlignment="Center" IsHitTestVisible="False" Focusable="False" AutomationProperties.AccessibilityView="Raw" />
+                                    <ContentPresenter Grid.Column="2" Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+                </Style>
+                <Style Selector="^:pressed">
+                    <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
+                </Style>
+                <!-- off: what the screen writes fades as the radio does by itself -->
+                <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+                </Style>
+            </ControlTheme>
+        </Setter>
+    </Style>
+    <!-- a button in a row that is off fades with the row, so not by itself too -->
+    <Style Selector="ListBox.radio-rows > ListBoxItem:disabled Button /template/ ContentPresenter">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ListBox.radio-rows > ListBoxItem /template/ Border#PART_Strip">
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+</Styles>

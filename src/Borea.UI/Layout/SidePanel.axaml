@@ -1,0 +1,17 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Borea.UI">
+    <!-- A side panel is a Border with the class side-panel: a panel in the surface color with a line and a corner of
+         24, along the right edge of a page and as high as the page. Its content scrolls in a ScrollViewer the page
+         writes inside. The page's ui:PageBodyPanel leaves it room with HasSidePanel. -->
+    <Style Selector="Border.side-panel">
+        <Setter Property="Width" Value="{x:Static ui:PageBodyPanel.SidePanelWidth}" />
+        <Setter Property="Margin" Value="{x:Static ui:PageBodyPanel.SidePanelMargin}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Panel}" />
+        <Setter Property="ui:RoundedClip.IsEnabled" Value="True" />
+    </Style>
+</Styles>

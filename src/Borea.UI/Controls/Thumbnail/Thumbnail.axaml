@@ -1,0 +1,58 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:ui="using:Borea.UI">
+    <!-- A thumbnail is a Border with the class thumbnail: the box of a small picture, with the fill that shows
+         until the picture is there, a line and a corner of 8. It cuts what it holds at the inside of its line, so a
+         picture rounds nothing itself. A second class gives it one of five square sizes:
+         xlarge 170, large 100, medium 70, small 48, xsmall 32. With no size it fills the place it is given.
+         An icon in it is 32, or 60 and thin in xlarge, 24 in small and 16 in xsmall.
+         avatar is the picture of a person: xsmall and round, on a sunken fill.
+         A picture that is clicked is a thumbnail inside a button with the classes plain thumbnail: the line takes the
+         accent under the pointer and while the button has the keyboard focus. -->
+    <Style Selector="Border.thumbnail">
+        <Setter Property="Background" Value="{StaticResource Brush.Thumbnail}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="ui:RoundedClip.IsEnabled" Value="True" />
+    </Style>
+    <Style Selector="Border.thumbnail ui|Icon">
+        <Setter Property="Size" Value="32" />
+    </Style>
+    <Style Selector="Border.thumbnail.xlarge">
+        <Setter Property="Width" Value="170" />
+        <Setter Property="Height" Value="170" />
+    </Style>
+    <Style Selector="Border.thumbnail.xlarge ui|Icon">
+        <Setter Property="Size" Value="60" />
+        <Setter Property="Weight" Value="Thin" />
+    </Style>
+    <Style Selector="Border.thumbnail.large">
+        <Setter Property="Width" Value="100" />
+        <Setter Property="Height" Value="100" />
+    </Style>
+    <Style Selector="Border.thumbnail.medium">
+        <Setter Property="Width" Value="70" />
+        <Setter Property="Height" Value="70" />
+    </Style>
+    <Style Selector="Border.thumbnail.small">
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+    </Style>
+    <Style Selector="Border.thumbnail.small ui|Icon">
+        <Setter Property="Size" Value="24" />
+    </Style>
+    <Style Selector="Border.thumbnail.xsmall, Border.thumbnail.avatar">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+    </Style>
+    <Style Selector="Border.thumbnail.xsmall ui|Icon, Border.thumbnail.avatar ui|Icon">
+        <Setter Property="Size" Value="16" />
+    </Style>
+    <Style Selector="Border.thumbnail.avatar">
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Sunken}" />
+    </Style>
+    <Style Selector="Button.plain.thumbnail:pointerover Border.thumbnail, Button.plain.thumbnail:focus-visible Border.thumbnail">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+    </Style>
+</Styles>

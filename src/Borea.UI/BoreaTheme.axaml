@@ -34,6 +34,10 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Banner/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Toast/Toast.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/TabBar/TabBar.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Breadcrumb/Breadcrumb.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Table/Table.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Expander/Expander.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/BusyIndicator/BusyIndicator.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
@@ -55,4 +59,8 @@
     <StyleInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBoxContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Menu/MenuContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Card/Card.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/Table/TableRow.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/Table/RadioRows.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/Thumbnail/Thumbnail.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Layout/SidePanel.axaml" />
 </Styles>

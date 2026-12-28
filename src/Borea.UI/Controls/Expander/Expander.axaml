@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- An expander is a quiet button without the box, with its header's words and a caret after them, in the words'
+         color, and what it opens 8 under it. The caret turns up while it is open. Its own template, because Fluent's is
+         a bordered box as wide as its place. -->
+    <ControlTheme x:Key="{x:Type Expander}" TargetType="Expander">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel>
+                    <ToggleButton Name="PART_Header" Theme="{StaticResource {x:Type Button}}" Classes="tertiary plain" HorizontalAlignment="Left" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" AutomationProperties.Name="{TemplateBinding Header}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ContentPresenter Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" VerticalAlignment="Center" />
+                            <ui:Icon Name="PART_Caret" Classes.open="{TemplateBinding IsExpanded}" Kind="CaretDown" Size="16" Foreground="{Binding #PART_HeaderPresenter.Foreground}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ContentPresenter Name="PART_ContentPresenter" Margin="0,8,0,0" IsVisible="{TemplateBinding IsExpanded}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

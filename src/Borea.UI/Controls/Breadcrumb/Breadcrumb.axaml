@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The row is 24 high with its pieces 4 apart. What the page adds takes the rest of the row, so a button can sit
+         at its far end. The arrow back is grey and turns to the accent under the pointer, as a crumb's link does. -->
+    <ControlTheme x:Key="{x:Type ui:Breadcrumb}" TargetType="ui:Breadcrumb">
+        <Setter Property="Height" Value="24" />
+        <!-- a button in Actions is 32 high, 4 over the row at each side, and shows whole; the panel of the crumbs cuts a long name at the row's end -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4" ClipToBounds="True">
+                        <Button Name="PART_BackButton" Classes="plain" Command="{TemplateBinding BackCommand}" VerticalAlignment="Center" ToolTip.Tip="{TemplateBinding BackText}" AutomationProperties.Name="{TemplateBinding BackText}">
+                            <ui:Icon Name="PART_BackIcon" Kind="ArrowLeft" />
+                        </Button>
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </StackPanel>
+                    <ContentPresenter Name="PART_Actions" Content="{TemplateBinding Actions}" Margin="0,-4" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:not(:back) /template/ Button#PART_BackButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <!-- A crumb is the "/" or the icon of its section, then its name. Only the name is the link, not the icon in
+         front of it. -->
+    <ControlTheme x:Key="{x:Type ui:Crumb}" TargetType="ui:Crumb">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Name="PART_Separator" Classes="mono-lg secondary" Text="/" VerticalAlignment="Center" IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <ui:Icon Name="PART_Icon" Kind="{TemplateBinding Icon}" IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Button Name="PART_Link" Classes="plain" Command="{TemplateBinding Command}" IsVisible="{TemplateBinding Command, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Name="PART_LinkText" Classes="mono-lg secondary" Text="{TemplateBinding Text}" VerticalAlignment="Center" />
+                    </Button>
+                    <TextBlock Name="PART_Text" Classes="mono-lg secondary" Text="{TemplateBinding Text}" VerticalAlignment="Center" IsVisible="{TemplateBinding Command, Converter={x:Static ObjectConverters.IsNull}}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>
