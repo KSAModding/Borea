@@ -1,0 +1,59 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:ui="using:Borea.UI">
+    <!-- A row of a table has a line above it, which the table cuts off above its first row, with 16 at the sides and 8
+         above and below. The rows with a radio have the same look through the class table-row. -->
+    <Style Selector="Border.table-row, ui|TableRow">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Divider}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+    <!-- the row the player was just told about: its lower line takes 1 of its padding, so the rows below stay in place -->
+    <Style Selector="ui|TableRow.marked">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="BorderThickness" Value="0,1,0,1" />
+        <Setter Property="Padding" Value="16,8,16,7" />
+    </Style>
+    <!-- A row is at least 40 high, and its cells stand in the middle. The room between two cells belongs to the second,
+         so a cell that does not show takes none. -->
+    <Style Selector="ui|TableRow">
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="ui|TableCells > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="ui|TableCells > :is(Control)[(ui|TableCells.Place)=First]">
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="ui|TableCells > :is(Control)[(ui|TableCells.Place)=Below]">
+        <Setter Property="Margin" Value="16,8,0,0" />
+    </Style>
+    <Style Selector="ui|TableCells > :is(Control)[(ui|TableCells.Place)=FirstBelow]">
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="ui|TableDetails > :is(Control)">
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="ui|TableActions">
+        <Setter Property="Orientation" Value="Horizontal" />
+    </Style>
+    <Style Selector="ui|TableActions > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <!-- A row that is clicked stands in a button with the classes plain table-row. It lights up under the pointer and
+         while pressed as a card does, without the surface of a card. -->
+    <Style Selector="Button.plain.table-row ui|TableRow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <ui:BrushFade Property="Background" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.plain.table-row:pointerover ui|TableRow">
+        <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="Button.plain.table-row:pressed ui|TableRow">
+        <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
+    </Style>
+</Styles>

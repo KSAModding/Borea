@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A table is a box with a line around it and a corner of 16, cut at its corners, with a strip at its top that
+         gives the header 16 at the sides and 12 above and below and has a line under it, and with 4 free under the
+         last row. The strip is see-through, so the same table shows on the page, in a card and in a dialog. A header
+         that is words shows as body text, grey and wrapping, with a description in small words under it. The actions
+         stand at the end of the strip, in the middle of its height and 8 apart. -->
+    <ControlTheme x:Key="{x:Type ui:Table}" TargetType="ui:Table">
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Large}" />
+        <Setter Property="Padding" Value="0,0,0,4" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" ui:RoundedClip.IsEnabled="True">
+                    <StackPanel>
+                        <Border Name="PART_Strip" IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Panel>
+                                <Grid Name="PART_HeaderRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <ContentPresenter Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                            <ContentPresenter.DataTemplates>
+                                                <DataTemplate DataType="x:String">
+                                                    <TextBlock Classes="body-md secondary" Text="{Binding}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ContentPresenter.DataTemplates>
+                                        </ContentPresenter>
+                                        <TextBlock Name="PART_Description" Classes="body-sm secondary" Text="{TemplateBinding Description}" TextWrapping="Wrap" IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <Panel Name="PART_Actions" Grid.Column="1" />
+                                </Grid>
+                                <Panel Name="PART_ColumnNames" />
+                            </Panel>
+                        </Border>
+                        <!-- The line above a first row is cut off: the strip has its own, and without a strip the row
+                             stands at the table's edge. Not with ClipToBounds, which a ListBox takes for the edge of
+                             what shows, so it leaves rows out. -->
+                        <Border Name="PART_Rows" ui:RoundedClip.IsEnabled="True">
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="0,-1,0,0" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#PART_Strip">
+            <Setter Property="Background" Value="{StaticResource Brush.Strip}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Divider}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <!-- the fill ends at the line, which would be brighter over it -->
+            <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <!-- the names of the columns take the place of a header -->
+        <Style Selector="^:named-columns /template/ Border#PART_Strip">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:not(:named-columns) /template/ Panel#PART_ColumnNames">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:named-columns /template/ Grid#PART_HeaderRow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
