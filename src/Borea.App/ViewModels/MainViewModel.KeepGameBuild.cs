@@ -870,7 +870,6 @@ public partial class MainViewModel
         {
             if (libraryUse is null)
             {
-                item.IsConfirmingRemove = false;
                 item.RemoveError = Localization.LibraryFolderBusy;
                 return;
             }
@@ -920,10 +919,6 @@ public sealed partial class KeptGameBuildItem : ObservableObject
     private readonly MainViewModel _owner;
     private readonly KeptGameBuild _build;
 
-    /// <summary>Delete asks first, with the build, its size and what stays.</summary>
-    [ObservableProperty]
-    private bool _isConfirmingRemove;
-
     [ObservableProperty]
     private bool _isRemoving;
 
@@ -961,22 +956,16 @@ public sealed partial class KeptGameBuildItem : ObservableObject
         ? _owner.Localization.SettingsGameBuildInUse
         : _build.IsGameFolderOfSettings ? _owner.Localization.SettingsGameBuildIsGameFolder : null;
 
+    /// <summary>The question before a delete, with the build, its size and what stays.</summary>
     public string RemoveConfirmText => _owner.Localization.FormatSettingsGameBuildRemoveConfirm(_build.Version.ToString(), SizeText);
 
     public string RemovingText => _owner.Localization.FormatSettingsGameBuildRemoving(_build.Version.ToString());
 
-    [RelayCommand]
-    private void Remove()
-    {
-        RemoveError = null;
-        _owner.KeptGameBuildMessage = null;
-        IsConfirmingRemove = true;
-    }
-
     // no CanExecute, because the keeper refuses a build that an instance started to use after the list loaded, and the row shows why
     [RelayCommand]
-    private async Task ConfirmRemoveAsync()
+    private async Task RemoveAsync()
     {
+        RemoveError = null;
         IsRemoving = true;
         try
         {
@@ -987,9 +976,6 @@ public sealed partial class KeptGameBuildItem : ObservableObject
             IsRemoving = false;
         }
     }
-
-    [RelayCommand]
-    private void CancelRemove() => IsConfirmingRemove = false;
 
     /// <summary>Every text in the new language. A refusal stays in the language it was made in.</summary>
     internal void RefreshText() => OnPropertyChanged(string.Empty);
