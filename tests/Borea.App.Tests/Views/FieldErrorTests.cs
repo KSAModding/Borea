@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
+using Borea.Core.Listings;
 using Borea.UI;
 
 namespace Borea.App.Tests.Views;
@@ -17,6 +18,21 @@ namespace Borea.App.Tests.Views;
 [Collection(HeadlessCollection.Name)]
 public sealed class FieldErrorTests
 {
+    private static readonly string TooLong = new('a', ListingDraft.AbstractLimit + 1);
+
+    [Fact]
+    public async Task ChangeThePage_TheSentenceTheLicenseAndTheTags()
+    {
+        using var harness = await ShareHostShareTests.OwnedPageHarnessAsync();
+        harness.ViewModel.ChangeContentOnHostCommand.Execute(null);
+        var dialog = harness.ViewModel.ShareManage!;
+        dialog.SelectedLicense = dialog.LicenseChoices[^1];
+
+        await CheckAsync(harness, new Typed(harness.Localization.ShareOneSentence, TooLong, "A rover.", () => dialog.SentenceError),
+            new Typed(harness.Localization.ListingLicense, "my license", "MIT", () => dialog.LicenseError),
+            new Typed(harness.Localization.ListingTags, "big wheels!", "rover", () => dialog.TagsError));
+    }
+
     [Fact]
     public async Task Steward_TheReasonsAndTheAuthorsRequest()
     {

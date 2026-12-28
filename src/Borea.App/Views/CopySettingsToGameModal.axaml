@@ -1,32 +1,20 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.CopySettingsToGameModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- modal: copy the settings.toml of an instance to the game without mods -->
-    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
-        <Border Classes="modal" Width="561" Margin="80,0,0,0">
-            <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
-                    <TextBlock Classes="heading-lg" Text="{Binding Localization.CopySettingsToGameTitle}" VerticalAlignment="Center" />
-                    <Button x:Name="CloseButton" Grid.Column="1" Classes="icon" Command="{Binding CancelCopySettingsToGameCommand}" AutomationProperties.Name="{Binding Localization.ModalClose}">
-                        <Path Classes="icon" Data="{StaticResource Icon.Close}" />
-                    </Button>
-                </Grid>
-                <Border Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
-                <StackPanel Margin="36,32,24,32" Spacing="16">
-                    <TextBlock Classes="body-md" Text="{Binding CopySettingsToGameText}" TextWrapping="Wrap" />
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding CopySettingsToGameError}" TextWrapping="Wrap" IsVisible="{Binding CopySettingsToGameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelCopySettingsToGameCommand}" />
-                        <Button Classes="danger" Content="{Binding Localization.CopySettingsToGameConfirm}" Command="{Binding ConfirmCopySettingsToGameCommand}" />
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Panel>
+    <ui:Dialog Title="{Binding Localization.CopySettingsToGameTitle}" CloseCommand="{Binding CancelCopySettingsToGameCommand}" CloseText="{Binding Localization.ModalClose}">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="body-md" Text="{Binding CopySettingsToGameText}" TextWrapping="Wrap" />
+            <ui:Banner Classes="compact danger" Message="{Binding CopySettingsToGameError}" IsVisible="{Binding CopySettingsToGameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelCopySettingsToGameCommand}" />
+                <Button Classes="danger large" Content="{Binding Localization.CopySettingsToGameConfirm}" Command="{Binding ConfirmCopySettingsToGameCommand}" />
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
 </UserControl>

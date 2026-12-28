@@ -91,7 +91,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Escape)
         {
-            e.Handled = TryClose(modal);
+            e.Handled = modal.TryClose();
             return;
         }
 
@@ -113,13 +113,8 @@ public partial class MainWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e is { Key: Key.Escape, Source: SelectableTextBlock } && TopModal() is { } modal)
-            e.Handled = TryClose(modal);
+            e.Handled = modal.TryClose();
     }
-
-    private static bool TryClose(Control modal) =>
-        modal is Dialog dialog
-            ? dialog.TryClose()
-            : modal.GetVisualAncestors().OfType<Panel>().FirstOrDefault(panel => ModalBackdrop.GetCloseButton(panel) is not null) is { } backdrop && ModalBackdrop.TryClose(backdrop);
 
     /// <summary>A control that takes the focus itself, or one whose press must leave it where it is.</summary>
     private static bool KeepsTheFocus(Visual visual) =>
@@ -129,7 +124,6 @@ public partial class MainWindow : Window
     internal bool IsModalOpen() => TopModal() is not null;
 
     /// <summary>The open modal that is drawn over the others, because it comes last in the window.</summary>
-    private Control? TopModal() =>
-        this.GetVisualDescendants().OfType<Control>().LastOrDefault(control =>
-            (control is Dialog || (control is Border && control.Classes.Contains("modal"))) && control.IsEffectivelyVisible);
+    private Dialog? TopModal() =>
+        this.GetVisualDescendants().OfType<Dialog>().LastOrDefault(dialog => dialog.IsEffectivelyVisible);
 }
