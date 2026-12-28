@@ -390,9 +390,6 @@ public sealed partial class MissingContentItem : ObservableObject, IInstallRow
     public string ConfirmDropText => _owner.Localization.ContentRemoveFromListConfirm;
 
     [ObservableProperty]
-    private bool _isConfirmingDrop;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConfirmingInstall))]
     private string? _installWarning;
 
@@ -450,15 +447,5 @@ public sealed partial class MissingContentItem : ObservableObject, IInstallRow
     }
 
     [RelayCommand]
-    private void BeginDrop() => IsConfirmingDrop = true;
-
-    [RelayCommand]
-    private void CancelDrop() => IsConfirmingDrop = false;
-
-    [RelayCommand]
-    private Task ConfirmDropAsync()
-    {
-        IsConfirmingDrop = false;
-        return _owner.DropMissingContentAsync(InstanceId, MissingIds);
-    }
+    private Task DropAsync() => _owner.DropMissingContentAsync(InstanceId, MissingIds);
 }

@@ -10,14 +10,14 @@ namespace Borea.App.Views;
 /// shows only while the target is scrolled down by more than the height of its
 /// viewport.
 /// </summary>
-public sealed class ScrollToTopButton : Button
+public sealed partial class ScrollToTopButton : Button
 {
     public static readonly StyledProperty<ScrollViewer?> TargetProperty =
         AvaloniaProperty.Register<ScrollToTopButton, ScrollViewer?>(nameof(Target));
 
     public ScrollToTopButton()
     {
-        Classes.Add("to-top");
+        InitializeComponent();
         Update();
     }
 

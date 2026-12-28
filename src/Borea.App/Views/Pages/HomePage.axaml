@@ -1,87 +1,85 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Pages.HomePage"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- Home -->
     <ScrollViewer>
-        <views:PageBodyPanel>
-            <!-- c/breadcrumb, and the launch split button on the right -->
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Orientation="Horizontal" Spacing="4" Height="24" VerticalAlignment="Center">
-                    <Path Classes="icon" Data="{StaticResource Icon.Home}" />
-                    <TextBlock Classes="label-lg" Text="{Binding Localization.PageHomeHeading}" VerticalAlignment="Center" />
-                </StackPanel>
-
-                <!-- the left half starts the option last chosen in the menu of the right half -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Classes="splitButton main" Command="{Binding PlayHomeCommand}" IsEnabled="{Binding EnableHomeLaunch}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
-                            <TextBlock Classes="action-md" Foreground="{StaticResource Brush.SurfaceHeader}" Text="{Binding HomeLaunchText}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="splitButton flyout">
-                        <Path Classes="icon size-16" Stroke="{StaticResource Brush.SurfaceHeader}" StrokeThickness="2.5" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                        <Button.Flyout>
+        <ui:PageBodyPanel>
+            <!-- c/breadcrumb, and the launch split button on the right; 24 to what comes first below it, with the 16 each part has above it -->
+            <ui:Breadcrumb Margin="0,0,0,8">
+                <ui:Breadcrumb.Actions>
+                    <!-- the main half starts the option last chosen in the menu, and is off alone when that option cannot start -->
+                    <ui:SplitButton HorizontalAlignment="Right" Command="{Binding PlayHomeCommand}" IsPrimaryEnabled="{Binding EnableHomeLaunch}">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding HomeLaunchText}" />
+                        <ui:SplitButton.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Header="{Binding Localization.LaunchActiveInstance}" Command="{Binding PlayActiveInstanceCommand}" IsEnabled="{Binding EnableActiveInstance}" ToggleType="Radio" GroupName="HomeLaunch" IsChecked="{Binding IsHomeLaunchActiveInstance, Mode=OneWay}" />
                                 <MenuItem Header="{Binding Localization.LaunchWithoutModLoader}" Command="{Binding PlayWithoutModLoaderCommand}" ToolTip.Tip="{Binding Localization.LaunchWithoutModLoaderToolTip}" ToggleType="Radio" GroupName="HomeLaunch" IsChecked="{Binding !IsHomeLaunchActiveInstance, Mode=OneWay}" />
                             </MenuFlyout>
-                        </Button.Flyout>
-                    </Button>
-                </StackPanel>
-            </Grid>
+                        </ui:SplitButton.Flyout>
+                    </ui:SplitButton>
+                </ui:Breadcrumb.Actions>
+                <ui:Crumb Icon="House" Text="{Binding Localization.PageHomeHeading}" />
+            </ui:Breadcrumb>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LaunchStatus}" />
             <!-- the Home banners in their order, each with its own top margin; a new banner goes at the end -->
             <StackPanel>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SharedProfileBanner}" IsVisible="{Binding ShowSharedProfileBanner}" />
-                <views:Banner Margin="0,16,0,0" Message="{Binding ReleaseBannerText}" SecondaryActionText="{Binding SelfUpdateActionText}" SecondaryActionCommand="{Binding SelfUpdateCommand}" ActionText="{Binding Localization.UpdateSeeMore}" ActionCommand="{Binding OpenReleaseNotesCommand}" DismissCommand="{Binding DismissReleaseBannerCommand}" DismissText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowReleaseBanner}" />
-                <views:Banner Margin="0,16,0,0" Title="{Binding GameBuildBannerText}" Message="{Binding GameBuildKeepHintText}" SecondaryActionText="{Binding GameBuildKeepActionText}" SecondaryActionCommand="{Binding HomeInstance.BeginKeepGameBuildCommand}" TertiaryActionText="{Binding GameBuildOpenInAhwooText}" TertiaryActionCommand="{Binding OpenGameBuildDownloadCommand}" ActionText="{Binding Localization.UpdateSeeMore}" ActionCommand="{Binding OpenGamePatchNotesCommand}" DismissCommand="{Binding DismissGameBuildBannerCommand}" DismissText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowGameBuildBanner}" />
-                <views:Banner Kind="Error" Margin="0,16,0,0" Title="{Binding Localization.GameShapeBrokenTitle}" Message="{Binding GameShapeBrokenText}" ActionText="{Binding Localization.GameShapeReport}" ActionCommand="{Binding ReportGameShapeCommand}" IsVisible="{Binding ShowGameShapeBrokenBanner}" />
-                <views:Banner Kind="Outline" Margin="0,16,0,0" Title="{Binding Localization.GameShapeUntestedTitle}" Message="{Binding GameShapeUntestedText}" ActionText="{Binding Localization.GameShapeReport}" ActionCommand="{Binding ReportGameShapeCommand}" DismissCommand="{Binding DismissGameShapeUntestedCommand}" DismissText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowGameShapeUntestedBanner}" />
-                <views:Banner Margin="0,16,0,0" Title="{Binding CurrentAnnouncement.Title}" Message="{Binding AnnouncementSummary}" ActionText="{Binding Localization.UpdateSeeMore}" ActionCommand="{Binding OpenAnnouncementCommand}" DismissCommand="{Binding DismissAnnouncementCommand}" DismissText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowAnnouncementBanner}" />
+                <ui:Banner Margin="0,16,0,0" Message="{Binding ReleaseBannerText}" CloseCommand="{Binding DismissReleaseBannerCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowReleaseBanner}">
+                    <Button Classes="tertiary" Content="{Binding SelfUpdateActionText}" Command="{Binding SelfUpdateCommand}" IsVisible="{Binding SelfUpdateActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Classes="tertiary" Content="{Binding Localization.UpdateSeeMore}" Command="{Binding OpenReleaseNotesCommand}" />
+                </ui:Banner>
+                <ui:Banner Margin="0,16,0,0" Title="{Binding GameBuildBannerText}" Message="{Binding GameBuildKeepHintText}" CloseCommand="{Binding DismissGameBuildBannerCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowGameBuildBanner}">
+                    <Button Classes="tertiary" Content="{Binding GameBuildKeepActionText}" Command="{Binding HomeInstance.BeginKeepGameBuildCommand}" IsVisible="{Binding GameBuildKeepActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Classes="tertiary" Content="{Binding GameBuildOpenInAhwooText}" Command="{Binding OpenGameBuildDownloadCommand}" IsVisible="{Binding GameBuildOpenInAhwooText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Classes="tertiary" Content="{Binding Localization.UpdateSeeMore}" Command="{Binding OpenGamePatchNotesCommand}" />
+                </ui:Banner>
+                <ui:Banner Classes="danger" Margin="0,16,0,0" Title="{Binding Localization.GameShapeBrokenTitle}" Message="{Binding GameShapeBrokenText}" IsVisible="{Binding ShowGameShapeBrokenBanner}">
+                    <Button Classes="tertiary neutral" Content="{Binding Localization.GameShapeReport}" Command="{Binding ReportGameShapeCommand}" />
+                </ui:Banner>
+                <ui:Banner Classes="warning" Margin="0,16,0,0" Title="{Binding Localization.GameShapeUntestedTitle}" Message="{Binding GameShapeUntestedText}" CloseCommand="{Binding DismissGameShapeUntestedCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowGameShapeUntestedBanner}">
+                    <Button Classes="tertiary neutral" Content="{Binding Localization.GameShapeReport}" Command="{Binding ReportGameShapeCommand}" />
+                </ui:Banner>
+                <ui:Banner Margin="0,16,0,0" Title="{Binding CurrentAnnouncement.Title}" Message="{Binding AnnouncementSummary}" CloseCommand="{Binding DismissAnnouncementCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowAnnouncementBanner}">
+                    <Button Classes="tertiary" Content="{Binding Localization.UpdateSeeMore}" Command="{Binding OpenAnnouncementCommand}" />
+                </ui:Banner>
                 <!-- a loader that does not support the game stays until the loader or the game changes, a plain update can be closed -->
-                <views:Banner Kind="Error" Margin="0,16,0,0" Message="{Binding LoaderUpdateBannerText}" ActionText="{Binding LoaderUpdateActionText}" ActionCommand="{Binding UpdateLoaderCommand}" IsVisible="{Binding ShowUrgentLoaderUpdateBanner}" />
-                <views:Banner Margin="0,16,0,0" Message="{Binding LoaderUpdateBannerText}" ActionText="{Binding LoaderUpdateActionText}" ActionCommand="{Binding UpdateLoaderCommand}" DismissCommand="{Binding DismissLoaderUpdateBannerCommand}" DismissText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowLoaderUpdateBanner}" />
+                <ui:Banner Classes="danger" Margin="0,16,0,0" Message="{Binding LoaderUpdateBannerText}" IsVisible="{Binding ShowUrgentLoaderUpdateBanner}">
+                    <Button Classes="tertiary neutral" Content="{Binding LoaderUpdateActionText}" Command="{Binding UpdateLoaderCommand}" IsVisible="{Binding LoaderUpdateActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </ui:Banner>
+                <ui:Banner Margin="0,16,0,0" Message="{Binding LoaderUpdateBannerText}" CloseCommand="{Binding DismissLoaderUpdateBannerCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowLoaderUpdateBanner}">
+                    <Button Classes="tertiary" Content="{Binding LoaderUpdateActionText}" Command="{Binding UpdateLoaderCommand}" IsVisible="{Binding LoaderUpdateActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </ui:Banner>
             </StackPanel>
 
-            <!-- Current install: black container with the header strip, holding the row of the Home instance -->
-            <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="16" Margin="0,16,0,0">
+            <!-- Current install: a sunken container holding the row of the Home instance -->
+            <Border Background="{StaticResource Brush.Sunken}" CornerRadius="{StaticResource Radius.Large}" Margin="0,16,0,0">
                 <StackPanel>
                     <Grid ColumnDefinitions="Auto,8,*,Auto" Height="44" Margin="12,0">
-                        <Path Grid.Column="0" Classes="icon-filled size-16" Fill="{StaticResource Brush.Positive}" Data="{StaticResource Icon.Paw}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Classes="label-md positive" Text="{Binding Localization.HomeCurrentInstall}" VerticalAlignment="Center" />
+                        <ui:Icon Kind="PawPrint" Size="16" Weight="Fill" Grid.Column="0" Foreground="{StaticResource Brush.Positive}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="mono-md positive" Text="{Binding Localization.HomeCurrentInstall}" VerticalAlignment="Center" />
                         <!-- the game is not set up: a short line and the way to the Game tab, in place of the version -->
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" IsVisible="{Binding NeedsGameSetup}">
                             <TextBlock Classes="body-md secondary" Text="{Binding HomeSetupText}" VerticalAlignment="Center" />
-                            <Button Classes="tertiary" Command="{Binding OpenGameSetupCommand}" VerticalAlignment="Center">
-                                <TextBlock Classes="action-md" Text="{Binding Localization.SetupBannerAction}" />
-                            </Button>
+                            <Button Classes="tertiary" Content="{Binding Localization.SetupBannerAction}" Command="{Binding OpenGameSetupCommand}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <Border Grid.Column="3" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding !NeedsGameSetup}">
-                            <Panel>
-                                <TextBlock IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding InstalledVersionText}" />
-                                </TextBlock>
-                                <TextBlock IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" Text="{Binding Localization.HomeNoGameVersion}" />
-                            </Panel>
-                        </Border>
+                        <!-- the game's version, or that there is none -->
+                        <Panel Grid.Column="3" VerticalAlignment="Center" IsVisible="{Binding !NeedsGameSetup}">
+                            <ui:Chip Text="{Binding InstalledVersionText, StringFormat='KSA {0}'}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ui:Chip Text="{Binding Localization.HomeNoGameVersion}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" />
+                        </Panel>
                     </Grid>
                     <ContentControl Content="{Binding HomeInstance}" ContentTemplate="{StaticResource InstanceRow}" IsVisible="{Binding HasHomeInstance}" />
-                    <Button Classes="plain card-button" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding FollowInstanceHintCommand}" IsVisible="{Binding !HasHomeInstance}" AutomationProperties.Name="{Binding HomeInstanceHintText}" AutomationProperties.HelpText="{Binding InstanceHintActionText}">
-                        <Border Classes="card" Padding="12">
-                            <Grid ColumnDefinitions="70,16,*" Height="70">
-                                <Border Classes="thumbnail">
-                                    <Path Classes="icon size-32" Data="{StaticResource Icon.Box}" />
-                                </Border>
-                                <TextBlock Grid.Column="2" Classes="heading-md muted" Text="{Binding HomeInstanceHintText}" VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
+                    <Button Classes="card row" Command="{Binding FollowInstanceHintCommand}" IsVisible="{Binding !HasHomeInstance}" AutomationProperties.Name="{Binding HomeInstanceHintText}" AutomationProperties.HelpText="{Binding InstanceHintActionText}">
+                        <Grid ColumnDefinitions="70,16,*" Height="70">
+                            <Border Classes="thumbnail medium">
+                                <ui:Icon Kind="Cube" />
+                            </Border>
+                            <TextBlock Grid.Column="2" Classes="heading-md muted" Text="{Binding HomeInstanceHintText}" VerticalAlignment="Center" />
+                        </Grid>
                     </Button>
                 </StackPanel>
             </Border>
@@ -91,32 +89,28 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HomeGroup">
                         <StackPanel IsVisible="{Binding HasItems}">
-                            <Grid ColumnDefinitions="*,Auto" Margin="3,44,3,0">
-                                <TextBlock Classes="heading-sm heading" Text="{Binding Title}" />
-                                <!-- the negative margin keeps the row height and the right edge, and the padding keeps the text inside the hover background -->
-                                <Button Grid.Column="1" Classes="tertiary" Margin="0,-7,-8,-7" Command="{Binding OpenDiscoverCommand}" AutomationProperties.HelpText="{Binding Title}">
-                                    <TextBlock Classes="action-md" Text="{Binding LinkText}" />
-                                </Button>
+                            <Grid ColumnDefinitions="*,Auto" Margin="8,24,0,0">
+                                <TextBlock Classes="heading-sm" Text="{Binding Title}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="tertiary plain" Content="{Binding LinkText}" Command="{Binding OpenDiscoverCommand}" AutomationProperties.HelpText="{Binding Title}" />
                             </Grid>
 
-                            <ItemsControl ItemsSource="{Binding Items}" Margin="0,16,0,0">
+                            <ItemsControl ItemsSource="{Binding Items}" Margin="0,4,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <views:TileRowPanel MinTileSize="171" Spacing="5" MaxRows="2" />
+                                        <ui:TileRowPanel MinTileSize="171" Spacing="8" MaxRows="2" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:RecentItem">
                                         <!-- the tile shows the icon with the text over its bottom, and without an icon the placeholder of its type centred in the space above the text; the panel sizes it -->
                                         <Button Classes="plain" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
-                                            <Border Classes="card" Background="{StaticResource Brush.Thumbnail}">
+                                            <Border Classes="card" Padding="0" Background="{StaticResource Brush.Thumbnail}">
                                                 <Panel>
                                                     <!-- a vehicle without an icon shows the still that Discover stored for it -->
-                                                    <views:PreviewStillView StillPath="{Binding StillPath}" Background="{StaticResource Brush.Surface}">
-                                                    <views:ListingImageView Image="{Binding Icon}" Background="{StaticResource Brush.Surface}">
+                                                    <views:PreviewStillView StillPath="{Binding StillPath}">
+                                                    <views:ListingImageView Image="{Binding Icon}">
                                                         <Grid RowDefinitions="*,Auto">
-                                                            <Path Classes="icon" Data="{StaticResource Icon.PuzzlePiece}" RenderTransform="scale(2.5)" StrokeThickness="0.8" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsVehicle}" />
-                                                            <Path Classes="icon" Data="{StaticResource Icon.Cylinder}" RenderTransform="scale(2.5)" StrokeThickness="0.8" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsVehicle}" />
+                                                            <ui:Icon Kind="{Binding Type, Converter={x:Static views:ContentIcon.FromType}}" Size="60" Weight="Thin" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                             <Panel Grid.Row="1" Height="{Binding #TileText.Bounds.Height}" Margin="0,0,0,16" />
                                                         </Grid>
                                                     </views:ListingImageView>
@@ -132,11 +126,11 @@
                                                     <StackPanel x:Name="TileText" VerticalAlignment="Bottom" Spacing="10" Margin="16">
                                                         <TextBlock Classes="heading-md" Text="{Binding Name}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                                                         <Grid ColumnDefinitions="*,Auto">
-                                                            <TextBlock Classes="label-md" Text="{Binding TypeText}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Classes="mono-md secondary" Text="{Binding TypeText}" TextTrimming="CharacterEllipsis" />
                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" ToolTip.Tip="{Binding FactToolTip}">
-                                                                <Path Classes="icon size-16" Data="{StaticResource Icon.Clock}" IsVisible="{Binding !ShowsDownloads}" />
-                                                                <Path Classes="icon size-16" Data="{StaticResource Icon.Download}" IsVisible="{Binding ShowsDownloads}" />
-                                                                <TextBlock Classes="label-md" Text="{Binding FactText}" VerticalAlignment="Center" />
+                                                                <ui:Icon Kind="ClockCounterClockwise" Size="16" IsVisible="{Binding !ShowsDownloads}" />
+                                                                <ui:Icon Kind="DownloadSimple" Size="16" IsVisible="{Binding ShowsDownloads}" />
+                                                                <TextBlock Classes="mono-md secondary" Text="{Binding FactText}" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </Grid>
                                                     </StackPanel>
@@ -150,6 +144,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </views:PageBodyPanel>
+        </ui:PageBodyPanel>
     </ScrollViewer>
 </UserControl>

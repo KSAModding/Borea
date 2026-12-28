@@ -231,7 +231,6 @@ public sealed class ManualInstallsViewModelTests
         await row.BeginReplaceCommand.ExecuteAsync(null);
 
         Assert.True(row.IsConfirmingReplace);
-        Assert.False(row.CanAct);
         Assert.Contains("KSArmory", row.ReplaceWarningText);
         Assert.Null(row.PendingPlan);
 
@@ -441,7 +440,7 @@ public sealed class ManualInstallsViewModelTests
         Assert.Equal([OwnId], viewModel.ManualInstallItems.Select(item => item.FolderName));
     }
 
-    private static string WriteForeignMod(ViewModelHarness harness, Instance instance, string folderName)
+    internal static string WriteForeignMod(ViewModelHarness harness, Instance instance, string folderName)
     {
         var folder = Path.Combine(harness.Services.Paths.GetInstanceModsFolder(instance.InstanceId), folderName);
         Directory.CreateDirectory(folder);

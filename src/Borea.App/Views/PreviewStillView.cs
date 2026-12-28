@@ -29,17 +29,13 @@ public sealed class PreviewStillView : Decorator
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         Border.BackgroundProperty.AddOwner<PreviewStillView>();
 
-    public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
-        Border.CornerRadiusProperty.AddOwner<PreviewStillView>();
-
     public static readonly StyledProperty<string?> NoteProperty =
         AvaloniaProperty.Register<PreviewStillView, string?>(nameof(Note));
 
     private Bitmap? _bitmap;
     private int _generation;
     private bool _failed;
-    private Border? _note;
-    private TextBlock? _noteText;
+    private StillNote? _note;
     private DiscoverItem? _row;
     private bool _nearWindow;
     private bool _inView;
@@ -62,18 +58,11 @@ public sealed class PreviewStillView : Decorator
         set => SetValue(BackgroundProperty, value);
     }
 
-    /// <summary>A small text on a dark strip at the bottom of the still, or null for none. Most rows never have one, so only a row with one builds its text.</summary>
+    /// <summary>A small text on a strip at the bottom of the still, or null for none. Most rows never have one, so only a row with one builds its text.</summary>
     public string? Note
     {
         get => GetValue(NoteProperty);
         set => SetValue(NoteProperty, value);
-    }
-
-    /// <summary>Rounds the corners of the still and of the icon, so both stay inside a rounded thumbnail border.</summary>
-    public CornerRadius CornerRadius
-    {
-        get => GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
     }
 
     internal bool HasStill => _bitmap is not null;
@@ -100,8 +89,6 @@ public sealed class PreviewStillView : Decorator
             Load();
         else if (change.Property == ChildProperty)
             UpdateChild();
-        else if (change.Property == CornerRadiusProperty)
-            UpdateClip();
         else if (change.Property == NoteProperty)
             UpdateNote();
     }
@@ -126,12 +113,6 @@ public sealed class PreviewStillView : Decorator
             _nearWindow = _inView = false;
         else if (_nearWindow)
             row.ShowNearWindow(_inView);
-    }
-
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        UpdateClip();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -251,23 +232,16 @@ public sealed class PreviewStillView : Decorator
     {
         if (Note is not null && _note is null)
         {
-            _noteText = new TextBlock { Classes = { "body-sm", "still-note" } };
-            _note = new Border { Classes = { "still-note-strip" }, IsHitTestVisible = false, Child = _noteText };
+            _note = new StillNote();
             LogicalChildren.Add(_note);
             VisualChildren.Add(_note);
         }
 
-        if (_note is { } note && _noteText is { } text)
+        if (_note is { } note)
         {
-            text.Text = Note;
-            text.IsVisible = note.IsVisible = Note is not null && _bitmap is not null;
+            note.Text = Note;
+            note.IsVisible = Note is not null && _bitmap is not null;
         }
-    }
-
-    private void UpdateClip()
-    {
-        var radius = CornerRadius.TopLeft;
-        Clip = radius > 0 ? new RectangleGeometry(new Rect(Bounds.Size), radius, radius) : null;
     }
 
     /// <summary>The icon stays hidden while a still loads or shows, so a row with a still never loads its icon.</summary>

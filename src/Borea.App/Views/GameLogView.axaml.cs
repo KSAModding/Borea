@@ -13,7 +13,7 @@ namespace Borea.App.Views;
 /// The game log as one selectable text, so a selection can span lines. Each
 /// line keeps its colored parts as runs.
 /// </summary>
-public sealed class GameLogView : SelectableTextBlock
+public sealed partial class GameLogView : SelectableTextBlock
 {
     public static readonly StyledProperty<IEnumerable<GameLogLine>?> LinesProperty =
         AvaloniaProperty.Register<GameLogView, IEnumerable<GameLogLine>?>(nameof(Lines));
@@ -21,7 +21,12 @@ public sealed class GameLogView : SelectableTextBlock
     private INotifyCollectionChanged? _observed;
     private bool _rebuildPending;
 
-    // the theme and the log-line style are written for SelectableTextBlock
+    public GameLogView()
+    {
+        InitializeComponent();
+    }
+
+    // the theme and the text styles are written for SelectableTextBlock
     protected override Type StyleKeyOverride => typeof(SelectableTextBlock);
 
     public IEnumerable<GameLogLine>? Lines
@@ -99,9 +104,9 @@ public sealed class GameLogView : SelectableTextBlock
                 inlines.Add(new LineBreak());
             first = false;
 
-            Add(inlines, entry.Time, "log-muted");
+            Add(inlines, entry.Time, "muted");
             Add(inlines, entry.Level, SeverityClass(entry, forLevel: true));
-            Add(inlines, entry.Tag, "log-tag");
+            Add(inlines, entry.Tag, "tag");
             Add(inlines, entry.Message, SeverityClass(entry, forLevel: false));
         }
 
@@ -119,11 +124,11 @@ public sealed class GameLogView : SelectableTextBlock
         inlines.Add(run);
     }
 
-    /// <summary>The same classes the per-line template set: the level is always colored, the message only when it is not plain information.</summary>
+    /// <summary>The class of a part in GameLogView.axaml: the level is always colored, the message only when it is not plain information.</summary>
     private static string? SeverityClass(GameLogLine line, bool forLevel) =>
-        line.IsMuted ? "log-muted"
-        : line.IsError ? "log-error"
-        : line.IsWarning ? "log-warning"
-        : forLevel && line.IsInformation ? "log-information"
+        line.IsMuted ? "muted"
+        : line.IsError ? "error"
+        : line.IsWarning ? "warning"
+        : forLevel && line.IsInformation ? "information"
         : null;
 }

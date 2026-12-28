@@ -73,16 +73,14 @@ public sealed class DiscoverPreviewStillTests
                 IconVisible: still.Child!.IsVisible,
                 Changed: changed,
                 Total: total,
-                Radii: (still.CornerRadius.TopLeft, ((ListingImageView)still.Child).CornerRadius.TopLeft),
-                Clipped: still.Clip is not null);
+                Corner: (still.Clip as RectangleGeometry)?.RadiusX);
             window.Close();
             return result;
         });
 
         Assert.True(shown.HasStill);
         Assert.False(shown.IconVisible);
-        Assert.Equal((7.5, 7.5), shown.Radii);
-        Assert.True(shown.Clipped);
+        Assert.Equal(7.5, shown.Corner);
         Assert.True(shown.Changed > shown.Total / 10, $"Only {shown.Changed} of {shown.Total} pixels of the thumbnail show the still.");
         Assert.Empty(service.Prepares);
         Assert.Empty(service.Loads);
@@ -332,7 +330,7 @@ public sealed class DiscoverPreviewStillTests
             await still.Loading;
             page.UpdateLayout();
             var missingNow = row.PreviewStillMissingMods;
-            var text = page.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Classes.Contains("still-note")).Text;
+            var text = page.GetVisualDescendants().OfType<StillNote>().Single().Text;
 
             service.Missing = [];
             service.Vehicle = VehiclePreviewViewModelTests.TriangleVehicle();
@@ -345,7 +343,7 @@ public sealed class DiscoverPreviewStillTests
             await viewModel.PreviewStills.Idle;
             await still.Loading;
             page.UpdateLayout();
-            return (missingNow, text, row.PreviewStillMissingMods, page.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Classes.Contains("still-note")).IsVisible);
+            return (missingNow, text, row.PreviewStillMissingMods, page.GetVisualDescendants().OfType<StillNote>().Single().IsVisible);
         });
 
         Assert.True(before);

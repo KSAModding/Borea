@@ -342,7 +342,6 @@ public sealed class GameSavesViewModelTests
 
         row.BeginDeleteCommand.Execute(null);
         Assert.True(row.IsConfirmingDelete);
-        Assert.False(row.IsIdle);
         await row.ConfirmDeleteCommand.ExecuteAsync(null);
 
         Assert.False(Directory.Exists(Path.Combine(vehicles, "Rocket")));

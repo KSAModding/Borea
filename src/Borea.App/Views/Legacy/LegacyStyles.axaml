@@ -123,7 +123,7 @@
         </Style>
     </Style>
     <!-- hover rules that change the Background and the BorderBrush -->
-    <Style Selector="Button.to-top, Button.select">
+    <Style Selector="Button.select">
         <Style Selector="^ /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
@@ -160,8 +160,8 @@
             </Transitions>
         </Setter>
     </Style>
-    <!-- the card and the row that a card-button lights up -->
-    <Style Selector="Button.card-button Border.card, Button.card-button Border.list-row">
+    <!-- the card that a card-button lights up -->
+    <Style Selector="Button.card-button Border.card">
         <Setter Property="Transitions">
             <Transitions>
                 <views:BrushFade Property="Background" Duration="0:0:0.12" Easing="CubicEaseInOut" />
@@ -338,30 +338,9 @@
     <Style Selector="views|ListingImageView">
         <Setter Property="PulseBrush" Value="{StaticResource Brush.SurfaceRaised}" />
     </Style>
-    <!-- the thumbnail radius 8 less half its 1 px line, so the image stays inside the line -->
-    <Style Selector="Border.thumbnail > views|ListingImageView">
-        <Setter Property="CornerRadius" Value="7.5" />
-    </Style>
-    <!-- a vehicle row wraps its icon in the preview still, which takes the same radius and gives it to the icon -->
-    <Style Selector="Border.thumbnail > views|PreviewStillView">
-        <Setter Property="CornerRadius" Value="7.5" />
-    </Style>
-    <Style Selector="Border.thumbnail > views|PreviewStillView > views|ListingImageView">
-        <Setter Property="CornerRadius" Value="7.5" />
-    </Style>
     <!-- a screenshot tile has no card, so its picture takes the accent line under the pointer and while it has the keyboard focus -->
     <Style Selector="Button.screenshot:pointerover Border.thumbnail, Button.screenshot:focus-visible Border.thumbnail">
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
-    </Style>
-    <!-- the note sits on a dark strip, because the still under it can be any color -->
-    <Style Selector="views|PreviewStillView > Border.still-note-strip">
-        <Setter Property="Background" Value="#CC000000" />
-        <Setter Property="Padding" Value="4,3" />
-    </Style>
-    <Style Selector="views|PreviewStillView > Border.still-note-strip > TextBlock.still-note">
-        <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="TextAlignment" Value="Center" />
-        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="Border.chip">
         <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
@@ -439,29 +418,6 @@
     </Style>
     <Style Selector="Border.chip.dev TextBlock">
         <Setter Property="Foreground" Value="{StaticResource Brush.ChannelDev}" />
-    </Style>
-
-    <!-- Game log lines, colored by the level the game wrote -->
-    <Style Selector="SelectableTextBlock.log-line">
-        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-    </Style>
-    <Style Selector="Run.log-muted">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
-    </Style>
-    <Style Selector="Run.log-information">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
-    </Style>
-    <Style Selector="Run.log-warning">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Untested}" />
-    </Style>
-    <Style Selector="Run.log-error">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
-    </Style>
-    <Style Selector="Run.log-tag">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- Buttons -->
@@ -596,31 +552,6 @@
     <Style Selector="Button.add.installed Path">
         <Setter Property="Stroke" Value="{StaticResource Brush.OnCompatible}" />
     </Style>
-    <!-- the back to top pill of a long list: a raised surface with a border and a label, so it does not read as the add disc of a row -->
-    <Style Selector="Button.to-top">
-        <Setter Property="Height" Value="36" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="CornerRadius" Value="100" />
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.to-top:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
-    </Style>
-    <Style Selector="Button.to-top:disabled /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="Opacity" Value="0.4" />
-    </Style>
-    <Style Selector="Button.to-top Path">
-        <Setter Property="Stroke" Value="{StaticResource Brush.Accent}" />
-        <Setter Property="StrokeThickness" Value="2" />
-    </Style>
     <!-- c/inner-nav-action: tabs inside the black pill -->
     <Style Selector="Button.tab">
         <Setter Property="Padding" Value="16,8" />
@@ -720,10 +651,6 @@
         <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
     </Style>
     <Style Selector="Button.card-button:pointerover Border.card">
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
-    </Style>
-    <!-- a row of a list carries the same hover state, without the surface of a card -->
-    <Style Selector="Button.card-button:pointerover Border.list-row">
         <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
     </Style>
     <!-- a button as wide as a row keeps its size under the pointer, because the press scale of the theme would pull its edge away from the pointer -->
@@ -859,7 +786,7 @@
         <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
         <Setter Property="Opacity" Value="0.4" />
     </Style>
-    <!-- views:InfoButton adds the class itself: a round 24px button with a 16px question mark -->
+    <!-- a round 24px button with a 16px question mark -->
     <Style Selector="Button.info">
         <Setter Property="Width" Value="24" />
         <Setter Property="Height" Value="24" />
@@ -883,10 +810,6 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
         <Setter Property="Opacity" Value="0.4" />
-    </Style>
-    <Style Selector="TextBlock.info-text">
-        <Setter Property="MaxWidth" Value="320" />
-        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!-- Fields: a text field, a select and the select button (Button.select, with the buttons) share one look,
@@ -1177,6 +1100,13 @@
     <Style Selector="views|MarkdownView Separator">
         <Setter Property="Margin" Value="0" />
         <Setter Property="Background" Value="{StaticResource Brush.Divider}" />
+    </Style>
+    <!-- a banner keeps the bold words of its button and, as a warning, its amber words -->
+    <Style Selector="ui|Banner Button.tertiary">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ui|Banner.warning /template/ SelectableTextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
     </Style>
     <!-- the banner of the install choices keeps its red words -->
     <Style Selector="ui|Banner.danger /template/ SelectableTextBlock">

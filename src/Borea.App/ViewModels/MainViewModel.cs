@@ -1230,9 +1230,9 @@ public sealed partial class RecentItem : ObservableObject
     /// <summary>The archive of the latest vehicle release, which names the still that Discover stores for it.</summary>
     internal string? VehicleSha256 { get; private init; }
 
-    public bool IsVehicle => Listing.Type == ContentType.Vehicle;
+    public ContentType Type => Listing.Type;
 
-    public string TypeText => IsVehicle ? _owner.Localization.ContentTypeVehicle : _owner.Localization.ContentTypeMod;
+    public string TypeText => Type == ContentType.Vehicle ? _owner.Localization.ContentTypeVehicle : _owner.Localization.ContentTypeMod;
 
     /// <summary>The fact is a download count, so the tile shows the download icon in place of the clock.</summary>
     public bool ShowsDownloads { get; private init; }

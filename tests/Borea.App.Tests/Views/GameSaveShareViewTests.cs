@@ -47,14 +47,14 @@ public sealed class GameSaveShareViewTests
 
         var whenGated = await RowButtonShowsAsync(gated, _ => { });
         var whenAccepted = await RowButtonShowsAsync(ungated, _ => { });
-        var whileConfirming = await RowButtonShowsAsync(ungated, row => row.IsConfirmingDelete = true);
-        var afterConfirming = await RowButtonShowsAsync(ungated, row => row.IsConfirmingDelete = false);
+        var whileChoosingTarget = await RowButtonShowsAsync(ungated, row => row.IsChoosingTarget = true);
+        var afterChoosingTarget = await RowButtonShowsAsync(ungated, row => row.IsChoosingTarget = false);
         var withRecord = await RowButtonShowsAsync(ungated, row => row.ShowRecord(new InstalledContentRecord(Release, row.FolderName, DateTimeOffset.UnixEpoch, new Dictionary<string, string>()), listing: null, newer: null));
 
         Assert.False(whenGated);
         Assert.True(whenAccepted);
-        Assert.False(whileConfirming);
-        Assert.True(afterConfirming);
+        Assert.False(whileChoosingTarget);
+        Assert.True(afterChoosingTarget);
         Assert.False(withRecord);
     }
 

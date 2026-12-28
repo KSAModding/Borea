@@ -938,8 +938,28 @@ public sealed class LoaderUpdateTests
         Assert.False(row.CanUpdate);
         Assert.Equal(harness.Localization.FormatInstanceLoaderInstalling("StarMap 0.4.6"), row.InstallingText);
 
-        viewModel.LoaderInstallRun!.StopCommand.Execute(null);
+        // the row shows the progress of the loader install as a mod row shows its own
+        Assert.Same(viewModel.LoaderInstallRun, row.Run);
+        var changed = new List<string?>();
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        viewModel.SetupProgress = 40;
+        viewModel.SetupProgressStatus = "Downloading StarMap 0.4.6";
+        Assert.Equal((40, "Downloading StarMap 0.4.6"), (row.Progress, row.ProgressStatus));
+        Assert.Contains(nameof(row.Progress), changed);
+        Assert.Contains(nameof(row.ProgressStatus), changed);
+        viewModel.SetupProgressStatus = null;
+        Assert.Equal(row.InstallingText, row.ProgressStatus);
+
+        // the progress leaves the row before the run does, so it never looks as if the install starts anew
+        bool? installingWithoutRun = null;
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(viewModel.LoaderInstallRun) && viewModel.LoaderInstallRun is null)
+                installingWithoutRun = viewModel.InstanceLoader!.Rows.Any(shown => shown.IsInstalling);
+        };
+        row.Run!.StopCommand.Execute(null);
         await install;
+        Assert.False(installingWithoutRun);
         Assert.False(Assert.Single(viewModel.InstanceLoader!.Rows).IsInstalling);
     }
 

@@ -7,6 +7,9 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
+using Borea.UI;
+using Banner = Borea.UI.Banner;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -14,12 +17,12 @@ namespace Borea.App.Tests.Views;
 public sealed class HomePageTests
 {
     [Fact]
-    public async Task DiscoverMods_TheTextKeepsRoomInsideTheHoverAndItsPlaceInTheRow()
+    public async Task DiscoverMods_TheTextEndsWithTheRow()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var viewModel = harness.ViewModel;
 
-        var (left, right, textRight, rowRight, rowHeight, headingHeight) = await HeadlessApp.RunAsync(harness, () =>
+        var (textRight, rowRight) = await HeadlessApp.RunAsync(harness, () =>
         {
             var page = new HomePage { DataContext = viewModel };
             var window = new Window { Width = 1280, Height = 832, Content = page, DataContext = viewModel };
@@ -30,15 +33,9 @@ public sealed class HomePageTests
                 var text = page.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == viewModel.Localization.HomeDiscoverMods);
                 var link = text.GetVisualAncestors().OfType<Button>().First();
                 var row = (Grid)link.Parent!;
-                var heading = row.Children.OfType<TextBlock>().Single();
-                var start = Corner(text, link).X;
                 return Task.FromResult((
-                    start,
-                    link.Bounds.Width - start - text.Bounds.Width,
                     Corner(text, page).X + text.Bounds.Width,
-                    Corner(row, page).X + row.Bounds.Width,
-                    row.Bounds.Height,
-                    heading.Bounds.Height));
+                    Corner(row, page).X + row.Bounds.Width));
             }
             finally
             {
@@ -46,10 +43,7 @@ public sealed class HomePageTests
             }
         });
 
-        Assert.True(left >= 8, $"The text starts {left} px inside the link.");
-        Assert.True(right >= 8, $"The text ends {right} px inside the link.");
         Assert.Equal(rowRight, textRight, 0.5);
-        Assert.Equal(headingHeight, rowHeight, 0.5);
     }
 
     private static Point Corner(Visual control, Visual page) =>
@@ -94,7 +88,7 @@ public sealed class HomePageTests
         var (visible, top, bottom, centre, tileCentre, nameTop) = await RenderAsync(harness, window, page =>
         {
             var tile = page.GetVisualDescendants().OfType<TileRowPanel>().Single().Children.Single();
-            var puzzle = tile.GetVisualDescendants().OfType<ListingImageView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.IsVisible);
+            var puzzle = tile.GetVisualDescendants().OfType<ListingImageView>().Single().GetVisualDescendants().OfType<Borea.UI.Icon>().Single(icon => icon.IsVisible);
             var name = tile.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == listing.Name);
             var start = puzzle.TranslatePoint(default, tile)!.Value;
             var end = puzzle.TranslatePoint(new Point(puzzle.Bounds.Width, puzzle.Bounds.Height), tile)!.Value;
@@ -126,26 +120,24 @@ public sealed class HomePageTests
         Assert.Contains(localization.HomeMostDownloaded, headings);
         Assert.DoesNotContain(localization.HomeNewMods, headings);
         Assert.Contains(localization.ContentTypeVehicle, rover.Texts);
-        Assert.Equal(["Icon.Cylinder", "Icon.Clock"], rover.Icons);
+        Assert.Equal([(IconKind.Cylinder, IconWeight.Thin), (IconKind.ClockCounterClockwise, IconWeight.Regular)], rover.Icons);
         Assert.Contains(MainViewModel.CompactCount(1234), armory.Texts);
         Assert.Contains(localization.ContentTypeMod, armory.Texts);
-        Assert.Equal(["Icon.PuzzlePiece", "Icon.Download"], armory.Icons);
+        Assert.Equal([(IconKind.PuzzlePiece, IconWeight.Thin), (IconKind.DownloadSimple, IconWeight.Regular)], armory.Icons);
     }
 
     /// <summary>The texts and visible icons of the last tile with this name, because a listing can sit in more than one group.</summary>
-    private static (List<string?> Texts, List<string> Icons) TileOf(Control page, string name)
+    private static (List<string?> Texts, List<(IconKind?, IconWeight)> Icons) TileOf(Control page, string name)
     {
         var tile = page.GetVisualDescendants().OfType<TileRowPanel>()
             .SelectMany(panel => panel.Children)
             .Last(child => child.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text == name));
-        var icons = tile.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
-            .Where(path => path.IsEffectivelyVisible)
-            .Select(path => IconNames.Single(icon => ReferenceEquals(page.FindResource(icon), path.Data)))
+        var icons = tile.GetVisualDescendants().OfType<Borea.UI.Icon>()
+            .Where(icon => icon.IsEffectivelyVisible)
+            .Select(icon => (icon.Kind, icon.Weight))
             .ToList();
         return (tile.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToList(), icons);
     }
-
-    private static readonly string[] IconNames = ["Icon.Cylinder", "Icon.PuzzlePiece", "Icon.Clock", "Icon.Download"];
 
     [Theory]
     [InlineData(860)]

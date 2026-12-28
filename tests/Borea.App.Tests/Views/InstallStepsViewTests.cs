@@ -184,15 +184,15 @@ public sealed class InstallStepsViewTests
             .ToList());
 
     private static Task<List<string>> RenderAsync(ViewModelHarness harness, Func<Control> create, Func<Control, List<string>> read) =>
-        HeadlessApp.RunAsync(harness, () =>
+        HeadlessApp.RunAsync(harness, async () =>
         {
-            var page = create();
-            var window = new Window { Width = 1280, Height = 900, DataContext = harness.ViewModel, Content = page };
+            var window = new Window { Width = 1280, Height = 900, DataContext = harness.ViewModel, Content = create() };
             window.Show();
             try
             {
-                page.UpdateLayout();
-                return Task.FromResult(read(page));
+                // a question opens in a flyout over the page a few frames later
+                await HeadlessApp.FramesAsync(5);
+                return read(window);
             }
             finally
             {

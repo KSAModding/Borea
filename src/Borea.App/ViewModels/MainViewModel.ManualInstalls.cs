@@ -399,8 +399,6 @@ public sealed partial class ManualInstallItem : ObservableObject, IInstallRow
     public InstallChoices? Choices { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanAct))]
-    [NotifyPropertyChangedFor(nameof(CanManage))]
     private bool _isConfirmingReplace;
 
     [ObservableProperty]
@@ -418,7 +416,7 @@ public sealed partial class ManualInstallItem : ObservableObject, IInstallRow
 
     public bool IsBusy => IsChecking || IsInstalling;
 
-    public bool CanAct => IsInIndex == true && !IsBusy && !IsConfirmingReplace && InstallWarning is null;
+    public bool CanAct => IsInIndex == true && !IsBusy && InstallWarning is null;
 
     public bool CanManage => CanAct && Check == ManualInstallCheck.NotChecked;
 

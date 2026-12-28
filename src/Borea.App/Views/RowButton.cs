@@ -47,7 +47,8 @@ public static class RowButton
     /// <summary>
     /// Whether the point is on a control that is off. The search runs over every
     /// visual under the point, because the one that is off is not the topmost
-    /// when it holds a child.
+    /// when it holds a child. A command that cannot run turns its button off but
+    /// leaves IsEnabled true, so only IsEffectivelyEnabled tells.
     /// </summary>
     internal static bool LandedOnSomethingOff(Button button, Point point)
     {
@@ -55,7 +56,7 @@ public static class RowButton
         {
             for (var current = hit; current is not null && current != button; current = current.GetVisualParent())
             {
-                if (current is InputElement { IsEnabled: false })
+                if (current is InputElement { IsEffectivelyEnabled: false })
                     return true;
             }
         }

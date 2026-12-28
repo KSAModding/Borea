@@ -58,7 +58,7 @@ public sealed class InstanceRowTests
     }
 
     private static Button Card(Control page)
-        => page.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("card-button"));
+        => page.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("card"));
 
     private static async Task<ViewModelHarness> CreateAsync()
     {

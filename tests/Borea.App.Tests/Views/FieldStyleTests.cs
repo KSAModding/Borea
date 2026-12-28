@@ -155,19 +155,20 @@ public sealed class FieldStyleTests
     }
 
     /// <summary>
-    /// A field that sits on the page color itself, with nothing painted between it and the page or inside a box
-    /// in the page color, carries on-page; no other field does. A field in a view that a page hosts, such as a
+    /// On a screen in the old look, a field that sits on the page color itself, with nothing painted between it
+    /// and the page or inside a box in the page color, carries on-page; no other field does. A field in a view that a page hosts, such as a
     /// tab of Settings, takes the background of its host and is left out. The test reads backgrounds from the
     /// views and from the classes that paint one (card, modal, side panel, mark); a container painted by another
-    /// class would read as the page color, and the count of 16 would show it.
+    /// class would read as the page color, and the count of 14 would show it.
     /// </summary>
     [Fact]
     public void EveryFieldOnThePageColor_IsOnPage_AndNoOtherIs()
     {
         string[] painted = ["card", "modal", "side-panel", "mark"];
+        static bool InTheOldLook(XElement field) => field.Document!.Descendants().Any(element => ((string?)element.Attribute("Source"))?.EndsWith("LegacyStyles.axaml", StringComparison.Ordinal) == true);
         static string? BackgroundOf(XElement element) => (string?)element.Attribute("Background") is { } background && !background.Contains("Transparent") ? background : null;
 
-        var fields = FieldsInTheViews(withSwitches: true).Select(found =>
+        var fields = FieldsInTheViews(withSwitches: true).Where(found => InTheOldLook(found.Field)).Select(found =>
         {
             var nearest = found.Field.Ancestors()
                 .Select(ancestor => BackgroundOf(ancestor) ?? (ClassesOf(ancestor).Any(painted.Contains) ? "surface" : null))
@@ -176,8 +177,8 @@ public sealed class FieldStyleTests
             return (found.Where, OnThePage: onThePage, OnPage: ClassesOf(found.Field).Contains("on-page"));
         }).ToList();
 
-        // the Listing page has 12 in its page-colored boxes; the Steward page 2 switches, the Library page and the instance page a select each
-        Assert.Equal(16, fields.Count(field => field.OnThePage));
+        // the Listing page has 12 in its page-colored boxes; the Steward page 2 switches
+        Assert.Equal(14, fields.Count(field => field.OnThePage));
         Assert.All(fields, field => Assert.True(field.OnThePage == field.OnPage, field.Where));
     }
 

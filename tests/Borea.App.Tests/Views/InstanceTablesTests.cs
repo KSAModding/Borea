@@ -2,6 +2,7 @@ using System.Net;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
@@ -9,6 +10,8 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
+using Borea.UI;
+using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 
@@ -58,12 +61,40 @@ public sealed class InstanceTablesTests
         return harness;
     }
 
-    /// <summary>The bordered table around the visible text, or null when the text stands on its own.</summary>
-    private static Border? TableAround(Control page, string text)
+    /// <summary>An error stands beside the name, against the columns, so it adds no line to the row. Without the room for both it goes under the name.</summary>
+    [Theory]
+    [InlineData(1280, true)]
+    [InlineData(860, false)]
+    public async Task AnErrorOfAMod_StandsBesideItsName_OrUnderItInANarrowWindow(double width, bool beside)
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        await InstalledContent.AddAsync(harness, "MeasureTools", activate: true, ownership: ModInstallOwnership.Borea);
+        await harness.ViewModel.LoadAsync();
+        await harness.ViewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        var row = harness.ViewModel.ContentGroups.SelectMany(group => group.Items).Single();
+        row.InstallError = harness.Localization.LibraryFolderBusy;
+
+        var (name, error, size) = await OnInstancePageAsync(harness, width, page =>
+        {
+            var words = page.GetVisualDescendants().OfType<TextBlock>().Where(block => block.IsEffectivelyVisible && block.DataContext == row).ToList();
+            var banner = Assert.Single(page.GetVisualDescendants().OfType<Banner>(), banner => banner.IsEffectivelyVisible && banner.DataContext == row);
+            Assert.Equal(row.InstallError, banner.Message);
+            Rect In(Visual part) => new(part.TranslatePoint(default, page)!.Value, part.Bounds.Size);
+            return (In(words.Single(block => block.Text == row.Name)), In(banner), In(page.GetVisualDescendants().OfType<IconText>().Single(text => text.IsEffectivelyVisible && text.Text == row.SizeText)));
+        });
+
+        Assert.Equal(beside, error.Left > name.Right);
+        Assert.Equal(!beside, error.Top > name.Bottom);
+        Assert.True(error.Right <= size.Left, $"The error ends at {error.Right} and the size starts at {size.Left}.");
+        if (beside)
+            Assert.Equal(16, size.Left - error.Right, 1.0);
+    }
+
+    /// <summary>The table around the visible text, or null when the text stands on its own.</summary>
+    private static Borea.UI.Table? TableAround(Control page, string text)
         => page.GetVisualDescendants().OfType<TextBlock>()
             .Single(block => block.IsEffectivelyVisible && block.Text == text)
-            .GetVisualAncestors().OfType<Border>()
-            .FirstOrDefault(border => border.BorderThickness == new Thickness(1) && border.CornerRadius == new CornerRadius(16));
+            .FindAncestorOfType<Borea.UI.Table>();
 
     private static List<string> TextsIn(Visual table)
         => table.GetVisualDescendants().OfType<TextBlock>()
@@ -105,7 +136,7 @@ public sealed class InstanceTablesTests
     }
 
     [Fact]
-    public async Task RecordedVehicle_TheUpdateButtonStandsInTheListingLine_AndAPlanShowsNoButtonWithoutARun()
+    public async Task RecordedVehicle_TheUpdateButtonStandsInTheListingLine_AndAPlanMovesTheBarWithItsButtonsOff()
     {
         using var harness = await UserContentViewModelTests.VehicleHarnessAsync();
         await UserContentViewModelTests.ActiveInstanceWithRoverAsync(harness);
@@ -113,7 +144,7 @@ public sealed class InstanceTablesTests
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
         var row = Assert.Single(viewModel.VehiclesSection.Items);
 
-        var (inListingLine, iconButtons, indeterminate) = await OnInstancePageAsync(harness, 860, page =>
+        var (inListingLine, buttonsOn, indeterminate) = await OnInstancePageAsync(harness, 860, page =>
         {
             var button = page.GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Command == row.UpdateCommand);
             var inLine = button.IsEffectivelyVisible && button.Classes.Contains("icon") && button.GetVisualAncestors().OfType<WrapPanel>().Any();
@@ -121,12 +152,12 @@ public sealed class InstanceTablesTests
             var saidNewerBefore = newer.IsEffectivelyVisible;
             row.IsInstalling = true;
             page.UpdateLayout();
-            var icons = page.GetVisualDescendants().OfType<Button>().Count(candidate => candidate.IsEffectivelyVisible && candidate.DataContext == row && candidate.Classes.Contains("icon"));
-            return (inLine && saidNewerBefore && !newer.IsEffectivelyVisible, icons, page.GetVisualDescendants().OfType<ProgressBar>().Single(bar => bar.IsEffectivelyVisible && bar.DataContext == row).IsIndeterminate);
+            var buttons = page.GetVisualDescendants().OfType<Button>().Where(candidate => candidate.IsEffectivelyVisible && candidate.DataContext == row && candidate.Classes.Contains("icon")).Select(candidate => candidate.IsEffectivelyEnabled).ToArray();
+            return (inLine && saidNewerBefore && !newer.IsEffectivelyVisible, buttons, page.GetVisualDescendants().OfType<ProgressBar>().Single(bar => bar.IsEffectivelyVisible && bar.DataContext == row).IsIndeterminate);
         });
 
         Assert.True(inListingLine);
-        Assert.Equal(0, iconButtons);
+        Assert.Equal([false, false], buttonsOn);
         Assert.True(indeterminate);
     }
 
@@ -264,15 +295,6 @@ public sealed class InstanceTablesTests
 
         await known.BeginReplaceCommand.ExecuteAsync(null);
         Assert.True(known.IsConfirmingReplace);
-        var (replace, cancelReplace) = await OnInstancePageAsync(harness, 1280, page =>
-        {
-            var row = TableAround(page, "MeasureTools")!;
-            return (ButtonIn(row, localization.ManualInstallsDeleteAndReplace).Command, ButtonIn(row, localization.LibraryCancel).Command);
-        });
-
-        Assert.Same(known.ConfirmReplaceCommand, replace);
-        Assert.Same(known.CancelReplaceCommand, cancelReplace);
-
         await known.ConfirmReplaceCommand.ExecuteAsync(null);
         Assert.NotNull(known.InstallWarning);
         var (install, cancelInstall) = await OnInstancePageAsync(harness, 1280, page =>
@@ -321,8 +343,8 @@ public sealed class InstanceTablesTests
         Assert.True(pinnedMarked);
 
         static bool PinMarkShown(Control page, ContentItem item)
-            => page.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
-                .Any(path => path.IsEffectivelyVisible && path.DataContext == item && ToolTip.GetTip(path) as string == item.PinnedText && item.PinnedText is not null);
+            => page.GetVisualDescendants().OfType<Borea.UI.Icon>()
+                .Any(icon => icon.IsEffectivelyVisible && icon.DataContext == item && ToolTip.GetTip(icon) as string == item.PinnedText && item.PinnedText is not null);
     }
 
     [Fact]
@@ -425,7 +447,9 @@ public sealed class InstanceTablesTests
                 try
                 {
                     page.UpdateLayout();
-                    var buttons = page.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    var buttons = window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
                     return Task.FromResult((
                         buttons.Single(button => button.DataContext == rows["MeasureTools"] && button.Flyout is MenuFlyout).IsEffectivelyEnabled,
                         buttons.Single(button => button.Command == rows["KSArmory"].ConfirmReplaceCommand).IsEffectivelyEnabled,

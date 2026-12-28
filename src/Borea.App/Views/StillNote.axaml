@@ -1,0 +1,10 @@
+<Border xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Borea.App.Views.StillNote"
+        Padding="4,3" IsHitTestVisible="False">
+    <!-- the strip is in the scrim's color, as words on a picture are on Home's tiles -->
+    <Border.Background>
+        <SolidColorBrush Color="{DynamicResource Color.ScrimEnd}" />
+    </Border.Background>
+    <TextBlock x:Name="Words" Classes="body-sm" TextAlignment="Center" TextWrapping="Wrap" />
+</Border>

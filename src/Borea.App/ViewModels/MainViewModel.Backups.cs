@@ -9,6 +9,7 @@ using Borea.App.Localization;
 using Borea.Composition;
 using Borea.Core.History;
 using Borea.Core.Instances;
+using Borea.Core.Mods;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -252,9 +253,8 @@ public sealed partial class GameSaveBackupItem : ObservableObject
 
     public string Id => Backup.Id;
 
-    public bool IsVehicle => Backup.Kind == GameSaveKind.Vehicle;
-
-    public bool IsSave => Backup.Kind == GameSaveKind.Save;
+    /// <summary>A vehicle or a save, or null for a backup that Borea cannot restore, which shows a folder.</summary>
+    public ContentType? Type => CanRestore ? Backup.Kind?.ToContentType() : null;
 
     public bool CanRestore => Backup.CanRestore;
 
@@ -278,20 +278,9 @@ public sealed partial class GameSaveBackupItem : ObservableObject
     public string ReplaceText => _owner.Localization.FormatGameSaveReplace(Backup.FolderName ?? Name, _instanceName);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isConfirmingDelete;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
     private bool _isConfirmingReplace;
 
-    public bool IsIdle => !IsConfirmingDelete && !IsConfirmingReplace;
-
-    internal void CloseEdits()
-    {
-        IsConfirmingDelete = false;
-        IsConfirmingReplace = false;
-    }
+    internal void CloseEdits() => IsConfirmingReplace = false;
 
     internal void RefreshText()
     {
@@ -307,14 +296,7 @@ public sealed partial class GameSaveBackupItem : ObservableObject
     private Task ConfirmReplaceAsync() => _owner.RestoreBackupAsync(this, replace: true);
 
     [RelayCommand]
-    private void BeginDelete()
-    {
-        CloseEdits();
-        IsConfirmingDelete = true;
-    }
-
-    [RelayCommand]
-    private Task ConfirmDeleteAsync() => _owner.DeleteBackupAsync(this);
+    private Task DeleteAsync() => _owner.DeleteBackupAsync(this);
 
     [RelayCommand]
     private void Cancel() => CloseEdits();
