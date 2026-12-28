@@ -69,7 +69,7 @@ public sealed class GalleryEntryTests
             return Task.FromResult(shown);
         });
 
-        Assert.Equal(["Colors", "Text", "Icon", "Button", "SplitButton", "DropDownButton", "MenuFlyout", "ButtonGroup", "Field", "TextBox", "SearchBox", "ComboBox", "MultiSelect", "SegmentedInput", "ToggleSwitch", "CheckBox", "RadioButton"], pages.Select(page => page.Name));
+        Assert.Equal(["Colors", "Text", "Icon", "Button", "SplitButton", "DropDownButton", "MenuFlyout", "ButtonGroup", "Field", "TextBox", "SearchBox", "ComboBox", "MultiSelect", "SegmentedInput", "ToggleSwitch", "CheckBox", "RadioButton", "Banner", "Toast", "Dialog", "ConfirmationFlyout", "InfoButton", "ProgressBar", "BusyIndicator", "TabBar", "Breadcrumb"], pages.Select(page => page.Name));
         Assert.All(pages, page =>
         {
             Assert.Equal(page.Name, page.Title);

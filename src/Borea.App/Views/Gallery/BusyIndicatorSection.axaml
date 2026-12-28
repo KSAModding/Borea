@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.BusyIndicatorSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The app's own busy words on each surface, and short and long in a narrow place. -->
+    <gallery:GalleryPage Title="BusyIndicator" Element="&lt;ui:BusyIndicator&gt;" Markup="{x:Static gallery:BusyIndicatorSection.Markup}"
+                         About="Work under way: a moving bar beside words that say what is happening. Show it while the work runs.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Text" Type="string?" About="The words beside the bar." />
+                <gallery:GalleryRow Name="IsVisible" Type="bool" Default="True" About="Bind it to the work, or leave it and let the place that holds it show it." />
+                <gallery:GalleryRow Name="AutomationProperties.LiveSetting" Type="AutomationLiveSetting" Default="Off" About="Polite, and a screen reader says the words when they change." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="On each surface, in the app's own words.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="440">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ui:BusyIndicator Text="{Binding StewardChecking}" />
+                            <ui:BusyIndicator Text="{Binding GitHubSignInWaiting}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="440">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ui:BusyIndicator Text="{Binding StewardChecking}" />
+                            <ui:BusyIndicator Text="{Binding GitHubSignInWaiting}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="440">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ui:BusyIndicator Text="{Binding StewardChecking}" />
+                            <ui:BusyIndicator Text="{Binding GitHubSignInWaiting}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="In a narrow place the words wrap beside the bar, and the bar stays centered against them.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="280" HorizontalAlignment="Left">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="body-sm secondary" Text="Surface, 280 wide" />
+                        <ui:BusyIndicator Text="{Binding StewardChecking}" />
+                        <ui:BusyIndicator Text="{Binding ModalUseCurrentGameBuildChecking}" />
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

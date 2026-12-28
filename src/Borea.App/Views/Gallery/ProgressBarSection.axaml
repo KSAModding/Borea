@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ProgressBarSection">
+    <!-- Each bar is written the way a screen writes it: a width, a value, small under an icon, and on each surface. -->
+    <gallery:GalleryPage Title="ProgressBar" Element="&lt;ProgressBar&gt;" Markup="{x:Static gallery:ProgressBarSection.Markup}"
+                         About="How far a task has come, or that it is under way when its end is not known. Every bar takes Borea's look without a class.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="A thinner bar, for under an icon." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Value" Type="double" Default="0" About="How far the task has come, between Minimum and Maximum." />
+                <gallery:GalleryRow Name="Minimum" Type="double" Default="0" About="The value of an empty bar." />
+                <gallery:GalleryRow Name="Maximum" Type="double" Default="100" About="The value of a full bar." />
+                <gallery:GalleryRow Name="IsIndeterminate" Type="bool" Default="False" About="True for work whose end is not known: the bar moves instead of filling." />
+                <gallery:GalleryRow Name="Width" Type="double" Default="Auto" About="The screen sets it; without one, the bar stretches across its place." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A value, and moving while the end is not known, at a width the screen writes or filling its place.">
+                <Grid ColumnDefinitions="120,224,224,*" RowDefinitions="Auto,24,24,24,24" ColumnSpacing="24" RowSpacing="18">
+                    <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="Width 38" />
+                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="Width 96" />
+                    <TextBlock Grid.Column="3" Classes="body-sm secondary" Text="No width" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Value 0" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Width="38" Value="0" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="1" Grid.Column="2" Width="96" Value="0" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="1" Grid.Column="3" Value="0" />
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="Value 40" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="2" Grid.Column="1" Width="38" Value="40" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="2" Grid.Column="2" Width="96" Value="40" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="2" Grid.Column="3" Value="40" />
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Value 100" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="3" Grid.Column="1" Width="38" Value="100" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="3" Grid.Column="2" Width="96" Value="100" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="3" Grid.Column="3" Value="100" />
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="IsIndeterminate" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="4" Grid.Column="1" Width="38" IsIndeterminate="True" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="4" Grid.Column="2" Width="96" IsIndeterminate="True" HorizontalAlignment="Left" />
+                    <ProgressBar Grid.Row="4" Grid.Column="3" IsIndeterminate="True" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The small bar, under an icon as on the app's rail.">
+                <Grid ColumnDefinitions="120,224,224" RowDefinitions="Auto,48" ColumnSpacing="24" RowSpacing="8">
+                    <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="Value 40" />
+                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="IsIndeterminate" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="small, width 32" VerticalAlignment="Center" />
+                    <Panel Grid.Row="1" Grid.Column="1" Width="48" HorizontalAlignment="Left">
+                        <ui:Icon Kind="TerminalWindow" Size="32" />
+                        <ProgressBar Classes="small" Width="32" Margin="0,0,0,2" VerticalAlignment="Bottom" Value="40" />
+                    </Panel>
+                    <Panel Grid.Row="1" Grid.Column="2" Width="48" HorizontalAlignment="Left">
+                        <ui:Icon Kind="TerminalWindow" Size="32" />
+                        <ProgressBar Classes="small" Width="32" Margin="0,0,0,2" VerticalAlignment="Bottom" IsIndeterminate="True" />
+                    </Panel>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface, since the track is see-through, and in a place that is off.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="280">
+                        <StackPanel Spacing="20">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ProgressBar Value="40" />
+                            <ProgressBar IsIndeterminate="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="280">
+                        <StackPanel Spacing="20">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ProgressBar Value="40" />
+                            <ProgressBar IsIndeterminate="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="280">
+                        <StackPanel Spacing="20">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ProgressBar Value="40" />
+                            <ProgressBar IsIndeterminate="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="280">
+                        <StackPanel Spacing="20">
+                            <TextBlock Classes="body-sm secondary" Text="Surface, in a place that is off" />
+                            <StackPanel Spacing="20" Opacity="{StaticResource Opacity.Off}">
+                                <ProgressBar Value="40" />
+                                <ProgressBar IsIndeterminate="True" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

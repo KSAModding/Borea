@@ -40,6 +40,21 @@ public partial class GalleryWindow : Window
             ("CheckBox", () => new CheckBoxSection()),
             ("RadioButton", () => new RadioButtonSection()),
         ]),
+        ("Messages",
+        [
+            ("Banner", () => new BannerSection()),
+            ("Toast", () => new ToastSection()),
+            ("Dialog", () => new DialogSection()),
+            ("ConfirmationFlyout", () => new ConfirmationFlyoutSection()),
+            ("InfoButton", () => new InfoButtonSection()),
+            ("ProgressBar", () => new ProgressBarSection()),
+            ("BusyIndicator", () => new BusyIndicatorSection()),
+        ]),
+        ("Navigation",
+        [
+            ("TabBar", () => new TabBarSection()),
+            ("Breadcrumb", () => new BreadcrumbSection()),
+        ]),
     ];
 
     private readonly (string Name, Func<Control> Make)[] _pages = Groups.SelectMany(group => group.Pages).ToArray();
