@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:gallery="using:Borea.App.Views.Gallery"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A page: the name, the element, whose it is and what the component is for; the component in examples, in groups
+         that each say what they show; its markup to copy; then its classes and properties in tables. A table a page
+         leaves out does not show; a property's type sits under what it does. -->
+    <ControlTheme x:Key="{x:Type gallery:GalleryPage}" TargetType="gallery:GalleryPage">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- every page as wide as its place, up to a limit, so the tables of each page line up -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="960" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="40">
+                        <StackPanel Spacing="8" MaxWidth="720" HorizontalAlignment="Left">
+                            <TextBlock Classes="heading-lg" Text="{TemplateBinding Title}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <SelectableTextBlock Classes="mono-sm secondary" Text="{TemplateBinding Element}" VerticalAlignment="Center" />
+                                <TextBlock Classes="body-sm secondary" Text="{TemplateBinding Element, Converter={x:Static gallery:GalleryPage.WhatItIs}}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Classes="body-md" Text="{TemplateBinding About}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="heading-xs" Text="Examples" />
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="heading-xs" Text="Markup" />
+                            <!-- a line longer than the page scrolls sideways, since a wrapped line is hard to read as markup; the scroll bar
+                                 stands in the block's own room, under the last line -->
+                            <ui:CodeBlock>
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-12">
+                                    <SelectableTextBlock Text="{TemplateBinding Markup}" Margin="0,0,0,12" />
+                                </ScrollViewer>
+                            </ui:CodeBlock>
+                        </StackPanel>
+
+                        <StackPanel Spacing="12" IsVisible="{TemplateBinding ClassRows, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Classes="heading-xs" Text="Classes" />
+                            <ui:Table>
+                                <ui:Table.Columns>
+                                    <ui:TableColumn Header="Class" Width="260" />
+                                    <ui:TableColumn Header="Description" Width="*" />
+                                </ui:Table.Columns>
+                                <ItemsControl ItemsSource="{TemplateBinding ClassRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="gallery:GalleryRow">
+                                            <ui:TableRow>
+                                                <TextBlock Classes="mono-sm" Text="{Binding Name}" />
+                                                <TextBlock Classes="body-sm" Text="{Binding About}" TextWrapping="Wrap" />
+                                            </ui:TableRow>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ui:Table>
+                        </StackPanel>
+
+                        <StackPanel Spacing="12" IsVisible="{TemplateBinding PropertyRows, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Classes="heading-xs" Text="Properties" />
+                            <ui:Table>
+                                <ui:Table.Columns>
+                                    <ui:TableColumn Header="Property" Width="260" />
+                                    <ui:TableColumn Header="Description" Width="*" />
+                                    <ui:TableColumn Header="Default" Width="176" />
+                                </ui:Table.Columns>
+                                <ItemsControl ItemsSource="{TemplateBinding PropertyRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="gallery:GalleryRow">
+                                            <ui:TableRow>
+                                                <TextBlock Classes="mono-sm" Text="{Binding Name}" />
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Classes="body-sm" Text="{Binding About}" TextWrapping="Wrap" />
+                                                    <TextBlock Classes="mono-sm secondary" Text="{Binding Type}" />
+                                                </StackPanel>
+                                                <TextBlock Classes="mono-sm secondary" Text="{Binding Default, TargetNullValue=—}" />
+                                            </ui:TableRow>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ui:Table>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type gallery:GalleryExample}" TargetType="gallery:GalleryExample">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="body-md" Text="{TemplateBinding About}" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" />
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

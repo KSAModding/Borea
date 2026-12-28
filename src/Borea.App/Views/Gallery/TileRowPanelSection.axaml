@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TileRowPanelSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Five tiles at two widths, and in one row only. -->
+    <gallery:GalleryPage Title="TileRowPanel" Element="&lt;ui:TileRowPanel&gt;" Markup="{x:Static gallery:TileRowPanelSection.Markup}"
+                         About="Square tiles in rows that fill the width: a row holds as many as fit at their least size, and they grow until the row ends at the right edge. For a list of a few tiles; a list that can be long takes TileGrid.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="MinTileSize" Type="double" Default="171" About="The least width and height of a tile." />
+                <gallery:GalleryRow Name="Spacing" Type="double" Default="5" About="The space between two tiles, across and down." />
+                <gallery:GalleryRow Name="MaxRows" Type="int" Default="0" About="The most rows that show; 0 is no limit. With a limit, only full rows show, unless there is only one." />
+                <gallery:GalleryRow Name="Children" Type="Controls" About="The tiles. The panel gives each its size." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="640 wide: three tiles in a row.">
+                <ui:TileRowPanel Width="640" HorizontalAlignment="Left" Spacing="8">
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                </ui:TileRowPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="720 wide: four tiles in a row.">
+                <ui:TileRowPanel Width="720" HorizontalAlignment="Left" Spacing="8">
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                </ui:TileRowPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The same five tiles with MaxRows set to 1: the tiles that do not fit in the row are hidden.">
+                <ui:TileRowPanel Width="720" HorizontalAlignment="Left" Spacing="8" MaxRows="1">
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                </ui:TileRowPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

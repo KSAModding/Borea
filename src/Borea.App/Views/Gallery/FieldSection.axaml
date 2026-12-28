@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.FieldSection"
+             x:DataType="loc:LocalizationService">
+    <!-- A form as a screen writes it, in the app's own words, with every part of the row and with parts left out, and
+         the error on a text field and on a select. -->
+    <gallery:GalleryPage Title="Field" Element="&lt;ui:Field&gt;" Markup="{x:Static gallery:FieldSection.Markup}"
+                         About="A field with what stands around it: its label above, a hint under the label, and under the field one line with the error and a count. The field is the content: a text field, a select or a search box.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="string?" About="The label, in the small heading. It names the field for a screen reader too, so only a field without one sets AutomationProperties.Name." />
+                <gallery:GalleryRow Name="Description" Type="string?" About="The hint, right under the label: what to type, or what the value is for." />
+                <gallery:GalleryRow Name="Error" Type="string?" About="What is wrong with the value. The field's line turns red and the words stand under its box. Null or empty when nothing is wrong." />
+                <gallery:GalleryRow Name="Count" Type="string?" About="How much of a limit the value takes, under the field at the right. The screen counts." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="The field, written inside the row." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A form in a card: rows with a label, with a label and a hint, and with an error. The rows stand as far apart as the screen says, here 16.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}" Padding="24" Width="520" HorizontalAlignment="Left">
+                    <StackPanel Spacing="16">
+                        <ui:Field Header="{Binding ListingName}">
+                            <TextBox Text="Orbital tools" />
+                        </ui:Field>
+                        <ui:Field Header="{Binding ListingAuthors}" Description="{Binding ListingAuthorsHint}">
+                            <TextBox Text="Ada, Grace" />
+                        </ui:Field>
+                        <ui:Field Header="{Binding ShareShortName}" Description="{Binding ShareShortNameHint}" Error="{Binding ShareIdInvalid}">
+                            <TextBox Text="orbital/tools" />
+                        </ui:Field>
+                        <ui:Field Header="{Binding ListingShareHostVersion}" Error="{Binding ShareTakeDownChoose}">
+                            <ComboBox PlaceholderText="{Binding ShareTakeDownPlaceholder}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                            </ComboBox>
+                        </ui:Field>
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A row with a count, and one whose value is too long: the error and the count share the line under the box.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}" Padding="24" Width="520" HorizontalAlignment="Left">
+                    <StackPanel Spacing="16">
+                        <ui:Field Header="{Binding ShareOneSentence}" Description="{Binding ShareOneSentenceHint}" Count="30 of 40">
+                            <TextBox Text="A six-wheel rover for the Moon" />
+                        </ui:Field>
+                        <ui:Field Header="{Binding ShareOneSentence}" Description="{Binding ShareOneSentenceHint}" Error="One sentence can have at most 40 characters. This one has 57." Count="57 of 40">
+                            <TextBox Text="A six-wheel rover for the Moon, with room for two Kittens" />
+                        </ui:Field>
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A row with no label, under a section title of the screen's own: the hint still stands above the field.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}" Padding="24" Width="520" HorizontalAlignment="Left">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="heading-md" Text="{Binding StewardReason}" />
+                        <ui:Field Description="{Binding StewardAmendReasonHint}">
+                            <TextBox Text="Needs a newer game" AutomationProperties.Name="{Binding StewardReason}" />
+                        </ui:Field>
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

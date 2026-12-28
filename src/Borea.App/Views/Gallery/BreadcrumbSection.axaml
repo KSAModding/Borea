@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.BreadcrumbSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The row of a section, of a page under it, of a page two levels down, and one with something at its end. -->
+    <gallery:GalleryPage Title="Breadcrumb" Element="&lt;ui:Breadcrumb&gt;" Markup="{x:Static gallery:BreadcrumbSection.Markup}"
+                         About="The row at the top of a page that says where the page is and leads back. Its crumbs are ui:Crumb: the first has the icon of its section, the others follow a slash.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="BackCommand" Type="ICommand?" About="What the arrow back does. Without it the row has no arrow, as on the page of a section." />
+                <gallery:GalleryRow Name="BackText" Type="string?" About="The arrow's tooltip and its name for a screen reader." />
+                <gallery:GalleryRow Name="IsBackButtonVisible" Type="bool" Default="True" About="False hides the arrow while the page is not under another." />
+                <gallery:GalleryRow Name="Items" Type="ItemCollection" About="The crumbs. A hidden crumb takes no room and leaves no slash." />
+                <gallery:GalleryRow Name="Actions" Type="object?" About="What the page adds to the row. It is one piece that takes the rest of the row, and the page aligns it, so a control aligned to the right sits at the far end." />
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" About="On a crumb: the icon of its section, for the first crumb. A crumb without one follows a slash." />
+                <gallery:GalleryRow Name="Text" Type="string?" About="On a crumb: its name." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="On a crumb: where it leads, which makes its name a link. Without it the crumb is the place the page shows." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="The page of a section: its icon and its name.">
+                <ui:Breadcrumb>
+                    <ui:Crumb Icon="HardDrives" Text="{Binding PageLibraryHeading}" />
+                </ui:Breadcrumb>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A page under a section: the arrow back, the section as a link, and the place.">
+                <ui:Breadcrumb BackCommand="{x:Static gallery:BannerSection.Nothing}" BackText="{Binding NavigationBack}">
+                    <ui:Crumb Icon="Compass" Text="{Binding PageDiscoverHeading}" Command="{x:Static gallery:BannerSection.Nothing}" />
+                    <ui:Crumb Text="{Binding ContentTypeVehicle}" />
+                </ui:Breadcrumb>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Two levels down, with what the page adds at the end of the row.">
+                <ui:Breadcrumb Width="640" HorizontalAlignment="Left" BackCommand="{x:Static gallery:BannerSection.Nothing}" BackText="{Binding NavigationBack}">
+                    <ui:Breadcrumb.Actions>
+                        <Button Classes="tertiary" HorizontalAlignment="Right" VerticalAlignment="Center" Content="{Binding LibraryOpenFolder}" />
+                    </ui:Breadcrumb.Actions>
+                    <ui:Crumb Icon="HardDrives" Text="{Binding PageLibraryHeading}" Command="{x:Static gallery:BannerSection.Nothing}" />
+                    <ui:Crumb Text="{Binding InstanceTabContent}" Command="{x:Static gallery:BannerSection.Nothing}" />
+                    <ui:Crumb Text="{Binding ContentTypeSave}" />
+                </ui:Breadcrumb>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

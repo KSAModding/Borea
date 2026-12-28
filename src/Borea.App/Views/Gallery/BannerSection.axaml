@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.BannerSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each status as a page shows it, then what the banner does with its actions in less room, then the small one. -->
+    <gallery:GalleryPage Title="Banner" Element="&lt;ui:Banner&gt;" Markup="{x:Static gallery:BannerSection.Markup}"
+                         About="A message that stays on a page while its cause lasts: an icon, a title, a message, the actions that answer it and a close button. The screen writes the actions as buttons.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="warning" About="A state to fix: its fill, line and color, and the warning triangle." />
+                <gallery:GalleryRow Name="danger" About="Something broken: its fill, line and color, and the warning triangle." />
+                <gallery:GalleryRow Name="compact" About="The small one, 12 by 6 and without an icon, for a dialog, a card or a row." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Title" Type="string?" About="The bold line above the message." />
+                <gallery:GalleryRow Name="Message" Type="string?" About="The words, which wrap and are never cut. They can be selected and copied." />
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" Default="By status" About="The icon before the words. The compact banner has none." />
+                <gallery:GalleryRow Name="Actions" Type="Controls" About="The buttons, written inside the banner: tertiary in a neutral banner, tertiary neutral in a status banner. Beside the words, or under them when they would take more than a third of the room inside the banner." />
+                <gallery:GalleryRow Name="CloseCommand" Type="ICommand?" About="What the close button runs. Without it the banner has no close button." />
+                <gallery:GalleryRow Name="CloseText" Type="string?" About="The name of the close button, for its tooltip and for a screen reader." />
+                <gallery:GalleryRow Name="AutomationProperties.LiveSetting" Type="AutomationLiveSetting" Default="Off" About="Polite, and a screen reader says the message when it changes." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Neutral, a warning and a danger, each with an action and a close button.">
+                <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+                    <ui:Banner Message="{Binding SettingsUpdateChannelHint}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding UpdateDismiss}">
+                        <Button Classes="tertiary" Content="{Binding UpdateSeeMore}" />
+                    </ui:Banner>
+                    <ui:Banner Classes="warning" Title="{Binding GameShapeUntestedTitle}" Message="{Binding ShareGameRunning}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding UpdateDismiss}">
+                        <Button Classes="tertiary neutral" Content="{Binding GameShapeReport}" />
+                    </ui:Banner>
+                    <ui:Banner Classes="danger" Title="{Binding GameShapeBrokenTitle}" Message="{Binding StewardStatisticsHint}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding UpdateDismiss}">
+                        <Button Classes="tertiary neutral" Content="{Binding GameShapeReport}" />
+                    </ui:Banner>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Without a title, without actions, without a close button.">
+                <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+                    <ui:Banner Message="{Binding SettingsUpdateChannelHint}">
+                        <Button Classes="tertiary" Content="{Binding UpdateSeeMore}" />
+                    </ui:Banner>
+                    <ui:Banner Classes="warning" Message="{Binding ShareGameRunning}" />
+                    <ui:Banner Classes="danger" Message="{Binding StewardStatisticsHint}">
+                        <Button Classes="tertiary neutral" Content="{Binding DiscoverIndexRetry}" />
+                    </ui:Banner>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="In less room the actions go under the words, once they would take more than a third of the banner.">
+                <StackPanel Spacing="16" Width="460" HorizontalAlignment="Left">
+                    <ui:Banner Title="{Binding GameShapeUntestedTitle}" Message="{Binding SettingsUpdateChannelHint}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding UpdateDismiss}">
+                        <Button Classes="tertiary" Content="{Binding SelfUpdateNow}" />
+                        <Button Classes="tertiary" Content="{Binding UpdateSeeMore}" />
+                    </ui:Banner>
+                    <ui:Banner Classes="warning" Message="{Binding ShareGameRunning}">
+                        <Button Classes="tertiary neutral" Content="{Binding DiscoverIndexRetry}" />
+                    </ui:Banner>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Compact, for a dialog, a card or a row: a message without an icon.">
+                <StackPanel Spacing="8" Width="460" HorizontalAlignment="Left">
+                    <ui:Banner Classes="compact" Message="{Binding SettingsUpdateChannelHint}" />
+                    <ui:Banner Classes="compact warning" Message="{Binding ShareGameRunning}" />
+                    <ui:Banner Classes="compact danger" Message="{Binding GameShapeBrokenTitle}" />
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

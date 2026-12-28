@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TagChipRowSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The same eight tags with room for six, with a lead, and in less room. -->
+    <gallery:GalleryPage Title="TagChipRow" Element="&lt;ui:TagChipRow&gt;" Markup="{x:Static gallery:TagChipRowSection.Markup}"
+                         About="The tags of a row of a list, as chips on one line. It shows at most six and only as many as fit whole; a last chip counts the rest and names them in its tooltip.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Tags" Type="IReadOnlyList&lt;string&gt;?" About="The words of the chips, in their order." />
+                <gallery:GalleryRow Name="Lead" Type="string?" About="The words of a green chip before the tags. It counts as one of the six." />
+                <gallery:GalleryRow Name="ShowsLead" Type="bool" Default="False" About="True shows the lead." />
+                <gallery:GalleryRow Name="LeadTip" Type="string?" About="The tooltip of the lead." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Eight tags: six show, and the last chip names the other two.">
+                <ui:TagChipRow HorizontalAlignment="Left" Tags="{x:Static gallery:TagChipRowSection.Tags}" />
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="With a lead.">
+                <ui:TagChipRow HorizontalAlignment="Left" Tags="{x:Static gallery:TagChipRowSection.Tags}" Lead="{Binding DiscoverInstalled}" ShowsLead="True" />
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="260 wide: the tags give way from the end, and no chip is cut.">
+                <ui:TagChipRow Width="260" HorizontalAlignment="Left" Tags="{x:Static gallery:TagChipRowSection.Tags}" Lead="{Binding DiscoverInstalled}" ShowsLead="True" />
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

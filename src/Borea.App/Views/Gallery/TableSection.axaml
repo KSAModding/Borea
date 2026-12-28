@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TableSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The table with words in its strip, with a strip a screen writes, without a strip, with rows that are clicked, with rows where one is picked, and on a card. -->
+    <gallery:GalleryPage Title="Table" Element="&lt;ui:Table&gt;" Markup="{x:Static gallery:TableSection.Markup}"
+                         About="The box around a list of rows: a line around it, cut at its corners, and a strip at its top that holds the header or the names of the columns. The screen says the columns and writes the rows; the table lines them up.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="table-row" About="On a plain button around a row: the whole row is clicked and lights up under the pointer. The button takes an AutomationProperties.Name." />
+                <gallery:GalleryRow Name="marked" About="On a TableRow: the accent line under it, for the row the player was just told about." />
+                <gallery:GalleryRow Name="fold-narrow" About="On a table with columns, on a page that includes PageBodyStyles.axaml: a narrow page folds each row into two lines, the first column with * and below it the columns after it. The strip then names that first column alone." />
+                <gallery:GalleryRow Name="radio-rows" About="On a ListBox in a table without a strip: rows where one is picked, each with a radio at its start. A click anywhere on a row picks it, and the screen binds SelectedItem." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="object?" About="The strip. Words show grey and wrap. More than words is written in Table.Header. Without a header the table has no strip." />
+                <gallery:GalleryRow Name="Description" Type="string?" About="A line under the header that says what the rows are." />
+                <gallery:GalleryRow Name="Actions" Type="Controls" About="The links and buttons at the end of the strip, 8 apart. They show beside the header, so a table whose columns have names has none." />
+                <gallery:GalleryRow Name="HeaderTemplate" Type="IDataTemplate?" About="How the header shows, for tables whose strips are alike." />
+                <gallery:GalleryRow Name="Columns" Type="AvaloniaList&lt;TableColumn&gt;" About="The columns of a table whose rows line up. Each TableColumn has a Width: a number, * for the room that is left, or Auto, the default, for the widest cell of all rows. With a Header it has a name in the strip, in place of the header of the table. The header is words or a control, such as an icon with words. IsPicture says that the first column holds a picture, so what a row says below its cells starts after it. The classes hide-narrow and hide-small hide a column with its cells, on a page that includes PageBodyStyles.axaml." />
+                <gallery:GalleryRow Name="ColumnGroup" Type="string?" About="A word that several tables share to keep their Auto columns equally wide. A parent of all of them sets Grid.IsSharedSizeScope." />
+                <gallery:GalleryRow Name="IsFolded" Type="bool" Default="False" About="Whether each row stands on two lines. The class fold-narrow sets it." />
+                <gallery:GalleryRow Name="ui:TableRow" Type="Border" About="Every row of a table, at least 40 high: one cell for each column, in their order and 16 apart. A row with a single cell gives it the whole width, for a message, a form or a link to the whole list. TableRow.Details shows below the cells, its parts 8 apart." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="The rows: one items control, or a panel when something goes above or below them, such as an error or a link to the whole list." />
+                <gallery:GalleryRow Name="Padding" Type="Thickness" Default="0,0,0,4" About="Room inside the line, around the strip and the rows together: 4 under the last row." />
+                <gallery:GalleryRow Name="ui:RadioRow.Header" Type="object?" About="On an item of radio-rows: a strip above the row, which names the group that starts there. A style in the list binds it, and it is null on the other rows." />
+                <gallery:GalleryRow Name="ui:RadioRow.HeaderTemplate" Type="IDataTemplate?" About="How that strip shows, when it holds more than words." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A header of words, and rows the screen writes.">
+                <ui:Table Header="{Binding BackupsTitle}" Width="640" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupMods}" />
+                        </ui:TableRow>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupVehicles}" />
+                        </ui:TableRow>
+                    </StackPanel>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A strip with a description, and with a link and an info button at its end. The row has a single cell, which takes the whole width.">
+                <ui:Table Header="{Binding ContentDependencyRequiredBy}" Description="{Binding ContentDependencyRequiredByHint}" Width="640" HorizontalAlignment="Left">
+                    <ui:Table.Actions>
+                        <Button Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                        <ui:InfoButton Text="{Binding ManualInstallsInfo}" AutomationProperties.Name="{Binding MoreInformation}" />
+                    </ui:Table.Actions>
+                    <ui:TableRow>
+                        <TextBlock Classes="body-md muted" Text="{Binding ManualInstallsEmptyHint}" TextWrapping="Wrap" />
+                    </ui:TableRow>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Columns with names, and a row with a message below its cells.">
+                <ui:Table Width="640" HorizontalAlignment="Left">
+                    <ui:Table.Columns>
+                        <ui:TableColumn Header="{Binding ContentVersionHeader}" Width="180" />
+                        <ui:TableColumn Header="{Binding ContentGameVersionHeader}" Width="*" />
+                        <ui:TableColumn Header="{Binding ContentPublishedHeader}" Width="120" />
+                    </ui:Table.Columns>
+                    <StackPanel>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="1.4.0" />
+                            <ui:Chip HorizontalAlignment="Left" Text="2025.11.4" />
+                            <TextBlock Classes="body-md secondary" Text="2026-11-02" />
+                            <ui:TableRow.Details>
+                                <TextBlock Classes="body-sm secondary" Text="{Binding ManualInstallsEmptyHint}" TextWrapping="Wrap" />
+                            </ui:TableRow.Details>
+                        </ui:TableRow>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="1.3.2" />
+                            <ui:Chip HorizontalAlignment="Left" Text="2025.10.1" />
+                            <TextBlock Classes="body-md secondary" Text="2026-09-18" />
+                        </ui:TableRow>
+                    </StackPanel>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows with a picture, folded into two lines, as the class fold-narrow does on a narrow page.">
+                <ui:Table IsFolded="True" Width="360" HorizontalAlignment="Left">
+                    <ui:Table.Columns>
+                        <ui:TableColumn IsPicture="True" />
+                        <ui:TableColumn Header="{Binding PackModHeader}" Width="*" />
+                        <ui:TableColumn Header="{Binding ContentVersionHeader}" />
+                        <ui:TableColumn Header="{Binding ContentCompatibility}" />
+                    </ui:Table.Columns>
+                    <StackPanel>
+                        <ui:TableRow>
+                            <Border Classes="thumbnail small">
+                                <ui:Icon Kind="PuzzlePiece" />
+                            </Border>
+                            <TextBlock Classes="heading-sm" Text="Advanced Flight Computer" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="body-md secondary" Text="0.7.3" />
+                            <ui:Chip HorizontalAlignment="Left" Classes="positive" Text="{Binding DiscoverInstalled}" />
+                        </ui:TableRow>
+                        <ui:TableRow>
+                            <Border Classes="thumbnail small">
+                                <ui:Icon Kind="PuzzlePiece" />
+                            </Border>
+                            <TextBlock Classes="heading-sm" Text="MeasureTools" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="body-md secondary" Text="1.10.12" />
+                            <ui:Chip HorizontalAlignment="Left" Classes="positive" Text="{Binding DiscoverInstalled}" />
+                        </ui:TableRow>
+                    </StackPanel>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Without a header the table has no strip, and the first row has no line above it.">
+                <ui:Table Width="640" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupMods}" />
+                        </ui:TableRow>
+                        <ui:TableRow>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupVehicles}" />
+                        </ui:TableRow>
+                    </StackPanel>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows that are clicked: each stands in a plain button and lights up under the pointer.">
+                <ui:Table Header="{Binding BackupsTitle}" Width="640" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <Button Classes="plain table-row" AutomationProperties.Name="{Binding InstanceGroupMods}">
+                            <ui:TableRow>
+                                <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupMods}" />
+                            </ui:TableRow>
+                        </Button>
+                        <Button Classes="plain table-row" AutomationProperties.Name="{Binding InstanceGroupVehicles}">
+                            <ui:TableRow>
+                                <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupVehicles}" />
+                            </ui:TableRow>
+                        </Button>
+                    </StackPanel>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows where one is picked: a list with a radio in each row.">
+                <ui:Table Width="640" HorizontalAlignment="Left">
+                    <ListBox Classes="radio-rows" SelectedIndex="0" AutomationProperties.Name="{Binding InstanceTabContent}">
+                        <ListBoxItem>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupMods}" />
+                        </ListBoxItem>
+                        <ListBoxItem>
+                            <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupVehicles}" />
+                        </ListBoxItem>
+                    </ListBox>
+                </ui:Table>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows where one is picked, in groups, on a card.">
+                <Border Classes="card" Width="560" HorizontalAlignment="Left">
+                    <ui:Table>
+                        <ListBox Classes="radio-rows" SelectedIndex="1" AutomationProperties.Name="{Binding InstanceTabContent}">
+                            <ListBoxItem ui:RadioRow.Header="{Binding InstanceGroupVehicles}">
+                                <TextBlock Classes="heading-sm" Text="Crew Shuttle" />
+                            </ListBoxItem>
+                            <ListBoxItem>
+                                <TextBlock Classes="heading-sm" Text="Moon Lander" />
+                            </ListBoxItem>
+                            <ListBoxItem ui:RadioRow.Header="{Binding InstanceGroupSaves}">
+                                <TextBlock Classes="heading-sm" Text="Moon Base" />
+                            </ListBoxItem>
+                        </ListBox>
+                    </ui:Table>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On a card.">
+                <Border Classes="card" Width="560" HorizontalAlignment="Left">
+                    <ui:Table Header="{Binding UpdateAllRecordedHeading}">
+                        <StackPanel>
+                            <ui:TableRow>
+                                <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupMods}" />
+                            </ui:TableRow>
+                            <ui:TableRow>
+                                <TextBlock Classes="heading-sm" Text="{Binding InstanceGroupVehicles}" />
+                            </ui:TableRow>
+                        </StackPanel>
+                    </ui:Table>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

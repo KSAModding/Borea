@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.ToggleSwitchSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Off and on, in each state, on each surface, and with its words in both text styles and both widths. -->
+    <gallery:GalleryPage Title="ToggleSwitch" Element="&lt;ToggleSwitch&gt;" Markup="{x:Static gallery:ToggleSwitchSection.Markup}"
+                         About="A setting that is on or off and takes effect at once. Its words, which can be left out, stand before the track. Every switch takes Borea's look without a class.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="heading-sm" About="The words are a label, for a short name in a form or a filter. Without it they are body text." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words before the track. A click on them flips the switch." />
+                <gallery:GalleryRow Name="IsChecked" Type="bool?" Default="False" About="True while the setting is on." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the switch off: it keeps its look and fades." />
+                <gallery:GalleryRow Name="AutomationProperties.Name" Type="string?" About="What the switch is for, for a screen reader, when it has no words." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Off and on, and while it cannot be used.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="320" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="Off" VerticalAlignment="Center" />
+                    <ToggleSwitch Grid.Row="0" Grid.Column="1" />
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="On" VerticalAlignment="Center" />
+                    <ToggleSwitch Grid.Row="1" Grid.Column="1" IsChecked="True" />
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="Off, IsEnabled False" VerticalAlignment="Center" />
+                    <ToggleSwitch Grid.Row="2" Grid.Column="1" IsEnabled="False" />
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="On, IsEnabled False" VerticalAlignment="Center" />
+                    <ToggleSwitch Grid.Row="3" Grid.Column="1" IsChecked="True" IsEnabled="False" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface. The track of a switch that is off has the fill of a field.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ToggleSwitch />
+                            <ToggleSwitch IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ToggleSwitch />
+                            <ToggleSwitch IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ToggleSwitch />
+                            <ToggleSwitch IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="With its words: 340 wide, with the track at the right edge, as in Settings and in a filter, and as wide as it needs.">
+                <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" HorizontalAlignment="Left">
+                    <StackPanel Spacing="8">
+                        <ToggleSwitch Content="{Binding SettingsOpenBoreaLinks}" IsChecked="True" Width="340" />
+                        <TextBlock Classes="body-sm secondary" Text="{Binding SettingsOpenBoreaLinksHint}" TextWrapping="Wrap" Width="340" />
+                        <ToggleSwitch Classes="heading-sm" Content="{Binding DiscoverHideInstalled}" Width="340" />
+                        <ToggleSwitch Content="{Binding StewardReportsShowClosed}" />
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

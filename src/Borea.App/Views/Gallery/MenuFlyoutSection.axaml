@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.MenuFlyoutSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each menu is written the way a screen writes it, in the app's own words: under its button, and its panel drawn
+         in place, so the page shows the items without a click. -->
+    <gallery:GalleryPage Title="MenuFlyout" Element="&lt;MenuFlyout&gt;" Markup="{x:Static gallery:MenuFlyoutSection.Markup}"
+                         About="The commands behind a button, each a MenuItem. The classes go on an item.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="danger" About="On an item: it removes or destroys something. Red words, last in the menu, after a line." />
+                <gallery:GalleryRow Name="small" About="On an item: 32 high, for a list of choices, such as the menu of a dropdown button." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="object?" About="On an item: its words. A control in their place, such as two lines, is shown as it is." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="On an item: what it does. While it cannot run, the item is off." />
+                <gallery:GalleryRow Name="ToggleType" Type="MenuItemToggleType" Default="None" About="On an item: Radio makes it one choice out of several. A dropdown button sets it by itself." />
+                <gallery:GalleryRow Name="IsChecked" Type="bool" Default="False" About="On a Radio item: it is the chosen one, in the fill of a select's chosen row. A dropdown button sets it by itself." />
+                <gallery:GalleryRow Name="ToolTip.Tip" Type="object?" About="On an item: its explanation. A &quot;?&quot; at the item's right edge says there is one, and it also shows while the item is off." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="On an item: false turns it off. It keeps its color, faded." />
+                <gallery:GalleryRow Name="Placement" Type="PlacementMode" About="Where the menu opens: BottomEdgeAlignedRight under a button at the right of a row or a header, BottomEdgeAlignedLeft under one at the left." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A menu under its button, and the same items drawn in place: a plain item, one with an explanation, one that is off and says why, and the red one last after a line.">
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <Button Classes="icon" VerticalAlignment="Top" AutomationProperties.Name="{Binding LibraryMoreActions}">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="{Binding LibraryOpenFolder}" />
+                                <MenuItem Header="{Binding LibraryImportFromProfile}" ToolTip.Tip="{Binding LibraryImportFromProfileToolTip}" />
+                                <MenuItem Header="{Binding InstanceKeepGameBuild}" IsEnabled="False" ToolTip.Tip="{Binding KeepGameBuildWineWrapper}" />
+                                <Separator />
+                                <MenuItem Classes="danger" Header="{Binding LibraryDelete}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                        <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
+                    </Button>
+                    <MenuFlyoutPresenter HorizontalAlignment="Left">
+                        <MenuItem Header="{Binding LibraryOpenFolder}" />
+                        <MenuItem Header="{Binding LibraryImportFromProfile}" ToolTip.Tip="{Binding LibraryImportFromProfileToolTip}" />
+                        <MenuItem Header="{Binding InstanceKeepGameBuild}" IsEnabled="False" ToolTip.Tip="{Binding KeepGameBuildWineWrapper}" />
+                        <Separator />
+                        <MenuItem Classes="danger" Header="{Binding LibraryDelete}" />
+                    </MenuFlyoutPresenter>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A list of choices under a dropdown button: its items are small, and the chosen one has a fill.">
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <ui:DropDownButton Header="{Binding DiscoverSortBy}" Content="{Binding DiscoverSortPopularity}" VerticalAlignment="Top">
+                        <ui:DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Classes="small" Header="{Binding DiscoverSortPopularity}" />
+                                <MenuItem Classes="small" Header="{Binding DiscoverSortRecentlyUpdated}" />
+                                <MenuItem Classes="small" Header="{Binding DiscoverSortName}" />
+                            </MenuFlyout>
+                        </ui:DropDownButton.Flyout>
+                    </ui:DropDownButton>
+                    <MenuFlyoutPresenter HorizontalAlignment="Left">
+                        <MenuItem Classes="small" Header="{Binding DiscoverSortPopularity}" ToggleType="Radio" IsChecked="True" />
+                        <MenuItem Classes="small" Header="{Binding DiscoverSortRecentlyUpdated}" ToggleType="Radio" />
+                        <MenuItem Classes="small" Header="{Binding DiscoverSortName}" ToggleType="Radio" />
+                    </MenuFlyoutPresenter>
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

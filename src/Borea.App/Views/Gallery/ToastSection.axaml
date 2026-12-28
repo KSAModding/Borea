@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ToastSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each status at the width of the app's stack of toasts, with and without a message and buttons. -->
+    <gallery:GalleryPage Title="Toast" Element="&lt;ui:Toast&gt;" Markup="{x:Static gallery:ToastSection.Markup}"
+                         About="One toast: what just happened, said once, in a card that floats over the window. The look alone: where toasts stand and how long one stays belong to the screen.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="positive" About="It went well: a green check." />
+                <gallery:GalleryRow Name="warning" About="It ended early or needs a look: a yellow warning triangle." />
+                <gallery:GalleryRow Name="danger" About="It failed: a red warning triangle." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Title" Type="string?" About="The bold line: what happened." />
+                <gallery:GalleryRow Name="Message" Type="string?" About="The grey lines under the title. After three lines they end in “…”, and the tooltip gives them whole." />
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" Default="By status" About="The icon before the words, in the status's color." />
+                <gallery:GalleryRow Name="Actions" Type="Controls" About="The buttons under the words, written inside the toast, each with its own class. While none shows, their row takes no room." />
+                <gallery:GalleryRow Name="CloseCommand" Type="ICommand?" About="What the close button runs." />
+                <gallery:GalleryRow Name="CloseText" Type="string?" About="The name of the close button, for a screen reader." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Each status, 360 wide as the app stacks them.">
+                <StackPanel Spacing="8" Width="360" HorizontalAlignment="Left">
+                    <ui:Toast Classes="positive" Title="{Binding ModalCreateInstanceTitle}" CloseText="{Binding ModalClose}">
+                        <Button Classes="secondary" Content="{Binding ToastOpenInstance}" />
+                    </ui:Toast>
+                    <ui:Toast Classes="warning" Title="{Binding GameShapeUntestedTitle}" Message="{Binding ShareGameRunning}" CloseText="{Binding ModalClose}">
+                        <Button Classes="secondary" Content="{Binding LaunchShowDetails}" />
+                        <Button Classes="secondary" Content="{Binding ToastOpenInstance}" />
+                    </ui:Toast>
+                    <ui:Toast Classes="danger" Title="{Binding GameShapeBrokenTitle}" Message="{Binding StewardStatisticsHint}" CloseText="{Binding ModalClose}">
+                        <Button Classes="secondary" Content="{Binding LaunchShowDetails}" />
+                    </ui:Toast>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A title alone, and an icon of the screen's own in the status's color.">
+                <StackPanel Spacing="8" Width="360" HorizontalAlignment="Left">
+                    <ui:Toast Classes="positive" Title="{Binding ModalCreateInstanceTitle}" CloseText="{Binding ModalClose}" />
+                    <ui:Toast Classes="warning" Icon="StopCircle" Title="{Binding GameShapeUntestedTitle}" CloseText="{Binding ModalClose}" />
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

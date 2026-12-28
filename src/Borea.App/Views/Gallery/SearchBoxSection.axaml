@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.SearchBoxSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Empty and with words, in both sizes, round, and on each surface. -->
+    <gallery:GalleryPage Title="SearchBox" Element="&lt;ui:SearchBox&gt;" Markup="{x:Static gallery:SearchBoxSection.Markup}"
+                         About="A text field for a search: a magnifier at its start, and an x at its end that empties it and shows only while the field holds text.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="32 high, as a small text field." />
+                <gallery:GalleryRow Name="round" About="Rounder corners, for the search that heads a panel." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Text" Type="string?" About="The words searched for." />
+                <gallery:GalleryRow Name="PlaceholderText" Type="string?" About="Grey words that say what the field searches." />
+                <gallery:GalleryRow Name="ClearText" Type="string?" About="What the x is called, as its tooltip and for a screen reader." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Empty and with words. A click on the x empties the field and leaves the focus in it.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="Empty" VerticalAlignment="Center" />
+                    <ui:SearchBox Grid.Row="0" Grid.Column="1" PlaceholderText="{Binding DiscoverSearchPlaceholder}" ClearText="{Binding SearchClear}" />
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="With words" VerticalAlignment="Center" />
+                    <ui:SearchBox Grid.Row="1" Grid.Column="1" Text="orbital" ClearText="{Binding SearchClear}" />
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="small" VerticalAlignment="Center" />
+                    <ui:SearchBox Grid.Row="2" Grid.Column="1" Classes="small" Text="orbital" ClearText="{Binding SearchClear}" />
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="round" VerticalAlignment="Center" />
+                    <ui:SearchBox Grid.Row="3" Grid.Column="1" Classes="round" Text="orbital" ClearText="{Binding SearchClear}" />
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ui:SearchBox Grid.Row="4" Grid.Column="1" Text="orbital" IsEnabled="False" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ui:SearchBox PlaceholderText="{Binding DiscoverSearchPlaceholder}" />
+                            <ui:SearchBox Classes="small" Text="orbital" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ui:SearchBox PlaceholderText="{Binding DiscoverSearchPlaceholder}" />
+                            <ui:SearchBox Classes="small" Text="orbital" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ui:SearchBox PlaceholderText="{Binding DiscoverSearchPlaceholder}" />
+                            <ui:SearchBox Classes="small" Text="orbital" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

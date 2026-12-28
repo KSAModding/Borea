@@ -25,6 +25,11 @@
     <ProjectReference Include="..\..\src\Borea.App\Borea.App.csproj" />
   </ItemGroup>
 
+  <!-- The gallery is in Debug builds of the App only, and so are its tests. -->
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="Views\Gallery\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <Compile Include="..\Borea.Preview.Tests\Gltf\GlbTestWriter.cs" Link="ViewModels\GlbTestWriter.cs" />
     <Compile Include="..\Borea.Preview.Tests\GameDirFactAttribute.cs" Link="Preview\GameDirFactAttribute.cs" />

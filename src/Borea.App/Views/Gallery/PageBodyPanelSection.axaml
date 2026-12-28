@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.PageBodyPanelSection"
+             x:DataType="loc:LocalizationService">
+    <!-- A small page with a side panel, and the same page without one. -->
+    <gallery:GalleryPage Title="PageBodyPanel" Element="&lt;ui:PageBodyPanel&gt;" Markup="{x:Static gallery:PageBodyPanelSection.Markup}"
+                         About="The body of a page: it stacks the page's sections with a side margin that grows in steps with the window, and keeps clear of a side panel. The side panel is a Border with the class side-panel.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="side-panel" About="On a Border beside the body: a panel in the surface color with a line and a corner of 24, 300 wide along the right edge of the page and 24 from the edges. Its content scrolls in a ScrollViewer the page writes inside." />
+                <gallery:GalleryRow Name="hide-narrow" About="On a control in the body: hidden while the body is at most 720 wide. The page includes PageBodyStyles.axaml." />
+                <gallery:GalleryRow Name="hide-small" About="On a control in the body: hidden while the body is at most 540 wide. The page includes PageBodyStyles.axaml." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="HasSidePanel" Type="bool" Default="False" About="True keeps the body left of the side panel, in the same place as on a page without one." />
+                <gallery:GalleryRow Name="HasTopMargin" Type="bool" Default="True" About="False for the part of a page that scrolls below a header that stays in place." />
+                <gallery:GalleryRow Name="HasBottomMargin" Type="bool" Default="True" About="False for the header that stays in place on a page whose rest scrolls." />
+                <gallery:GalleryRow Name="Children" Type="Controls" About="The sections of the page, one under the other, each as wide as the body. A long list of rows is a ui:RowList with a VirtualizingStackPanel as its ItemsPanel, which reuses the controls of rows that scroll out of view." />
+                <gallery:GalleryRow Name="ui:PageBodyPanel.IsLimited" Type="bool" About="True while the body is at most 1100 wide. Everything in the body inherits it, and a style reads it, as in [(ui|PageBodyPanel.IsLimited)=True]." />
+                <gallery:GalleryRow Name="ui:PageBodyPanel.IsMedium" Type="bool" About="The same, for at most 810 wide." />
+                <gallery:GalleryRow Name="ui:PageBodyPanel.IsNarrow" Type="bool" About="The same, for at most 720 wide." />
+                <gallery:GalleryRow Name="ui:PageBodyPanel.IsSmall" Type="bool" About="The same, for at most 540 wide." />
+                <gallery:GalleryRow Name="FloatingBottomMargin" Type="Thickness" About="The margin of a control that floats over the bottom of the page, written with x:Static." />
+                <gallery:GalleryRow Name="BesideSidePanelBottomMargin" Type="Thickness" About="The same on a page with a side panel: the control stays clear of the panel." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A page 860 wide with a side panel. The body keeps its side margin of 24 and ends 24 before the panel.">
+                <Border Width="860" Height="360" HorizontalAlignment="Left" Background="{StaticResource Brush.Background}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" ClipToBounds="True">
+                    <Grid>
+                        <ScrollViewer>
+                            <ui:PageBodyPanel HasSidePanel="True">
+                                <TextBlock Classes="heading-lg" Text="{Binding NavigationDiscover}" />
+                                <Border Classes="card row" Height="70" Margin="0,16,0,0" />
+                                <Border Classes="card row" Height="70" Margin="0,8,0,0" />
+                                <Border Classes="card row" Height="70" Margin="0,8,0,0" />
+                            </ui:PageBodyPanel>
+                        </ScrollViewer>
+                        <Border Classes="side-panel">
+                            <StackPanel Spacing="16" Margin="24">
+                                <ui:ActionList Header="{Binding HelpAsk}">
+                                    <ui:ActionRow Text="{Binding AboutDiscord}" />
+                                    <ui:ActionRow Text="{Binding HelpForums}" />
+                                </ui:ActionList>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The same page without a side panel: the body starts in the same place and takes the whole width between the margins.">
+                <Border Width="860" Height="280" HorizontalAlignment="Left" Background="{StaticResource Brush.Background}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" ClipToBounds="True">
+                    <ScrollViewer>
+                        <ui:PageBodyPanel>
+                            <TextBlock Classes="heading-lg" Text="{Binding NavigationLibrary}" />
+                            <Border Classes="card row" Height="70" Margin="0,16,0,0" />
+                            <Border Classes="card row" Height="70" Margin="0,8,0,0" />
+                        </ui:PageBodyPanel>
+                    </ScrollViewer>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

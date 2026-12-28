@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.DialogSection"
+             x:DataType="loc:LocalizationService">
+    <!-- A dialog fills the place it is given, so each example stands in a box that plays the window. The App gives
+         every dialog room for its rail, and here each takes 24 on every side. -->
+    <gallery:GalleryPage Title="Dialog" Element="&lt;ui:Dialog&gt;" Markup="{x:Static gallery:DialogSection.Markup}"
+                         About="A dialog over the window: it dims what is behind it and shows a card with the title and the close button, a line, the body and the buttons. The screen shows and hides it with IsVisible, and of two dialogs the one written later stands on top.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="large" About="The card is 800 wide at most, not 560: for reading, and for a plan with several parts." />
+                <gallery:GalleryRow Name="tall" About="The card takes the window's height, up to 760, and keeps it: for a dialog whose body changes pages." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Title" Type="string?" About="The title. It wraps." />
+                <gallery:GalleryRow Name="Header" Type="object?" About="What stands in the title's place when it is more than words, such as a title with a date under it." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="The body. The dialog gives it its room and scrolls it when the window is too low." />
+                <gallery:GalleryRow Name="Footer" Type="object?" About="The buttons under the body, in a ui:ButtonGroup, with what belongs to them. They are large in every dialog. A line stands over them while the body scrolls." />
+                <gallery:GalleryRow Name="CloseCommand" Type="ICommand?" About="What the close button and a press on the backdrop run. For the Escape key the window calls TryClose(), which runs it too, unless the dialog may not close." />
+                <gallery:GalleryRow Name="CloseText" Type="string?" About="The name of the close button, for a screen reader." />
+                <gallery:GalleryRow Name="IsCloseEnabled" Type="bool" Default="True" About="False while the dialog is at work and may not close: the close button is off, and a press on the backdrop does nothing." />
+                <gallery:GalleryRow Name="IsLightDismissEnabled" Type="bool" Default="True" About="False for a dialog that a press on the backdrop or the Escape key must not close. Its buttons still close it." />
+                <gallery:GalleryRow Name="Padding" Type="Thickness" Default="24,32,24,24" About="The room around the body. 0 for a body that fills the card." />
+                <gallery:GalleryRow Name="Inset" Type="Thickness" Default="24" About="The room the card keeps from the edges. The App sets it once, with its rail." />
+                <gallery:GalleryRow Name="ScrollViewer.VerticalScrollBarVisibility" Type="ScrollBarVisibility" Default="Auto" About="Disabled for a body that scrolls by itself: it gets the height that is left." />
+                <gallery:GalleryRow Name="Scroll" Type="ScrollViewer?" About="The part that scrolls the body, once the dialog has been shown. Read only." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A question: the title, the body and the buttons, Cancel first.">
+                <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
+                    <ui:Dialog Title="{Binding ModalDeleteInstanceTitle}" CloseText="{Binding ModalClose}">
+                        <TextBlock Classes="body-md" Text="Delete Main, its folder and its backups? You cannot undo this." TextWrapping="Wrap" />
+                        <ui:Dialog.Footer>
+                            <ui:ButtonGroup>
+                                <Button Classes="secondary large" Content="{Binding LibraryCancel}" />
+                                <Button Classes="danger large" Content="{Binding LibraryDelete}" />
+                            </ui:ButtonGroup>
+                        </ui:Dialog.Footer>
+                    </ui:Dialog>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="In a window too low for it the body scrolls. The title and the buttons stay, and a line stands over the buttons.">
+                <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
+                    <ui:Dialog Title="{Binding ModalCreateInstanceTitle}" CloseText="{Binding ModalClose}">
+                        <StackPanel Spacing="16">
+                            <TextBlock Classes="body-md secondary" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding SharedProfileModalCopies}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding SharedProfileModalSettings}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding SharedProfileModalUnchanged}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding ModalGameSettingsHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:Dialog.Footer>
+                            <ui:ButtonGroup>
+                                <Button Classes="primary large" Content="{Binding LibraryCreate}" />
+                            </ui:ButtonGroup>
+                        </ui:Dialog.Footer>
+                    </ui:Dialog>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="large, for reading. A header of the screen's own stands in the title's place: here a title with a date under it.">
+                <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
+                    <ui:Dialog Classes="large" CloseText="{Binding ModalClose}">
+                        <ui:Dialog.Header>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="heading-lg" Text="{Binding WhatsNewTitle}" TextWrapping="Wrap" />
+                                <TextBlock Classes="mono-md secondary" Text="2026-12-01" />
+                            </StackPanel>
+                        </ui:Dialog.Header>
+                        <TextBlock Classes="body-md" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" />
+                    </ui:Dialog>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

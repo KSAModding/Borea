@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.IconTextSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The icons and words the app's buttons hold, in each kind and size, on and off; each weight of the icon; and an
+         icon-led button under one with words alone; and the facts of a mod. -->
+    <gallery:GalleryPage Title="IconText" Element="&lt;ui:IconText&gt;" Markup="{x:Static gallery:IconTextSection.Markup}"
+                         About="An icon followed by words, as the content of a button. It takes the size, weight and color of its words from the button that holds it. With meta it is a fact about the thing beside it.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="meta" About="A fact about the thing beside it, such as its size or age: small grey mono words, 4 after the icon. A tooltip says what the fact is, and Foreground gives it another color. Words that can be copied are a SelectableTextBlock beside an Icon instead." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" About="The icon, by its Phosphor name." />
+                <gallery:GalleryRow Name="IconWeight" Type="IconWeight" Default="Regular" About="The weight of the icon's lines." />
+                <gallery:GalleryRow Name="Text" Type="string?" About="The words after the icon." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="In each button that holds one in the app, on and off.">
+                <Grid ColumnDefinitions="160,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16">
+                    <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="On" />
+                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="Off" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="primary large" VerticalAlignment="Center" />
+                    <Button Grid.Row="1" Grid.Column="1" Classes="primary large">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstancePlay}" />
+                    </Button>
+                    <Button Grid.Row="1" Grid.Column="2" Classes="primary large" IsEnabled="False">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstancePlay}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="primary" VerticalAlignment="Center" />
+                    <Button Grid.Row="2" Grid.Column="1" Classes="primary">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstancePlay}" />
+                    </Button>
+                    <Button Grid.Row="2" Grid.Column="2" Classes="primary" IsEnabled="False">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstancePlay}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="danger large" VerticalAlignment="Center" />
+                    <Button Grid.Row="3" Grid.Column="1" Classes="danger large">
+                        <ui:IconText Icon="Trash" Text="{Binding ContentRemove}" />
+                    </Button>
+                    <Button Grid.Row="3" Grid.Column="2" Classes="danger large" IsEnabled="False">
+                        <ui:IconText Icon="Trash" Text="{Binding ContentRemove}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="tertiary" VerticalAlignment="Center" />
+                    <Button Grid.Row="4" Grid.Column="1" Classes="tertiary">
+                        <ui:IconText Icon="Plus" Text="{Binding ListingAddDependency}" />
+                    </Button>
+                    <Button Grid.Row="4" Grid.Column="2" Classes="tertiary" IsEnabled="False">
+                        <ui:IconText Icon="Plus" Text="{Binding ListingAddDependency}" />
+                    </Button>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Each IconWeight.">
+                <Grid ColumnDefinitions="160,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16">
+                    <TextBlock Classes="body-sm" Text="Regular" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="primary">
+                        <ui:IconText Icon="Play" Text="{Binding InstancePlay}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Thin" VerticalAlignment="Center" />
+                    <Button Grid.Row="1" Grid.Column="1" Classes="primary">
+                        <ui:IconText Icon="Play" IconWeight="Thin" Text="{Binding InstancePlay}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="Bold" VerticalAlignment="Center" />
+                    <Button Grid.Row="2" Grid.Column="1" Classes="primary">
+                        <ui:IconText Icon="Play" IconWeight="Bold" Text="{Binding InstancePlay}" />
+                    </Button>
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Fill" VerticalAlignment="Center" />
+                    <Button Grid.Row="3" Grid.Column="1" Classes="primary">
+                        <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding InstancePlay}" />
+                    </Button>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Under a button with words alone: the icon sits 2 past the edge, so its shape starts about where the words do.">
+                <StackPanel Spacing="8">
+                    <Button Classes="tertiary" Content="{Binding LibraryOpenFolder}" />
+                    <Button Classes="tertiary">
+                        <ui:IconText Icon="Plus" Text="{Binding ListingAddDependency}" />
+                    </Button>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="meta, as on the row of a mod.">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <ui:IconText Classes="meta" Icon="HardDrive" Text="12 MB" ToolTip.Tip="{Binding ContentSizeOnDisk}" />
+                    <ui:IconText Classes="meta" Icon="DownloadSimple" Text="1.2K" ToolTip.Tip="1,204 downloads" />
+                    <ui:IconText Classes="meta" Icon="ClockCounterClockwise" Text="3 days ago" ToolTip.Tip="December 20, 2026" />
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

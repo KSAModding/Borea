@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TabBarSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The bar with the chosen tab as words in the accent and as a filled pill, and the three steps a bar takes as it gets narrower. -->
+    <gallery:GalleryPage Title="TabBar" Element="&lt;ui:TabBar&gt;" Markup="{x:Static gallery:TabBarSection.Markup}"
+                         About="Switches the view inside a page: a sunken pill that fills its column and holds its tabs in one row. A tab is a Button with the class tab.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="tab" About="On a Button in the bar: a tab. The bar gives it its room, so it writes no padding." />
+                <gallery:GalleryRow Name="active" About="On a tab: the chosen one, with its words in the accent. The screen sets it." />
+                <gallery:GalleryRow Name="filled" About="On a tab: the chosen one is a pill in the accent instead, for a page with no main action of its own." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Items" Type="ItemCollection" About="The tabs, written inside the bar. A hidden tab takes no room." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="On a tab: its words. Words the bar has to cut show whole in a tooltip." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="On a tab: what a click on it does." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="On a tab: false turns it off. It keeps its look, faded." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="The chosen tab has its words in the accent. The last tab is off.">
+                <ui:TabBar Width="640" HorizontalAlignment="Left">
+                    <Button Classes="tab active" Content="{Binding ContentTabDescription}" />
+                    <Button Classes="tab" Content="{Binding InstanceTabContent}" />
+                    <Button Classes="tab" Content="{Binding ContentTabVersions}" />
+                    <Button Classes="tab" Content="{Binding InstanceTabLog}" IsEnabled="False" />
+                </ui:TabBar>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On a page with no main action of its own, the chosen tab is filled.">
+                <ui:TabBar Width="640" HorizontalAlignment="Left">
+                    <Button Classes="tab filled active" Content="{Binding DiscoverTabMods}" />
+                    <Button Classes="tab filled" Content="{Binding DiscoverTabLoaders}" />
+                    <Button Classes="tab filled" Content="{Binding DiscoverTabModpacks}" />
+                    <Button Classes="tab filled" Content="{Binding DiscoverTabVehicles}" />
+                    <Button Classes="tab filled" Content="{Binding DiscoverTabSaves}" />
+                </ui:TabBar>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The same five tabs in a bar 480, 400 and 300 wide: first the tabs move closer, then they lose room at their sides, then the longest words are cut.">
+                <StackPanel Spacing="12" HorizontalAlignment="Left">
+                    <ui:TabBar Width="480" HorizontalAlignment="Left">
+                        <Button Classes="tab active" Content="{Binding DiscoverTabMods}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabLoaders}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabModpacks}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabVehicles}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabSaves}" />
+                    </ui:TabBar>
+                    <ui:TabBar Width="400" HorizontalAlignment="Left">
+                        <Button Classes="tab active" Content="{Binding DiscoverTabMods}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabLoaders}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabModpacks}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabVehicles}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabSaves}" />
+                    </ui:TabBar>
+                    <ui:TabBar Width="300" HorizontalAlignment="Left">
+                        <Button Classes="tab active" Content="{Binding DiscoverTabMods}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabLoaders}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabModpacks}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabVehicles}" />
+                        <Button Classes="tab" Content="{Binding DiscoverTabSaves}" />
+                    </ui:TabBar>
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

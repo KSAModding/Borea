@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.CheckBoxSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each state, and on each surface. -->
+    <gallery:GalleryPage Title="CheckBox" Element="&lt;CheckBox&gt;" Markup="{x:Static gallery:CheckBoxSection.Markup}"
+                         About="A choice that is on or off and takes effect with the form it is in. Every checkbox takes Borea's look without a class.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words beside the box, in body text." />
+                <gallery:GalleryRow Name="IsChecked" Type="bool?" Default="False" About="True while checked; null is the in-between state of a box that stands for several." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the checkbox off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Each state.">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="Unchecked" VerticalAlignment="Center" />
+                    <CheckBox Grid.Row="0" Grid.Column="1" Content="{Binding StewardAmendOnBehalf}" />
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Checked" VerticalAlignment="Center" />
+                    <CheckBox Grid.Row="1" Grid.Column="1" Content="{Binding StewardAmendOnBehalf}" IsChecked="True" />
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="In between" VerticalAlignment="Center" />
+                    <CheckBox Grid.Row="2" Grid.Column="1" Content="{Binding StewardAmendOnBehalf}" IsThreeState="True" IsChecked="{x:Null}" />
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Unchecked, IsEnabled False" VerticalAlignment="Center" />
+                    <CheckBox Grid.Row="3" Grid.Column="1" Content="{Binding StewardAmendOnBehalf}" IsEnabled="False" />
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="Checked, IsEnabled False" VerticalAlignment="Center" />
+                    <CheckBox Grid.Row="4" Grid.Column="1" Content="{Binding StewardAmendOnBehalf}" IsChecked="True" IsEnabled="False" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" />
+                            <CheckBox Content="{Binding StewardAmendOnBehalf}" IsChecked="True" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Borea.App.Localization"
+        xmlns:ui="using:Borea.UI"
+        x:Class="Borea.App.Views.Gallery.GalleryWindow"
+        x:DataType="loc:LocalizationService"
+        Title="Borea.UI gallery"
+        Icon="/Assets/borea.ico"
+        Width="1200" Height="800">
+    <!-- Every component of Borea.UI on a page of its own, named as a screen writes it: what it is for, the component in
+         examples, in the app's own words, the markup a screen writes, and its classes and properties.
+         The colors and the text styles have a page each too. -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Borea.App/Views/Gallery/GalleryPage.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel>
+        <!-- the pages, in groups by what they are for; at the foot, the app's theme while the gallery is open, and closing the
+             gallery puts the app's own back -->
+        <Border DockPanel.Dock="Left" Width="220" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Divider}" BorderThickness="0,0,1,0" Padding="12,24,12,16">
+            <DockPanel>
+                <ui:SegmentedInput DockPanel.Dock="Bottom" Classes="small" HorizontalAlignment="Stretch">
+                    <Button x:Name="DarkButton" Classes="segment" Content="Dark" Click="OnDark" />
+                    <Button x:Name="LightButton" Classes="segment" Content="Light" Click="OnLight" />
+                </ui:SegmentedInput>
+                <ScrollViewer Margin="0,0,0,16">
+                    <StackPanel x:Name="Navigation" Spacing="24" Margin="12,0" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <ScrollViewer x:Name="PageScroller">
+            <ContentControl x:Name="PageHost" Margin="40,32" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>

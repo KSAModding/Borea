@@ -59,6 +59,12 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!-- The gallery of Borea.UI is a tool for developers: Debug builds open it from Settings, and no other build holds it. -->
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="Views\Gallery\**" />
+    <AvaloniaXaml Remove="Views\Gallery\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />

@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.ComboBoxSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The select in each size and state, with a warning in its list, and on each surface. -->
+    <gallery:GalleryPage Title="ComboBox" Element="&lt;ComboBox&gt;" Markup="{x:Static gallery:ComboBoxSection.Markup}"
+                         About="A field that chooses one value from a list. Every combo box takes Borea's look, the box of a text field, without a class. For several values at once there is MultiSelect.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="32 high, as a small text field." />
+                <gallery:GalleryRow Name="mark" About="On a Border inside an item: the box around a warning under the item's words, which are body-sm danger and wrap at the MaxWidth the screen gives the box. The closed box has no room for the warning, so a SelectionBoxItemTemplate leaves it out and the screen shows it under the select." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="ItemsSource" Type="IEnumerable?" About="The values to choose from." />
+                <gallery:GalleryRow Name="SelectedItem" Type="object?" About="The chosen value." />
+                <gallery:GalleryRow Name="PlaceholderText" Type="string?" About="Grey words that show while nothing is chosen." />
+                <gallery:GalleryRow Name="IsEditable" Type="bool" Default="False" About="True lets the player type a value that is not in the list." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the select off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Sizes and states.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <TextBlock Grid.Row="0" Classes="body-sm" Text="Chosen" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Nothing chosen" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" PlaceholderText="{Binding ShareTakeDownPlaceholder}" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="small" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" SelectedIndex="0" Classes="small" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="IsEditable" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="3" Grid.Column="1" SelectedIndex="0" IsEditable="True" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="4" Grid.Column="1" SelectedIndex="0" IsEnabled="False" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A warning under an item: open the list.">
+                <ComboBox ItemsSource="{x:Static gallery:ComboBoxSection.Releases}" SelectedIndex="0" Width="240" HorizontalAlignment="Left">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="gallery:SampleRelease">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding Version}" />
+                                <Border Classes="mark" HorizontalAlignment="Left" MaxWidth="320" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Classes="body-sm danger" Text="{Binding Warning}" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                    <!-- the closed box shows no warning -->
+                    <ComboBox.SelectionBoxItemTemplate>
+                        <DataTemplate x:DataType="gallery:SampleRelease">
+                            <TextBlock Text="{Binding Version}" />
+                        </DataTemplate>
+                    </ComboBox.SelectionBoxItemTemplate>
+                </ComboBox>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="On each surface.">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border Background="{StaticResource Brush.Background}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Background" />
+                            <ComboBox SelectedIndex="0" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox SelectedIndex="0" Classes="small" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Surface" />
+                            <ComboBox SelectedIndex="0" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox SelectedIndex="0" Classes="small" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Brush.Raised}" CornerRadius="{StaticResource Radius.Medium}" Padding="24" Width="300">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body-sm secondary" Text="Raised" />
+                            <ComboBox SelectedIndex="0" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox SelectedIndex="0" Classes="small" HorizontalAlignment="Stretch">
+                                <ComboBoxItem>1.0.0</ComboBoxItem>
+                                <ComboBoxItem>1.1.0</ComboBoxItem>
+                                <ComboBoxItem>1.2.0</ComboBoxItem>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ConfirmationFlyoutSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The flyout under the button that asks, in the app's own words. -->
+    <gallery:GalleryPage Title="ConfirmationFlyout" Element="&lt;ui:ConfirmationFlyout&gt;" Markup="{x:Static gallery:ConfirmationFlyoutSection.Markup}"
+                         About="A short question under the button it belongs to, before an action that cannot simply be undone: the question, then the buttons the screen writes, Cancel first. As the button's Flyout it opens on the click, and with IsAsked it opens when the app asks.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Text" Type="string?" About="The question. It wraps at 320." />
+                <gallery:GalleryRow Name="Actions" Type="Controls" About="The buttons under the question, written inside the flyout: Cancel first, the one that acts last, each with its own class and command. A click on any of them closes the flyout, so Cancel needs no command." />
+                <gallery:GalleryRow Name="Details" Type="Control?" About="What the question needs besides its words, such as a list of steps. It stands under them." />
+                <gallery:GalleryRow Name="IsAsked" Type="bool" Default="False" About="Set on the control that holds the flyout as its AttachedFlyout, for a question that a menu item or the app starts. True opens it, and closing it sets false again." />
+                <gallery:GalleryRow Name="Placement" Type="PlacementMode" Default="BottomEdgeAlignedLeft" About="Where the flyout opens. BottomEdgeAlignedRight for a button at the right of a row." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A click on the button opens the question under it. The button that acts is red.">
+                <Button Classes="tertiary" HorizontalAlignment="Left" Content="{Binding LibraryDelete}">
+                    <Button.Flyout>
+                        <ui:ConfirmationFlyout Text="{Binding BackupDeleteConfirm}">
+                            <Button Classes="secondary" Content="{Binding LibraryCancel}" />
+                            <Button Classes="danger" Content="{Binding LibraryDelete}" />
+                        </ui:ConfirmationFlyout>
+                    </Button.Flyout>
+                </Button>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.MultiSelectSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The multi-select in each size and state, beside the select whose box it takes. -->
+    <gallery:GalleryPage Title="MultiSelect" Element="&lt;ui:MultiSelect&gt;" Markup="{x:Static gallery:MultiSelectSection.Markup}"
+                         About="A select for several values at once: the box of a ComboBox, which opens whatever the screen writes. The screen keeps which values are chosen, and says so in the words of the box.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="small" About="32 high, as a small select." />
+                <gallery:GalleryRow Name="empty" About="Nothing is chosen: the words are as faint as a select's placeholder." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The words in the box: the chosen value, how many are chosen, or what to choose." />
+                <gallery:GalleryRow Name="Flyout" Type="FlyoutBase?" About="What the box opens. A Flyout holds anything, such as a list of checkboxes with a hint over it." />
+                <gallery:GalleryRow Name="AutomationProperties.Name" Type="string?" About="The box's name for a screen reader." />
+                <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the box off: it keeps its look and fades." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Sizes and states. The box shows the line of focus while its flyout is open.">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <TextBlock Classes="body-sm" Text="Chosen" VerticalAlignment="Center" />
+                    <ui:MultiSelect Grid.Column="1" Content="MIT">
+                        <ui:MultiSelect.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Spacing="8">
+                                    <CheckBox Content="MIT" />
+                                    <CheckBox Content="GPL-3.0" />
+                                </StackPanel>
+                            </Flyout>
+                        </ui:MultiSelect.Flyout>
+                    </ui:MultiSelect>
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="empty" VerticalAlignment="Center" />
+                    <ui:MultiSelect Grid.Row="1" Grid.Column="1" Classes="empty" Content="{Binding DiscoverLicenseExact}">
+                        <ui:MultiSelect.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Spacing="8">
+                                    <CheckBox Content="MIT" />
+                                    <CheckBox Content="GPL-3.0" />
+                                </StackPanel>
+                            </Flyout>
+                        </ui:MultiSelect.Flyout>
+                    </ui:MultiSelect>
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="small" VerticalAlignment="Center" />
+                    <ui:MultiSelect Grid.Row="2" Grid.Column="1" Classes="small" Content="MIT">
+                        <ui:MultiSelect.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Spacing="8">
+                                    <CheckBox Content="MIT" />
+                                    <CheckBox Content="GPL-3.0" />
+                                </StackPanel>
+                            </Flyout>
+                        </ui:MultiSelect.Flyout>
+                    </ui:MultiSelect>
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
+                    <ui:MultiSelect Grid.Row="3" Grid.Column="1" Content="MIT" IsEnabled="False" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Beside a select: the same box and words, and the caret in the same place.">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                    <ComboBox PlaceholderText="{Binding DiscoverLicenseExact}" HorizontalAlignment="Stretch" />
+                    <ui:MultiSelect Grid.Column="1" Classes="empty" Content="{Binding DiscoverLicenseExact}" />
+                    <ComboBox Grid.Row="1" Classes="small" PlaceholderText="{Binding DiscoverLicenseExact}" HorizontalAlignment="Stretch" />
+                    <ui:MultiSelect Grid.Row="1" Grid.Column="1" Classes="small empty" Content="{Binding DiscoverLicenseExact}" />
+                </Grid>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>
