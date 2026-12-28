@@ -5,7 +5,6 @@ using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.UI;
-using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 

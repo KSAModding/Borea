@@ -8,7 +8,6 @@ using Borea.App.Views.Pages;
 using Borea.Core.Launch;
 using Borea.Core.Mods;
 using Borea.UI;
-using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 

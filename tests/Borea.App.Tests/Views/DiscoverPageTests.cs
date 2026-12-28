@@ -11,9 +11,6 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Instances;
 using Borea.UI;
-using ActionRow = Borea.UI.ActionRow;
-using Banner = Borea.UI.Banner;
-using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 

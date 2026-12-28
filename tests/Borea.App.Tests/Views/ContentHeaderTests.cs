@@ -11,7 +11,6 @@ using Borea.App.Views;
 using Borea.Core.History;
 using Borea.Core.Mods;
 using Borea.UI;
-using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 

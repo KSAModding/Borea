@@ -31,7 +31,6 @@ public sealed class FluentColorTests
         var seen = await InThemeAsync(theme, window =>
         {
             var field = new TextBox();
-            field.Classes.Add("field");
             var words = new SelectableTextBlock();
             window.Content = new StackPanel { Children = { field, words } };
             window.UpdateLayout();
@@ -79,7 +78,6 @@ public sealed class FluentColorTests
         var seen = await InThemeAsync(theme, window =>
         {
             var field = new TextBox { PlaceholderText = "Name" };
-            field.Classes.Add("field");
             var select = new ComboBox { PlaceholderText = "Choose" };
             window.Content = new StackPanel { Children = { field, select } };
             window.UpdateLayout();

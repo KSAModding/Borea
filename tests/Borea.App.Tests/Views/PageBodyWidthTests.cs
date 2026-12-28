@@ -1,7 +1,7 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Borea.App.Views;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -13,27 +13,25 @@ namespace Borea.App.Tests.Views;
 public sealed class PageBodyWidthTests
 {
     [Theory]
-    [InlineData(811, false, false, false, false)]
-    [InlineData(810, true, false, false, false)]
-    [InlineData(721, true, false, false, false)]
-    [InlineData(720, true, true, false, false)]
-    [InlineData(541, true, true, false, false)]
-    [InlineData(540, true, true, true, false)]
-    [InlineData(521, true, true, true, false)]
-    [InlineData(520, true, true, true, true)]
-    public async Task ControlInThePanel_KnowsHowWideTheBodyIs(double body, bool medium, bool narrow, bool compact, bool small)
+    [InlineData(811, false, false, false)]
+    [InlineData(810, true, false, false)]
+    [InlineData(721, true, false, false)]
+    [InlineData(720, true, true, false)]
+    [InlineData(541, true, true, false)]
+    [InlineData(540, true, true, true)]
+    public async Task ControlInThePanel_KnowsHowWideTheBodyIs(double body, bool medium, bool narrow, bool small)
     {
         var widths = await MeasureAsync(body);
 
-        Assert.Equal((medium, narrow, compact, small), widths);
+        Assert.Equal((medium, narrow, small), widths);
     }
 
     [Theory]
     [InlineData(1101, false, false)]
     [InlineData(1100, true, false)]
-    [InlineData(801, true, false)]
-    [InlineData(800, true, true)]
-    public async Task ControlInThePanel_KnowsWhenTheStatisticsTablesStack(double body, bool limited, bool tight)
+    [InlineData(811, true, false)]
+    [InlineData(810, true, true)]
+    public async Task ControlInThePanel_KnowsWhenTheStatisticsTablesStack(double body, bool limited, bool medium)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var widths = await HeadlessApp.Session.Dispatch(() =>
@@ -41,10 +39,10 @@ public sealed class PageBodyWidthTests
             var inner = new TextBlock();
             var panel = new PageBodyPanel { Children = { new StackPanel { Children = { inner } } } };
             panel.Measure(new Size(body + 2 * PageBodyPanel.SmallMargin, 600));
-            return (PageBodyPanel.GetIsLimited(inner), PageBodyPanel.GetIsTight(inner));
+            return (PageBodyPanel.GetIsLimited(inner), PageBodyPanel.GetIsMedium(inner));
         }, timeout.Token);
 
-        Assert.Equal((limited, tight), widths);
+        Assert.Equal((limited, medium), widths);
     }
 
     [Fact]
@@ -65,7 +63,7 @@ public sealed class PageBodyWidthTests
     {
         var widths = await MeasureAsync(400, 1000);
 
-        Assert.Equal((false, false, false, false), widths);
+        Assert.Equal((false, false, false), widths);
     }
 
     [Fact]
@@ -74,11 +72,11 @@ public sealed class PageBodyWidthTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var widths = await HeadlessApp.Session.Dispatch(() => Read(new TextBlock()), timeout.Token);
 
-        Assert.Equal((false, false, false, false), widths);
+        Assert.Equal((false, false, false), widths);
     }
 
     /// <summary>Measures a panel without a side panel at each body width in turn, and reads the properties of a control two levels below it.</summary>
-    private static async Task<(bool Medium, bool Narrow, bool Compact, bool Small)> MeasureAsync(params double[] bodies)
+    private static async Task<(bool Medium, bool Narrow, bool Small)> MeasureAsync(params double[] bodies)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         return await HeadlessApp.Session.Dispatch(() =>
@@ -94,9 +92,8 @@ public sealed class PageBodyWidthTests
         }, timeout.Token);
     }
 
-    private static (bool Medium, bool Narrow, bool Compact, bool Small) Read(Control control) => (
+    private static (bool Medium, bool Narrow, bool Small) Read(Control control) => (
         PageBodyPanel.GetIsMedium(control),
         PageBodyPanel.GetIsNarrow(control),
-        PageBodyPanel.GetIsCompact(control),
         PageBodyPanel.GetIsSmall(control));
 }

@@ -12,8 +12,6 @@ using Borea.App.Views;
 using Borea.Core.Listings;
 using Borea.Core.Stewardship;
 using Borea.UI;
-using ActionRow = Borea.UI.ActionRow;
-using Banner = Borea.UI.Banner;
 using StewardPageView = Borea.App.Views.Pages.StewardPage;
 
 namespace Borea.App.Tests.Views;
