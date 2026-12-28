@@ -134,6 +134,7 @@ public partial class App : Application
 
             var window = new MainWindow { DataContext = viewModel };
             desktop.MainWindow = window;
+            AddGalleryEntry(window);
             _windowFront = new WindowFront(window);
             viewModel.GameWindow = new GameWindow(window, _windowFront);
             // macOS passes a borea:// link to the running App instead of starting it with the link
@@ -213,6 +214,9 @@ public partial class App : Application
         if (e.PropertyName == nameof(MainViewModel.CurrentTheme) && sender is MainViewModel viewModel)
             ApplyTheme(viewModel.CurrentTheme);
     }
+
+    /// <summary>The button in Settings that opens the gallery of Borea.UI, written in Views/Gallery, which only Debug builds hold.</summary>
+    partial void AddGalleryEntry(MainWindow window);
 
     /// <summary>
     /// Every bundled theme is one of Avalonia's variants; App.axaml holds the

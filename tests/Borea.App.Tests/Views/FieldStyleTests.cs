@@ -408,7 +408,7 @@ public sealed class FieldStyleTests
     {
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
         return Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or "Gallery"))
             .SelectMany(path => XDocument.Load(path, LoadOptions.SetLineInfo).Descendants()
                 .Where(element => element.Name.LocalName is "TextBox" or "ComboBox" or "SearchBox"
                     || (element.Name.LocalName == "Button" && ClassesOf(element).Contains("select"))

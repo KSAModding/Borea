@@ -170,7 +170,7 @@ public sealed class SearchFieldTests
 
         var app = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Borea.App"));
         var searchFields = Directory.EnumerateFiles(app, "*.axaml", SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !Path.GetRelativePath(app, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or "Gallery"))
             .SelectMany(path => XDocument.Load(path).Descendants()
                 .Where(element => element.Name.LocalName == "SearchBox")
                 .Select(field => (File: Path.GetFileName(path), Round: ((string?)field.Attribute("Classes") ?? "").Split(' ').Contains("round"))))

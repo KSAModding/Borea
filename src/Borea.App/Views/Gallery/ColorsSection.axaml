@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             x:Class="Borea.App.Views.Gallery.ColorsSection">
+    <!-- Every brush of Colors.axaml by its key, in groups by what it is for. The page writes the keys; the swatch and the
+         value come from the library, in the theme that is on. -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="ColorRow" x:DataType="gallery:GalleryColor">
+            <Grid ColumnDefinitions="40,204,*" ColumnSpacing="16" Margin="0,0,0,8">
+                <Border Width="40" Height="40" Background="{Binding Brush}" BorderBrush="{StaticResource Brush.Divider}" BorderThickness="1" CornerRadius="{StaticResource Radius.Small}" />
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <SelectableTextBlock Classes="mono-sm" Text="{Binding Name}" />
+                    <TextBlock Classes="mono-sm secondary">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{x:Static gallery:ColorsSection.Value}">
+                                <Binding Path="Solid.Color" />
+                                <Binding Path="Solid.Opacity" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="body-sm" Text="{Binding About}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <gallery:GalleryPage Title="Colors" Element="{}{StaticResource Brush.Accent}" Markup="{x:Static gallery:ColorsSection.Markup}"
+                         About="The colors of the app, each a brush with a name that says what it is for. A screen takes a brush and types no color. The theme sets the value: switch it at the foot of the list.">
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Depth, from far to near. What is nearer to the viewer is lighter, in both themes.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Sunken" About="A step behind the page: a tab bar, a neutral banner." />
+                            <gallery:GalleryColor Name="Brush.Background" About="The page, a card inside a card, and the lines between the parts of a dialog." />
+                            <gallery:GalleryColor Name="Brush.Surface" About="On the page: a card, a dialog, a menu, a toast, the rail, a side panel." />
+                            <gallery:GalleryColor Name="Brush.SurfaceHover" About="A card or a table row that can be clicked, under the pointer." />
+                            <gallery:GalleryColor Name="Brush.Raised" About="On a surface: a grey button, a card or a row while pressed." />
+                            <gallery:GalleryColor Name="Brush.Well" About="Set into whatever holds it, on any surface: a field, a code block." />
+                            <gallery:GalleryColor Name="Brush.Strip" About="The strip of a table, one step in front of whatever holds the table." />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Lines.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Divider" About="Between two parts of a page, a card or a table. It is see-through, so it shows on every surface." />
+                            <gallery:GalleryColor Name="Brush.BorderStrong" About="Around a box that stands on its own: a table, a thumbnail, a chip, a toast." />
+                            <gallery:GalleryColor Name="Brush.Border" About="Along the rail, the tasks drawer and a side panel." />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Words. A text is in the text color by itself, and a class gives it another, as the Text page shows.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Text" About="The words of the app." />
+                            <gallery:GalleryColor Name="Brush.TextSecondary" About="What stands beside the main words: a hint, a fact, an icon." />
+                            <gallery:GalleryColor Name="Brush.TextMuted" About="The faintest words, as in an empty list." />
+                            <gallery:GalleryColor Name="Brush.OnAccent" About="Words and icons on a fill in the accent." />
+                            <gallery:GalleryColor Name="Brush.OnPositive" About="Words and icons on a fill in Brush.Positive." />
+                            <gallery:GalleryColor Name="Brush.Selection" About="Behind words that are selected." />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The accent marks what can be done and what is chosen. It also does the job of an info color.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Accent" About="The main button, a link, the chosen tab, a switch that is on." />
+                            <gallery:GalleryColor Name="Brush.AccentSoft" About="The chosen item of a menu or of a select's list." />
+                            <gallery:GalleryColor Name="Brush.AccentMuted" About="A quieter part beside the accent, as in a bar of Steward." />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Statuses, each a main color for words and icons, a fill and a line. Positive went well or fits, Warning needs a look, Danger is broken or destroys something. Info and AltInfo mark the dev and the testing channel.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" RowSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Positive" />
+                            <gallery:GalleryColor Name="Brush.PositiveFill" />
+                            <gallery:GalleryColor Name="Brush.PositiveLine" />
+                            <gallery:GalleryColor Name="Brush.Warning" />
+                            <gallery:GalleryColor Name="Brush.WarningFill" />
+                            <gallery:GalleryColor Name="Brush.WarningLine" />
+                            <gallery:GalleryColor Name="Brush.Danger" />
+                            <gallery:GalleryColor Name="Brush.DangerFill" />
+                            <gallery:GalleryColor Name="Brush.DangerLine" />
+                            <gallery:GalleryColor Name="Brush.Info" />
+                            <gallery:GalleryColor Name="Brush.InfoFill" />
+                            <gallery:GalleryColor Name="Brush.InfoLine" />
+                            <gallery:GalleryColor Name="Brush.AltInfo" />
+                            <gallery:GalleryColor Name="Brush.AltInfoFill" />
+                            <gallery:GalleryColor Name="Brush.AltInfoLine" />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Over and behind other things.">
+                <ItemsControl ItemTemplate="{StaticResource ColorRow}">
+                    <ItemsControl.ItemsSource>
+                        <gallery:GalleryColors>
+                            <gallery:GalleryColor Name="Brush.Backdrop" About="Over the window, behind a dialog and the tasks drawer." />
+                            <gallery:GalleryColor Name="Brush.Thumbnail" About="Behind a picture until it is there." />
+                            <gallery:GalleryColor Name="Brush.Scrim" About="Over a picture, so words on it can be read." />
+                        </gallery:GalleryColors>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Shadows, for what floats over the window: Shadow.Small under a menu, a flyout, a select's list and a toast, Shadow.Large under a dialog.">
+                <StackPanel Orientation="Horizontal" Spacing="64" Margin="16,16,16,48">
+                    <Border Width="200" Height="100" Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}" BoxShadow="{DynamicResource Shadow.Small}">
+                        <TextBlock Classes="mono-sm" Text="Shadow.Small" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="200" Height="100" Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}" BoxShadow="{DynamicResource Shadow.Large}">
+                        <TextBlock Classes="mono-sm" Text="Shadow.Large" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

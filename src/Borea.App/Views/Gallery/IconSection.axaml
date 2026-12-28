@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.IconSection">
+    <!-- Four icons in each weight at 32, 24 and 16, the colors a place gives an icon, a caret that turns, and every icon the library holds. -->
+    <gallery:GalleryPage Title="Icon" Element="&lt;ui:Icon&gt;" Markup="{x:Static gallery:IconSection.Markup}"
+                         About="One Phosphor icon, by its name. It is grey unless the place that holds it gives it a color. To use an icon the app does not have yet, add its name to Icons.txt and run write_icons.py.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="open" About="The icon upside down: the caret of something that opens, while it is open." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Kind" Type="IconKind?" About="The icon, by its name on phosphoricons.com. Without one, nothing is drawn." />
+                <gallery:GalleryRow Name="Weight" Type="IconWeight" Default="Regular" About="The weight of its lines: Regular, Thin, Bold or Fill." />
+                <gallery:GalleryRow Name="Size" Type="double" Default="24" About="The width and height of its box: 24 at the edge of a container, 16 inside a line of words, 32 on the rail and in a medium or large thumbnail with no picture." />
+                <gallery:GalleryRow Name="Foreground" Type="IBrush?" Default="Brush.TextSecondary" About="Its color. A place colors its icons with a style; set it on the icon when one differs." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Each weight, at 32, 24 and 16.">
+                <Grid ColumnDefinitions="140,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,40,40,40,40" ColumnSpacing="16" RowSpacing="4">
+                    <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="body-sm secondary" Text="32" />
+                    <TextBlock Grid.Column="5" Grid.ColumnSpan="4" Classes="body-sm secondary" Text="24" />
+                    <TextBlock Grid.Column="9" Grid.ColumnSpan="4" Classes="body-sm secondary" Text="16" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Regular" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="1" Kind="Play" Size="32" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="2" Kind="Lock" Size="32" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="3" Kind="Trash" Size="32" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="4" Kind="Gear" Size="32" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="5" Kind="Play" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="6" Kind="Lock" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="7" Kind="Trash" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="8" Kind="Gear" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="9" Kind="Play" Size="16" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="10" Kind="Lock" Size="16" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="11" Kind="Trash" Size="16" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="12" Kind="Gear" Size="16" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="1" Kind="Play" Size="32" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="2" Kind="Lock" Size="32" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="3" Kind="Trash" Size="32" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="4" Kind="Gear" Size="32" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="5" Kind="Play" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="6" Kind="Lock" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="7" Kind="Trash" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="8" Kind="Gear" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="9" Kind="Play" Size="16" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="10" Kind="Lock" Size="16" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="11" Kind="Trash" Size="16" Weight="Thin" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="12" Kind="Gear" Size="16" Weight="Thin" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="1" Kind="Play" Size="32" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="2" Kind="Lock" Size="32" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="3" Kind="Trash" Size="32" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="4" Kind="Gear" Size="32" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="5" Kind="Play" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="6" Kind="Lock" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="7" Kind="Trash" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="8" Kind="Gear" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="9" Kind="Play" Size="16" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="10" Kind="Lock" Size="16" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="11" Kind="Trash" Size="16" Weight="Bold" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="12" Kind="Gear" Size="16" Weight="Bold" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="1" Kind="Play" Size="32" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="2" Kind="Lock" Size="32" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="3" Kind="Trash" Size="32" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="4" Kind="Gear" Size="32" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="5" Kind="Play" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="6" Kind="Lock" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="7" Kind="Trash" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="8" Kind="Gear" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="9" Kind="Play" Size="16" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="10" Kind="Lock" Size="16" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="11" Kind="Trash" Size="16" Weight="Fill" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="12" Kind="Gear" Size="16" Weight="Fill" VerticalAlignment="Center" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Its color: grey by default, or the Foreground a place gives it.">
+                <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="Auto,32,32,32,32" ColumnSpacing="16" RowSpacing="4">
+                    <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="24" />
+                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="16" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="By default" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="1" Kind="Trash" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="1" Grid.Column="2" Kind="Trash" Size="16" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="Brush.Text" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="1" Kind="Trash" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="2" Grid.Column="2" Kind="Trash" Size="16" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="Brush.Accent" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="1" Kind="Trash" Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="3" Grid.Column="2" Kind="Trash" Size="16" Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="Brush.Danger" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="1" Kind="Trash" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Row="4" Grid.Column="2" Kind="Trash" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Center" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The caret of something that opens: closed, and open.">
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <ui:Icon Kind="CaretDown" Size="16" />
+                    <ui:Icon Classes="open" Kind="CaretDown" Size="16" />
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Every icon the library holds, by the name a screen writes as Kind.">
+                <ItemsControl ItemsSource="{x:Static gallery:IconSection.Kinds}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ui:IconKind">
+                            <StackPanel Orientation="Horizontal" Spacing="12" Width="216" Height="36">
+                                <ui:Icon Kind="{Binding}" VerticalAlignment="Center" />
+                                <SelectableTextBlock Classes="mono-sm" Text="{Binding}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

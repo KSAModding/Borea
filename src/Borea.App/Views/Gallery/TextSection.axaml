@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.TextSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each text style with its size, read from the text beside it, and each color a text can take. -->
+    <gallery:GalleryPage Title="Text" Element="&lt;TextBlock Classes=&quot;body-md&quot;&gt;" Markup="{x:Static gallery:TextSection.Markup}"
+                         About="The words of a screen. One class sets the font, the size and the weight, and a second one the color when it is not the text color. The same classes work on a SelectableTextBlock.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="heading-xl" About="A number that a card is about, such as a total." />
+                <gallery:GalleryRow Name="heading-lg" About="The title of a page or a dialog." />
+                <gallery:GalleryRow Name="heading-md" About="The title of a card, a section or a list." />
+                <gallery:GalleryRow Name="heading-sm" About="A name in a row, and the label of a field." />
+                <gallery:GalleryRow Name="heading-xs" About="A short fact on a page about one thing, such as its license." />
+                <gallery:GalleryRow Name="body-md" About="Text to read: the body of a page or a dialog." />
+                <gallery:GalleryRow Name="body-sm" About="A hint, a note, a line under a name." />
+                <gallery:GalleryRow Name="mono-xl" About="A code to type somewhere else." />
+                <gallery:GalleryRow Name="mono-lg" About="The words of a breadcrumb, and the line beside it that says which instance a page adds to." />
+                <gallery:GalleryRow Name="mono-md" About="A fact in figures: a version, a size, a path." />
+                <gallery:GalleryRow Name="mono-sm" About="The same, in a dense row: a count, a tag." />
+                <gallery:GalleryRow Name="prose" About="With body-md or body-sm: text of several paragraphs, such as a description, with more room between its lines." />
+                <gallery:GalleryRow Name="inline-link" About="On a Run: the look of a link inside a sentence. A Run takes no click, so the screen handles it. A link that stands alone is a tertiary button." />
+                <gallery:GalleryRow Name="inline-code" About="On a Run: code inside a sentence, with the font and the fill of a CodeBlock. It wraps with the words around it." />
+                <gallery:GalleryRow Name="quote" About="On a Border: a quoted text, with a bar at its left." />
+                <gallery:GalleryRow Name="secondary" About="With a text style: what stands beside the main words." />
+                <gallery:GalleryRow Name="muted" About="With a text style: the faintest words, as in an empty list." />
+                <gallery:GalleryRow Name="positive" About="With a text style: something went well or fits." />
+                <gallery:GalleryRow Name="warning" About="With a text style: something needs a look." />
+                <gallery:GalleryRow Name="danger" About="With a text style: the error of a field, the warning about an item of a select, or a line that was removed. Another problem is a danger Banner, or a danger Chip when it is a short state." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="TextTrimming" Type="TextTrimming" Default="None" About="CharacterEllipsis ends words that do not fit in “…”. The whole text then shows in a tooltip by itself. A tooltip that can be empty goes on what holds the text, because an empty one on the text keeps the whole text from showing." />
+                <gallery:GalleryRow Name="TextWrapping" Type="TextWrapping" Default="NoWrap" About="Wrap puts words that do not fit on another line." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Each text style, with its size.">
+                <Grid ColumnDefinitions="100,40,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+                    <TextBlock Classes="mono-sm" Text="heading-xl" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample1.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample1" Grid.Column="2" Classes="heading-xl" Text="1,284" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Classes="mono-sm" Text="heading-lg" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample2.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample2" Grid.Row="1" Grid.Column="2" Classes="heading-lg" Text="{Binding ModalCreateInstanceTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Classes="mono-sm" Text="heading-md" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample3.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample3" Grid.Row="2" Grid.Column="2" Classes="heading-md" Text="{Binding ModalCreateInstanceTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Classes="mono-sm" Text="heading-sm" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample4.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample4" Grid.Row="3" Grid.Column="2" Classes="heading-sm" Text="{Binding ModalCreateInstanceTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Classes="mono-sm" Text="heading-xs" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample5.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample5" Grid.Row="4" Grid.Column="2" Classes="heading-xs" Text="{Binding ModalCreateInstanceTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="5" Classes="mono-sm" Text="body-md" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample6.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample6" Grid.Row="5" Grid.Column="2" Classes="body-md" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="6" Classes="mono-sm" Text="body-sm" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample7.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample7" Grid.Row="6" Grid.Column="2" Classes="body-sm" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="7" Classes="mono-sm" Text="mono-xl" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="7" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample8.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample8" Grid.Row="7" Grid.Column="2" Classes="mono-xl" Text="WDJB-MJHT" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="8" Classes="mono-sm" Text="mono-lg" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="8" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample9.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample9" Grid.Row="8" Grid.Column="2" Classes="mono-lg" Text="1.4.2" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="9" Classes="mono-sm" Text="mono-md" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="9" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample10.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample10" Grid.Row="9" Grid.Column="2" Classes="mono-md" Text="1.4.2" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="10" Classes="mono-sm" Text="mono-sm" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="10" Grid.Column="1" Classes="mono-sm secondary" Text="{Binding #Sample11.FontSize}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Sample11" Grid.Row="10" Grid.Column="2" Classes="mono-sm" Text="1.4.2" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A text to read, with a link and code inside a sentence, and a quote.">
+                <Border Classes="card" Width="640" HorizontalAlignment="Left">
+                    <StackPanel Spacing="12">
+                        <SelectableTextBlock Classes="body-md prose" TextWrapping="Wrap"><Run Text="A mod has a " /><Run Classes="inline-code" Text="mod.toml" /><Run Text=" in its folder. The " /><Run Classes="inline-link" Text="page of the mod" /><Run Text=" says what the mod does, which versions of the game it fits and which other mods it needs." /></SelectableTextBlock>
+                        <Border Classes="quote">
+                            <SelectableTextBlock Classes="body-md prose" TextWrapping="Wrap" Text="Make a copy of your saves before you update." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The text color, and each class that sets another.">
+                <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                    <TextBlock Classes="mono-sm" Text="No class" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="body-md" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Classes="mono-sm" Text="secondary" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-md secondary" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Classes="mono-sm" Text="muted" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-md muted" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Classes="mono-sm" Text="positive" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-md positive" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Classes="mono-sm" Text="warning" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="body-md warning" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="5" Classes="mono-sm" Text="danger" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Classes="body-md danger" Text="{Binding ModalCreateInstanceTitle}" VerticalAlignment="Center" />
+                </Grid>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>
