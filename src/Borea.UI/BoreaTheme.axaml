@@ -62,4 +62,5 @@
     <StyleInclude Source="avares://Borea.UI/Controls/Table/TableRow.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Table/RadioRows.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Thumbnail/Thumbnail.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Layout/SidePanel.axaml" />
 </Styles>
