@@ -16,6 +16,7 @@ using Borea.App.Views.Preview;
 using Borea.Core.Preview;
 using Borea.Preview.Rendering;
 using Borea.Preview.Scene;
+using Borea.UI;
 using CommunityToolkit.Mvvm.Input;
 using static Borea.App.Tests.ViewModels.UserContentViewModelTests;
 
@@ -336,16 +337,17 @@ public sealed class ContentPagePreviewTests
             window.Show();
             window.UpdateLayout();
             var tabs = window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible && button.Classes.Contains("tab")).ToList();
-            var strip = BoundsIn(window, tabs[0].GetVisualParent()!.GetVisualParent()!);
+            var strip = BoundsIn(window, tabs[0].FindAncestorOfType<TabBar>()!);
             var last = BoundsIn(window, tabs[^1]);
             window.DataContext = null;
             window.Close();
-            return Task.FromResult((Count: tabs.Count, Strip: strip, Last: last));
+            return Task.FromResult((Count: tabs.Count, Strip: strip, Last: last, Cut: tabs.Count(tab => tab.Classes.Contains("cut"))));
         });
         harness.Localization.TrySetCulture("en");
 
         Assert.Equal(3, seen.Count);
         Assert.True(seen.Last.Right <= seen.Strip.Right - 6, $"The last tab ends at {seen.Last.Right}, and the strip at {seen.Strip.Right}.");
+        Assert.Equal(0, seen.Cut);
     }
 
     [Fact]

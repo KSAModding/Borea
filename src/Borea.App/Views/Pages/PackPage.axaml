@@ -1,162 +1,74 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:stewardship="using:Borea.Core.Stewardship"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Pages.PackPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
-        <!-- the columns of the Mods tab. Styles set the place of a cell, so that a narrow page can move it -->
-        <Style Selector=":is(Control).member-version">
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Margin" Value="16,0,0,0" />
+        <StyleInclude Source="avares://Borea.UI/Layout/PageBodyStyles.axaml" />
+        <!-- the chips of a cell go on to a next line where they do not fit side by side, and a long one is trimmed -->
+        <Style Selector="WrapPanel.chips">
+            <Setter Property="MaxWidth" Value="204" />
         </Style>
-        <Style Selector=":is(Control).member-fit">
-            <Setter Property="Grid.Column" Value="1" />
-        </Style>
-        <!-- a cell narrower than its column starts at the left of the column, as a table cell does -->
-        <Style Selector=":is(Control).member-cell, :is(Control).member-header">
-            <Setter Property="Margin" Value="16,0,0,0" />
-            <Setter Property="MaxWidth" Value="220" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-        <!-- a long instance name is trimmed in the header, so that the header does not make its column wider than the chips need -->
-        <Style Selector=":is(Control).member-header">
-            <Setter Property="MaxWidth" Value="150" />
-        </Style>
-        <!-- the text of a chip in a cell stays inside the cell; a chip with an icon has less room for it -->
-        <Style Selector="TextBlock.cell-text">
-            <Setter Property="MaxWidth" Value="170" />
-        </Style>
-        <Style Selector="TextBlock.cell-text.plain">
-            <Setter Property="MaxWidth" Value="190" />
-        </Style>
-        <!-- a narrow page folds each row into two lines: the name, then the version, the state in the instance and the newer release, each in its column. The chips keep their full text and trim it -->
-        <Style Selector=":is(Control).member-name[(views|PageBodyPanel.IsNarrow)=True]">
-            <Setter Property="Grid.ColumnSpan" Value="4" />
-        </Style>
-        <Style Selector=":is(Control).member-version[(views|PageBodyPanel.IsNarrow)=True]">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Margin" Value="0,6,0,0" />
-        </Style>
-        <Style Selector=":is(Control).member-cell[(views|PageBodyPanel.IsNarrow)=True]">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Margin" Value="16,6,0,0" />
-        </Style>
-        <Style Selector=":is(Control).member-cell[(views|PageBodyPanel.IsNarrow)=True], :is(Control).member-header[(views|PageBodyPanel.IsNarrow)=True]">
+        <Style Selector="WrapPanel.chips[(ui|PageBodyPanel.IsNarrow)=True]">
             <Setter Property="MaxWidth" Value="140" />
         </Style>
-        <Style Selector="TextBlock.cell-text[(views|PageBodyPanel.IsNarrow)=True]">
-            <Setter Property="MaxWidth" Value="104" />
-        </Style>
-        <Style Selector="TextBlock.cell-text.plain[(views|PageBodyPanel.IsNarrow)=True]">
-            <Setter Property="MaxWidth" Value="124" />
-        </Style>
-        <!-- a small page puts the chips of the pinned release below its version -->
-        <Style Selector=":is(Control).member-fit[(views|PageBodyPanel.IsSmall)=True]">
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Grid.Column" Value="0" />
-            <Setter Property="Margin" Value="0,4,0,0" />
+        <Style Selector="WrapPanel.version[(ui|PageBodyPanel.IsSmall)=True]">
+            <Setter Property="MaxWidth" Value="110" />
         </Style>
     </UserControl.Styles>
     <UserControl.Resources>
-        <!-- the header of the vehicles or the saves table, with the columns of the mods table and the name of the active instance -->
-        <DataTemplate x:Key="PackContentHeader" x:DataType="x:String">
-            <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersion" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberInstance" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberNewer" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Classes="body-md secondary" Text="{Binding}" />
-                    <Grid Classes="member-version">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersionText" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberFit" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Classes="body-md secondary hide-narrow" Margin="0,0,8,0" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentVersionHeader}" />
-                    </Grid>
-                    <DockPanel Grid.Column="2" Classes="member-header" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).ActiveInstance.Name}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).PackInstanceHeaderText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Path DockPanel.Dock="Left" Classes="icon size-16" Margin="0,0,4,0" Data="{StaticResource Icon.Library}" VerticalAlignment="Center" />
-                        <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).PackInstanceHeaderText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Grid>
-            </Border>
+        <!-- the name of the column that says what the active instance holds. Its icon tells the instance apart from a pack of the same name. A long name is trimmed, so that it does not make the column wider than the chips need -->
+        <DataTemplate x:Key="PackInstanceColumnName" x:DataType="vm:MainViewModel">
+            <DockPanel MaxWidth="150" HorizontalAlignment="Left" ToolTip.Tip="{Binding ActiveInstance.Name}" IsVisible="{Binding PackInstanceHeaderText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ui:Icon Kind="HardDrives" Size="16" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock Classes="body-md secondary" Text="{Binding PackInstanceHeaderText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
         </DataTemplate>
         <!-- one pinned vehicle or save, in the columns of a mod row: the name, the pinned version, the state in the active instance and the newer release -->
         <DataTemplate x:Key="PackContentRow" x:DataType="vm:PackContentItem">
-            <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8" MinHeight="40">
-                <Grid RowDefinitions="Auto,Auto">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersion" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberInstance" />
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberNewer" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Classes="heading-sm member-name" Margin="0,0,8,0" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Grid Classes="member-version" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersionText" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberFit" />
-                        </Grid.ColumnDefinitions>
-                        <SelectableTextBlock Classes="body-md secondary" Margin="0,0,8,0" Text="{Binding Version}" VerticalAlignment="Center" />
-                    </Grid>
-                    <WrapPanel Grid.Column="2" Classes="member-cell" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
-                        <Border Classes="chip positive" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
-                        </Border>
-                    </WrapPanel>
-                    <WrapPanel Grid.Column="3" Classes="member-cell" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
-                        <Border Classes="chip" IsVisible="{Binding NewerText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Classes="cell-text plain" Text="{Binding NewerText}" ToolTip.Tip="{Binding NewerText}" TextTrimming="CharacterEllipsis" />
-                        </Border>
-                    </WrapPanel>
-                </Grid>
-            </Border>
+            <ui:TableRow>
+                <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <SelectableTextBlock Classes="body-md secondary" Text="{Binding Version}" />
+                <ui:Chip Classes="positive" HorizontalAlignment="Left" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
+                <WrapPanel Classes="chips" HorizontalAlignment="Left">
+                    <ui:Chip IsVisible="{Binding NewerText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding NewerText}" />
+                </WrapPanel>
+            </ui:TableRow>
         </DataTemplate>
     </UserControl.Resources>
     <!-- Pack: one modpack, laid out like the content page -->
     <Grid>
         <ScrollViewer x:Name="PageScroller">
             <!-- laid out like Discover, so the page does not move sideways when a row opens -->
-            <views:PageBodyPanel HasSidePanel="True">
+            <ui:PageBodyPanel HasSidePanel="True">
                 <StackPanel Grid.IsSharedSizeScope="True">
-                    <DockPanel Height="24">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
-                            <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
-                                <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                            </Button>
-                            <Path Classes="icon" Data="{StaticResource Icon.Compass}" />
-                            <Button Classes="plain" Command="{Binding SetMainWindowDiscover}">
-                                <TextBlock Classes="label-lg" Text="{Binding Localization.PageDiscoverHeading}" VerticalAlignment="Center" />
-                            </Button>
-                            <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                            <TextBlock Classes="label-lg" Text="{Binding SelectedPack.TypeText}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
-                    </DockPanel>
+                    <ui:Breadcrumb BackCommand="{Binding GoBackCommand}" BackText="{Binding Localization.NavigationBack}">
+                        <ui:Breadcrumb.Actions>
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
+                        </ui:Breadcrumb.Actions>
+                        <ui:Crumb Icon="Compass" Text="{Binding Localization.PageDiscoverHeading}" Command="{Binding SetMainWindowDiscover}" />
+                        <ui:Crumb Text="{Binding SelectedPack.TypeText}" />
+                    </ui:Breadcrumb>
 
                     <!-- c/content-header: the image, the text, the actions and the meta row. The actions go below the text when the title would be too narrow beside them -->
-                    <views:ContentHeaderPanel Margin="0,24,0,0">
-                        <Border Classes="thumbnail" Width="170" Height="170">
-                            <views:ListingImageView Image="{Binding SelectedPack.Icon}" Background="{StaticResource Brush.Surface}">
-                                <Path Classes="icon" Data="{StaticResource Icon.Box}" RenderTransform="scale(2.5)" StrokeThickness="0.8" />
+                    <ui:ContentHeaderPanel Margin="0,24,0,0">
+                        <Border Classes="thumbnail xlarge">
+                            <views:ListingImageView Image="{Binding SelectedPack.Icon}">
+                                <ui:Icon Kind="Cube" />
                             </views:ListingImageView>
                         </Border>
                         <StackPanel Spacing="4">
                             <SelectableTextBlock Classes="heading-lg" Text="{Binding SelectedPack.Name}" TextWrapping="Wrap" />
-                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding SelectedPack.Abstract}" TextWrapping="Wrap" LineHeight="18" />
+                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding SelectedPack.Abstract}" TextWrapping="Wrap" />
                             <!-- RFC 0110: the forums thread of the pack is gone, so the page offers no install -->
-                            <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Margin="0,8,0,0" Text="{Binding SelectedPack.ForumsGoneText}" IsVisible="{Binding SelectedPack.ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-sm warning" Margin="0,8,0,0" Text="{Binding SelectedPack.ForumsGoneText}" IsVisible="{Binding SelectedPack.ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
                             <!-- the members with a newer release, which the Mods tab names -->
                             <Button Classes="plain" Command="{Binding ShowPackModsCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" IsVisible="{Binding SelectedPack.HasNewerReleases, FallbackValue={x:False}}">
                                 <Grid ColumnDefinitions="Auto,4,*">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowsLeftRight}" VerticalAlignment="Center" />
+                                    <ui:Icon Kind="ArrowsLeftRight" Size="16" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding SelectedPack.NewerReleasesText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
@@ -164,18 +76,16 @@
                             <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding SelectedPack.PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!SelectedPack.PlanSteps.Count, FallbackValue={x:False}}" />
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.IsConfirmingInstall}">
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedPack.LinkRequestText}" IsVisible="{Binding SelectedPack.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding SelectedPack.InstallWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="tertiary" Command="{Binding SelectedPack.ChooseContentNameCommand}" IsVisible="{Binding SelectedPack.CanChooseContentName, FallbackValue={x:False}}" VerticalAlignment="Center">
-                                    <TextBlock Classes="action-md" Text="{Binding Localization.PackContentChooseName}" />
-                                </Button>
+                                <TextBlock Classes="body-sm warning" Text="{Binding SelectedPack.InstallWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Classes="tertiary" Content="{Binding Localization.PackContentChooseName}" Command="{Binding SelectedPack.ChooseContentNameCommand}" IsVisible="{Binding SelectedPack.CanChooseContentName, FallbackValue={x:False}}" VerticalAlignment="Center" />
                                 <Button Classes="primary" Content="{Binding SelectedPack.ConfirmInstallText}" Command="{Binding SelectedPack.ConfirmInstallCommand}" IsEnabled="{Binding SelectedPack.Choices.IsComplete, FallbackValue={x:True}}" />
                                 <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedPack.CancelInstallCommand}" />
                             </WrapPanel>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="label-md" Text="{Binding SelectedPack.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <TextBlock Classes="mono-md secondary" Text="{Binding SelectedPack.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </WrapPanel>
-                            <SelectableTextBlock Classes="body-sm danger" Text="{Binding SelectedPack.InstallError}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding SelectedPack.InstallError}" IsVisible="{Binding SelectedPack.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.InstallNote}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.InstallNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <!-- what the authors of the members still ask for after an install, until the player dismisses it -->
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.HasInstallStepsNotice, FallbackValue={x:False}}">
@@ -184,20 +94,12 @@
                             </Grid>
                         </StackPanel>
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
-                            <Button Classes="primary large with-icon" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.SurfaceHeader}" StrokeThickness="2" VerticalAlignment="Center" />
-                                    <TextBlock Classes="action-lg" Text="{Binding Localization.ContentAdd}" VerticalAlignment="Center" />
-                                </StackPanel>
+                            <Button Classes="primary large" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                                <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
                             </Button>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalling}">
-                                <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedPack.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                <Button Classes="secondary large" Content="{Binding SelectedPack.Run.PauseText}" Command="{Binding SelectedPack.Run.TogglePauseCommand}" />
-                                <Button Classes="secondary large" Content="{Binding SelectedPack.Run.StopText}" Command="{Binding SelectedPack.Run.StopCommand}" />
-                            </WrapPanel>
-                            <Border Classes="chip positive" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalled}" ToolTip.Tip="{Binding InstalledInText}">
-                                <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
-                            </Border>
+                            <!-- as high as Add, whose place it takes -->
+                            <views:InstallProgressView Classes="long" DataContext="{Binding SelectedPack}" MinHeight="38" IsVisible="{Binding IsInstalling, FallbackValue={x:False}}" />
+                            <ui:Chip Classes="positive" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalled}" ToolTip.Tip="{Binding InstalledInText}" Text="{Binding Localization.DiscoverInstalled}" />
                             <Button Classes="secondary large" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
                             <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                                 <Button.Flyout>
@@ -231,7 +133,7 @@
                                         <MenuItem Classes="danger" Header="{Binding Localization.StewardDelist}" Command="{Binding DelistPackCommand}" IsVisible="{Binding CanEditIndexStatus}" />
                                     </MenuFlyout>
                                 </Button.Flyout>
-                                <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
+                                <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
                             </Button>
                         </WrapPanel>
                         <WrapPanel ItemSpacing="24" LineSpacing="8" Margin="0,16,0,0">
@@ -243,279 +145,220 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Border Classes="chip">
-                                            <TextBlock Text="{Binding}" />
-                                        </Border>
+                                        <ui:Chip Text="{Binding}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- c/meta: the pack version and how long ago it came out -->
                             <WrapPanel ItemSpacing="16" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedPack, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.GitCommit}" />
-                                    <SelectableTextBlock Classes="label-md" Text="{Binding SelectedPack.Version}" VerticalAlignment="Center" />
+                                    <ui:Icon Kind="GitCommit" Size="16" />
+                                    <SelectableTextBlock Classes="mono-md secondary" Text="{Binding SelectedPack.Version}" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedPack.ReleasedDateText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Clock}" />
-                                    <TextBlock Classes="label-md" Text="{Binding SelectedPack.ReleasedText}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                <ui:IconText Classes="meta" Icon="ClockCounterClockwise" Text="{Binding SelectedPack.ReleasedText}" VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedPack.ReleasedDateText}" />
                             </WrapPanel>
                         </WrapPanel>
-                    </views:ContentHeaderPanel>
+                    </ui:ContentHeaderPanel>
 
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstanceHint}" Margin="0,16,0,0" IsVisible="{Binding !HasActiveInstance}" />
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ActiveKeptBuildUnavailable}" Margin="0,16,0,0" IsVisible="{Binding !CanAddToActiveInstance}" />
                     <!-- the outcome of the last install, one row per mod -->
-                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" Margin="0,16,0,0" IsVisible="{Binding SelectedPack.HasResults}">
+                    <ui:Table Margin="0,16,0,0" IsVisible="{Binding SelectedPack.HasResults}">
+                        <ui:Table.Columns>
+                            <ui:TableColumn Width="184" />
+                            <ui:TableColumn Classes="hide-small" Width="120" />
+                            <ui:TableColumn Width="*" />
+                        </ui:Table.Columns>
                         <ItemsControl ItemsSource="{Binding SelectedPack.Results}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:PackResultItem">
-                                    <Border Padding="16,8" MinHeight="40">
-                                        <Grid ColumnDefinitions="200,Auto,*">
-                                            <SelectableTextBlock Classes="heading-sm" Text="{Binding ModId}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <SelectableTextBlock Grid.Column="1" Classes="body-md secondary hide-small" Width="120" Text="{Binding Version}" VerticalAlignment="Center" />
-                                            <WrapPanel Grid.Column="2" ItemSpacing="8" LineSpacing="4" VerticalAlignment="Center">
-                                                <Border Classes="chip" Classes.positive="{Binding IsSuccess}" Classes.incompatible="{Binding IsProblem}" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding StatusText}" />
-                                                </Border>
-                                                <SelectableTextBlock Classes="body-sm secondary" Text="{Binding Message}" TextWrapping="Wrap" MaxWidth="260" VerticalAlignment="Center" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                            </WrapPanel>
-                                        </Grid>
-                                    </Border>
+                                    <ui:TableRow>
+                                        <SelectableTextBlock Classes="heading-sm" Text="{Binding ModId}" TextTrimming="CharacterEllipsis" />
+                                        <SelectableTextBlock Classes="body-md secondary" Text="{Binding Version}" />
+                                        <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                            <ui:Chip Classes.positive="{Binding IsSuccess}" Classes.danger="{Binding IsProblem}" VerticalAlignment="Center" Text="{Binding StatusText}" />
+                                            <SelectableTextBlock Classes="body-sm secondary" Text="{Binding Message}" TextWrapping="Wrap" MaxWidth="260" VerticalAlignment="Center" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </WrapPanel>
+                                    </ui:TableRow>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </Border>
+                    </ui:Table>
 
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding PackDetailError}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding PackDetailError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Banner Classes="danger" Margin="0,16,0,0" Message="{Binding PackDetailError}" IsVisible="{Binding PackDetailError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                     <!-- c/inner-nav-bar -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,32,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <Button Classes="tab quiet" Classes.active="{Binding IsPackDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowPackDescriptionCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsPackModsTab}" Content="{Binding Localization.InstanceTabContent}" Command="{Binding ShowPackModsCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsPackVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowPackVersionsCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <ui:TabBar Margin="0,32,0,0">
+                        <Button Classes="tab" Classes.active="{Binding IsPackDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowPackDescriptionCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsPackModsTab}" Content="{Binding Localization.InstanceTabContent}" Command="{Binding ShowPackModsCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsPackVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowPackVersionsCommand}" />
+                    </ui:TabBar>
 
                     <!-- c/block-text: the CommonMark description -->
-                    <Border Classes="card" Padding="36,32" Margin="0,16,0,0" IsVisible="{Binding IsPackDescriptionTab}">
+                    <Border Classes="card large" Margin="0,32,0,0" IsVisible="{Binding IsPackDescriptionTab}">
                         <Panel>
                             <views:MarkdownView Markdown="{Binding SelectedPack.Description}" Images="{Binding PackDescriptionImages}" IsVisible="{Binding SelectedPack.Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-md muted" Text="{Binding Localization.ContentNoDescription}" IsVisible="{Binding SelectedPack.Description, Converter={x:Static ObjectConverters.IsNull}}" />
                         </Panel>
                     </Border>
 
-                    <!-- the pinned mods, as a table whose columns share their widths with each other table of the tab, so each column starts at the same place in the header and in every row -->
-                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" Margin="0,16,0,0" IsVisible="{Binding IsPackModsTab}">
-                        <StackPanel>
-                            <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersion" />
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberInstance" />
-                                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberNewer" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Classes="body-md secondary" Text="{Binding Localization.PackModHeader}" />
-                                    <!-- only the text hides on a narrow page, because a hidden grid keeps its last width in the shared columns -->
-                                    <Grid Classes="member-version">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersionText" />
-                                            <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberFit" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Classes="body-md secondary hide-narrow" Margin="0,0,8,0" Text="{Binding Localization.ContentVersionHeader}" />
-                                    </Grid>
-                                    <!-- the instance icon tells the instance apart from a pack of the same name -->
-                                    <DockPanel Grid.Column="2" Classes="member-header" ToolTip.Tip="{Binding ActiveInstance.Name}" IsVisible="{Binding PackInstanceHeaderText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <Path DockPanel.Dock="Left" Classes="icon size-16" Margin="0,0,4,0" Data="{StaticResource Icon.Library}" VerticalAlignment="Center" />
-                                        <TextBlock Classes="body-md secondary" Text="{Binding PackInstanceHeaderText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    </DockPanel>
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding PackMembers}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PackMemberItem">
-                                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8" MinHeight="40">
-                                            <Grid RowDefinitions="Auto,Auto,Auto">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersion" />
-                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberInstance" />
-                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberNewer" />
-                                                </Grid.ColumnDefinitions>
-                                                <Button Classes="plain member-name" Margin="0,0,8,0" Command="{Binding OpenCommand}" IsEnabled="{Binding CanOpen}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                    <TextBlock Classes="heading-sm" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                </Button>
-                                                <!-- the pinned version and what the index says about that release -->
-                                                <Grid Classes="member-version" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberVersionText" />
-                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="PackMemberFit" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <SelectableTextBlock Classes="body-md secondary" Margin="0,0,8,0" Text="{Binding Version}" VerticalAlignment="Center" />
-                                                    <WrapPanel Classes="member-fit" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center" IsVisible="{Binding HasFitChips}">
-                                                        <Border Classes="chip" Classes.incompatible="{Binding IsIncompatible}" IsVisible="{Binding FitText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding FitText}">
-                                                            <TextBlock Text="{Binding CompatibilityText}" />
-                                                        </Border>
-                                                        <Border Classes="chip incompatible" IsVisible="{Binding IsYanked}" ToolTip.Tip="{Binding YankedReason}">
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberYanked}" />
-                                                        </Border>
-                                                        <Border Classes="chip untested" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding GoneText}">
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberGone}" />
-                                                        </Border>
-                                                        <Border Classes="chip untested" IsVisible="{Binding ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ForumsGoneText}">
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberForumsGone}" />
-                                                        </Border>
-                                                        <Border Classes="chip untested" IsVisible="{Binding IsUnlisted}">
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberUnlisted}" />
-                                                        </Border>
-                                                    </WrapPanel>
-                                                </Grid>
-                                                <!-- the one state of the mod in the active instance, and its pin -->
-                                                <WrapPanel Grid.Column="2" Classes="member-cell" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
-                                                    <Border Classes="chip positive" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
-                                                    </Border>
-                                                    <Border Classes="chip" Classes.positive="{Binding IsHeldFitting}" Classes.incompatible="{Binding IsHeldIncompatible}" IsVisible="{Binding InUseChipText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding InUseText}" AutomationProperties.Name="{Binding InUseText}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.LinkSimpleBreak}" VerticalAlignment="Center" />
-                                                            <TextBlock Classes="cell-text" Text="{Binding InUseChipText}" TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <Border Classes="chip muted" IsVisible="{Binding PinnedInInstanceText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding PinnedInInstanceText}" AutomationProperties.Name="{Binding PinnedInInstanceText}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.PushPin}" VerticalAlignment="Center" />
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberPinned}" />
-                                                        </StackPanel>
-                                                    </Border>
+                    <!-- the pinned mods. The three tables of the tab line up with each other -->
+                    <ui:Table Classes="fold-narrow" ColumnGroup="Pack" Margin="0,32,0,0" IsVisible="{Binding IsPackModsTab}">
+                        <ui:Table.Columns>
+                            <ui:TableColumn Header="{Binding Localization.PackModHeader}" Width="*" />
+                            <ui:TableColumn Header="{Binding Localization.ContentVersionHeader}" />
+                            <ui:TableColumn>
+                                <ui:TableColumn.Header>
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PackInstanceColumnName}" />
+                                </ui:TableColumn.Header>
+                            </ui:TableColumn>
+                            <ui:TableColumn />
+                        </ui:Table.Columns>
+                        <ItemsControl ItemsSource="{Binding PackMembers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PackMemberItem">
+                                    <ui:TableRow>
+                                        <Button Classes="plain" Command="{Binding OpenCommand}" IsEnabled="{Binding CanOpen}" HorizontalAlignment="Left">
+                                            <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                        <!-- the pinned version, and what the index says about that release -->
+                                        <WrapPanel Classes="chips version" ItemSpacing="8" LineSpacing="4" HorizontalAlignment="Left">
+                                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <WrapPanel ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center" IsVisible="{Binding HasFitChips}">
+                                                <ui:Chip Classes.danger="{Binding IsIncompatible}" IsVisible="{Binding FitText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding FitText}" Text="{Binding CompatibilityText}" />
+                                                <ui:Chip Classes="danger" IsVisible="{Binding IsYanked}" ToolTip.Tip="{Binding YankedReason}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberYanked}" />
+                                                <ui:Chip Classes="warning" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding GoneText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberGone}" />
+                                                <ui:Chip Classes="warning" IsVisible="{Binding ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ForumsGoneText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberForumsGone}" />
+                                                <ui:Chip Classes="warning" IsVisible="{Binding IsUnlisted}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberUnlisted}" />
+                                            </WrapPanel>
+                                        </WrapPanel>
+                                        <!-- the one state of the mod in the active instance, and its pin -->
+                                        <WrapPanel Classes="chips" ItemSpacing="4" LineSpacing="4" HorizontalAlignment="Left">
+                                            <ui:Chip Classes="positive" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
+                                            <ui:Chip Classes.positive="{Binding IsHeldFitting}" Classes.danger="{Binding IsHeldIncompatible}" IsVisible="{Binding InUseChipText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding InUseText}" AutomationProperties.Name="{Binding InUseText}" Icon="LinkSimpleBreak" Text="{Binding InUseChipText}" />
+                                            <ui:Chip IsVisible="{Binding PinnedInInstanceText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding PinnedInInstanceText}" AutomationProperties.Name="{Binding PinnedInInstanceText}" Icon="PushPin" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMemberPinned}" />
+                                        </WrapPanel>
+                                        <!-- the newer release and the changes the row offers in the active instance made from this pack, each as a chip that opens its confirmation below the row -->
+                                        <WrapPanel Classes="chips" ItemSpacing="4" LineSpacing="4" HorizontalAlignment="Left">
+                                            <ui:Chip IsVisible="{Binding ShowsNewerAvailable}" Text="{Binding NewerText}" />
+                                            <Button Classes="chip action" Command="{Binding UseNewerCommand}" IsVisible="{Binding OffersUseNewer}" IsEnabled="{Binding CanUseNewer}" ToolTip.Tip="{Binding UseNewerText}" AutomationProperties.Name="{Binding UseNewerText}">
+                                                <ui:IconText Icon="ArrowUp" Text="{Binding UseNewerChipText}" />
+                                            </Button>
+                                            <Button Classes="chip action" Command="{Binding BackToPinCommand}" IsVisible="{Binding OffersBackToPin}" IsEnabled="{Binding CanBackToPin}" ToolTip.Tip="{Binding BackToPinText}" AutomationProperties.Name="{Binding BackToPinText}">
+                                                <ui:IconText Icon="ArrowCounterClockwise" Text="{Binding BackToPinChipText}" />
+                                            </Button>
+                                        </WrapPanel>
+                                        <!-- the confirmation of a change, which opens after a click on its chip as on the Versions tab of a mod, its progress and its error -->
+                                        <ui:TableRow.Details>
+                                            <StackPanel Spacing="8" IsVisible="{Binding IsConfirmingInstall}">
+                                                <TextBlock Classes="body-sm secondary" Text="{Binding ChangeConfirmText}" TextWrapping="Wrap" IsVisible="{Binding ChangeConfirmText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <ContentControl Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <ItemsControl ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
+                                                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                                    <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelChangeCommand}" />
                                                 </WrapPanel>
-                                                <!-- the newer release and the changes the row offers in the active instance made from this pack, each as a chip that opens its confirmation below the row -->
-                                                <WrapPanel Grid.Column="3" Classes="member-cell" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
-                                                    <Border Classes="chip" IsVisible="{Binding ShowsNewerAvailable}">
-                                                        <TextBlock Classes="cell-text plain" Text="{Binding NewerText}" ToolTip.Tip="{Binding NewerText}" TextTrimming="CharacterEllipsis" />
-                                                    </Border>
-                                                    <Button Classes="chip-button chip-action" Command="{Binding UseNewerCommand}" IsVisible="{Binding OffersUseNewer}" IsEnabled="{Binding CanUseNewer}" ToolTip.Tip="{Binding UseNewerText}" AutomationProperties.Name="{Binding UseNewerText}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowUp}" VerticalAlignment="Center" />
-                                                            <TextBlock Classes="cell-text" Text="{Binding UseNewerChipText}" TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                    <Button Classes="chip-button chip-action" Command="{Binding BackToPinCommand}" IsVisible="{Binding OffersBackToPin}" IsEnabled="{Binding CanBackToPin}" ToolTip.Tip="{Binding BackToPinText}" AutomationProperties.Name="{Binding BackToPinText}">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowCounterClockwise}" VerticalAlignment="Center" />
-                                                            <TextBlock Classes="cell-text" Text="{Binding BackToPinChipText}" TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </WrapPanel>
-                                                <!-- the confirmation of a change, which opens after a click on its chip as on the Versions tab of a mod. The error can show with a waiting confirmation, so the parts stack -->
-                                                <StackPanel Grid.Row="2" Grid.ColumnSpan="4">
-                                                    <StackPanel Spacing="6" Margin="0,6,0,0" IsVisible="{Binding IsConfirmingInstall}">
-                                                        <TextBlock Classes="body-sm secondary" Text="{Binding ChangeConfirmText}" TextWrapping="Wrap" IsVisible="{Binding ChangeConfirmText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <ContentControl Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <ItemsControl ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
-                                                        <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                                            <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
-                                                            <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelChangeCommand}" />
-                                                        </WrapPanel>
-                                                    </StackPanel>
-                                                    <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0">
-                                                        <WrapPanel.IsVisible>
-                                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                                <Binding Path="IsInstalling" />
-                                                                <Binding Path="ProgressStatus" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                                                            </MultiBinding>
-                                                        </WrapPanel.IsVisible>
-                                                        <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <TextBlock Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
-                                                        <Button Classes="secondary" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
-                                                    </WrapPanel>
-                                                    <SelectableTextBlock Classes="body-sm danger" Margin="0,6,0,0" Text="{Binding InstallError}" TextWrapping="Wrap" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                                            </StackPanel>
+                                            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                                <WrapPanel.IsVisible>
+                                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                        <Binding Path="IsInstalling" />
+                                                        <Binding Path="ProgressStatus" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                                    </MultiBinding>
+                                                </WrapPanel.IsVisible>
+                                                <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
+                                                <Button Classes="secondary" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
+                                            </WrapPanel>
+                                            <ui:Banner Classes="compact danger" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </ui:TableRow.Details>
+                                    </ui:TableRow>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ui:Table>
 
-                    <!-- the pinned vehicles, then the pinned saves, each a table of its own whose columns line up with those of the mods -->
-                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" Margin="0,16,0,0">
-                        <Border.IsVisible>
+                    <!-- the pinned vehicles, then the pinned saves, each a table of its own -->
+                    <ui:Table Classes="fold-narrow" ColumnGroup="Pack" Margin="0,16,0,0">
+                        <ui:Table.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="IsPackModsTab" />
                                 <Binding Path="!!PackVehicles.Count" />
                             </MultiBinding>
-                        </Border.IsVisible>
-                        <StackPanel>
-                            <ContentControl Content="{Binding Localization.InstanceGroupVehicles}" ContentTemplate="{StaticResource PackContentHeader}" />
-                            <ItemsControl ItemsSource="{Binding PackVehicles}" ItemTemplate="{StaticResource PackContentRow}" />
-                        </StackPanel>
-                    </Border>
-                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" Margin="0,16,0,0">
-                        <Border.IsVisible>
+                        </ui:Table.IsVisible>
+                        <ui:Table.Columns>
+                            <ui:TableColumn Header="{Binding Localization.InstanceGroupVehicles}" Width="*" />
+                            <ui:TableColumn Header="{Binding Localization.ContentVersionHeader}" />
+                            <ui:TableColumn>
+                                <ui:TableColumn.Header>
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PackInstanceColumnName}" />
+                                </ui:TableColumn.Header>
+                            </ui:TableColumn>
+                            <ui:TableColumn />
+                        </ui:Table.Columns>
+                        <ItemsControl ItemsSource="{Binding PackVehicles}" ItemTemplate="{StaticResource PackContentRow}" />
+                    </ui:Table>
+                    <ui:Table Classes="fold-narrow" ColumnGroup="Pack" Margin="0,16,0,0">
+                        <ui:Table.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="IsPackModsTab" />
                                 <Binding Path="!!PackSaves.Count" />
                             </MultiBinding>
-                        </Border.IsVisible>
-                        <StackPanel>
-                            <ContentControl Content="{Binding Localization.InstanceGroupSaves}" ContentTemplate="{StaticResource PackContentHeader}" />
-                            <ItemsControl ItemsSource="{Binding PackSaves}" ItemTemplate="{StaticResource PackContentRow}" />
-                        </StackPanel>
-                    </Border>
+                        </ui:Table.IsVisible>
+                        <ui:Table.Columns>
+                            <ui:TableColumn Header="{Binding Localization.InstanceGroupSaves}" Width="*" />
+                            <ui:TableColumn Header="{Binding Localization.ContentVersionHeader}" />
+                            <ui:TableColumn>
+                                <ui:TableColumn.Header>
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PackInstanceColumnName}" />
+                                </ui:TableColumn.Header>
+                            </ui:TableColumn>
+                            <ui:TableColumn />
+                        </ui:Table.Columns>
+                        <ItemsControl ItemsSource="{Binding PackSaves}" ItemTemplate="{StaticResource PackContentRow}" />
+                    </ui:Table>
 
                     <!-- c/table-versions -->
-                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" Margin="0,16,0,0" IsVisible="{Binding IsPackVersionsTab}">
-                        <StackPanel>
-                            <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                <Grid ColumnDefinitions="180,*,Auto,80,72">
-                                    <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentVersionHeader}" />
-                                    <TextBlock Grid.Column="1" Classes="body-md secondary" Text="{Binding Localization.ContentGameVersionHeader}" />
-                                    <TextBlock Grid.Column="2" Classes="body-md secondary hide-small" Width="120" Text="{Binding Localization.ContentPublishedHeader}" />
-                                    <TextBlock Grid.Column="3" Classes="body-md secondary" Text="{Binding Localization.PackMods}" />
-                                </Grid>
-                            </Border>
-                            <ItemsControl ItemsSource="{Binding PackVersions}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PackVersionItem">
-                                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8" MinHeight="40">
-                                            <Grid ColumnDefinitions="180,*,Auto,80,72">
-                                                <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                    <Border DockPanel.Dock="Right" Classes="chip positive" Margin="8,0,0,0" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
-                                                    </Border>
-                                                    <SelectableTextBlock Classes="heading-sm" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                </DockPanel>
-                                                <Border Grid.Column="1" Classes="chip" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding GameVersionText}" />
-                                                </Border>
-                                                <TextBlock Grid.Column="2" Classes="body-md secondary hide-small" Width="120" Text="{Binding PublishedText}" ToolTip.Tip="{Binding PublishedDateText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="3" Classes="body-md secondary" Text="{Binding ModCount}" VerticalAlignment="Center" />
-                                                <Grid Grid.Column="4" ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !Pack.IsInstalling}">
-                                                    <Button Classes="icon" Command="{Binding NewInstanceCommand}" IsVisible="{Binding Pack.CanStartInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Library}" />
-                                                    </Button>
-                                                    <Button Grid.Column="1" Classes="icon" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.Accent}" StrokeThickness="2" />
-                                                    </Button>
-                                                </Grid>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                    <ui:Table Margin="0,32,0,0" IsVisible="{Binding IsPackVersionsTab}">
+                        <ui:Table.Columns>
+                            <ui:TableColumn Header="{Binding Localization.ContentVersionHeader}" Width="148" />
+                            <ui:TableColumn Header="{Binding Localization.ContentGameVersionHeader}" Width="*" />
+                            <ui:TableColumn Classes="hide-small" Header="{Binding Localization.ContentPublishedHeader}" Width="120" />
+                            <ui:TableColumn Header="{Binding Localization.PackMods}" Width="80" />
+                            <ui:TableColumn Width="88" />
+                        </ui:Table.Columns>
+                        <ItemsControl ItemsSource="{Binding PackVersions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PackVersionItem">
+                                    <ui:TableRow>
+                                        <DockPanel HorizontalAlignment="Left">
+                                            <ui:Chip DockPanel.Dock="Right" Classes="positive" Margin="8,0,0,0" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
+                                            <SelectableTextBlock Classes="heading-sm" Text="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <ui:Chip HorizontalAlignment="Left" Text="{Binding GameVersionText}" />
+                                        <TextBlock Classes="body-md secondary" Text="{Binding PublishedText}" ToolTip.Tip="{Binding PublishedDateText}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="body-md secondary" Text="{Binding ModCount}" />
+                                        <Grid ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right" IsVisible="{Binding !Pack.IsInstalling}">
+                                            <Button Classes="icon" Command="{Binding NewInstanceCommand}" IsVisible="{Binding Pack.CanStartInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}">
+                                                <ui:Icon Kind="HardDrives" Size="16" />
+                                            </Button>
+                                            <Button Grid.Column="1" Classes="icon" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
+                                                <ui:Icon Kind="Plus" Size="16" Weight="Bold" Foreground="{StaticResource Brush.Accent}" />
+                                            </Button>
+                                        </Grid>
+                                    </ui:TableRow>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ui:Table>
                 </StackPanel>
-            </views:PageBodyPanel>
+            </ui:PageBodyPanel>
         </ScrollViewer>
 
-        <views:ScrollToTopButton Target="{Binding #PageScroller}" Margin="{x:Static views:PageBodyPanel.BesideSidePanelBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+        <views:ScrollToTopButton Target="{Binding #PageScroller}" Margin="{x:Static ui:PageBodyPanel.BesideSidePanelBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
 
         <!-- detail-panel -->
         <Border Classes="side-panel">
@@ -523,15 +366,8 @@
                 <StackPanel Spacing="16" Margin="24">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentCompatibility}" />
-                        <Border Classes="chip" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding SelectedPack.GameVersionText}" />
-                        </Border>
-                        <Border Classes="chip" HorizontalAlignment="Left" Classes.compatible="{Binding SelectedPack.IsCompatible}" Classes.incompatible="{Binding SelectedPack.IsIncompatible}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Ellipse />
-                                <TextBlock Text="{Binding SelectedPack.CompatibilityText}" />
-                            </StackPanel>
-                        </Border>
+                        <ui:Chip HorizontalAlignment="Left" Text="{Binding SelectedPack.GameVersionText}" />
+                        <ui:Chip HorizontalAlignment="Left" Classes.positive="{Binding SelectedPack.IsCompatible}" Classes.danger="{Binding SelectedPack.IsIncompatible}" Text="{Binding SelectedPack.CompatibilityText}" />
                         <!-- the pinned releases whose bounds do not admit the installed game -->
                         <ItemsControl ItemsSource="{Binding SelectedPack.UnfitPinTexts}" IsVisible="{Binding !!SelectedPack.UnfitPinTexts.Count, FallbackValue={x:False}}">
                             <ItemsControl.ItemsPanel>
@@ -546,32 +382,32 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}">
-                        <Border.IsVisible>
+                    <Separator>
+                        <Separator.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasPackLinks" />
                                 <Binding Path="PackShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </Border.IsVisible>
-                    </Border>
-                    <views:ActionList Header="{Binding Localization.ContentLinks}">
-                        <views:ActionList.IsVisible>
+                        </Separator.IsVisible>
+                    </Separator>
+                    <ui:ActionList Header="{Binding Localization.ContentLinks}">
+                        <ui:ActionList.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasPackLinks" />
                                 <Binding Path="PackShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </views:ActionList.IsVisible>
+                        </ui:ActionList.IsVisible>
                         <ItemsControl ItemsSource="{Binding PackLinks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContentLink">
-                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                    <ui:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPackLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyPackShareLinkCommand}" ToolTip.Tip="{Binding PackShareUrl}" IsVisible="{Binding PackShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.PackCopyForumList}" Command="{Binding CopyPackForumListCommand}" />
-                    </views:ActionList>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding HasPackTags}" />
+                        <ui:ActionRow Icon="Copy" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyPackShareLinkCommand}" ToolTip.Tip="{Binding PackShareUrl}" IsVisible="{Binding PackShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <ui:ActionRow Icon="Copy" Text="{Binding Localization.PackCopyForumList}" Command="{Binding CopyPackForumListCommand}" />
+                    </ui:ActionList>
+                    <Separator IsVisible="{Binding HasPackTags}" />
                     <StackPanel Spacing="10" IsVisible="{Binding HasPackTags}">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentTags}" />
                         <ItemsControl ItemsSource="{Binding SelectedPack.AllTags}">
@@ -582,49 +418,40 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border Classes="chip">
-                                        <TextBlock Text="{Binding}" />
-                                    </Border>
+                                    <ui:Chip Text="{Binding}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" />
+                    <Separator />
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentAuthor}" />
                         <Grid ColumnDefinitions="Auto,10,*">
-                            <Border Classes="avatar">
-                                <Path Classes="icon size-18" Data="{StaticResource Icon.User}" />
+                            <Border Classes="thumbnail avatar" VerticalAlignment="Center">
+                                <ui:Icon Kind="User" />
                             </Border>
-                            <ItemsControl Grid.Column="2" ItemsSource="{Binding SelectedPack.AuthorLinks}" ItemTemplate="{StaticResource AuthorLink}" ItemsPanel="{StaticResource AuthorLinksPanel}" VerticalAlignment="Center">
-                                <ItemsControl.Styles>
-                                    <Style Selector="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                        <Setter Property="TextWrapping" Value="Wrap" />
-                                    </Style>
-                                </ItemsControl.Styles>
-                            </ItemsControl>
+                            <ItemsControl Grid.Column="2" ItemsSource="{Binding SelectedPack.AuthorLinks}" ItemTemplate="{StaticResource AuthorLink}" ItemsPanel="{StaticResource AuthorLinksPanel}" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" />
+                    <Separator />
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentDetails}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Localization.DiscoverLicense}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Scales}" />
-                            <SelectableTextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedPack.License}" VerticalAlignment="Center" />
+                            <ui:Icon Kind="Scales" Size="16" />
+                            <SelectableTextBlock Classes="heading-xs secondary" Text="{Binding SelectedPack.License}" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding SelectedPack.PublishedDateText}" IsVisible="{Binding SelectedPack.PublishedText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.CalendarBlank}" />
-                            <TextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedPack.PublishedText}" VerticalAlignment="Center" />
+                            <ui:Icon Kind="CalendarBlank" Size="16" />
+                            <TextBlock Classes="heading-xs secondary" Text="{Binding SelectedPack.PublishedText}" VerticalAlignment="Center" />
                         </StackPanel>
                         <!-- the credit the icon's license asks for -->
                         <Grid ColumnDefinitions="Auto,8,*" ToolTip.Tip="{Binding Localization.ContentIconCredit}" IsVisible="{Binding SelectedPack.IconAttribution, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" VerticalAlignment="Top" />
-                            <SelectableTextBlock Grid.Column="2" Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedPack.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ui:Icon Kind="Image" Size="16" VerticalAlignment="Top" />
+                            <SelectableTextBlock Grid.Column="2" Classes="heading-xs secondary" Text="{Binding SelectedPack.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
-                        <views:ActionList IsVisible="{Binding SelectedPack.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedPack.IconSource}" />
-                        </views:ActionList>
+                        <ui:ActionList IsVisible="{Binding SelectedPack.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ui:ActionRow Icon="LinkSimple" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedPack.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedPack.IconSource}" />
+                        </ui:ActionList>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

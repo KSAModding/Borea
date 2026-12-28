@@ -319,7 +319,7 @@
     <DataTemplate x:Key="AuthorLink" x:DataType="vm:AuthorLink">
         <Button Classes="plain" VerticalAlignment="Center" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).FilterByAuthorCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Hint}">
             <!-- the comma is in the same text as the name, so it trims with the name and never stays alone -->
-            <TextBlock Classes="body-sm secondary" TextTrimming="CharacterEllipsis">
+            <TextBlock Classes="heading-xs secondary" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
                 <Run Text="{Binding Name}" /><Run Text="{Binding Separator}" Foreground="{StaticResource Brush.TextSecondary}" />
             </TextBlock>
         </Button>
@@ -606,7 +606,7 @@
     </DataTemplate>
     <!-- over a shown scene of a vehicle: the stage while the textures or the mods load, or why a later step stopped, in the panel of the page and in the expanded view -->
     <DataTemplate x:Key="VehiclePreviewStatus" x:DataType="vm:VehiclePreviewViewModel">
-        <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="12,4" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+        <Border Background="{StaticResource Brush.Sunken}" CornerRadius="{StaticResource Radius.Pill}" Padding="12,4" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="HasScene" />

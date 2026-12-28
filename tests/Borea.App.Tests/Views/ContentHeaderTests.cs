@@ -10,6 +10,8 @@ using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.Core.History;
 using Borea.Core.Mods;
+using Borea.UI;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -46,9 +48,8 @@ public sealed class ContentHeaderTests
     private static TextBlock? Shown(Control page, string text)
         => page.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(block => block.IsEffectivelyVisible && block.Text == text);
 
-    private static Border InstalledChip(Control page, string installed)
-        => page.GetVisualDescendants().OfType<Border>()
-            .Single(border => border.Classes.Contains("chip") && border.IsEffectivelyVisible && border.Child is TextBlock { Text: var text } && text == installed);
+    private static Chip InstalledChip(Control page, string installed)
+        => page.GetVisualDescendants().OfType<Chip>().Single(chip => chip.IsEffectivelyVisible && chip.Text == installed);
 
     private static Button RemoveButton(Control page)
         => page.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Classes.Contains("danger"));
@@ -168,7 +169,7 @@ public sealed class ContentHeaderTests
     }
 
     [Theory]
-    [InlineData(860)]
+    [InlineData(900)]
     [InlineData(1280)]
     [InlineData(1920)]
     public async Task OpenedFromAnInstance_TheInstalledChipLeadsTheMetaRowAndRemoveStaysInTheActions(double width)
@@ -216,7 +217,7 @@ public sealed class ContentHeaderTests
             var remove = RemoveButton(page);
             return (
                 ((ISolidColorBrush)window.FindResource("Brush.Danger")!).Color,
-                ((ISolidColorBrush)remove.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single().Stroke!).Color,
+                ((ISolidColorBrush)remove.GetVisualDescendants().OfType<Borea.UI.Icon>().Single().Foreground!).Color,
                 ((ISolidColorBrush)remove.GetVisualDescendants().OfType<TextBlock>().Single().Foreground!).Color);
         });
 
@@ -280,8 +281,16 @@ public sealed class ContentHeaderTests
             var header = page.GetVisualDescendants().OfType<ContentHeaderPanel>().Single();
             var problems = new List<string>();
             var buttons = header.Children[2].GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-            if (buttons.Count < (pack ? 3 : 2))
+            // while an install stops, words take the place of Pause and Stop, and only the menu stays
+            if (buttons.Count < (state == HeaderState.Stopping ? 1 : pack ? 3 : 2))
                 problems.Add($"only {buttons.Count} buttons show in the header");
+            if (state == HeaderState.Stopping)
+            {
+                var stopping = Shown(page, harness.Localization.InstallStoppingAfterMod)!;
+                if (BoundsIn(body, stopping).Right > body.Bounds.Width + 0.5 || NaturalWidth(stopping, stopping.Text) > stopping.Bounds.Width + 0.5)
+                    problems.Add($"{stopping.Text} does not show whole in the header");
+            }
+
             foreach (var button in buttons)
             {
                 var bounds = BoundsIn(body, button);
@@ -313,7 +322,8 @@ public sealed class ContentHeaderTests
         using var harness = pack ? await FlightPlanningEssentialsAsync() : await WithActiveInstanceAsync();
         Assert.True(harness.Localization.TrySetCulture(culture));
         await OpenAsync(harness, pack);
-        double[] widths = [860, 900, 1000, 1100, 1280, 1460, 1600];
+        // 958 and 1612 give the two least column widths, 304 and 808, so a button wider than they allow moves the actions
+        double[] widths = [860, 900, 958, 1000, 1100, 1280, 1460, 1600, 1612, 1800, 2000];
 
         var places = await HeadlessApp.RunAsync(harness, () =>
         {

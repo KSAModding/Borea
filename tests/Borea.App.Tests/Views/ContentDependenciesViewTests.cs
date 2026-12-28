@@ -44,8 +44,8 @@ public sealed class ContentDependenciesViewTests
         });
 
         Assert.Equal([harness.Localization.ContentTabDescription, harness.Localization.ContentTabDependencies, harness.Localization.ContentTabVersions], tabs);
-        Assert.Contains("Dependencies of 0.7.5", texts);
-        Assert.Contains("Needs StarMap 0.4.5 or newer", texts);
+        // the title of the tab, then the table of the mod loader: its strip and its row
+        Assert.Equal(["Dependencies of 0.7.5", harness.Localization.InstanceLoaderTitle, "Needs StarMap 0.4.5 or newer"], texts.SkipWhile(text => text != "Dependencies of 0.7.5").Take(3));
         Assert.Contains(harness.Localization.ContentDependencyOptional, texts);
         Assert.Contains(harness.Localization.ContentDependencyOptionalHint, texts);
         Assert.Contains("KittenExtensions", texts);
@@ -62,7 +62,9 @@ public sealed class ContentDependenciesViewTests
         {
             var root = JsonNode.Parse(json)!;
             var listings = root["listings"]!.AsArray();
-            listings.Single(node => (string?)node!["id"] == "KSArmory")!["releases"]![0]!["dependencies"] = JsonNode.Parse("""[{ "id": "MeasureTools", "kind": "conflict", "source": "authored" }]""");
+            var release = listings.Single(node => (string?)node!["id"] == "KSArmory")!["releases"]![0]!;
+            release["dependencies"] = JsonNode.Parse("""[{ "id": "MeasureTools", "kind": "conflict", "source": "authored" }]""");
+            release["loader"] = null;
             listings.Single(node => (string?)node!["id"] == "AdvancedFlightComputer")!["releases"]![0]!["dependencies"] = JsonNode.Parse("""[{ "id": "KSArmory", "kind": "required", "source": "authored" }]""");
             return root.ToJsonString();
         });
@@ -94,6 +96,8 @@ public sealed class ContentDependenciesViewTests
         Assert.Contains(harness.Localization.ContentDependencyConflictsHint, texts);
         Assert.Contains("MeasureTools", texts);
         Assert.Contains(harness.Localization.ContentNoDependencies, texts);
+        // a release that names no loader has no table for it
+        Assert.DoesNotContain(harness.Localization.InstanceLoaderTitle, texts);
         Assert.Contains(harness.Localization.ContentDependencyRequiredBy, texts);
         Assert.Contains(harness.Localization.ContentDependencyRequiredByNoneInstalled, texts);
         Assert.Contains("Show all 1", texts);

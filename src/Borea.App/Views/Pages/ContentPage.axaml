@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:mods="using:Borea.Core.Mods"
              xmlns:stewardship="using:Borea.Core.Stewardship"
@@ -9,28 +10,13 @@
              x:Class="Borea.App.Views.Pages.ContentPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
+        <StyleInclude Source="avares://Borea.UI/Layout/PageBodyStyles.axaml" />
         <!-- a medium page has no room for both the Size and the Downloads column of the Versions table, so Size hides there and leaves the room to the downloads -->
-        <Style Selector="Border.versions-table:not(.no-downloads) TextBlock.hide-medium[(views|PageBodyPanel.IsMedium)=True]">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="StackPanel.content-tabs">
-            <Setter Property="Spacing" Value="16" />
-        </Style>
-        <!-- three tabs in a long language need the room of their gaps and padding, so a narrow page keeps a margin at the edge of the strip -->
-        <Style Selector="StackPanel.content-tabs[(views|PageBodyPanel.IsSmall)=True]">
-            <Setter Property="Spacing" Value="4" />
-        </Style>
-        <Style Selector="StackPanel.content-tabs > Button.tab[(views|PageBodyPanel.IsSmall)=True]">
-            <Setter Property="Padding" Value="12,8" />
-        </Style>
-        <!-- a card of the 3D view narrower than the three labeled buttons need -->
-        <Style Selector="TextBlock.hide-compact[(views|PageBodyPanel.IsCompact)=True]">
+        <Style Selector="ui|Table.versions-table:not(.no-downloads) ui|TableColumn.hide-medium[(ui|PageBodyPanel.IsMedium)=True]">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <!-- a listing without any count gets no Downloads column, so the table shows no column of empty cells -->
-        <Style Selector="Border.versions-table.no-downloads TextBlock.downloads">
+        <Style Selector="ui|Table.versions-table.no-downloads ui|TableColumn.downloads">
             <Setter Property="IsVisible" Value="False" />
         </Style>
     </UserControl.Styles>
@@ -39,9 +25,9 @@
         <DataTemplate x:Key="DependencyMemberRow" x:DataType="vm:DependencyMember">
             <Grid ColumnDefinitions="32,12,*,Auto">
                 <Button Classes="plain" Command="{Binding OpenCommand}" IsEnabled="{Binding IsListed}" AutomationProperties.Name="{Binding Name}">
-                    <Border Classes="thumbnail" Width="32" Height="32">
-                        <views:ListingImageView Image="{Binding Icon}" Background="{StaticResource Brush.Surface}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.PuzzlePiece}" />
+                    <Border Classes="thumbnail xsmall">
+                        <views:ListingImageView Image="{Binding Icon}">
+                            <ui:Icon Kind="PuzzlePiece" />
                         </views:ListingImageView>
                     </Border>
                 </Button>
@@ -52,12 +38,8 @@
                     <TextBlock Classes="body-sm secondary" Text="{Binding BoundsText}" IsVisible="{Binding BoundsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <WrapPanel Grid.Column="3" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center" Margin="8,0,0,0">
-                    <Border Classes="chip untested" IsVisible="{Binding !IsListed}">
-                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDependencyNotInIndex}" />
-                    </Border>
-                    <Border Classes="chip" Classes.positive="{Binding IsInstalledWithoutConflict}" Classes.incompatible="{Binding IsConflicting}" ToolTip.Tip="{Binding StateTip}" IsVisible="{Binding StateText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <TextBlock Text="{Binding StateText}" />
-                    </Border>
+                    <ui:Chip Classes="warning" IsVisible="{Binding !IsListed}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDependencyNotInIndex}" />
+                    <ui:Chip Classes.positive="{Binding IsInstalledWithoutConflict}" Classes.danger="{Binding IsConflicting}" ToolTip.Tip="{Binding StateTip}" IsVisible="{Binding StateText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding StateText}" />
                 </WrapPanel>
             </Grid>
         </DataTemplate>
@@ -66,96 +48,57 @@
     <Grid>
         <ScrollViewer x:Name="PageScroller">
             <!-- laid out like Discover, so the page does not move sideways when a row opens -->
-            <views:PageBodyPanel HasSidePanel="True">
+            <ui:PageBodyPanel HasSidePanel="True">
                 <StackPanel>
-                    <DockPanel Height="24" IsVisible="{Binding !IsContentFromInstance}">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4">
-                            <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
-                                <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                            </Button>
-                            <Path Classes="icon" Data="{StaticResource Icon.Compass}" IsVisible="{Binding !IsContentFromHome}" />
-                            <Button Classes="plain" Command="{Binding SetMainWindowDiscover}" IsVisible="{Binding !IsContentFromHome}">
-                                <TextBlock Classes="label-lg" Text="{Binding Localization.PageDiscoverHeading}" VerticalAlignment="Center" />
-                            </Button>
-                            <Path Classes="icon" Data="{StaticResource Icon.Home}" IsVisible="{Binding IsContentFromHome}" />
-                            <Button Classes="plain" Command="{Binding SetMainWindowHome}" IsVisible="{Binding IsContentFromHome}">
-                                <TextBlock Classes="label-lg" Text="{Binding Localization.PageHomeHeading}" VerticalAlignment="Center" />
-                            </Button>
-                            <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                            <TextBlock Classes="label-lg" Text="{Binding SelectedContent.TypeText}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
-                    </DockPanel>
+                    <ui:Breadcrumb BackCommand="{Binding GoBackCommand}" BackText="{Binding Localization.NavigationBack}" IsVisible="{Binding !IsContentFromInstance}">
+                        <ui:Breadcrumb.Actions>
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AddingTo}" />
+                        </ui:Breadcrumb.Actions>
+                        <ui:Crumb Icon="Compass" Text="{Binding Localization.PageDiscoverHeading}" Command="{Binding SetMainWindowDiscover}" IsVisible="{Binding !IsContentFromHome}" />
+                        <ui:Crumb Icon="House" Text="{Binding Localization.PageHomeHeading}" Command="{Binding SetMainWindowHome}" IsVisible="{Binding IsContentFromHome}" />
+                        <ui:Crumb Text="{Binding SelectedContent.TypeText}" />
+                    </ui:Breadcrumb>
                     <!-- opened from an instance: the way back is that instance -->
-                    <StackPanel Orientation="Horizontal" Spacing="4" Height="24" IsVisible="{Binding IsContentFromInstance}">
-                        <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
-                            <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                        </Button>
-                        <Path Classes="icon" Data="{StaticResource Icon.Library}" />
-                        <Button Classes="plain" Command="{Binding SetMainWindowLibrary}">
-                            <TextBlock Classes="label-lg" Text="{Binding Localization.PageLibraryHeading}" VerticalAlignment="Center" />
-                        </Button>
-                        <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                        <Button Classes="plain" Command="{Binding ReturnToInstanceCommand}">
-                            <TextBlock Classes="label-lg" Text="{Binding ContentReturnInstance.Name}" VerticalAlignment="Center" />
-                        </Button>
-                        <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                        <TextBlock Classes="label-lg" Text="{Binding SelectedContent.TypeText}" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <ui:Breadcrumb BackCommand="{Binding GoBackCommand}" BackText="{Binding Localization.NavigationBack}" IsVisible="{Binding IsContentFromInstance}">
+                        <ui:Crumb Icon="HardDrives" Text="{Binding Localization.PageLibraryHeading}" Command="{Binding SetMainWindowLibrary}" />
+                        <ui:Crumb Text="{Binding ContentReturnInstance.Name}" Command="{Binding ReturnToInstanceCommand}" />
+                        <ui:Crumb Text="{Binding SelectedContent.TypeText}" />
+                    </ui:Breadcrumb>
                     <!-- c/instance-banner: the page belongs to an instance, and the way back to it -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="16,10" Margin="0,16,0,0" IsVisible="{Binding IsContentFromInstance}">
+                    <Border Background="{StaticResource Brush.Sunken}" CornerRadius="{StaticResource Radius.Pill}" Padding="16,10" Margin="0,16,0,0" IsVisible="{Binding IsContentFromInstance}">
                         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
                             <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentInsideInstance}" VerticalAlignment="Center" />
-                            <Button Classes="tertiary" Command="{Binding ReturnToInstanceCommand}" VerticalAlignment="Center">
-                                <TextBlock Classes="action-md" Text="{Binding Localization.ContentViewInstance}" />
-                            </Button>
+                            <Button Classes="tertiary" Content="{Binding Localization.ContentViewInstance}" Command="{Binding ReturnToInstanceCommand}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentInactiveInstance}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,8,0,0" IsVisible="{Binding !CanActOnSelectedContent}" />
 
                     <!-- c/content-header: the image, the text, the actions and the meta row. The actions go below the text when the title would be too narrow beside them -->
-                    <views:ContentHeaderPanel Margin="0,24,0,0">
-                        <Border Classes="thumbnail" Width="170" Height="170">
-                            <views:ListingImageView Image="{Binding SelectedContent.Icon}" Background="{StaticResource Brush.Surface}">
-                                <Panel>
-                                    <Path Classes="icon" Data="{StaticResource Icon.PuzzlePiece}" RenderTransform="scale(2.5)" StrokeThickness="0.8" IsVisible="{Binding !SelectedContent.IsVehicleOrSave, FallbackValue={x:False}}" />
-                                    <Path Classes="icon" Data="{StaticResource Icon.Cylinder}" RenderTransform="scale(2.5)" StrokeThickness="0.8" IsVisible="{Binding SelectedContent.IsVehicle, FallbackValue={x:False}}" />
-                                    <Path Classes="icon" Data="{StaticResource Icon.Planet}" RenderTransform="scale(2.5)" StrokeThickness="0.8" IsVisible="{Binding SelectedContent.IsSave, FallbackValue={x:False}}" />
-                                </Panel>
+                    <ui:ContentHeaderPanel Margin="0,24,0,0">
+                        <Border Classes="thumbnail xlarge">
+                            <views:ListingImageView Image="{Binding SelectedContent.Icon}">
+                                <ui:Icon Kind="{Binding SelectedContent.Type, Converter={x:Static views:ContentIcon.FromType}}" />
                             </views:ListingImageView>
                         </Border>
                         <StackPanel Spacing="4">
                             <SelectableTextBlock Classes="heading-lg" Text="{Binding SelectedContent.Name}" TextWrapping="Wrap" />
-                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding SelectedContent.Abstract}" TextWrapping="Wrap" LineHeight="18" />
+                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding SelectedContent.Abstract}" TextWrapping="Wrap" />
                             <!-- RFC 0110: the forums thread of the listing is gone, so the page offers no install -->
-                            <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Margin="0,8,0,0" Text="{Binding SelectedContent.ForumsGoneText}" IsVisible="{Binding SelectedContent.ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-sm warning" Margin="0,8,0,0" Text="{Binding SelectedContent.ForumsGoneText}" IsVisible="{Binding SelectedContent.ForumsGoneText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
                             <ContentControl Margin="0,8,0,0" Content="{Binding SelectedContent.Choices}" IsVisible="{Binding SelectedContent.Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding SelectedContent.PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!SelectedContent.PlanSteps.Count, FallbackValue={x:False}}" />
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.IsConfirmingInstall}">
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedContent.LinkRequestText}" IsVisible="{Binding SelectedContent.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.AddedModsText}" ToolTip.Tip="{Binding SelectedContent.AddedModsToolTip}" IsVisible="{Binding SelectedContent.AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding SelectedContent.InstallWarning}" IsVisible="{Binding SelectedContent.InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <TextBlock Classes="body-sm warning" Text="{Binding SelectedContent.InstallWarning}" IsVisible="{Binding SelectedContent.InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <Button Classes="primary" Content="{Binding SelectedContent.ConfirmInstallText}" Command="{Binding SelectedContent.ConfirmInstallCommand}" IsEnabled="{Binding SelectedContent.Choices.IsComplete, FallbackValue={x:True}}" />
                                 <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelInstallCommand}" />
                             </WrapPanel>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.IsConfirmingRemove}">
-                                <TextBlock Classes="body-sm danger" Text="{Binding SelectedContent.RemoveConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
-                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
-                            </WrapPanel>
-                            <ContentControl Margin="0,8,0,0" Content="{Binding SelectedContent.RemoveSteps}" ContentTemplate="{StaticResource StepList}">
-                                <ContentControl.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="SelectedContent.IsConfirmingRemove" FallbackValue="{x:False}" />
-                                        <Binding Path="SelectedContent.RemoveSteps" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                                    </MultiBinding>
-                                </ContentControl.IsVisible>
-                            </ContentControl>
                             <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="label-md" Text="{Binding SelectedContent.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <TextBlock Classes="mono-md secondary" Text="{Binding SelectedContent.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </WrapPanel>
-                            <SelectableTextBlock Classes="body-sm danger" Text="{Binding SelectedContent.InstallError}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding SelectedContent.InstallError}" IsVisible="{Binding SelectedContent.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <!-- what the author still asks for after an install and where a new vehicle or save is in the game, until the player dismisses it -->
                             <StackPanel Spacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.HasInstallStepsNotice, FallbackValue={x:False}}">
                                 <ItemsControl ItemsSource="{Binding SelectedContent.InstallStepsNotice}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" />
@@ -168,7 +111,7 @@
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
                             <!-- Add and Remove act on the active instance, so a page from another instance does not offer them -->
                             <Panel VerticalAlignment="Center" IsVisible="{Binding CanActOnSelectedContent}">
-                                <Button Classes="primary large with-icon" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                                <Button Classes="primary large" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
                                     <!-- the confirmation holds the action while it is open, so the page does not show Add twice -->
                                     <Button.IsVisible>
                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -176,17 +119,11 @@
                                             <Binding Path="!SelectedContent.IsConfirmingInstall" />
                                         </MultiBinding>
                                     </Button.IsVisible>
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.SurfaceHeader}" StrokeThickness="2" VerticalAlignment="Center" />
-                                        <TextBlock Classes="action-lg" Text="{Binding Localization.ContentAdd}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
                                 </Button>
-                                <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsInstalling}">
-                                    <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" Value="{Binding SelectedContent.Progress}" Maximum="100" Foreground="{StaticResource Brush.Accent}" />
-                                    <Button Classes="secondary large" Content="{Binding SelectedContent.Run.PauseText}" Command="{Binding SelectedContent.Run.TogglePauseCommand}" />
-                                    <Button Classes="secondary large" Content="{Binding SelectedContent.Run.StopText}" Command="{Binding SelectedContent.Run.StopCommand}" />
-                                </WrapPanel>
-                                <ProgressBar Width="96" MinWidth="0" Height="6" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
+                                <!-- as high as Add, whose place it takes -->
+                                <views:InstallProgressView Classes="long" DataContext="{Binding SelectedContent}" MinHeight="38" IsVisible="{Binding IsInstalling, FallbackValue={x:False}}" />
+                                <ProgressBar Width="96" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" />
                                 <!-- an installed mod: the chip names the instance, Remove sits where Add was and is disabled with the reason when the mod has to stay. Opened from an instance, the chip leads the meta row instead. -->
                                 <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
                                     <WrapPanel.IsVisible>
@@ -195,14 +132,18 @@
                                             <Binding Path="!SelectedContent.IsRemoving" />
                                         </MultiBinding>
                                     </WrapPanel.IsVisible>
-                                    <Border Classes="chip positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" IsVisible="{Binding !IsContentFromInstance}">
-                                        <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
-                                    </Border>
-                                    <Button Classes="danger large" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" IsVisible="{Binding !SelectedContent.IsConfirmingRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" Stroke="{StaticResource Brush.Danger}" VerticalAlignment="Center" />
-                                            <TextBlock Classes="danger" Text="{Binding Localization.ContentRemove}" VerticalAlignment="Center" />
-                                        </StackPanel>
+                                    <ui:Chip Classes="positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" IsVisible="{Binding !IsContentFromInstance}" Text="{Binding Localization.DiscoverInstalled}" />
+                                    <Button Classes="danger large" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}" ui:ConfirmationFlyout.IsAsked="{Binding SelectedContent.IsConfirmingRemove}">
+                                        <FlyoutBase.AttachedFlyout>
+                                            <ui:ConfirmationFlyout Text="{Binding SelectedContent.RemoveConfirmText}">
+                                                <ui:ConfirmationFlyout.Details>
+                                                    <ContentControl Content="{Binding SelectedContent.RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding SelectedContent.RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                </ui:ConfirmationFlyout.Details>
+                                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
+                                                <Button Classes="danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
+                                            </ui:ConfirmationFlyout>
+                                        </FlyoutBase.AttachedFlyout>
+                                        <ui:IconText Icon="Trash" Text="{Binding Localization.ContentRemove}" />
                                     </Button>
                                 </WrapPanel>
                             </Panel>
@@ -251,21 +192,20 @@
                                         <MenuItem Classes="danger" Header="{Binding Localization.StewardDelist}" Command="{Binding DelistContentCommand}" IsVisible="{Binding CanEditContentStatus}" />
                                     </MenuFlyout>
                                 </Button.Flyout>
-                                <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
+                                <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
                             </Button>
                         </WrapPanel>
                         <WrapPanel ItemSpacing="24" LineSpacing="8" Margin="0,16,0,0">
-                            <Border Classes="chip positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}">
-                                <Border.IsVisible>
+                            <ui:Chip Classes="positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" Text="{Binding Localization.DiscoverInstalled}">
+                                <ui:Chip.IsVisible>
                                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                                         <Binding Path="IsContentFromInstance" />
                                         <Binding Path="CanActOnSelectedContent" />
                                         <Binding Path="SelectedContent.IsInstalled" />
                                         <Binding Path="!SelectedContent.IsRemoving" />
                                     </MultiBinding>
-                                </Border.IsVisible>
-                                <TextBlock Text="{Binding Localization.DiscoverInstalled}" />
-                            </Border>
+                                </ui:Chip.IsVisible>
+                            </ui:Chip>
                             <ItemsControl ItemsSource="{Binding SelectedContent.AllTags}" VerticalAlignment="Center" IsVisible="{Binding HasContentTags}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -274,33 +214,22 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Border Classes="chip">
-                                            <TextBlock Text="{Binding}" />
-                                        </Border>
+                                        <ui:Chip Text="{Binding}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- c/meta: the newest version, its size, the downloads and how long ago the version came out -->
                             <WrapPanel ItemSpacing="16" LineSpacing="8" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding LatestVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.GitCommit}" />
-                                    <SelectableTextBlock Classes="label-md" Text="{Binding LatestVersion.Version}" VerticalAlignment="Center" />
+                                    <ui:Icon Kind="GitCommit" Size="16" />
+                                    <SelectableTextBlock Classes="mono-md secondary" Text="{Binding LatestVersion.Version}" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding LatestVersion.DownloadSizeText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" ToolTip.Tip="{Binding Localization.ContentDownloadSize}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.HardDrive}" />
-                                    <TextBlock Classes="label-md" Text="{Binding LatestVersion.DownloadSizeText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.DownloadsText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding SelectedContent.DownloadsExactText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Download}" />
-                                    <TextBlock Classes="label-md" Text="{Binding SelectedContent.DownloadsText}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding LatestVersion, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding LatestVersion.PublishedDateText}">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Clock}" />
-                                    <TextBlock Classes="label-md" Text="{Binding LatestVersion.PublishedText}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                <ui:IconText Classes="meta" Icon="HardDrive" Text="{Binding LatestVersion.DownloadSizeText}" VerticalAlignment="Center" IsVisible="{Binding LatestVersion.DownloadSizeText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" ToolTip.Tip="{Binding Localization.ContentDownloadSize}" />
+                                <ui:IconText Classes="meta" Icon="DownloadSimple" Text="{Binding SelectedContent.DownloadsText}" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.DownloadsText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding SelectedContent.DownloadsExactText}" />
+                                <ui:IconText Classes="meta" Icon="ClockCounterClockwise" Text="{Binding LatestVersion.PublishedText}" VerticalAlignment="Center" IsVisible="{Binding LatestVersion, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding LatestVersion.PublishedDateText}" />
                             </WrapPanel>
                         </WrapPanel>
-                    </views:ContentHeaderPanel>
+                    </ui:ContentHeaderPanel>
 
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstanceHint}" Margin="0,16,0,0">
                         <ContentControl.IsVisible>
@@ -322,28 +251,24 @@
                     </ContentControl>
                     <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,16,0,0" IsVisible="{Binding IsLoaderContent}">
                         <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentLoaderHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Classes="tertiary" Command="{Binding SetMainWindowSettings}">
-                            <TextBlock Classes="action-md" Text="{Binding Localization.NavigationSettings}" />
-                        </Button>
+                        <Button Classes="tertiary" Content="{Binding Localization.NavigationSettings}" Command="{Binding SetMainWindowSettings}" />
                     </WrapPanel>
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding ContentDetailError}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding ContentDetailError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Banner Classes="danger" Margin="0,16,0,0" Message="{Binding ContentDetailError}" IsVisible="{Binding ContentDetailError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                     <!-- c/inner-nav-bar -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,32,0,0">
-                        <StackPanel Classes="content-tabs" Orientation="Horizontal">
-                            <Button Classes="tab quiet" Classes.active="{Binding IsDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowContentDescriptionCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsDependenciesTab}" Content="{Binding ContentDependenciesTabText}" Command="{Binding ShowContentDependenciesCommand}" IsVisible="{Binding HasContentDependenciesTab}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowContentVersionsCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <ui:TabBar Margin="0,32,0,0">
+                        <Button Classes="tab" Classes.active="{Binding IsDescriptionTab}" Content="{Binding Localization.ContentTabDescription}" Command="{Binding ShowContentDescriptionCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsDependenciesTab}" Content="{Binding ContentDependenciesTabText}" Command="{Binding ShowContentDependenciesCommand}" IsVisible="{Binding HasContentDependenciesTab}" />
+                        <Button Classes="tab" Classes.active="{Binding IsVersionsTab}" Content="{Binding Localization.ContentTabVersions}" Command="{Binding ShowContentVersionsCommand}" />
+                    </ui:TabBar>
 
-                    <!-- the 3D preview of a vehicle (RFC 0085), drawn from the parts of the own KSA install of the player. Only a vehicle page has one, so the content is null on any other page -->
-                    <ContentControl Margin="0,16,0,0" Content="{Binding VehiclePreview}" IsVisible="{Binding IsDescriptionTab}">
+                    <!-- the 3D preview of a vehicle (RFC 0085), drawn from the parts of the own KSA install of the player. Only a vehicle page has one, so the content is null on any other page. The margin is the gap under the tabs, with a preview or without -->
+                    <ContentControl Margin="0,32,0,0" Content="{Binding VehiclePreview}" IsVisible="{Binding IsDescriptionTab}">
                         <ContentControl.ContentTemplate>
                             <DataTemplate x:DataType="vm:VehiclePreviewViewModel">
-                                <StackPanel Spacing="8">
-                                    <Border Classes="card" Padding="0" views:RoundedClip.IsEnabled="True">
-                                        <views:AspectRatioPanel>
+                                <StackPanel Spacing="8" Margin="0,0,0,16">
+                                    <Border Classes="card" Padding="0" ui:RoundedClip.IsEnabled="True">
+                                        <ui:AspectRatioPanel>
                                             <!-- Pose comes after Scene, because a new scene frames the vehicle again and would otherwise wipe the pose that was set first. The panel hides while the expanded view shows -->
                                             <preview:VehiclePreviewView x:Name="PreviewView" Scene="{Binding Scene}" Pose="{Binding Pose, Mode=TwoWay}" ResetCount="{Binding ResetCount}" IsVisible="{Binding !IsExpanded}" Background="{StaticResource Brush.Surface}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewPanelName}" />
                                             <!-- before there is a scene: what the preview needs, and the click that starts it -->
@@ -351,9 +276,7 @@
                                                 <TextBlock Classes="body-md secondary" Text="{Binding StatusText}" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Center">
                                                     <Button Classes="primary" Content="{Binding ShowText}" Command="{Binding ShowCommand}" IsVisible="{Binding CanShow}" />
-                                                    <Button Classes="tertiary" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding IsNoGameFolder}">
-                                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationSettings}" />
-                                                    </Button>
+                                                    <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationSettings}" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding IsNoGameFolder}" />
                                                     <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
                                                 </WrapPanel>
                                             </StackPanel>
@@ -361,20 +284,20 @@
                                             <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding HasScene}">
                                                 <Button Classes="secondary" Command="{Binding SavePictureCommand}" CommandParameter="{Binding #PreviewView}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePictureTip}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
-                                                        <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}" VerticalAlignment="Center" />
+                                                        <ui:Icon Kind="Image" Size="16" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" />
+                                                        <TextBlock Classes="hide-small" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewSavePicture}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </Button>
                                                 <Button Classes="secondary" Command="{Binding ExpandCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowsOut}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
-                                                        <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" VerticalAlignment="Center" />
+                                                        <ui:Icon Kind="ArrowsOut" Size="16" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" />
+                                                        <TextBlock Classes="hide-small" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewExpandView}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </Button>
                                                 <Button Classes="secondary" Command="{Binding ResetViewCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowCounterClockwise}" Stroke="{StaticResource Brush.Text}" VerticalAlignment="Center" />
-                                                        <TextBlock Classes="hide-compact" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" VerticalAlignment="Center" />
+                                                        <ui:Icon Kind="ArrowCounterClockwise" Size="16" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" />
+                                                        <TextBlock Classes="hide-small" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewResetView}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </Button>
                                             </StackPanel>
@@ -388,31 +311,31 @@
                                                             <StackPanel Spacing="4">
                                                                 <TextBlock Classes="body-sm" Text="{Binding PreviewControlTurn}" />
                                                                 <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputLeftRightDrag}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputArrowKeys}" /></Border>
+                                                                    <ui:Chip Text="{Binding PreviewInputLeftRightDrag}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputArrowKeys}" />
                                                                 </WrapPanel>
                                                             </StackPanel>
                                                             <StackPanel Spacing="4">
                                                                 <TextBlock Classes="body-sm" Text="{Binding PreviewControlZoom}" />
                                                                 <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputMiddleDrag}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputShiftWheel}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputZoomKeys}" /></Border>
+                                                                    <ui:Chip Text="{Binding PreviewInputMiddleDrag}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputShiftWheel}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputZoomKeys}" />
                                                                 </WrapPanel>
                                                             </StackPanel>
                                                             <StackPanel Spacing="4">
                                                                 <TextBlock Classes="body-sm" Text="{Binding PreviewControlMove}" />
                                                                 <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputWheel}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputMoveKeys}" /></Border>
+                                                                    <ui:Chip Text="{Binding PreviewInputWheel}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputMoveKeys}" />
                                                                 </WrapPanel>
                                                             </StackPanel>
                                                             <StackPanel Spacing="4">
                                                                 <TextBlock Classes="body-sm" Text="{Binding PreviewControlFrame}" />
                                                                 <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputFrameKey}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputHome}" /></Border>
-                                                                    <Border Classes="chip"><TextBlock Text="{Binding PreviewInputDoubleClick}" /></Border>
+                                                                    <ui:Chip Text="{Binding PreviewInputFrameKey}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputHome}" />
+                                                                    <ui:Chip Text="{Binding PreviewInputDoubleClick}" />
                                                                 </WrapPanel>
                                                             </StackPanel>
                                                         </StackPanel>
@@ -420,7 +343,7 @@
                                                 </Button.Flyout>
                                             </Button>
                                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VehiclePreviewStatus}" />
-                                        </views:AspectRatioPanel>
+                                        </ui:AspectRatioPanel>
                                     </Border>
                                     <!-- the facts of the vehicle, one block that binds only to Facts, so a layout of the page can move it as a whole -->
                                     <ItemsControl ItemsSource="{Binding Facts}">
@@ -431,7 +354,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="x:String">
-                                                <Border Classes="chip"><TextBlock Text="{Binding}" /></Border>
+                                                <ui:Chip Text="{Binding}" />
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -448,7 +371,7 @@
                                                     <DataTemplate x:DataType="vm:PreviewMissingModLine">
                                                         <StackPanel Spacing="2">
                                                             <TextBlock Classes="body-sm" Text="{Binding Text}" TextWrapping="Wrap" />
-                                                            <TextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding Warning}" TextWrapping="Wrap" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                            <TextBlock Classes="heading-xs secondary" Text="{Binding Warning}" TextWrapping="Wrap" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -458,9 +381,7 @@
                                     </Border>
                                     <TextBlock Classes="body-sm muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PreviewAttribution}" TextWrapping="Wrap" />
                                     <StackPanel Spacing="4" IsVisible="{Binding HasNotices}">
-                                        <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding ToggleNoticesCommand}">
-                                            <TextBlock Classes="action-md" Text="{Binding NoticesText}" />
-                                        </Button>
+                                        <Button Classes="tertiary" Content="{Binding NoticesText}" HorizontalAlignment="Left" Command="{Binding ToggleNoticesCommand}" />
                                         <ItemsControl ItemsSource="{Binding Notices}" IsVisible="{Binding IsNoticesExpanded}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="x:String">
@@ -475,7 +396,7 @@
                     </ContentControl>
 
                     <!-- c/block-text: the CommonMark description, after the steps before play and before the steps for a removal -->
-                    <Border Classes="card" Padding="36,32" Margin="0,16,0,0" IsVisible="{Binding IsDescriptionTab}">
+                    <Border Classes="card large" IsVisible="{Binding IsDescriptionTab}">
                         <StackPanel Spacing="24">
                             <ContentControl Content="{Binding SelectedContent.InstallSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding SelectedContent.InstallSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <Panel>
@@ -486,12 +407,14 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- the dependencies of the release in the header, grouped by kind, then the Conflicts with and Required by cards -->
-                    <StackPanel Spacing="16" Margin="0,16,0,0" IsVisible="{Binding IsDependenciesTab}">
+                    <!-- the mod loader of the release in the header, its dependencies grouped by kind, then the Conflicts with and Required by cards -->
+                    <StackPanel Spacing="16" Margin="0,32,0,0" IsVisible="{Binding IsDependenciesTab}">
                         <TextBlock Classes="body-md secondary" Text="{Binding ContentDependenciesHeading}" IsVisible="{Binding ContentDependenciesHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" Padding="16,8" IsVisible="{Binding ContentLoaderDependency, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <ContentControl Content="{Binding ContentLoaderDependency}" ContentTemplate="{StaticResource DependencyMemberRow}" />
-                        </Border>
+                        <ui:Table Header="{Binding Localization.InstanceLoaderTitle}" IsVisible="{Binding ContentLoaderDependency, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ui:TableRow>
+                                <ContentControl Content="{Binding ContentLoaderDependency}" ContentTemplate="{StaticResource DependencyMemberRow}" />
+                            </ui:TableRow>
+                        </ui:Table>
                         <TextBlock Classes="body-md muted" Text="{Binding ContentDependenciesEmptyText}" TextWrapping="Wrap" IsVisible="{Binding ContentDependenciesEmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ItemsControl ItemsSource="{Binding ContentDependencyGroups}" IsVisible="{Binding ContentDependenciesEmptyText, Converter={x:Static ObjectConverters.IsNull}}">
                             <ItemsControl.ItemsPanel>
@@ -501,179 +424,137 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DependencyGroup">
-                                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True">
-                                        <StackPanel>
-                                            <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                                <StackPanel Spacing="2">
-                                                    <TextBlock Classes="heading-sm" Text="{Binding Heading}" />
-                                                    <TextBlock Classes="body-sm secondary" Text="{Binding Hint}" TextWrapping="Wrap" />
-                                                </StackPanel>
-                                            </Border>
-                                            <ItemsControl ItemsSource="{Binding Entries}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:DependencyEntry">
-                                                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8">
-                                                            <StackPanel Spacing="8">
-                                                                <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDependencyOneOf}" IsVisible="{Binding ShowsOneOf}" />
-                                                                <ItemsControl ItemsSource="{Binding Members}" ItemTemplate="{StaticResource DependencyMemberRow}">
-                                                                    <ItemsControl.ItemsPanel>
-                                                                        <ItemsPanelTemplate>
-                                                                            <StackPanel Spacing="8" />
-                                                                        </ItemsPanelTemplate>
-                                                                    </ItemsControl.ItemsPanel>
-                                                                </ItemsControl>
-                                                            </StackPanel>
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </Border>
+                                    <ui:Table Header="{Binding Heading}" Description="{Binding Hint}">
+                                        <ItemsControl ItemsSource="{Binding Entries}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:DependencyEntry">
+                                                    <ui:TableRow>
+                                                        <StackPanel Spacing="8">
+                                                            <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDependencyOneOf}" IsVisible="{Binding ShowsOneOf}" />
+                                                            <ItemsControl ItemsSource="{Binding Members}" ItemTemplate="{StaticResource DependencyMemberRow}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <StackPanel Spacing="8" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </ui:TableRow>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ui:Table>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <!-- the mods that this release names as a conflict, and the listings whose newest release names this release as one -->
-                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" IsVisible="{Binding HasContentConflicts}">
-                            <StackPanel>
-                                <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ContentDependencyConflicts}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentDependencyConflictsHint}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                                <ItemsControl ItemsSource="{Binding ContentConflicts}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:DependencyMember">
-                                            <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8">
-                                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DependencyMemberRow}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
+                        <ui:Table Header="{Binding Localization.ContentDependencyConflicts}" Description="{Binding Localization.ContentDependencyConflictsHint}" IsVisible="{Binding HasContentConflicts}">
+                            <ItemsControl ItemsSource="{Binding ContentConflicts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DependencyMember">
+                                        <ui:TableRow>
+                                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DependencyMemberRow}" />
+                                        </ui:TableRow>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ui:Table>
                         <!-- the listings whose newest release needs this mod -->
-                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" IsVisible="{Binding HasContentRequiredBy}">
+                        <ui:Table Header="{Binding Localization.ContentDependencyRequiredBy}" Description="{Binding Localization.ContentDependencyRequiredByHint}" IsVisible="{Binding HasContentRequiredBy}">
                             <StackPanel>
-                                <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ContentDependencyRequiredBy}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentDependencyRequiredByHint}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
                                 <ItemsControl ItemsSource="{Binding ContentRequiredBy}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:DependencyMember">
-                                            <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8">
+                                            <ui:TableRow>
                                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DependencyMemberRow}" />
-                                            </Border>
+                                            </ui:TableRow>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,10" IsVisible="{Binding IsContentRequiredByNoneInstalled}">
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ContentDependencyRequiredByNoneInstalled}" TextWrapping="Wrap" />
-                                </Border>
-                                <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,10">
-                                    <!-- the padding keeps the text inside the hover background, and the margin lines the text up with the rows above -->
-                                    <Button Classes="tertiary" HorizontalAlignment="Left" Margin="-8,0,0,0" Command="{Binding ToggleContentRequiredByCommand}">
-                                        <TextBlock Classes="action-md" Text="{Binding ContentRequiredByToggleText}" />
-                                    </Button>
-                                </Border>
+                                <ui:TableRow IsVisible="{Binding IsContentRequiredByNoneInstalled}">
+                                    <TextBlock Classes="body-md muted" Text="{Binding Localization.ContentDependencyRequiredByNoneInstalled}" TextWrapping="Wrap" />
+                                </ui:TableRow>
+                                <ui:TableRow>
+                                    <Button Classes="tertiary plain" Content="{Binding ContentRequiredByToggleText}" HorizontalAlignment="Left" Command="{Binding ToggleContentRequiredByCommand}" />
+                                </ui:TableRow>
                             </StackPanel>
-                        </Border>
+                        </ui:Table>
                     </StackPanel>
 
                     <!-- c/table-versions -->
-                    <StackPanel Margin="0,16,0,0" IsVisible="{Binding IsVersionsTab}">
-                        <Button Classes="dropdown" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{Binding Localization.ContentShowVersions}">
-                            <Button.Flyout>
+                    <StackPanel Margin="0,32,0,0" IsVisible="{Binding IsVersionsTab}">
+                        <ui:DropDownButton Header="{Binding Localization.ContentShowVersions}" Content="{Binding VersionFilter.Text}" HorizontalAlignment="Left" Margin="0,0,0,12">
+                            <ui:DropDownButton.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                    <MenuItem Header="{Binding Localization.ReleaseChannelStable}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Stable}" />
-                                    <MenuItem Header="{Binding Localization.ReleaseChannelTesting}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Testing}" />
-                                    <MenuItem Header="{Binding Localization.ReleaseChannelDev}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Dev}" />
+                                    <MenuItem Classes="small" Header="{Binding Localization.ReleaseChannelStable}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Stable}" />
+                                    <MenuItem Classes="small" Header="{Binding Localization.ReleaseChannelTesting}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Testing}" />
+                                    <MenuItem Classes="small" Header="{Binding Localization.ReleaseChannelDev}" Command="{Binding SelectVersionFilterCommand}" CommandParameter="{x:Static mods:ReleaseChannel.Dev}" />
                                 </MenuFlyout>
-                            </Button.Flyout>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentShowVersions, StringFormat='{}{0}:'}" VerticalAlignment="Center" />
-                                <TextBlock Classes="body-md" Text="{Binding VersionFilter.Text}" VerticalAlignment="Center" />
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                            </ui:DropDownButton.Flyout>
+                        </ui:DropDownButton>
                         <TextBlock Classes="body-md muted" Text="{Binding Localization.ContentLoadingVersions}" Margin="8,8,0,8" IsVisible="{Binding IsLoadingVersions}" />
-                        <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" views:RoundedClip.IsEnabled="True" IsVisible="{Binding !IsLoadingVersions}" Classes="versions-table" Classes.no-downloads="{Binding !HasVersionDownloads}">
+                        <ui:Table IsVisible="{Binding !IsLoadingVersions}" Classes="versions-table" Classes.no-downloads="{Binding !HasVersionDownloads}">
+                            <ui:Table.Columns>
+                                <ui:TableColumn Header="{Binding Localization.ContentVersionHeader}" Width="136" />
+                                <ui:TableColumn Classes="hide-narrow" Header="{Binding Localization.ContentChannelHeader}" Width="80" />
+                                <ui:TableColumn Classes="hide-small" Header="{Binding Localization.ContentGameVersionHeader}" Width="*" />
+                                <ui:TableColumn Header="{Binding Localization.ContentCompatibility}" Width="112" />
+                                <ui:TableColumn Classes="hide-medium" Header="{Binding Localization.ContentSizeHeader}" Width="84" />
+                                <ui:TableColumn Classes="hide-narrow downloads" Header="{Binding Localization.ContentDownloadsHeader}" Width="88" />
+                                <ui:TableColumn Classes="hide-narrow" Header="{Binding Localization.ContentPublishedHeader}" Width="104" />
+                                <ui:TableColumn Width="88" />
+                            </ui:Table.Columns>
                             <StackPanel>
-                                <Border Background="{StaticResource Brush.Surface}" Padding="16,11">
-                                    <Grid ColumnDefinitions="160,Auto,*,124,Auto,Auto,Auto,72">
-                                        <TextBlock Classes="body-md secondary" Text="{Binding Localization.ContentVersionHeader}" />
-                                        <TextBlock Grid.Column="1" Classes="body-md secondary hide-narrow" Width="76" Text="{Binding Localization.ContentChannelHeader}" />
-                                        <TextBlock Grid.Column="2" Classes="body-md secondary hide-small" Margin="0,0,8,0" Text="{Binding Localization.ContentGameVersionHeader}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="3" Classes="body-md secondary" Text="{Binding Localization.ContentCompatibility}" />
-                                        <TextBlock Grid.Column="4" Classes="body-md secondary hide-medium" Width="84" Text="{Binding Localization.ContentSizeHeader}" />
-                                        <TextBlock Grid.Column="5" Classes="body-md secondary hide-narrow downloads" Width="80" Text="{Binding Localization.ContentDownloadsHeader}" />
-                                        <TextBlock Grid.Column="6" Classes="body-md secondary hide-narrow" Width="104" Text="{Binding Localization.ContentPublishedHeader}" />
-                                    </Grid>
-                                </Border>
-                                <TextBlock Classes="body-md muted" Text="{Binding ContentVersionsEmptyText}" Margin="16,12" IsVisible="{Binding !ContentVersions.Count}" TextWrapping="Wrap" />
+                                <ui:TableRow IsVisible="{Binding !ContentVersions.Count}">
+                                    <TextBlock Classes="body-md muted" Text="{Binding ContentVersionsEmptyText}" TextWrapping="Wrap" />
+                                </ui:TableRow>
                                 <ItemsControl ItemsSource="{Binding ContentVersions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:VersionItem">
-                                            <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,1,0,0" Padding="16,8" MinHeight="40">
-                                                <Grid ColumnDefinitions="160,Auto,*,124,Auto,Auto,Auto,72" RowDefinitions="Auto,Auto,Auto,Auto">
-                                                    <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                        <Border DockPanel.Dock="Right" Classes="chip positive" Margin="8,0,0,0" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}">
-                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
-                                                        </Border>
-                                                        <SelectableTextBlock Classes="heading-sm" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                    </DockPanel>
-                                                    <Panel Grid.Column="1" Classes="hide-narrow" Width="76">
-                                                        <Border Classes="chip" HorizontalAlignment="Left" VerticalAlignment="Center" Classes.testing="{Binding IsTesting}" Classes.dev="{Binding IsDev}">
-                                                            <TextBlock Text="{Binding ChannelText}" />
-                                                        </Border>
-                                                    </Panel>
-                                                    <Border Grid.Column="2" Classes="chip hide-small" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="{Binding GameVersionText}">
-                                                        <TextBlock Text="{Binding GameVersionText}" TextTrimming="CharacterEllipsis" />
-                                                    </Border>
-                                                    <Border Grid.Column="3" Classes="chip" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0" Classes.compatible="{Binding IsCompatible}" Classes.incompatible="{Binding IsIncompatible}" ToolTip.Tip="{Binding CompatibilityToolTip}">
-                                                        <DockPanel>
-                                                            <Ellipse DockPanel.Dock="Left" Margin="0,0,6,0" />
-                                                            <TextBlock Text="{Binding CompatibilityText}" TextTrimming="CharacterEllipsis" />
-                                                        </DockPanel>
-                                                    </Border>
-                                                    <TextBlock Grid.Column="4" Classes="body-md secondary hide-medium" Width="84" Text="{Binding DownloadSizeText}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDownloadSize}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="5" Classes="body-md secondary hide-narrow downloads" Width="80" Text="{Binding DownloadsText}" ToolTip.Tip="{Binding DownloadsToolTip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="6" Classes="body-md secondary hide-narrow" Width="104" Text="{Binding PublishedText}" ToolTip.Tip="{Binding PublishedDateText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                    <Grid Grid.Column="7" ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                        <Button Classes="icon" Command="{Binding ToggleChangelogCommand}" IsVisible="{Binding Changelog, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.CaretDown}" />
-                                                        </Button>
-                                                        <Button Grid.Column="1" Classes="icon" Command="{Binding InstallCommand}" ToolTip.Tip="{Binding InstallToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding InstallToolTip}">
-                                                            <Button.IsEnabled>
-                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                                    <Binding Path="!IsInstalling" />
-                                                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance" />
-                                                                </MultiBinding>
-                                                            </Button.IsEnabled>
-                                                            <Button.IsVisible>
-                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                                    <Binding Path="CanInstall" />
-                                                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanActOnSelectedContent" />
-                                                                </MultiBinding>
-                                                            </Button.IsVisible>
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.Accent}" StrokeThickness="2" />
-                                                        </Button>
-                                                    </Grid>
-                                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="8" Classes="body-sm secondary" Text="{Binding GoneText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                    <StackPanel Grid.Row="2" Grid.ColumnSpan="8" Spacing="6" Margin="0,6,0,0" IsVisible="{Binding IsConfirmingInstall}">
+                                            <ui:TableRow>
+                                                <DockPanel HorizontalAlignment="Left">
+                                                    <ui:Chip DockPanel.Dock="Right" Classes="positive" Margin="8,0,0,0" IsVisible="{Binding IsInstalled}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverInstalled}" />
+                                                    <SelectableTextBlock Classes="heading-sm" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                                <ui:Chip HorizontalAlignment="Left" Classes.alt-info="{Binding IsTesting}" Classes.info="{Binding IsDev}" Text="{Binding ChannelText}" />
+                                                <ui:Chip HorizontalAlignment="Left" Text="{Binding GameVersionText}" />
+                                                <ui:Chip HorizontalAlignment="Left" Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" ToolTip.Tip="{Binding CompatibilityToolTip}" Text="{Binding CompatibilityText}" />
+                                                <TextBlock Classes="body-md secondary" Text="{Binding DownloadSizeText}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentDownloadSize}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="body-md secondary" Text="{Binding DownloadsText}" ToolTip.Tip="{Binding DownloadsToolTip}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="body-md secondary" Text="{Binding PublishedText}" ToolTip.Tip="{Binding PublishedDateText}" TextTrimming="CharacterEllipsis" />
+                                                <Grid ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right">
+                                                    <Button Classes="icon" Command="{Binding ToggleChangelogCommand}" IsVisible="{Binding Changelog, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}">
+                                                        <ui:Icon Classes.open="{Binding IsChangelogExpanded}" Kind="CaretDown" Size="16" />
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="icon" Command="{Binding InstallCommand}" ToolTip.Tip="{Binding InstallToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding InstallToolTip}">
+                                                        <Button.IsEnabled>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="!IsInstalling" />
+                                                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance" />
+                                                            </MultiBinding>
+                                                        </Button.IsEnabled>
+                                                        <Button.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="CanInstall" />
+                                                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanActOnSelectedContent" />
+                                                            </MultiBinding>
+                                                        </Button.IsVisible>
+                                                        <ui:Icon Kind="Plus" Size="16" Weight="Bold" Foreground="{StaticResource Brush.Accent}" />
+                                                    </Button>
+                                                </Grid>
+                                                <ui:TableRow.Details>
+                                                    <TextBlock Classes="body-sm secondary" Text="{Binding GoneText}" TextWrapping="Wrap" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    <StackPanel Spacing="8" IsVisible="{Binding IsConfirmingInstall}">
                                                         <ContentControl Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                         <ItemsControl ItemsSource="{Binding PlanSteps}" ItemTemplate="{StaticResource StepList}" ItemsPanel="{StaticResource StepListsPanel}" IsVisible="{Binding !!PlanSteps.Count}" />
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                             <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <TextBlock Classes="body-sm" Foreground="{StaticResource Brush.Untested}" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                            <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                             <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
                                                             <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                                                         </WrapPanel>
                                                     </StackPanel>
-                                                    <WrapPanel Grid.Row="2" Grid.ColumnSpan="8" ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0">
+                                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
                                                         <WrapPanel.IsVisible>
                                                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                                                 <Binding Path="IsInstalling" />
@@ -681,37 +562,35 @@
                                                             </MultiBinding>
                                                         </WrapPanel.IsVisible>
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <TextBlock Classes="label-md" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                         <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
                                                         <Button Classes="secondary" Content="{Binding Run.StopText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
                                                     </WrapPanel>
-                                                    <SelectableTextBlock Grid.Row="2" Grid.ColumnSpan="8" Classes="body-sm danger" Text="{Binding InstallError}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    <ui:Banner Classes="compact danger" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     <!-- the Markdown view of a long changelog holds about a thousand controls, so a closed row leaves it unbuilt -->
-                                                    <ContentControl Grid.Row="3" Grid.ColumnSpan="8" Margin="0,8,0,4" Content="{Binding}" IsVisible="{Binding IsChangelogExpanded}">
+                                                    <ContentControl Content="{Binding}" IsVisible="{Binding IsChangelogExpanded}">
                                                         <ContentControl.ContentTemplate>
                                                             <DataTemplate x:DataType="vm:VersionItem">
                                                                 <StackPanel>
                                                                     <views:MarkdownView Markdown="{Binding Changelog.Text}" IsVisible="{Binding Changelog.Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                                    <Button Classes="tertiary" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Changelog.Link}" ToolTip.Tip="{Binding Changelog.Link.Url}" IsVisible="{Binding Changelog.Link, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                        <TextBlock Classes="action-md" Text="{Binding Changelog.Link.Label}" />
-                                                                    </Button>
+                                                                    <Button Classes="tertiary" Content="{Binding Changelog.Link.Label}" HorizontalAlignment="Left" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Changelog.Link}" ToolTip.Tip="{Binding Changelog.Link.Url}" IsVisible="{Binding Changelog.Link, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                                 </StackPanel>
                                                             </DataTemplate>
                                                         </ContentControl.ContentTemplate>
                                                     </ContentControl>
-                                                </Grid>
-                                            </Border>
+                                                </ui:TableRow.Details>
+                                            </ui:TableRow>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
-                        </Border>
+                        </ui:Table>
                     </StackPanel>
                 </StackPanel>
-            </views:PageBodyPanel>
+            </ui:PageBodyPanel>
         </ScrollViewer>
 
-        <views:ScrollToTopButton Target="{Binding #PageScroller}" Margin="{x:Static views:PageBodyPanel.BesideSidePanelBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+        <views:ScrollToTopButton Target="{Binding #PageScroller}" Margin="{x:Static ui:PageBodyPanel.BesideSidePanelBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
 
         <!-- detail-panel -->
         <Border Classes="side-panel">
@@ -719,58 +598,51 @@
                 <StackPanel Spacing="16" Margin="24">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentCompatibility}" />
-                        <Border Classes="chip" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding SelectedContent.GameVersionText}" />
-                        </Border>
-                        <Border Classes="chip" HorizontalAlignment="Left" Classes.compatible="{Binding SelectedContent.IsCompatible}" Classes.incompatible="{Binding SelectedContent.IsIncompatible}" ToolTip.Tip="{Binding SelectedContent.CompatibilityToolTip}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Ellipse />
-                                <TextBlock Text="{Binding SelectedContent.CompatibilityText}" />
-                            </StackPanel>
-                        </Border>
+                        <ui:Chip HorizontalAlignment="Left" Text="{Binding SelectedContent.GameVersionText}" />
+                        <ui:Chip HorizontalAlignment="Left" Classes.positive="{Binding SelectedContent.IsCompatible}" Classes.danger="{Binding SelectedContent.IsIncompatible}" ToolTip.Tip="{Binding SelectedContent.CompatibilityToolTip}" Text="{Binding SelectedContent.CompatibilityText}" />
                         <SelectableTextBlock Classes="body-sm secondary" Text="{Binding ContentFileBuildText}" TextWrapping="Wrap" IsVisible="{Binding ContentFileBuildText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}">
-                        <Border.IsVisible>
+                    <Separator>
+                        <Separator.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasContentLinks" />
                                 <Binding Path="ContentShareHostText" Converter="{x:Static ObjectConverters.IsNotNull}" />
                                 <Binding Path="ContentShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </Border.IsVisible>
-                    </Border>
-                    <views:ActionList Header="{Binding Localization.ContentLinks}" Description="{Binding ContentShareHostText}">
-                        <views:ActionList.IsVisible>
+                        </Separator.IsVisible>
+                    </Separator>
+                    <ui:ActionList Header="{Binding Localization.ContentLinks}" Description="{Binding ContentShareHostText}">
+                        <ui:ActionList.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                 <Binding Path="HasContentLinks" />
                                 <Binding Path="ContentShareHostText" Converter="{x:Static ObjectConverters.IsNotNull}" />
                                 <Binding Path="ContentShareUrl" Converter="{x:Static ObjectConverters.IsNotNull}" />
                             </MultiBinding>
-                        </views:ActionList.IsVisible>
+                        </ui:ActionList.IsVisible>
                         <ItemsControl ItemsSource="{Binding ContentLinks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContentLink">
-                                    <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                    <ui:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <views:ActionRow Icon="{StaticResource Icon.Copy}" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyContentShareLinkCommand}" ToolTip.Tip="{Binding ContentShareUrl}" IsVisible="{Binding ContentShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </views:ActionList>
+                        <ui:ActionRow Icon="Copy" Text="{Binding Localization.ContentCopyLink}" Command="{Binding CopyContentShareLinkCommand}" ToolTip.Tip="{Binding ContentShareUrl}" IsVisible="{Binding ContentShareUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </ui:ActionList>
                     <!-- only for a listing that the record of a share says the player owns -->
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding CanManageContent}" />
-                    <views:ActionList Header="{Binding Localization.ShareManageHeading}" IsVisible="{Binding CanManageContent}">
-                        <views:ActionRow Icon="{StaticResource Icon.ArrowUp}" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" IsVisible="{Binding CanShareNewContentVersion}" />
-                        <views:ActionRow Icon="{StaticResource Icon.Pencil}" Text="{Binding Localization.ShareManageChange}" Command="{Binding ChangeContentOnHostCommand}" />
-                        <views:ActionRow Icon="{StaticResource Icon.Trash}" Text="{Binding Localization.ShareManageTakeDown}" Command="{Binding TakeDownContentVersionCommand}" />
-                        <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsLink="True" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </views:ActionList>
+                    <Separator IsVisible="{Binding CanManageContent}" />
+                    <ui:ActionList Header="{Binding Localization.ShareManageHeading}" IsVisible="{Binding CanManageContent}">
+                        <ui:ActionRow Icon="ArrowUp" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" IsVisible="{Binding CanShareNewContentVersion}" />
+                        <ui:ActionRow Icon="PencilSimple" Text="{Binding Localization.ShareManageChange}" Command="{Binding ChangeContentOnHostCommand}" />
+                        <ui:ActionRow Icon="Trash" Text="{Binding Localization.ShareManageTakeDown}" Command="{Binding TakeDownContentVersionCommand}" />
+                        <ui:ActionRow Icon="LinkSimple" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsLink="True" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </ui:ActionList>
                     <!-- a listing on a share host with no record on this computer, which may still be the player's from another computer or the site of the host -->
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding ShowsContentMaybeYours}" />
-                    <views:ActionList Header="{Binding Localization.ShareManageMaybeYoursHeading}" Description="{Binding ContentMaybeYoursHint}" IsVisible="{Binding ShowsContentMaybeYours}">
-                        <views:ActionRow Icon="{StaticResource Icon.ArrowUp}" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" />
-                        <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsLink="True" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </views:ActionList>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding HasContentTags}" />
+                    <Separator IsVisible="{Binding ShowsContentMaybeYours}" />
+                    <ui:ActionList Header="{Binding Localization.ShareManageMaybeYoursHeading}" Description="{Binding ContentMaybeYoursHint}" IsVisible="{Binding ShowsContentMaybeYours}">
+                        <ui:ActionRow Icon="ArrowUp" Text="{Binding Localization.ShareNewVersionButton}" Command="{Binding ShareNewContentVersionCommand}" />
+                        <ui:ActionRow Icon="LinkSimple" Text="{Binding ContentManageOnHostText}" Command="{Binding OpenContentManagePageCommand}" IsLink="True" IsVisible="{Binding ContentManageOnHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </ui:ActionList>
+                    <Separator IsVisible="{Binding HasContentTags}" />
                     <StackPanel Spacing="10" IsVisible="{Binding HasContentTags}">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentTags}" />
                         <ItemsControl ItemsSource="{Binding SelectedContent.AllTags}">
@@ -781,50 +653,41 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border Classes="chip">
-                                        <TextBlock Text="{Binding}" />
-                                    </Border>
+                                    <ui:Chip Text="{Binding}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" />
+                    <Separator />
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentAuthor}" />
                         <!-- the index has no author pages or avatars, so every author shares the placeholder -->
                         <Grid ColumnDefinitions="Auto,10,*">
-                            <Border Classes="avatar">
-                                <Path Classes="icon size-18" Data="{StaticResource Icon.User}" />
+                            <Border Classes="thumbnail avatar" VerticalAlignment="Center">
+                                <ui:Icon Kind="User" />
                             </Border>
-                            <ItemsControl Grid.Column="2" ItemsSource="{Binding SelectedContent.AuthorLinks}" ItemTemplate="{StaticResource AuthorLink}" ItemsPanel="{StaticResource AuthorLinksPanel}" VerticalAlignment="Center">
-                                <ItemsControl.Styles>
-                                    <Style Selector="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                        <Setter Property="TextWrapping" Value="Wrap" />
-                                    </Style>
-                                </ItemsControl.Styles>
-                            </ItemsControl>
+                            <ItemsControl Grid.Column="2" ItemsSource="{Binding SelectedContent.AuthorLinks}" ItemTemplate="{StaticResource AuthorLink}" ItemsPanel="{StaticResource AuthorLinksPanel}" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" />
+                    <Separator />
                     <StackPanel Spacing="10">
                         <TextBlock Classes="heading-md" Text="{Binding Localization.ContentDetails}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Localization.DiscoverLicense}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Scales}" />
-                            <SelectableTextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedContent.License}" VerticalAlignment="Center" />
+                            <ui:Icon Kind="Scales" Size="16" />
+                            <SelectableTextBlock Classes="heading-xs secondary" Text="{Binding SelectedContent.License}" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding SelectedContent.PublishedDateText}" IsVisible="{Binding SelectedContent.PublishedText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.CalendarBlank}" />
-                            <TextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedContent.PublishedText}" VerticalAlignment="Center" />
+                            <ui:Icon Kind="CalendarBlank" Size="16" />
+                            <TextBlock Classes="heading-xs secondary" Text="{Binding SelectedContent.PublishedText}" VerticalAlignment="Center" />
                         </StackPanel>
                         <!-- the credit the icon's license asks for -->
                         <Grid ColumnDefinitions="Auto,8,*" ToolTip.Tip="{Binding Localization.ContentIconCredit}" IsVisible="{Binding SelectedContent.IconAttribution, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Image}" VerticalAlignment="Top" />
-                            <SelectableTextBlock Grid.Column="2" Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding SelectedContent.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ui:Icon Kind="Image" Size="16" VerticalAlignment="Top" />
+                            <SelectableTextBlock Grid.Column="2" Classes="heading-xs secondary" Text="{Binding SelectedContent.IconAttribution}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
-                        <views:ActionList IsVisible="{Binding SelectedContent.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <views:ActionRow Icon="{StaticResource Icon.LinkSimple}" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedContent.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedContent.IconSource}" />
-                        </views:ActionList>
+                        <ui:ActionList IsVisible="{Binding SelectedContent.IconSource, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ui:ActionRow Icon="LinkSimple" Text="{Binding Localization.ContentIconSource}" Command="{Binding SelectedContent.Icon.OpenSourceCommand}" IsLink="True" ToolTip.Tip="{Binding SelectedContent.IconSource}" />
+                        </ui:ActionList>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

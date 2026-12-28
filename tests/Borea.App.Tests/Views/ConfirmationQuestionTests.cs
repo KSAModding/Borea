@@ -167,6 +167,22 @@ public sealed class ConfirmationQuestionTests
     }
 
     [Fact]
+    public async Task RemoveAModOnItsPage_AsksUnderItsButton()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, "MeasureTools", activate: true, ownership: ModInstallOwnership.Borea);
+        await viewModel.LoadAsync();
+        await viewModel.EnsureDiscoverLoadedAsync();
+        await viewModel.DiscoverItems.Single(item => item.ModId == "MeasureTools").OpenCommand.ExecuteAsync(null);
+        var mod = viewModel.SelectedContent!;
+
+        await AskedAsync(harness, () => Run(mod.BeginRemoveCommand), () => mod.IsConfirmingRemove, () => mod.RemoveConfirmText, mod.ConfirmRemoveCommand);
+
+        Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
+    }
+
+    [Fact]
     public async Task RemoveAModInTheList_AsksUnderItsMenu_AndTurnsTheActionsOffMeanwhile()
     {
         using var harness = await ViewModelHarness.CreateAsync();
@@ -181,6 +197,34 @@ public sealed class ConfirmationQuestionTests
 
         Assert.Contains(false, enabled);
         Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
+    }
+
+    [Fact]
+    public async Task RemoveAVehicleWithChangedFiles_AsksOnceMore_AndNamesTheFiles()
+    {
+        using var harness = await UserContentViewModelTests.VehicleHarnessAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await UserContentViewModelTests.ActiveInstanceWithRoverAsync(harness);
+        var folder = Path.Combine(harness.Services.Paths.GetInstanceVehiclesFolder(instance.InstanceId), "Example Rover");
+        File.WriteAllText(Path.Combine(folder, "vehicle.xml"), "<Vehicle edited=\"yes\" />");
+        viewModel.SetMainWindowDiscover();
+        viewModel.ShowDiscoverVehiclesCommand.Execute(null);
+        var row = Assert.Single(viewModel.DiscoverItems);
+
+        await InWindowAsync(harness, async window =>
+        {
+            row.BeginRemoveCommand.Execute(null);
+            await ClickAsync(window, (await QuestionAsync(window, row.RemoveConfirmText))[1], () => row.ConfirmRemoveCommand.ExecutionTask is not null);
+            await row.ConfirmRemoveCommand.ExecutionTask!;
+            Assert.True(Directory.Exists(folder));
+
+            await ClickAsync(window, (await QuestionAsync(window, harness.Localization.FormatContentRemoveChanged("Example Rover", "vehicle.xml")))[1], () => !Directory.Exists(folder));
+            await row.ConfirmRemoveCommand.ExecutionTask!;
+            return true;
+        });
+
+        Assert.False(Directory.Exists(folder));
+        Assert.False(row.IsConfirmingRemove);
     }
 
     [Fact]
