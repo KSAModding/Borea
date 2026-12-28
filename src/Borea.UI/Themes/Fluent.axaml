@@ -1,0 +1,68 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Fluent's ToggleSwitch, ComboBox, TextBox, RadioButton and CheckBox read these for their fills and borders. A field
+         keeps the well's fill in every state and shows no line at rest: a grey line under the pointer and
+         the accent's line in focus. An error is drawn in the danger color. A state that is not listed
+         already has the right value in Fluent. -->
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource Color.Well}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource Color.Well}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource Color.Well}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="SystemControlErrorTextForegroundBrush" Color="{DynamicResource Color.Danger}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{DynamicResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="{DynamicResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="{DynamicResource Color.OnAccent}" />
+    <!-- a checked checkbox is drawn like a chosen radio -->
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="{DynamicResource Color.OnAccent}" />
+    <!-- Fluent draws a placeholder at half opacity: the text color at half reads as Borea's muted grey -->
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource Color.Text}" />
+
+    <!-- A dropdown, which is whatever the Fluent theme hangs in an overlay, is a panel like any
+         other and takes the medium radius and the surface of the app, not the small overlay
+         look the theme gives it. A combo box reads these through the resources of its own
+         template, so a flyout and a combo box land on the same panel. -->
+    <StaticResource x:Key="OverlayCornerRadius" ResourceKey="Radius.Medium" />
+    <!-- a submenu opens 4 beside its menu: its item is 4 in from the panel, and the panel has a line of 1 -->
+    <x:Double x:Key="MenuFlyoutSubItemPopupHorizontalOffset">9</x:Double>
+    <!-- an item of a menu that is off keeps the color of its words, faded -->
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="{DynamicResource Color.Text}" Opacity="{StaticResource Opacity.Off}" />
+    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{DynamicResource Color.Surface}" />
+    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="{DynamicResource Color.Surface}" />
+    <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{DynamicResource Color.Surface}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{DynamicResource Color.BorderStrong}" />
+</ResourceDictionary>

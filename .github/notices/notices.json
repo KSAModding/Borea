@@ -32,7 +32,7 @@
           "license": "OFL-1.1",
           "copyright": "Copyright (c) 2017 IBM Corp. with Reserved Font Name \"Plex\"",
           "link": "https://github.com/IBM/plex",
-          "path": "src/Borea.App/Assets/Fonts/IBMPlex-OFL.txt"
+          "path": "src/Borea.UI/Assets/Fonts/IBMPlex-OFL.txt"
         },
         {
           "name": "Phosphor Icons",

@@ -1,0 +1,15 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- What every screen starts from: the color of the window, the color of selected text and scrollbars that answer at once. -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource Brush.Background}" />
+    </Style>
+    <!-- a text field sets its own, in TextBox.axaml -->
+    <Style Selector="SelectableTextBlock">
+        <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
+    </Style>
+    <!-- Without these a scrollbar waits half a second before it expands under the pointer and two seconds before it shrinks -->
+    <Style Selector="ScrollViewer /template/ ScrollBar">
+        <Setter Property="ShowDelay" Value="0:0:0" />
+        <Setter Property="HideDelay" Value="0:0:0" />
+    </Style>
+</Styles>

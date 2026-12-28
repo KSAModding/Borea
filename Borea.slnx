@@ -7,6 +7,7 @@
     <Project Path="src/Borea.Network/Borea.Network.csproj" />
     <Project Path="src/Borea.Preview/Borea.Preview.csproj" />
     <Project Path="src/Borea.Storage/Borea.Storage.csproj" />
+    <Project Path="src/Borea.UI/Borea.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Borea.App.Tests/Borea.App.Tests.csproj" />
@@ -20,5 +21,6 @@
     <Project Path="tests/Borea.Storage.Tests/Fixtures/LaunchProbeFixture/LaunchProbeFixture.csproj" />
     <Project Path="tests/Borea.Storage.Tests/Fixtures/LoaderVersionFixture/LoaderVersionFixture.csproj" />
     <Project Path="tests/Borea.Storage.Tests/Fixtures/UnparseableVersionFixture/UnparseableVersionFixture.csproj" />
+    <Project Path="tests/Borea.UI.Tests/Borea.UI.Tests.csproj" />
   </Folder>
 </Solution>

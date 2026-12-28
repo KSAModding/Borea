@@ -1,0 +1,5 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- IBM Plex (SIL OFL 1.1), bundled under Assets/Fonts. IBM Plex Sans has no key: it is the app's default font -->
+    <FontFamily x:Key="Font.Mono">avares://Borea.UI/Assets/Fonts#IBM Plex Mono</FontFamily>
+</ResourceDictionary>
