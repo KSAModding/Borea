@@ -696,9 +696,6 @@ public sealed partial class ListingEditor
     }
 
     [RelayCommand]
-    private void ToggleShareDetails() => IsShareDetailsOpen = !IsShareDetailsOpen;
-
-    [RelayCommand]
     private void EditShareVersion() => IsEditingShareVersion = true;
 
     [RelayCommand]

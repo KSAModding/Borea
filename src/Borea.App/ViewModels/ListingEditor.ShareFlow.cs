@@ -604,9 +604,6 @@ public sealed partial class ListingEditor
     }
 
     [RelayCommand]
-    private void ToggleShareMoreOptions() => IsShareMoreOptionsOpen = !IsShareMoreOptionsOpen;
-
-    [RelayCommand]
     private void OpenShareDonePage() => OpenShareDoneLink(ShareDoneLink);
 
     [RelayCommand]
