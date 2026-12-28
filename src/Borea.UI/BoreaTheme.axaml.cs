@@ -15,6 +15,7 @@ public sealed class BoreaTheme : Styles
 {
     static BoreaTheme()
     {
+        CutText.Register();
         DropdownAnimation.Register();
     }
 

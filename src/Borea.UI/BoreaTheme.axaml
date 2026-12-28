@@ -18,6 +18,7 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/ProgressBar/ProgressBar.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/BusyIndicator/BusyIndicator.axaml" />
             </ResourceDictionary.MergedDictionaries>
