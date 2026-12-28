@@ -55,6 +55,26 @@ public partial class GalleryWindow : Window
             ("TabBar", () => new TabBarSection()),
             ("Breadcrumb", () => new BreadcrumbSection()),
         ]),
+        ("Content",
+        [
+            ("Card", () => new CardSection()),
+            ("Table", () => new TableSection()),
+            ("ActionList", () => new ActionListSection()),
+            ("Expander", () => new ExpanderSection()),
+            ("Thumbnail", () => new ThumbnailSection()),
+            ("Chip", () => new ChipSection()),
+            ("TagChipRow", () => new TagChipRowSection()),
+            ("IconText", () => new IconTextSection()),
+            ("CodeBlock", () => new CodeBlockSection()),
+            ("Separator", () => new SeparatorSection()),
+        ]),
+        ("Layout",
+        [
+            ("PageBodyPanel", () => new PageBodyPanelSection()),
+            ("ContentHeaderPanel", () => new ContentHeaderPanelSection()),
+            ("TileRowPanel", () => new TileRowPanelSection()),
+            ("TileGrid", () => new TileGridSection()),
+        ]),
     ];
 
     private readonly (string Name, Func<Control> Make)[] _pages = Groups.SelectMany(group => group.Pages).ToArray();

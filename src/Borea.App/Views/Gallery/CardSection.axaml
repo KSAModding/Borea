@@ -1,0 +1,114 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.CardSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The kinds beside each other, so their room can be compared, and the card that is clicked, on and off. -->
+    <gallery:GalleryPage Title="Card" Element="&lt;Border Classes=&quot;card&quot;&gt;" Markup="{x:Static gallery:CardSection.Markup}"
+                         About="A box that sets a group of content apart from the page. The kind of card sets its room. A card that is clicked is a Button with the class card or card row.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="card" About="A card with content: room of 24 on every side." />
+                <gallery:GalleryRow Name="list" About="With card: one card for each item of a list. 24 at the sides, 16 above and below." />
+                <gallery:GalleryRow Name="row" About="With card: a card that is a row, such as an instance or a mod. 12 on every side." />
+                <gallery:GalleryRow Name="inset" About="With card: a card inside a card or a panel, such as one dependency of a mod. The color of the page, a smaller corner and 12 on every side." />
+                <gallery:GalleryRow Name="large" About="With card: a card with a long text to read, such as the description of a mod. 32 on every side." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Child" Type="Control?" About="What the card holds. On a Button it is Content. A picture that keeps its shape, 16 by 9, stands in a ui:AspectRatioPanel." />
+                <gallery:GalleryRow Name="Padding" Type="Thickness" Default="By kind" About="Written only by a card whose room is its own, such as 0 around a picture." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="On a Button: what a click on the card does." />
+                <gallery:GalleryRow Name="AutomationProperties.Name" Type="string?" About="On a Button: the card's name for a screen reader, since it holds more than words." />
+                <gallery:GalleryRow Name="ui:RoundedClip.IsEnabled" Type="bool" Default="False" About="On a Border with a line: true cuts what it holds at the inside of the line, so a fill does not cover the line in the corners." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="The room of each kind.">
+                <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12" Width="640" HorizontalAlignment="Left">
+                    <TextBlock Classes="body-sm" Text="card" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="heading-md" Text="{Binding StewardStatisticsCurrentBuild}" />
+                            <TextBlock Classes="body-sm secondary" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="card list" VerticalAlignment="Center" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8">
+                        <Border Classes="card list">
+                            <TextBlock Classes="heading-md" Text="{Binding ModalCreateInstanceTitle}" />
+                        </Border>
+                        <Border Classes="card list">
+                            <TextBlock Classes="heading-md" Text="{Binding ModalDeleteInstanceTitle}" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="card row" VerticalAlignment="Center" />
+                    <Border Grid.Row="2" Grid.Column="1" Classes="card row">
+                        <Grid ColumnDefinitions="Auto,16,*">
+                            <Border Classes="thumbnail medium">
+                                <ui:Icon Kind="Cube" />
+                            </Border>
+                            <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Classes="heading-md" Text="Main" />
+                                <ui:Chip Classes="positive" Text="{Binding HomeInstanceSourceCustom}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="card inset" VerticalAlignment="Center" />
+                    <Border Grid.Row="3" Grid.Column="1" Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="heading-md" Text="{Binding ShareModsHeading}" />
+                            <Border Classes="card inset">
+                                <TextBlock Classes="heading-sm" Text="MeasureTools" />
+                            </Border>
+                            <Border Classes="card inset">
+                                <TextBlock Classes="heading-sm" Text="KSArmory" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="card large" VerticalAlignment="Center" />
+                    <Border Grid.Row="4" Grid.Column="1" Classes="card large">
+                        <TextBlock Classes="body-md" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A card that is clicked: the whole card is the button. It rises part of the way under the pointer and all of it while pressed. Off, it keeps its look, since a row that cannot open is still read.">
+                <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="12" Width="640" HorizontalAlignment="Left">
+                    <TextBlock Classes="body-sm" Text="On" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="card row" AutomationProperties.Name="Main">
+                        <Grid ColumnDefinitions="Auto,16,*">
+                            <Border Classes="thumbnail medium">
+                                <ui:Icon Kind="Cube" />
+                            </Border>
+                            <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Classes="heading-md" Text="Main" />
+                                <ui:Chip Classes="positive" Text="{Binding HomeInstanceSourceCustom}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="Off" VerticalAlignment="Center" />
+                    <Button Grid.Row="1" Grid.Column="1" Classes="card row" AutomationProperties.Name="Main" IsEnabled="False">
+                        <Grid ColumnDefinitions="Auto,16,*">
+                            <Border Classes="thumbnail medium">
+                                <ui:Icon Kind="Cube" />
+                            </Border>
+                            <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Classes="heading-md" Text="Main" />
+                                <ui:Chip Classes="positive" Text="{Binding HomeInstanceSourceCustom}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

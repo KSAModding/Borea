@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.CodeBlockSection"
+             x:DataType="loc:LocalizationService">
+    <!-- What the app shows in it: a file, and the changed lines of one. -->
+    <gallery:GalleryPage Title="CodeBlock" Element="&lt;ui:CodeBlock&gt;" Markup="{x:Static gallery:CodeBlockSection.Markup}"
+                         About="Text that a program wrote or reads, in the mono font in a box of its own: a file, a log, the changed lines of a file. The box is a little darker than whatever holds it. Code inside a sentence is a Run with the class inline-code instead.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Content" Type="object?" About="The text, which can be selected and copied. A screen that colors its lines, or lets them scroll, gives its own control instead, and its words take the block's font." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="A text. A long line wraps.">
+                <Border Classes="card" Width="640" HorizontalAlignment="Left">
+                    <ui:CodeBlock Content="{x:Static gallery:CodeBlockSection.File}" />
+                </Border>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Lines that the screen colors.">
+                <Border Classes="card" Width="640" HorizontalAlignment="Left">
+                    <ui:CodeBlock>
+                        <StackPanel>
+                            <TextBlock Classes="secondary" Text="@@ -1,3 +1,4 @@" />
+                            <TextBlock Classes="danger" Text="-  &quot;version&quot;: &quot;1.2.0&quot;" />
+                            <TextBlock Classes="positive" Text="+  &quot;version&quot;: &quot;1.2.0&quot;," />
+                            <TextBlock Classes="positive" Text="+  &quot;yanked&quot;: true" />
+                        </StackPanel>
+                    </ui:CodeBlock>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

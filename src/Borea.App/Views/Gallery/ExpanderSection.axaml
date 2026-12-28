@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ExpanderSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The expander closed and open. Both work: a click on the words opens and closes them. -->
+    <gallery:GalleryPage Title="Expander" Element="&lt;Expander&gt;" Markup="{x:Static gallery:ExpanderSection.Markup}"
+                         About="A part of a screen that stays closed until someone asks for it: a quiet button without the box, with a caret, and under it what it opens. Every Expander takes this look without a class.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="object?" About="The words of the button, which are its name for a screen reader too." />
+                <gallery:GalleryRow Name="IsExpanded" Type="bool" Default="False" About="True shows the content and turns the caret up. It binds both ways, so a click writes the new state back to the screen's value." />
+                <gallery:GalleryRow Name="Content" Type="object?" About="What it opens, 8 under the button." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Closed: the words and the caret.">
+                <Expander Header="{Binding ShareTechnicalDetails}">
+                    <Button Classes="tertiary plain" Content="{Binding ShareShowRequest}" HorizontalAlignment="Left" />
+                </Expander>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Open: the caret is turned up and the content shows under the button.">
+                <Border Classes="card" Width="560" HorizontalAlignment="Left">
+                    <Expander Header="{Binding ShareMoreOptions}" IsExpanded="True">
+                        <ui:Field Header="{Binding ShareShortName}" Description="{Binding ShareShortNameHint}">
+                            <TextBox />
+                        </ui:Field>
+                    </Expander>
+                </Border>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

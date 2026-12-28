@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ActionListSection"
+             x:DataType="loc:LocalizationService">
+    <!-- A list whose rows each do one thing, with one off, a list that holds a choice, and a list whose rows stand side by side. -->
+    <gallery:GalleryPage Title="ActionList" Element="&lt;ui:ActionList&gt;" Markup="{x:Static gallery:ActionListSection.Markup}"
+                         About="A short list of rows under a heading, where each row does one thing or holds a choice. Its rows are ui:ActionRow: an icon, the words and a short text at the far end.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Header" Type="string?" About="The heading of the list." />
+                <gallery:GalleryRow Name="Description" Type="string?" About="A line under the heading that says what the rows are for." />
+                <gallery:GalleryRow Name="Wraps" Type="bool" Default="False" About="True puts the rows side by side, on as many lines as they need." />
+                <gallery:GalleryRow Name="ItemsSource" Type="IEnumerable?" About="The rows from a list, with an ItemTemplate that writes one ui:ActionRow. Without it the rows are written inside the list." />
+                <gallery:GalleryRow Name="Text" Type="string?" About="On a row: its words. They also name it for a screen reader." />
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" About="On a row: an icon before the words." />
+                <gallery:GalleryRow Name="TrailingText" Type="string?" About="On a row: a short text at the far end, such as a count." />
+                <gallery:GalleryRow Name="IsSelected" Type="bool" Default="False" About="On a row: true shows it as chosen, in the accent. The screen sets it, a click does not." />
+                <gallery:GalleryRow Name="IsLink" Type="bool" Default="False" About="On a row: true for one that opens a web page, which makes it a link to a screen reader." />
+                <gallery:GalleryRow Name="Command" Type="ICommand?" About="On a row: what a click on it does." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="Rows that each do one thing, under a heading. The last one is off.">
+                <ui:ActionList Header="{Binding HelpAsk}" HorizontalAlignment="Left">
+                    <ui:ActionRow Text="{Binding AboutDiscord}" />
+                    <ui:ActionRow Text="{Binding HelpForums}" />
+                    <ui:ActionRow Text="{Binding AboutReportBug}" IsEnabled="False" />
+                </ui:ActionList>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows that hold a choice, with an icon and a count. The chosen row is in the accent.">
+                <ui:ActionList Header="{Binding HelpFacts}" Description="{Binding HelpReportHint}" Width="260" HorizontalAlignment="Left">
+                    <ui:ActionRow Icon="Cube" Text="{Binding AboutDiscord}" TrailingText="12" IsSelected="True" />
+                    <ui:ActionRow Icon="Compass" Text="{Binding HelpForums}" TrailingText="4" />
+                    <ui:ActionRow Icon="Info" Text="{Binding AboutReportBug}" TrailingText="0" />
+                </ui:ActionList>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Rows side by side.">
+                <ui:ActionList Wraps="True" Width="320" HorizontalAlignment="Left">
+                    <ui:ActionRow Text="{Binding AboutDiscord}" />
+                    <ui:ActionRow Text="{Binding HelpForums}" />
+                    <ui:ActionRow Text="{Binding AboutReportBug}" />
+                    <ui:ActionRow Text="{Binding LaunchShowDetails}" />
+                </ui:ActionList>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

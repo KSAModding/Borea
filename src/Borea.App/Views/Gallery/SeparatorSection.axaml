@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             x:Class="Borea.App.Views.Gallery.SeparatorSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The line between two parts of a card, as a page writes it. The line of a menu is on the page of MenuFlyout. -->
+    <gallery:GalleryPage Title="Separator" Element="&lt;Separator&gt;" Markup="{x:Static gallery:SeparatorSection.Markup}"
+                         About="The line between two parts of a page, a panel or a dialog's body. It is 1 high and as wide as its place, and takes no class. In a menu it has the menu's space.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Margin" Type="Thickness" Default="0" About="The space above and below, which the screen gives, here or with the Spacing around it." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <gallery:GalleryExample About="Two parts of a card, 16 from the line.">
+            <Border Classes="card" Width="480" HorizontalAlignment="Left">
+                <StackPanel Spacing="16">
+                    <TextBlock Classes="heading-md" Text="{Binding ListingDependencies}" />
+                    <Separator />
+                    <TextBlock Classes="heading-md" Text="{Binding ListingTags}" />
+                </StackPanel>
+            </Border>
+        </gallery:GalleryExample>
+    </gallery:GalleryPage>
+</UserControl>

@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ThumbnailSection"
+             x:DataType="loc:LocalizationService">
+    <!-- The five sizes, a thumbnail that fills its place, the picture of a person and a picture that is clicked. -->
+    <gallery:GalleryPage Title="Thumbnail" Element="&lt;Border Classes=&quot;thumbnail&quot;&gt;" Markup="{x:Static gallery:ThumbnailSection.Markup}"
+                         About="The box of a small picture: the fill that shows until the picture is there, a line and the small corner. It holds a picture or an icon.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="thumbnail" About="The box alone. Without a size it fills the place it is given, as a screenshot in a grid does." />
+                <gallery:GalleryRow Name="xlarge" About="170: the header of a page." />
+                <gallery:GalleryRow Name="large" About="100: a row of a list of things to browse." />
+                <gallery:GalleryRow Name="medium" About="70: a row that is a card, such as an instance." />
+                <gallery:GalleryRow Name="small" About="48: a row of a table." />
+                <gallery:GalleryRow Name="xsmall" About="32: beside one line of words." />
+                <gallery:GalleryRow Name="avatar" About="The picture of a person: round, 32." />
+                <gallery:GalleryRow Name="plain thumbnail" About="On the button around a picture that is clicked: the line of the picture takes the accent under the pointer and in the keyboard focus." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Child" Type="Control?" About="What the thumbnail holds: a picture, or an icon in its middle. The thumbnail cuts it at the inside of its line, so a picture rounds nothing itself. The icon writes no size and no weight, unless words stand beside it in the box." />
+                <gallery:GalleryRow Name="Width" Type="double" Default="By size" About="With Height, written only by a thumbnail whose size is its own. One with a size class writes neither." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="The five sizes. The thumbnail sets the size and weight of its icon.">
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <Border Classes="thumbnail xlarge" VerticalAlignment="Bottom">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail large" VerticalAlignment="Bottom">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail medium" VerticalAlignment="Bottom">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail small" VerticalAlignment="Bottom">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                    <Border Classes="thumbnail xsmall" VerticalAlignment="Bottom">
+                        <ui:Icon Kind="PuzzlePiece" />
+                    </Border>
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="Without a size, the thumbnail fills its place: here a cell 240 wide and 135 high.">
+                <Grid Width="240" Height="135" HorizontalAlignment="Left">
+                    <Border Classes="thumbnail">
+                        <ui:Icon Kind="Image" />
+                    </Border>
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="The picture of a person, beside a name.">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Classes="thumbnail avatar">
+                        <ui:Icon Kind="User" />
+                    </Border>
+                    <TextBlock Classes="body-md" Text="KSAModding" VerticalAlignment="Center" />
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="A picture that is clicked, such as a screenshot: hold the pointer over it.">
+                <Button Classes="plain thumbnail" AutomationProperties.Name="{Binding InstanceScreenshotsHeading}" HorizontalAlignment="Left">
+                    <Border Classes="thumbnail" Width="240" Height="135">
+                        <ui:Icon Kind="Image" />
+                    </Border>
+                </Button>
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

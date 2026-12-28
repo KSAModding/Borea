@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ContentHeaderPanelSection"
+             x:DataType="loc:LocalizationService">
+    <UserControl.Resources>
+        <!-- one header, which the examples show at three widths -->
+        <DataTemplate x:Key="Header" x:DataType="loc:LocalizationService">
+            <ui:ContentHeaderPanel>
+                <Border Classes="thumbnail xlarge">
+                    <ui:Icon Kind="PuzzlePiece" />
+                </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="heading-lg" Text="Orbital Tools" TextWrapping="Wrap" />
+                    <TextBlock Classes="body-md secondary" Text="Shows the time to the next burn, and plans it." TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
+                    <Button Classes="primary large">
+                        <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding ContentAdd}" />
+                    </Button>
+                    <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding LibraryMoreActions}">
+                        <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
+                    </Button>
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,16,0,0">
+                    <ui:Icon Kind="GitCommit" Size="16" />
+                    <TextBlock Classes="mono-md secondary" Text="1.4.0" VerticalAlignment="Center" />
+                </StackPanel>
+            </ui:ContentHeaderPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <!-- The header of a page about one thing, at a width for each of the three places of its actions. -->
+    <gallery:GalleryPage Title="ContentHeaderPanel" Element="&lt;ui:ContentHeaderPanel&gt;" Markup="{x:Static gallery:ContentHeaderPanelSection.Markup}"
+                         About="The header of a page about one thing, such as a mod or a pack: the image, and right of it the text, the actions and the meta row. The actions move below the text when there is no room beside it, so every button shows whole.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Children" Type="Controls" About="In order: the image, the text, the actions and the meta row." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="1024 wide: the actions sit beside the text, at the right edge. Drawn smaller where the gallery is narrower.">
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                    <ContentControl Width="1024" Content="{Binding}" ContentTemplate="{StaticResource Header}" />
+                </Viewbox>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="640 wide: the actions sit below the text.">
+                <ContentControl Width="640" HorizontalAlignment="Left" Content="{Binding}" ContentTemplate="{StaticResource Header}" />
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="460 wide: the actions sit below the whole header.">
+                <ContentControl Width="460" HorizontalAlignment="Left" Content="{Binding}" ContentTemplate="{StaticResource Header}" />
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

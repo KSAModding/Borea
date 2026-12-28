@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.ChipSection"
+             x:DataType="loc:LocalizationService">
+    <!-- Each chip is written the way a screen writes it, in the app's own words: with no class and in each status,
+         with an icon, and in less room than its words need. -->
+    <gallery:GalleryPage Title="Chip" Element="&lt;ui:Chip&gt;" Markup="{x:Static gallery:ChipSection.Markup}"
+                         About="A small box that names or marks the thing beside it: a tag, a version, a state. With no class it is a grey line around grey words; a status class colors it. A chip that is clicked is a Button with the class chip.">
+        <gallery:GalleryPage.ClassRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="positive" About="The thing is there or fits: installed, compatible." />
+                <gallery:GalleryRow Name="warning" About="The thing needs a look: changed, older, not in the index." />
+                <gallery:GalleryRow Name="danger" About="The thing does not fit or is missing: incompatible, a conflict." />
+                <gallery:GalleryRow Name="info" About="A release in the dev channel." />
+                <gallery:GalleryRow Name="alt-info" About="A release in the testing channel." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.ClassRows>
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="Text" Type="string?" About="The words. In less room than they need they end in &quot;…&quot;, and a tooltip gives them whole." />
+                <gallery:GalleryRow Name="Icon" Type="IconKind?" About="An icon before the words, in their color." />
+                <gallery:GalleryRow Name="HorizontalAlignment" Type="HorizontalAlignment" Default="Stretch" About="Left in a place that would stretch the chip, such as a cell of a grid." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="With no class the chip names a thing. A status takes its fill, its line and its color.">
+                <Grid ColumnDefinitions="140,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="18">
+                    <TextBlock Classes="body-sm" Text="no class" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Column="1" HorizontalAlignment="Left" Text="{Binding HomeInstanceSourceCustom}" />
+
+                    <TextBlock Grid.Row="1" Classes="body-sm" Text="positive" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Row="1" Grid.Column="1" Classes="positive" HorizontalAlignment="Left" Text="{Binding CompatibilityCompatible}" />
+
+                    <TextBlock Grid.Row="2" Classes="body-sm" Text="warning" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Row="2" Grid.Column="1" Classes="warning" HorizontalAlignment="Left" Text="{Binding GameSaveOlderBuild}" />
+
+                    <TextBlock Grid.Row="3" Classes="body-sm" Text="danger" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Row="3" Grid.Column="1" Classes="danger" HorizontalAlignment="Left" Text="{Binding CompatibilityIncompatible}" />
+
+                    <TextBlock Grid.Row="4" Classes="body-sm" Text="info" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Row="4" Grid.Column="1" Classes="info" HorizontalAlignment="Left" Text="{Binding ReleaseDev}" />
+
+                    <TextBlock Grid.Row="5" Classes="body-sm" Text="alt-info" VerticalAlignment="Center" />
+                    <ui:Chip Grid.Row="5" Grid.Column="1" Classes="alt-info" HorizontalAlignment="Left" Text="{Binding ReleaseTesting}" />
+                </Grid>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="An icon sits before the words and takes their color.">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:Chip Icon="PushPin" Text="{Binding PackMemberPinned}" />
+                    <ui:Chip Icon="LinkSimpleBreak" Text="{Binding ContentDetached}" />
+                    <ui:Chip Classes="danger" Icon="XCircle" Text="{Binding CompatibilityIncompatible}" />
+                </StackPanel>
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="In less room than its words need, a chip stays in its place and ends the words in &quot;…&quot;. The tooltip gives them whole.">
+                <ui:Chip MaxWidth="120" HorizontalAlignment="Left" Classes="warning" Text="{Binding GameSaveChangedSinceInstall}" />
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>

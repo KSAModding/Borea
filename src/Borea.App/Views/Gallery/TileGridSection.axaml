@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gallery="using:Borea.App.Views.Gallery"
+             xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
+             x:Class="Borea.App.Views.Gallery.TileGridSection"
+             x:DataType="loc:LocalizationService">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Tile" x:DataType="x:String">
+            <StackPanel Spacing="6">
+                <Border Classes="thumbnail" Height="112">
+                    <ui:Icon Kind="Image" />
+                </Border>
+                <TextBlock Classes="mono-md secondary" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <!-- The same tiles at two widths. -->
+    <gallery:GalleryPage Title="TileGrid" Element="&lt;ui:TileGrid&gt;" Markup="{x:Static gallery:TileGridSection.Markup}"
+                         About="Tiles in rows of as many as fit at their least width, for a list that can be thousands long, such as the screenshots of the library. Only the rows near the window are built.">
+        <gallery:GalleryPage.PropertyRows>
+            <gallery:GalleryRows>
+                <gallery:GalleryRow Name="ItemsSource" Type="IReadOnlyList&lt;object&gt;?" About="What the tiles show, one item each." />
+                <gallery:GalleryRow Name="ItemTemplate" Type="IDataTemplate?" About="How one tile shows its item. The tile takes the width of its column and sets its own height." />
+                <gallery:GalleryRow Name="MinTileWidth" Type="double" Default="200" About="The least width of a tile. The tiles of a row grow until it ends at the right edge." />
+                <gallery:GalleryRow Name="Spacing" Type="double" Default="16" About="The space between two tiles, across and down." />
+            </gallery:GalleryRows>
+        </gallery:GalleryPage.PropertyRows>
+        <StackPanel Spacing="40">
+            <gallery:GalleryExample About="640 wide: three tiles in a row.">
+                <ui:TileGrid Width="640" HorizontalAlignment="Left" ItemsSource="{x:Static gallery:TileGridSection.Tiles}" ItemTemplate="{StaticResource Tile}" />
+            </gallery:GalleryExample>
+
+            <gallery:GalleryExample About="480 wide: two tiles in a row.">
+                <ui:TileGrid Width="480" HorizontalAlignment="Left" ItemsSource="{x:Static gallery:TileGridSection.Tiles}" ItemTemplate="{StaticResource Tile}" />
+            </gallery:GalleryExample>
+        </StackPanel>
+    </gallery:GalleryPage>
+</UserControl>
