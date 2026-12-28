@@ -2,6 +2,7 @@ using System.Globalization;
 using Borea.App.Localization;
 using Borea.App.ViewModels;
 using Borea.Core.Listings;
+using Borea.Core.Mods;
 using Borea.Core.Stewardship;
 
 namespace Borea.App.Tests.ViewModels;
@@ -516,6 +517,21 @@ public sealed class StewardReviewViewModelTests
             unreadable.ReleaseText);
         Assert.Equal((false, false, false, true), (stamped.IsReleaseUnreadable, noFolder.IsReleaseUnreadable, none.IsReleaseUnreadable, unreadable.IsReleaseUnreadable));
         Assert.True(stamped.HasOwnership);
+    }
+
+    [Theory]
+    [InlineData(StewardQueueKind.Listing, ContentType.Mod)]
+    [InlineData(StewardQueueKind.Pack, ContentType.ModPack)]
+    [InlineData(StewardQueueKind.Vehicle, ContentType.Vehicle)]
+    [InlineData(StewardQueueKind.Save, ContentType.Save)]
+    public async Task Type_IsWhatTheDocumentLists(StewardQueueKind kind, ContentType expected)
+    {
+        using var harness = await CreateAsync();
+        var review = new StewardReview(harness.ViewModel, FakeStewardQueue.Item(5));
+
+        var document = new StewardReviewDocument(harness.ViewModel, review, new PullRequestDocument("listings/MyMod.toml", kind, ListingText, harness.Services.ListingFormat.Read(ListingText), null, null), "alice");
+
+        Assert.Equal(expected, document.Type);
     }
 
     [Fact]

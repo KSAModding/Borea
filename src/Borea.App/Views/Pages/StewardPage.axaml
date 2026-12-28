@@ -1,18 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              xmlns:steward="using:Borea.Core.Stewardship"
              x:Class="Borea.App.Views.Pages.StewardPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <!-- the marks of the Statistics tab are thin and take one hue from the accent, and their values stay in the text colors.
              The second part of a two-part mark is a paler step of that hue, which each theme sets for its own surface. -->
-        <Style Selector="TextBlock.stat-value">
-            <Setter Property="FontSize" Value="32" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
         <Style Selector="Border.stat-bar">
             <Setter Property="Height" Value="6" />
             <Setter Property="CornerRadius" Value="0,3,3,0" />
@@ -38,12 +34,12 @@
             <Setter Property="Width" Value="28" />
             <Setter Property="Height" Value="20" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+            <Setter Property="Background" Value="{StaticResource Brush.DangerFill}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Border.stat-mark Path.icon">
-            <Setter Property="Stroke" Value="{StaticResource Brush.Danger}" />
+        <Style Selector="Border.stat-mark ui|Icon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -64,30 +60,30 @@
             <Setter Property="Grid.Column" Value="6" />
         </Style>
         <!-- two tables need more room than a small window gives, so they stack -->
-        <Style Selector=":is(Control).stat-left[(views|PageBodyPanel.IsTight)=True]">
+        <Style Selector=":is(Control).stat-left[(ui|PageBodyPanel.IsMedium)=True]">
             <Setter Property="Grid.ColumnSpan" Value="3" />
         </Style>
-        <Style Selector=":is(Control).stat-right[(views|PageBodyPanel.IsTight)=True]">
+        <Style Selector=":is(Control).stat-right[(ui|PageBodyPanel.IsMedium)=True]">
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="3" />
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Margin" Value="0,24,0,0" />
         </Style>
         <!-- four small lists fit in one row only on a wide window, and otherwise form two rows of two, the shorter lists in the first row so that no long list faces an empty space -->
-        <Style Selector=":is(Control).stat-types[(views|PageBodyPanel.IsLimited)=True]">
+        <Style Selector=":is(Control).stat-types[(ui|PageBodyPanel.IsLimited)=True]">
             <Setter Property="Grid.ColumnSpan" Value="3" />
         </Style>
-        <Style Selector=":is(Control).stat-hosts[(views|PageBodyPanel.IsLimited)=True]">
+        <Style Selector=":is(Control).stat-hosts[(ui|PageBodyPanel.IsLimited)=True]">
             <Setter Property="Grid.Column" Value="4" />
             <Setter Property="Grid.ColumnSpan" Value="3" />
         </Style>
-        <Style Selector=":is(Control).stat-tags[(views|PageBodyPanel.IsLimited)=True]">
+        <Style Selector=":is(Control).stat-tags[(ui|PageBodyPanel.IsLimited)=True]">
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="3" />
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Margin" Value="0,24,0,0" />
         </Style>
-        <Style Selector=":is(Control).stat-licenses[(views|PageBodyPanel.IsLimited)=True]">
+        <Style Selector=":is(Control).stat-licenses[(ui|PageBodyPanel.IsLimited)=True]">
             <Setter Property="Grid.Column" Value="4" />
             <Setter Property="Grid.ColumnSpan" Value="3" />
             <Setter Property="Grid.Row" Value="1" />
@@ -99,22 +95,20 @@
              A long name trims and shows whole in the tooltip. -->
         <DataTemplate x:Key="StatisticsRowName" x:DataType="vm:StewardStatisticsRow">
             <Panel>
-                <Button Classes="plain" Command="{Binding OpenCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" IsVisible="{Binding CanOpen}">
+                <Button Classes="plain" Command="{Binding OpenCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding CanOpen}">
                     <TextBlock Classes="body-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </Button>
-                <TextBlock Classes="body-md secondary" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !CanOpen}" />
+                <TextBlock Classes="body-md secondary" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !CanOpen}" />
             </Panel>
         </DataTemplate>
-        <!-- the end of a long list, where the margin keeps the text on the left edge of the list and the hover pill goes past that edge -->
+        <!-- the end of a long list -->
         <DataTemplate x:Key="StatisticsShowAll" x:DataType="vm:StewardStatisticsList">
-            <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding CanShowAll}">
-                <TextBlock Classes="action-md" Text="{Binding ShowAllText}" />
-            </Button>
+            <Button Classes="tertiary plain" Content="{Binding ShowAllText}" HorizontalAlignment="Left" Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding CanShowAll}" />
         </DataTemplate>
         <!-- a small ranked list: the title, then per row the name and the number, with the bar below them -->
         <DataTemplate x:Key="StatisticsBarList" x:DataType="vm:StewardStatisticsList">
             <StackPanel Spacing="8">
-                <TextBlock Classes="label-md" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="mono-md secondary" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsNothing}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
                 <ItemsControl ItemsSource="{Binding ShownRows}">
                     <ItemsControl.ItemsPanel>
@@ -126,7 +120,7 @@
                         <DataTemplate x:DataType="vm:StewardStatisticsBarRow">
                             <Grid ColumnDefinitions="*,12,Auto" RowDefinitions="Auto,Auto">
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StatisticsRowName}" />
-                                <TextBlock Grid.Column="2" Classes="label-md" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="mono-md secondary" Text="{Binding Value}" VerticalAlignment="Center" />
                                 <views:ShareBarPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0">
                                     <Border Classes="stat-bar" views:ShareBarPanel.Share="{Binding Share}" />
                                 </views:ShareBarPanel>
@@ -141,7 +135,7 @@
              The swatch in a column heading is the legend of the bar. -->
         <DataTemplate x:Key="StatisticsDependencyTable" x:DataType="vm:StewardStatisticsList">
             <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
-                <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+                <Border BorderBrush="{StaticResource Brush.Divider}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -150,14 +144,14 @@
                             <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="StatisticsOptional" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Classes="label-md" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" />
+                        <TextBlock Classes="mono-md secondary" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsEmpty}">
                             <Border Classes="stat-swatch" />
-                            <TextBlock Classes="label-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsRequired}" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsRequired}" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsEmpty}">
                             <Border Classes="stat-swatch stat-second" />
-                            <TextBlock Classes="label-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsOptional}" VerticalAlignment="Center" />
+                            <TextBlock Classes="mono-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsOptional}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -185,8 +179,8 @@
                                         <Border Classes="stat-bar stat-second" views:ShareBarPanel.Share="{Binding OptionalShare}" />
                                     </views:ShareBarPanel>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Classes="label-md" Classes.muted="{Binding Required.IsZero}" Text="{Binding Required.Text}" TextAlignment="Right" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Classes="label-md" Classes.muted="{Binding Optional.IsZero}" Text="{Binding Optional.Text}" TextAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="mono-md secondary" Classes.muted="{Binding Required.IsZero}" Text="{Binding Required.Text}" TextAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Classes="mono-md secondary" Classes.muted="{Binding Optional.IsZero}" Text="{Binding Optional.Text}" TextAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -197,73 +191,58 @@
     </UserControl.Resources>
     <!-- Steward tools: the tabs of the steward work in content-index and content-index-releases -->
     <ScrollViewer>
-        <views:PageBodyPanel>
+        <ui:PageBodyPanel>
             <StackPanel DataContext="{Binding StewardPage}" x:DataType="vm:StewardPage">
-                <!-- header: the page name, the way back from a review, and Refresh of the review or the tab that shows, bottom border -->
-                <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="24">
-                        <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                            <Button Classes="plain" Command="{Binding CloseReviewCommand}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}">
-                                <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                            </Button>
-                            <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
-                            <TextBlock Classes="label-lg" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardHeading}" VerticalAlignment="Center" />
-                            <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
-                            <TextBlock Classes="label-lg" Text="{Binding Review.NumberText}" VerticalAlignment="Center" IsVisible="{Binding IsReviewOpen}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Classes="tertiary" Command="{Binding RefreshTabCommand}">
-                            <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}" VerticalAlignment="Center" />
+                <!-- header: the page name, the way back from a review, and Refresh of the review or the tab that shows -->
+                <ui:Breadcrumb BackCommand="{Binding CloseReviewCommand}" BackText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.NavigationBack}" IsBackButtonVisible="{Binding IsReviewOpen}">
+                    <ui:Breadcrumb.Actions>
+                        <Button Classes="tertiary" HorizontalAlignment="Right" Command="{Binding RefreshTabCommand}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}">
+                            <ui:IconText Icon="ArrowClockwise" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRefresh}" />
                         </Button>
-                    </Grid>
-                </Border>
+                    </ui:Breadcrumb.Actions>
+                    <ui:Crumb Icon="ShieldCheck" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardHeading}" />
+                    <ui:Crumb Text="{Binding Review.NumberText}" IsVisible="{Binding IsReviewOpen}" />
+                </ui:Breadcrumb>
 
                 <!-- the tabs, which a review replaces -->
                 <StackPanel IsVisible="{Binding !IsReviewOpen}">
                     <!-- c/inner-nav-bar -->
-                    <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,24,0,0" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <Button Classes="tab quiet" Classes.active="{Binding IsQueueTab}" Content="{Binding QueueTabText}" Command="{Binding ShowQueueCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsReportsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabReports}" Command="{Binding ShowReportsCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsStatusTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatus}" Command="{Binding ShowStatusCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsWatcherTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabWatcher}" Command="{Binding ShowWatcherCommand}" />
-                            <Button Classes="tab quiet" Classes.active="{Binding IsStatisticsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatistics}" Command="{Binding ShowStatisticsCommand}" />
-                        </StackPanel>
-                    </Border>
+                    <ui:TabBar Margin="0,24,0,0">
+                        <Button Classes="tab" Classes.active="{Binding IsQueueTab}" Content="{Binding QueueTabText}" Command="{Binding ShowQueueCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsReportsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabReports}" Command="{Binding ShowReportsCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsStatusTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatus}" Command="{Binding ShowStatusCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsWatcherTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabWatcher}" Command="{Binding ShowWatcherCommand}" />
+                        <Button Classes="tab" Classes.active="{Binding IsStatisticsTab}" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardTabStatistics}" Command="{Binding ShowStatisticsCommand}" />
+                    </ui:TabBar>
 
                     <!-- Queue: the open pull requests of both index repositories, oldest first -->
                     <Panel IsVisible="{Binding IsQueueTab}">
                         <StackPanel DataContext="{Binding Queue}" x:DataType="vm:StewardQueueTab">
-                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueHint}" TextWrapping="Wrap" Margin="0,16,0,0" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueHint}" TextWrapping="Wrap" Margin="0,32,0,0" />
                             <!-- what the queue shows: the scope by what a pull request changes, and whether all open ones show -->
                             <WrapPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                <Button Classes="dropdown" Margin="0,0,32,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScope}">
-                                    <Button.Flyout>
+                                <ui:DropDownButton Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScope}" Content="{Binding ScopeText}" Margin="0,0,32,0" VerticalAlignment="Center">
+                                    <ui:DropDownButton.Flyout>
                                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                            <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeContent}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.Content}" />
-                                            <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeOther}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.Other}" />
-                                            <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeAll}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.All}" />
+                                            <MenuItem Classes="small" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeContent}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.Content}" />
+                                            <MenuItem Classes="small" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeOther}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.Other}" />
+                                            <MenuItem Classes="small" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScopeAll}" Command="{Binding SelectScopeCommand}" CommandParameter="{x:Static steward:StewardQueueScope.All}" />
                                         </MenuFlyout>
-                                    </Button.Flyout>
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueScope, StringFormat='{}{0}:'}" VerticalAlignment="Center" />
-                                        <TextBlock Classes="body-md" Text="{Binding ScopeText}" VerticalAlignment="Center" />
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                                    <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowAllOpen}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" />
-                                </StackPanel>
+                                    </ui:DropDownButton.Flyout>
+                                </ui:DropDownButton>
+                                <ToggleSwitch Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueAllOpen}" IsChecked="{Binding ShowAllOpen}" />
                             </WrapPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                                <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueLoading}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                            <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <ItemsControl ItemsSource="{Binding Failures}" Margin="0,16,0,0" IsVisible="{Binding !!Failures.Count}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <TextBlock Classes="body-md danger" Text="{Binding}" TextWrapping="Wrap" />
+                                        <ui:Banner Classes="danger" Message="{Binding}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -277,22 +256,16 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardQueueEntry">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="6">
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Item.Url}">
-                                                        <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
-                                                    </Button>
+                                                    <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding Title}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Item.Url}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding ByText}" TextWrapping="Wrap" />
                                                 <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                                    <Border Classes="chip positive" IsVisible="{Binding ShowsWaiting}">
-                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueWaiting}" />
-                                                    </Border>
-                                                    <Border Classes="chip untested" IsVisible="{Binding Item.IsDraft}">
-                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueDraft}" />
-                                                    </Border>
+                                                    <ui:Chip Classes="positive" IsVisible="{Binding ShowsWaiting}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueWaiting}" />
+                                                    <ui:Chip Classes="warning" IsVisible="{Binding Item.IsDraft}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueDraft}" />
                                                     <ItemsControl ItemsSource="{Binding KindTexts}">
                                                         <ItemsControl.ItemsPanel>
                                                             <ItemsPanelTemplate>
@@ -301,15 +274,11 @@
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="x:String">
-                                                                <Border Classes="chip">
-                                                                    <TextBlock Text="{Binding}" />
-                                                                </Border>
+                                                                <ui:Chip Text="{Binding}" />
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <Border Classes="chip untested" IsVisible="{Binding Item.HasOtherFiles}">
-                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueOtherFiles}" />
-                                                    </Border>
+                                                    <ui:Chip Classes="warning" IsVisible="{Binding Item.HasOtherFiles}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueOtherFiles}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-md secondary" Classes.muted="{Binding !HasVerdict}" Text="{Binding VerdictText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
@@ -323,16 +292,10 @@
                     <!-- Reports: the open takedown and id dispute reports of content-index, oldest first, or the reports closed lately, with the sections of their forms -->
                     <Panel IsVisible="{Binding IsReportsTab}">
                         <StackPanel DataContext="{Binding Reports}" x:DataType="vm:StewardReportsTab">
-                            <TextBlock Classes="body-md secondary" Text="{Binding HintText}" TextWrapping="Wrap" Margin="0,16,0,0" />
-                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0">
-                                <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" VerticalAlignment="Center" />
-                                <ToggleSwitch Classes="switch on-page" IsChecked="{Binding ShowClosed}" VerticalAlignment="Center" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                                <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsLoading}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding HintText}" TextWrapping="Wrap" Margin="0,32,0,0" />
+                            <ToggleSwitch Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsShowClosed}" IsChecked="{Binding ShowClosed}" Margin="0,16,0,0" />
+                            <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReportsLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                            <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-md muted" Text="{Binding EmptyText}" Margin="0,16,0,0" IsVisible="{Binding IsEmpty}" />
 
                             <ItemsControl ItemsSource="{Binding Reports}" Margin="0,16,0,0">
@@ -343,26 +306,22 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardReport">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="6">
                                                 <!-- the id that the report names, which opens its content page when the index has it -->
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                                    <Border Classes="chip" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding KindText}" />
-                                                    </Border>
-                                                    <Button Classes="tertiary" Command="{Binding OpenContentCommand}" IsVisible="{Binding CanOpenContent}">
+                                                    <ui:Chip VerticalAlignment="Center" Text="{Binding KindText}" />
+                                                    <Button Classes="plain" VerticalAlignment="Center" Command="{Binding OpenContentCommand}" IsVisible="{Binding CanOpenContent}">
                                                         <TextBlock Classes="heading-md" Text="{Binding ContentName}" />
                                                     </Button>
                                                     <SelectableTextBlock Classes="heading-md" Text="{Binding Report.Id}" VerticalAlignment="Center" IsVisible="{Binding IsIdUnknown}" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding VersionText}" VerticalAlignment="Center" IsVisible="{Binding HasVersion}" />
                                                     <TextBlock Classes="body-sm muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherUnknownListing}" VerticalAlignment="Center" IsVisible="{Binding IsIdUnknown}" />
                                                 </WrapPanel>
-                                                <TextBlock Classes="body-md danger" Text="{Binding UnreadableIdText}" TextWrapping="Wrap" IsVisible="{Binding UnreadableIdText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <ui:Banner Classes="compact danger" Message="{Binding UnreadableIdText}" IsVisible="{Binding UnreadableIdText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="tertiary" Command="{Binding AnswerCommand}" ToolTip.Tip="{Binding Report.Url}">
-                                                        <TextBlock Classes="action-md" Text="{Binding Report.Title}" TextWrapping="Wrap" />
-                                                    </Button>
+                                                    <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding Report.Title}" Command="{Binding AnswerCommand}" ToolTip.Tip="{Binding Report.Url}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding ByText}" TextWrapping="Wrap" />
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding ClosedText}" TextWrapping="Wrap" IsVisible="{Binding !IsOpen}" />
@@ -379,7 +338,7 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="vm:StewardReportSection">
                                                             <StackPanel Spacing="2">
-                                                                <TextBlock Classes="label-md secondary" Text="{Binding Label}" />
+                                                                <TextBlock Classes="mono-md secondary" Text="{Binding Label}" />
                                                                 <SelectableTextBlock Classes="body-md" Text="{Binding Text}" TextWrapping="Wrap" />
                                                             </StackPanel>
                                                         </DataTemplate>
@@ -424,12 +383,9 @@
 
                     <!-- Status: the states of index-status.toml on the base branch, with Lift on each -->
                     <StackPanel IsVisible="{Binding IsStatusTab}">
-                        <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusHint}" TextWrapping="Wrap" Margin="0,16,0,0" />
-                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                            <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                            <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusLoading}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusHint}" TextWrapping="Wrap" Margin="0,32,0,0" />
+                        <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                        <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusEmpty}" Margin="0,16,0,0" IsVisible="{Binding IsStatusEmpty}" />
 
                         <ItemsControl ItemsSource="{Binding StatusEntries}" Margin="0,16,0,0">
@@ -440,14 +396,12 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:StewardStatusEntry">
-                                    <Border Classes="card" Padding="24,16">
+                                    <Border Classes="card list">
                                         <Grid ColumnDefinitions="*,16,Auto">
                                             <StackPanel Spacing="4">
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <SelectableTextBlock Classes="heading-md" Text="{Binding Id}" VerticalAlignment="Center" />
-                                                    <Border Classes="chip" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding StateText}" />
-                                                    </Border>
+                                                    <ui:Chip VerticalAlignment="Center" Text="{Binding StateText}" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding VersionText}" VerticalAlignment="Center" IsVisible="{Binding VersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding SinceText}" VerticalAlignment="Center" IsVisible="{Binding SinceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 </WrapPanel>
@@ -461,7 +415,7 @@
                         </ItemsControl>
 
                         <StackPanel Spacing="8" Margin="0,32,0,0" IsVisible="{Binding HasStatusPullRequests}">
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusPullRequests}" />
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusPullRequests}" />
                             <ItemsControl ItemsSource="{Binding StatusPullRequests}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -471,10 +425,8 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardPullRequest">
                                         <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                            <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding PullRequest.Url}">
-                                                <TextBlock Classes="action-md" Text="{Binding Text}" TextWrapping="Wrap" />
-                                            </Button>
-                                            <TextBlock Classes="body-sm danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusConflict}" VerticalAlignment="Center" IsVisible="{Binding Conflicts}" />
+                                            <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding Text}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding PullRequest.Url}" />
+                                            <ui:Chip Classes="danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatusConflict}" VerticalAlignment="Center" IsVisible="{Binding Conflicts}" />
                                         </WrapPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -485,22 +437,22 @@
                     <!-- Watcher: the listing issues of the watcher in content-index, the watchdog issue in content-index-releases, and the releases gone from their host -->
                     <Panel IsVisible="{Binding IsWatcherTab}">
                         <StackPanel DataContext="{Binding Watcher}" x:DataType="vm:StewardWatcherTab">
-                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherHint}" TextWrapping="Wrap" Margin="0,16,0,0" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherHint}" TextWrapping="Wrap" Margin="0,32,0,0" />
                             <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,8,0,0">
                                 <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherBackfill}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="tertiary" Command="{Binding OpenWorkflowCommand}" ToolTip.Tip="{Binding WorkflowUrl}">
-                                    <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherWorkflow}" />
-                                </Button>
+                                <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherWorkflow}" Command="{Binding OpenWorkflowCommand}" ToolTip.Tip="{Binding WorkflowUrl}" />
                             </WrapPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                                <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherLoading}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                            <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <ItemsControl ItemsSource="{Binding Failures}" Margin="0,16,0,0" IsVisible="{Binding !!Failures.Count}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <TextBlock Classes="body-md danger" Text="{Binding}" TextWrapping="Wrap" />
+                                        <ui:Banner Classes="danger" Message="{Binding}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -515,14 +467,12 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardWatcherIssue">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="6">
-                                                <TextBlock Classes="body-md danger" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherNotTicking}" TextWrapping="Wrap" />
+                                                <ui:Banner Classes="compact danger" Message="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherNotTicking}" />
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
-                                                        <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
-                                                    </Button>
+                                                    <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding Title}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding UpdatedText}" />
                                             </StackPanel>
@@ -532,7 +482,7 @@
                             </ItemsControl>
 
                             <!-- the listing issues, each with the content page of its listing -->
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherListings}" Margin="0,32,0,0" />
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherListings}" Margin="0,32,0,0" />
                             <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherListingsEmpty}" Margin="0,16,0,0" IsVisible="{Binding IsListingsEmpty}" />
                             <ItemsControl ItemsSource="{Binding Listings}" Margin="0,16,0,0">
                                 <ItemsControl.ItemsPanel>
@@ -542,10 +492,10 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardWatcherIssue">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="6">
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                                    <Button Classes="tertiary" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
+                                                    <Button Classes="plain" VerticalAlignment="Center" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
                                                         <TextBlock Classes="heading-md" Text="{Binding ListingName}" />
                                                     </Button>
                                                     <SelectableTextBlock Classes="heading-md" Text="{Binding Issue.ListingId}" VerticalAlignment="Center" IsVisible="{Binding IsListingUnknown}" />
@@ -554,9 +504,7 @@
                                                 </WrapPanel>
                                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                                                    <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}">
-                                                        <TextBlock Classes="action-md" Text="{Binding Title}" TextWrapping="Wrap" />
-                                                    </Button>
+                                                    <Button Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding Title}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Issue.Url}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding UpdatedText}" />
                                             </StackPanel>
@@ -566,7 +514,7 @@
                             </ItemsControl>
 
                             <!-- the releases that carry download.unavailable_since, by listing and date -->
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherGone}" Margin="0,32,0,0" />
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherGone}" Margin="0,32,0,0" />
                             <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherGoneHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
                             <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardWatcherGoneEmpty}" Margin="0,16,0,0" IsVisible="{Binding IsGoneEmpty}" />
                             <ItemsControl ItemsSource="{Binding Gone}" Margin="0,16,0,0">
@@ -577,9 +525,9 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardGoneListing">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="6">
-                                                <Button Classes="tertiary" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
+                                                <Button Classes="plain" HorizontalAlignment="Left" Command="{Binding OpenListingCommand}" IsVisible="{Binding CanOpenListing}">
                                                     <TextBlock Classes="heading-md" Text="{Binding Name}" />
                                                 </Button>
                                                 <SelectableTextBlock Classes="heading-md" Text="{Binding Name}" IsVisible="{Binding IsListingUnknown}" />
@@ -609,12 +557,9 @@
                     <!-- Statistics: what the index holds, counted from the snapshot that Borea read, with the headline numbers first and then a card per subject, the most useful first -->
                     <Panel IsVisible="{Binding IsStatisticsTab}">
                         <StackPanel DataContext="{Binding Statistics}" x:DataType="vm:StewardStatisticsTab">
-                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsHint}" TextWrapping="Wrap" Margin="0,16,0,0" />
-                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                                <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                                <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsLoading}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsHint}" TextWrapping="Wrap" Margin="0,32,0,0" />
+                            <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                            <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <Panel Margin="0,16,0,0" IsVisible="{Binding Report, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <StackPanel DataContext="{Binding Report}" x:DataType="vm:StewardStatisticsReport" Spacing="8">
                                     <!-- the headline numbers -->
@@ -628,7 +573,7 @@
                                             <DataTemplate x:DataType="vm:StewardStatisticsTile">
                                                 <Border Classes="card" Padding="16,12" ToolTip.Tip="{Binding Detail}">
                                                     <StackPanel Spacing="2">
-                                                        <TextBlock Classes="stat-value" Classes.muted="{Binding !IsKnown}" Text="{Binding Value}" />
+                                                        <TextBlock Classes="heading-xl" Classes.muted="{Binding !IsKnown}" Text="{Binding Value}" />
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding Label}" TextWrapping="Wrap" />
                                                     </StackPanel>
                                                 </Border>
@@ -637,15 +582,13 @@
                                     </ItemsControl>
 
                                     <!-- the current build: the part of the mods that a release lets a player install on it, and the others -->
-                                    <Border Classes="card" Padding="24,16">
+                                    <Border Classes="card">
                                         <StackPanel DataContext="{Binding BuildFit}" x:DataType="vm:StewardStatisticsBuildFit" Spacing="12">
                                             <WrapPanel ItemSpacing="12" LineSpacing="4">
                                                 <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsCurrentBuild}" VerticalAlignment="Center" />
-                                                <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding HasBuild}">
-                                                    <TextBlock Text="{Binding Build}" />
-                                                </Border>
+                                                <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasBuild}" Text="{Binding Build}" />
                                             </WrapPanel>
-                                            <TextBlock Classes="body-md muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="body-md secondary" Text="{Binding Summary}" TextWrapping="Wrap" />
                                             <StackPanel Spacing="8" IsVisible="{Binding IsRated}">
                                                 <views:ShareBarPanel AutomationProperties.Name="{Binding Summary}">
                                                     <Border Classes="stat-segment" views:ShareBarPanel.Share="{Binding NotBlocked.Share}" />
@@ -656,18 +599,18 @@
                                                         <Border Classes="stat-swatch" />
                                                         <TextBlock Classes="heading-sm" Classes.muted="{Binding NotBlocked.Count.IsZero}" Text="{Binding NotBlocked.Count.Text}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsNotBlocked}" VerticalAlignment="Center" />
-                                                        <TextBlock Classes="label-md" Text="{Binding NotBlocked.Percent}" VerticalAlignment="Center" IsVisible="{Binding !NotBlocked.Count.IsZero}" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding NotBlocked.Percent}" VerticalAlignment="Center" IsVisible="{Binding !NotBlocked.Count.IsZero}" />
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                                         <Border Classes="stat-swatch stat-second" />
                                                         <TextBlock Classes="heading-sm" Classes.muted="{Binding Blocked.Count.IsZero}" Text="{Binding Blocked.Count.Text}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="body-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsBlocked}" VerticalAlignment="Center" />
-                                                        <TextBlock Classes="label-md" Text="{Binding Blocked.Percent}" VerticalAlignment="Center" IsVisible="{Binding !Blocked.Count.IsZero}" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding Blocked.Percent}" VerticalAlignment="Center" IsVisible="{Binding !Blocked.Count.IsZero}" />
                                                     </StackPanel>
                                                 </WrapPanel>
                                             </StackPanel>
                                             <StackPanel DataContext="{Binding BlockedMods}" x:DataType="vm:StewardStatisticsList" Spacing="8" IsVisible="{Binding !IsEmpty}">
-                                                <TextBlock Classes="label-md" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="mono-md secondary" Text="{Binding Title}" TextWrapping="Wrap" />
                                                 <ItemsControl ItemsSource="{Binding ShownRows}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
@@ -676,9 +619,7 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="vm:StewardStatisticsRow">
-                                                            <Button Classes="chip-button chip-action" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Name}">
-                                                                <TextBlock MaxWidth="240" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                            </Button>
+                                                            <Button Classes="chip action" Command="{Binding OpenCommand}" MaxWidth="254" Content="{Binding Name}" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
@@ -688,7 +629,7 @@
                                     </Border>
 
                                     <!-- dependencies: side by side where they fit -->
-                                    <Border Classes="card" Padding="24,16">
+                                    <Border Classes="card">
                                         <StackPanel Spacing="12">
                                             <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsDependencies}" />
                                             <Grid ColumnDefinitions="*,32,*" RowDefinitions="Auto,Auto">
@@ -699,14 +640,14 @@
                                     </Border>
 
                                     <!-- upkeep: a row per listing and a column per problem, with the count of each problem in its heading -->
-                                    <Border Classes="card" Padding="24,16">
+                                    <Border Classes="card">
                                         <StackPanel DataContext="{Binding Upkeep}" x:DataType="vm:StewardStatisticsUpkeep" Spacing="12">
                                             <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsUpkeep}" />
                                             <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsUpkeepEmpty}" IsVisible="{Binding Rows.IsEmpty}" />
-                                            <StackPanel IsVisible="{Binding !Rows.IsEmpty}">
-                                                <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+                                            <ui:Table IsVisible="{Binding !Rows.IsEmpty}">
+                                                <ui:Table.Header>
                                                     <Grid ColumnDefinitions="*,2*">
-                                                        <TextBlock Classes="label-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsListing}" VerticalAlignment="Bottom" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsListing}" VerticalAlignment="Bottom" />
                                                         <ItemsControl Grid.Column="1" ItemsSource="{Binding Columns}">
                                                             <ItemsControl.ItemsPanel>
                                                                 <ItemsPanelTemplate>
@@ -716,48 +657,52 @@
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate x:DataType="vm:StewardStatisticsUpkeepColumn">
                                                                     <Grid RowDefinitions="*,Auto" Margin="4,0">
-                                                                        <TextBlock Classes="label-sm" Text="{Binding Title}" TextWrapping="Wrap" TextAlignment="Center" />
+                                                                        <TextBlock Classes="mono-sm secondary" Text="{Binding Title}" TextWrapping="Wrap" TextAlignment="Center" />
                                                                         <TextBlock Grid.Row="1" Classes="heading-sm" Classes.muted="{Binding Count.IsZero}" Text="{Binding Count.Text}" TextAlignment="Center" Margin="0,4,0,0" />
                                                                     </Grid>
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
                                                     </Grid>
-                                                </Border>
-                                                <ItemsControl ItemsSource="{Binding Rows.ShownRows}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="vm:StewardStatisticsUpkeepRow">
-                                                            <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="0,0,0,1" MinHeight="32">
-                                                                <Grid ColumnDefinitions="*,2*">
-                                                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StatisticsRowName}" VerticalAlignment="Center" />
-                                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}" VerticalAlignment="Center">
-                                                                        <ItemsControl.ItemsPanel>
-                                                                            <ItemsPanelTemplate>
-                                                                                <UniformGrid Rows="1" />
-                                                                            </ItemsPanelTemplate>
-                                                                        </ItemsControl.ItemsPanel>
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate x:DataType="vm:StewardStatisticsUpkeepCell">
-                                                                                <Panel>
-                                                                                    <Border Classes="stat-mark" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" IsVisible="{Binding HasProblem}">
-                                                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Close}" />
-                                                                                    </Border>
-                                                                                </Panel>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
-                                                                </Grid>
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <ContentControl Content="{Binding Rows}" ContentTemplate="{StaticResource StatisticsShowAll}" Margin="0,4,0,0" />
-                                            </StackPanel>
+                                                </ui:Table.Header>
+                                                <StackPanel>
+                                                    <ItemsControl ItemsSource="{Binding Rows.ShownRows}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:StewardStatisticsUpkeepRow">
+                                                                <ui:TableRow>
+                                                                    <Grid ColumnDefinitions="*,2*">
+                                                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StatisticsRowName}" VerticalAlignment="Center" />
+                                                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}" VerticalAlignment="Center">
+                                                                            <ItemsControl.ItemsPanel>
+                                                                                <ItemsPanelTemplate>
+                                                                                    <UniformGrid Rows="1" />
+                                                                                </ItemsPanelTemplate>
+                                                                            </ItemsControl.ItemsPanel>
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate x:DataType="vm:StewardStatisticsUpkeepCell">
+                                                                                    <Panel>
+                                                                                        <Border Classes="stat-mark" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" IsVisible="{Binding HasProblem}">
+                                                                                            <ui:Icon Kind="X" Size="16" />
+                                                                                        </Border>
+                                                                                    </Panel>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
+                                                                    </Grid>
+                                                                </ui:TableRow>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <ui:TableRow IsVisible="{Binding Rows.CanShowAll}">
+                                                        <ContentControl Content="{Binding Rows}" ContentTemplate="{StaticResource StatisticsShowAll}" />
+                                                    </ui:TableRow>
+                                                </StackPanel>
+                                            </ui:Table>
                                         </StackPanel>
                                     </Border>
 
                                     <!-- overview: small ranked lists, and the most downloaded listings across the width -->
-                                    <Border Classes="card" Padding="24,16">
+                                    <Border Classes="card">
                                         <StackPanel Spacing="24">
                                             <StackPanel Spacing="12">
                                                 <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsOverview}" />
@@ -769,7 +714,7 @@
                                                 </Grid>
                                             </StackPanel>
                                             <StackPanel DataContext="{Binding MostDownloaded}" x:DataType="vm:StewardStatisticsList" Spacing="8">
-                                                <TextBlock Classes="label-md" Text="{Binding Title}" />
+                                                <TextBlock Classes="mono-md secondary" Text="{Binding Title}" />
                                                 <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardStatisticsNothing}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
                                                 <ItemsControl ItemsSource="{Binding ShownRows}">
                                                     <ItemsControl.ItemsPanel>
@@ -784,7 +729,7 @@
                                                                 <views:ShareBarPanel Grid.Column="2" VerticalAlignment="Center">
                                                                     <Border Classes="stat-bar" views:ShareBarPanel.Share="{Binding Share}" />
                                                                 </views:ShareBarPanel>
-                                                                <TextBlock Grid.Column="4" Classes="label-md" Text="{Binding Value}" TextAlignment="Right" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="4" Classes="mono-md secondary" Text="{Binding Value}" TextAlignment="Right" VerticalAlignment="Center" />
                                                             </Grid>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -803,20 +748,14 @@
                     <StackPanel DataContext="{Binding Review}" x:DataType="vm:StewardReview" Margin="0,24,0,0">
                         <WrapPanel ItemSpacing="8" LineSpacing="4">
                             <TextBlock Classes="body-sm secondary" Text="{Binding NumberText}" VerticalAlignment="Center" />
-                            <Border Classes="chip untested" IsVisible="{Binding IsDraft}">
-                                <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueDraft}" />
-                            </Border>
-                            <Border Classes="chip" IsVisible="{Binding StateText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Text="{Binding StateText}" />
-                            </Border>
+                            <ui:Chip Classes="warning" IsVisible="{Binding IsDraft}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueDraft}" />
+                            <ui:Chip IsVisible="{Binding StateText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding StateText}" />
                         </WrapPanel>
                         <TextBlock Classes="heading-lg" Text="{Binding Title}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         <WrapPanel ItemSpacing="12" LineSpacing="4" Margin="0,8,0,0">
                             <TextBlock Classes="body-md secondary" Text="{Binding ByText}" VerticalAlignment="Center" IsVisible="{Binding ByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-md secondary" Text="{Binding FromText}" VerticalAlignment="Center" IsVisible="{Binding FromText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <Button Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Url}">
-                                <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" />
-                            </Button>
+                            <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Url}" />
                         </WrapPanel>
                         <ItemsControl ItemsSource="{Binding Labels}" Margin="0,12,0,0">
                             <ItemsControl.ItemsPanel>
@@ -826,35 +765,24 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border Classes="chip">
-                                        <TextBlock Text="{Binding}" />
-                                    </Border>
+                                    <ui:Chip Text="{Binding}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0" IsVisible="{Binding IsLoading}">
-                            <ProgressBar Width="38" Height="6" VerticalAlignment="Center" IsIndeterminate="True" Foreground="{StaticResource Brush.Accent}" />
-                            <TextBlock Classes="body-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewLoading}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <SelectableTextBlock Classes="body-md danger" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <ui:BusyIndicator Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewLoading}" Margin="0,16,0,0" IsVisible="{Binding IsLoading}" />
+                        <ui:Banner Classes="danger" Message="{Binding Error}" Margin="0,16,0,0" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                         <!-- the head commit, validate on it, and the checks to run again -->
-                        <Border Classes="card" Padding="24,16" Margin="0,16,0,0" IsVisible="{Binding CommitText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding CommitText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <StackPanel Spacing="8">
                                 <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                    <TextBlock Classes="label-md" Text="{Binding CommitText}" VerticalAlignment="Center" />
-                                    <Border Classes="chip" Classes.positive="{Binding IsValidateSuccess}" Classes.incompatible="{Binding IsValidateBad}" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding ValidateText}" TextWrapping="Wrap" />
-                                    </Border>
-                                    <Button Classes="tertiary" Command="{Binding OpenValidateDetailsCommand}" ToolTip.Tip="{Binding ValidateDetails}" VerticalAlignment="Center" IsVisible="{Binding ValidateDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewValidateDetails}" />
-                                    </Button>
+                                    <TextBlock Classes="mono-md secondary" Text="{Binding CommitText}" VerticalAlignment="Center" />
+                                    <ui:Chip Classes.positive="{Binding IsValidateSuccess}" Classes.danger="{Binding IsValidateBad}" VerticalAlignment="Center" Text="{Binding ValidateText}" />
+                                    <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewValidateDetails}" Command="{Binding OpenValidateDetailsCommand}" ToolTip.Tip="{Binding ValidateDetails}" VerticalAlignment="Center" IsVisible="{Binding ValidateDetails, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </WrapPanel>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ValidateDescription}" TextWrapping="Wrap" IsVisible="{Binding ValidateDescription, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="4" IsVisible="{Binding CanRunChecks}">
-                                    <Button Classes="tertiary" Command="{Binding RunChecksCommand}" ToolTip.Tip="{Binding ChecksWorkflowUrl}" VerticalAlignment="Center">
-                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewRunChecks}" />
-                                    </Button>
+                                    <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewRunChecks}" Command="{Binding RunChecksCommand}" ToolTip.Tip="{Binding ChecksWorkflowUrl}" VerticalAlignment="Center" />
                                     <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewRunChecksHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </WrapPanel>
                             </StackPanel>
@@ -863,9 +791,7 @@
                         <!-- the steward actions, each with a confirmation, and why Merge is off -->
                         <StackPanel Spacing="8" Margin="0,16,0,0" IsVisible="{Binding CanAct}">
                             <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                <Button Classes="primary large" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}">
-                                    <TextBlock Classes="action-lg" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionMerge}" VerticalAlignment="Center" />
-                                </Button>
+                                <Button Classes="primary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionMerge}" Command="{Binding MergeCommand}" IsEnabled="{Binding CanMerge}" />
                                 <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionApprove}" Command="{Binding ApproveCommand}" VerticalAlignment="Center" />
                                 <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionRequestChanges}" Command="{Binding RequestChangesCommand}" VerticalAlignment="Center" />
                                 <Button Classes="secondary large" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardActionComment}" Command="{Binding CommentCommand}" VerticalAlignment="Center" />
@@ -877,8 +803,8 @@
 
                         <!-- the verdict of the checks, as Markdown -->
                         <StackPanel Spacing="12" Margin="0,32,0,0" IsVisible="{Binding CommitText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewVerdict}" />
-                            <Border Classes="card" Padding="24,16" IsVisible="{Binding HasVerdict}">
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewVerdict}" />
+                            <Border Classes="card" IsVisible="{Binding HasVerdict}">
                                 <views:MarkdownView Markdown="{Binding Verdict}" />
                             </Border>
                             <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardQueueNoVerdict}" IsVisible="{Binding !HasVerdict}" />
@@ -886,7 +812,7 @@
 
                         <!-- each listing or pack document at the head commit, laid out like the header and description of its content page -->
                         <StackPanel Spacing="12" Margin="0,32,0,0" IsVisible="{Binding HasDocuments}">
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewDocuments}" />
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewDocuments}" />
                             <ItemsControl ItemsSource="{Binding Documents}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -895,41 +821,33 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardReviewDocument">
-                                        <Border Classes="card" Padding="24">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="16">
                                                 <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                                    <SelectableTextBlock Classes="label-md" Text="{Binding Path}" VerticalAlignment="Center" />
-                                                    <Border Classes="chip" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding KindText}" />
-                                                    </Border>
+                                                    <SelectableTextBlock Classes="mono-md secondary" Text="{Binding Path}" VerticalAlignment="Center" />
+                                                    <ui:Chip VerticalAlignment="Center" Text="{Binding KindText}" />
                                                 </WrapPanel>
 
                                                 <!-- a document that does not parse: why, and its text -->
-                                                <TextBlock Classes="body-md danger" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12" IsVisible="{Binding RawText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <SelectableTextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding RawText}" TextWrapping="Wrap" />
-                                                </Border>
+                                                <ui:Banner Classes="compact danger" Message="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <ui:CodeBlock Content="{Binding RawText}" IsVisible="{Binding RawText, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                                                 <StackPanel Spacing="16" IsVisible="{Binding IsPreview}">
                                                     <!-- c/content-header -->
-                                                    <Grid ColumnDefinitions="96,24,*">
-                                                        <Border Classes="thumbnail" Width="96" Height="96" Background="{StaticResource Brush.Surface}" VerticalAlignment="Top">
-                                                            <Path Classes="icon" Data="{StaticResource Icon.PuzzlePiece}" RenderTransform="scale(1.5)" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <Grid ColumnDefinitions="100,24,*">
+                                                        <Border Classes="thumbnail large" Background="{StaticResource Brush.Surface}" VerticalAlignment="Top">
+                                                            <ui:Icon Kind="{Binding Type, Converter={x:Static views:ContentIcon.FromType}}" />
                                                         </Border>
                                                         <StackPanel Grid.Column="2" Spacing="4">
                                                             <SelectableTextBlock Classes="heading-lg" Text="{Binding Name}" TextWrapping="Wrap" />
                                                             <TextBlock Classes="body-sm secondary" Text="{Binding AuthorsText}" TextWrapping="Wrap" IsVisible="{Binding AuthorsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" LineHeight="18" IsVisible="{Binding Abstract, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                            <SelectableTextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" IsVisible="{Binding Abstract, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                             <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,8,0,0">
-                                                                <Border Classes="chip" IsVisible="{Binding VersionText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <TextBlock Text="{Binding VersionText}" />
-                                                                </Border>
-                                                                <Border Classes="chip" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentCompatibility}" IsVisible="{Binding GameVersionText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <TextBlock Text="{Binding GameVersionText}" />
-                                                                </Border>
+                                                                <ui:Chip IsVisible="{Binding VersionText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding VersionText}" />
+                                                                <ui:Chip ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentCompatibility}" IsVisible="{Binding GameVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding GameVersionText}" />
                                                                 <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.DiscoverLicense}" IsVisible="{Binding License, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Scales}" />
-                                                                    <SelectableTextBlock Classes="body-sm secondary" FontWeight="SemiBold" Text="{Binding License}" VerticalAlignment="Center" />
+                                                                    <ui:Icon Kind="Scales" Size="16" />
+                                                                    <SelectableTextBlock Classes="heading-xs secondary" Text="{Binding License}" VerticalAlignment="Center" />
                                                                 </StackPanel>
                                                             </WrapPanel>
                                                             <ItemsControl ItemsSource="{Binding Tags}" Margin="0,8,0,0">
@@ -940,9 +858,7 @@
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate x:DataType="x:String">
-                                                                        <Border Classes="chip">
-                                                                            <TextBlock Text="{Binding}" />
-                                                                        </Border>
+                                                                        <ui:Chip Text="{Binding}" />
                                                                     </DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
@@ -950,27 +866,27 @@
                                                     </Grid>
 
                                                     <!-- c/block-text: the CommonMark description -->
-                                                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="16" Padding="24,20">
+                                                    <Border BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Radius.Large}" Padding="24,20">
                                                         <Panel>
                                                             <views:MarkdownView Markdown="{Binding Description}" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                             <TextBlock Classes="body-md muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentNoDescription}" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNull}}" />
                                                         </Panel>
                                                     </Border>
 
-                                                    <views:ActionList Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" Wraps="True" ItemsSource="{Binding Links}" IsVisible="{Binding !!Links.Count}">
-                                                        <views:ActionList.ItemTemplate>
+                                                    <ui:ActionList Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentLinks}" Wraps="True" ItemsSource="{Binding Links}" IsVisible="{Binding !!Links.Count}">
+                                                        <ui:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LegacyLinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                                                <ui:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[ui:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
-                                                        </views:ActionList.ItemTemplate>
-                                                    </views:ActionList>
+                                                        </ui:ActionList.ItemTemplate>
+                                                    </ui:ActionList>
 
                                                     <StackPanel Spacing="10" IsVisible="{Binding !!Members.Count}">
                                                         <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackMods}" />
                                                         <ItemsControl ItemsSource="{Binding Members}">
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate x:DataType="x:String">
-                                                                    <TextBlock Classes="label-md" Text="{Binding}" Margin="0,2" />
+                                                                    <TextBlock Classes="mono-md secondary" Text="{Binding}" Margin="0,2" />
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
@@ -983,14 +899,15 @@
                                                             <ItemsControl ItemsSource="{Binding Dependencies}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate x:DataType="x:String">
-                                                                        <TextBlock Classes="label-md" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                                                        <TextBlock Classes="mono-md secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
                                                                     </DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
                                                         </StackPanel>
                                                         <StackPanel Spacing="10">
                                                             <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewNewestRelease}" />
-                                                            <TextBlock Classes="body-sm" Classes.secondary="{Binding !IsReleaseUnreadable}" Classes.danger="{Binding IsReleaseUnreadable}" Text="{Binding ReleaseText}" TextWrapping="Wrap" />
+                                                            <TextBlock Classes="body-sm secondary" Text="{Binding ReleaseText}" TextWrapping="Wrap" IsVisible="{Binding !IsReleaseUnreadable}" />
+                                                            <ui:Banner Classes="compact danger" Message="{Binding ReleaseText}" IsVisible="{Binding IsReleaseUnreadable}" />
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </StackPanel>
@@ -1000,13 +917,13 @@
                                                     <TextBlock Classes="heading-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOwnership}" />
                                                     <TextBlock Classes="body-md" Classes.positive="{Binding IsOwnershipVerified}" Text="{Binding OwnershipText}" TextWrapping="Wrap" />
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding OwnershipDetail}" TextWrapping="Wrap" IsVisible="{Binding OwnershipDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                    <views:ActionList Wraps="True" ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
-                                                        <views:ActionList.ItemTemplate>
+                                                    <ui:ActionList Wraps="True" ItemsSource="{Binding OwnershipLinks}" Margin="0,4,0,0">
+                                                        <ui:ActionList.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ContentLink">
-                                                                <views:ActionRow Icon="{Binding Key, Converter={x:Static views:LegacyLinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[views:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
+                                                                <ui:ActionRow Icon="{Binding Key, Converter={x:Static views:LinkIcon.FromKey}}" Text="{Binding Label}" Command="{Binding $parent[ui:ActionList].((vm:StewardReviewDocument)DataContext).OpenLinkCommand}" IsLink="True" CommandParameter="{Binding}" ToolTip.Tip="{Binding Url}" />
                                                             </DataTemplate>
-                                                        </views:ActionList.ItemTemplate>
-                                                    </views:ActionList>
+                                                        </ui:ActionList.ItemTemplate>
+                                                    </ui:ActionList>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -1017,7 +934,7 @@
 
                         <!-- each pack owner record that the pull request changes: the owner before and after it, and the login of the new account id now -->
                         <StackPanel Spacing="12" Margin="0,32,0,0" IsVisible="{Binding HasOwnerRecords}">
-                            <TextBlock Classes="heading-sm heading" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOwnerRecords}" />
+                            <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOwnerRecords}" />
                             <ItemsControl ItemsSource="{Binding OwnerRecords}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -1026,24 +943,21 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardReviewOwnerRecord">
-                                        <Border Classes="card" Padding="24">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="8">
                                                 <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                                    <SelectableTextBlock Classes="label-md" Text="{Binding Path}" VerticalAlignment="Center" />
-                                                    <Border Classes="chip" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding KindText}" />
-                                                    </Border>
+                                                    <SelectableTextBlock Classes="mono-md secondary" Text="{Binding Path}" VerticalAlignment="Center" />
+                                                    <ui:Chip VerticalAlignment="Center" Text="{Binding KindText}" />
                                                 </WrapPanel>
                                                 <TextBlock Classes="body-sm secondary" Text="{Binding FirstClaimText}" TextWrapping="Wrap" IsVisible="{Binding FirstClaimText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <TextBlock Classes="body-md" Text="{Binding BeforeText}" TextWrapping="Wrap" />
-                                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12" IsVisible="{Binding RawBefore, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <SelectableTextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding RawBefore}" TextWrapping="Wrap" />
-                                                </Border>
+                                                <ui:CodeBlock Content="{Binding RawBefore}" IsVisible="{Binding RawBefore, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 <TextBlock Classes="body-md" Text="{Binding AfterText}" TextWrapping="Wrap" />
-                                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12" IsVisible="{Binding RawAfter, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <SelectableTextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding RawAfter}" TextWrapping="Wrap" />
-                                                </Border>
-                                                <TextBlock Classes="body-md" Classes.positive="{Binding IsAccountSame}" Classes.danger="{Binding IsAccountWrong}" Text="{Binding AccountText}" TextWrapping="Wrap" IsVisible="{Binding AccountText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <ui:CodeBlock Content="{Binding RawAfter}" IsVisible="{Binding RawAfter, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <Panel IsVisible="{Binding AccountText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                    <TextBlock Classes="body-md" Classes.positive="{Binding IsAccountSame}" Text="{Binding AccountText}" TextWrapping="Wrap" IsVisible="{Binding !IsAccountWrong}" />
+                                                    <ui:Banner Classes="compact danger" Message="{Binding AccountText}" IsVisible="{Binding IsAccountWrong}" />
+                                                </Panel>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -1053,7 +967,7 @@
 
                         <!-- the changed files with their diff, or the way to GitHub where it sends none -->
                         <StackPanel Spacing="12" Margin="0,32,0,0" IsVisible="{Binding CommitText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Classes="heading-sm heading" Text="{Binding FilesHeading}" />
+                            <TextBlock Classes="heading-sm" Text="{Binding FilesHeading}" />
                             <ItemsControl ItemsSource="{Binding Files}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -1062,27 +976,25 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StewardReviewFile">
-                                        <Border Classes="card" Padding="24,16">
+                                        <Border Classes="card list">
                                             <StackPanel Spacing="8">
                                                 <Grid ColumnDefinitions="*,16,Auto">
                                                     <WrapPanel ItemSpacing="12" LineSpacing="4">
-                                                        <SelectableTextBlock Classes="label-md" Text="{Binding File.Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                        <SelectableTextBlock Classes="mono-md secondary" Text="{Binding File.Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding StatusText}" VerticalAlignment="Center" />
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding ChangesText}" VerticalAlignment="Center" />
                                                     </WrapPanel>
-                                                    <Button Grid.Column="2" Classes="tertiary" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding File.DiffUrl}" VerticalAlignment="Top">
-                                                        <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" />
-                                                    </Button>
+                                                    <Button Grid.Column="2" Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewOpenOnGitHub}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding File.DiffUrl}" VerticalAlignment="Top" />
                                                 </Grid>
-                                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12" IsVisible="{Binding HasPatch}">
+                                                <ui:CodeBlock IsVisible="{Binding HasPatch}">
                                                     <ItemsControl ItemsSource="{Binding Lines}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:StewardPatchLine">
-                                                                <TextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding Text}" TextWrapping="Wrap" Classes.positive="{Binding IsAdded}" Classes.danger="{Binding IsRemoved}" Classes.secondary="{Binding IsHunk}" />
+                                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.positive="{Binding IsAdded}" Classes.danger="{Binding IsRemoved}" Classes.secondary="{Binding IsHunk}" />
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                </Border>
+                                                </ui:CodeBlock>
                                                 <TextBlock Classes="body-sm muted" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardReviewNoPatch}" TextWrapping="Wrap" IsVisible="{Binding !HasPatch}" />
                                             </StackPanel>
                                         </Border>
@@ -1093,6 +1005,6 @@
                     </StackPanel>
                 </Panel>
             </StackPanel>
-        </views:PageBodyPanel>
+        </ui:PageBodyPanel>
     </ScrollViewer>
 </UserControl>
