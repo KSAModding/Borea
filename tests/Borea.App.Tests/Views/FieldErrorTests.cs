@@ -21,6 +21,30 @@ public sealed class FieldErrorTests
     private static readonly string TooLong = new('a', ListingDraft.AbstractLimit + 1);
 
     [Fact]
+    public async Task Share_TheSentenceTheLicenseTheShortNameAndTheVersion()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        await GameSaveShareTests.CreateInstanceAsync(harness, "Example Rover");
+        await GameSaveShareTests.OpenAsync(harness);
+        await Assert.Single(harness.ViewModel.VehiclesSection.Items).ShareCommand.ExecuteAsync(null);
+        var text = harness.Localization;
+        var editor = harness.ViewModel.ListingEditor;
+        editor.SelectedShareLicense = editor.ShareLicenseChoices[^1];
+        editor.IsShareMoreOptionsOpen = true;
+
+        await CheckAsync(harness, new Typed(text.ShareOneSentence, TooLong, "A rover.", () => editor.ShareSentenceError),
+            new Typed(text.ListingLicense, "my license", "MIT", () => editor.ShareLicenseError),
+            new Typed(text.ShareShortName, "a rover", "Rover", () => editor.ShareIdError));
+
+        using var publishing = await ShareHostShareTests.PictureHarnessAsync(false);
+        var publish = publishing.ViewModel.ListingEditor;
+        await publish.UploadToShareHostCommand.ExecuteAsync(Assert.Single(publish.ShareHostRows));
+        publish.EditShareVersionCommand.Execute(null);
+
+        await CheckAsync(publishing, new Typed(publishing.Localization.ListingShareHostVersion, "1.0", "1.0.0", () => publish.ShareVersionError));
+    }
+
+    [Fact]
     public async Task ChangeThePage_TheSentenceTheLicenseAndTheTags()
     {
         using var harness = await ShareHostShareTests.OwnedPageHarnessAsync();

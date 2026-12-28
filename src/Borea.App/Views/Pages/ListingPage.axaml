@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              xmlns:share="using:Borea.App.Views.Share"
@@ -8,41 +9,31 @@
              x:Class="Borea.App.Views.Pages.ListingPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
         <!-- the start step has no side panel, so the button centers over the whole page -->
-        <Style Selector="views|ScrollToTopButton.beside-panel">
-            <Setter Property="Margin" Value="{x:Static views:PageBodyPanel.BesideSidePanelBottomMargin}" />
+        <Style Selector="Button.beside-panel">
+            <Setter Property="Margin" Value="{x:Static ui:PageBodyPanel.BesideSidePanelBottomMargin}" />
         </Style>
-        <Style Selector="views|ScrollToTopButton.beside-panel.start">
-            <Setter Property="Margin" Value="{x:Static views:PageBodyPanel.FloatingBottomMargin}" />
+        <Style Selector="Button.beside-panel.start">
+            <Setter Property="Margin" Value="{x:Static ui:PageBodyPanel.FloatingBottomMargin}" />
         </Style>
         <Style Selector="Button.step">
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Margin" Value="-8,0" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
         </Style>
         <Style Selector="Button.step:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Raised}" />
         </Style>
-        <Style Selector="Border.step-mark">
-            <Setter Property="Width" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="BorderThickness" Value="1.5" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+        <Style Selector="ui|Icon.step-mark">
+            <Setter Property="Kind" Value="Circle" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.BorderStrong}" />
         </Style>
-        <Style Selector="Border.step-mark.done">
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Positive}" />
+        <Style Selector="ui|Icon.step-mark.done">
+            <Setter Property="Kind" Value="CheckCircle" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Positive}" />
         </Style>
-        <Style Selector="Border.step-mark.done Path">
-            <Setter Property="Stroke" Value="{StaticResource Brush.Positive}" />
-        </Style>
-        <Style Selector="Border.step-mark.fix">
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
-            <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
-        </Style>
-        <Style Selector="Border.step-mark.fix TextBlock">
+        <Style Selector="ui|Icon.step-mark.fix">
+            <Setter Property="Kind" Value="WarningCircle" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
         </Style>
     </UserControl.Styles>
@@ -51,71 +42,62 @@
         <DataTemplate x:Key="ReleaseChoiceTemplate" x:DataType="vm:ListingReleaseChoice">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
-                <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding HasStatus}">
-                    <TextBlock Text="{Binding Status}" />
-                </Border>
+                <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasStatus}" Text="{Binding Status}" />
             </StackPanel>
         </DataTemplate>
         <!-- one row of a list of steps in the side panel -->
         <DataTemplate x:Key="ListingStepTemplate" x:DataType="vm:ListingStepItem">
             <Button Classes="plain step" Tag="{Binding Key}" Click="OnStepClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Name}">
-                <Grid ColumnDefinitions="20,10,*,8,Auto">
-                    <Border Classes="step-mark" Classes.done="{Binding IsDone}" Classes.fix="{Binding IsFix}">
-                        <Panel>
-                            <Path Classes="icon" Data="{StaticResource Icon.Check}" Width="12" Height="12" Stretch="Uniform" IsVisible="{Binding IsDone}" />
-                            <TextBlock Classes="label-sm" Text="!" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsFix}" />
-                        </Panel>
-                    </Border>
+                <Grid ColumnDefinitions="24,8,*,8,Auto">
+                    <ui:Icon Classes="step-mark" Classes.done="{Binding IsDone}" Classes.fix="{Binding IsFix}" />
                     <TextBlock Grid.Column="2" Classes="body-md" Classes.secondary="{Binding IsOpen}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="4" Classes="label-sm secondary" Classes.danger="{Binding IsFix}" Text="{Binding Detail}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Classes="mono-sm secondary" Text="{Binding Detail}" VerticalAlignment="Center" IsVisible="{Binding !IsFix}" />
+                    <ui:Chip Grid.Column="4" Classes="danger" Text="{Binding Detail}" VerticalAlignment="Center" IsVisible="{Binding IsFix}" />
                 </Grid>
             </Button>
         </DataTemplate>
         <!-- the icon or one description image -->
         <DataTemplate x:Key="ListingImageTemplate" x:DataType="vm:ListingImageRow">
-            <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="16">
+            <Border Classes="card inset">
                 <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="*,8,Auto">
-                        <TextBlock Classes="label-md" Text="{Binding FactsText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Classes="mono-md secondary" Text="{Binding FactsText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" />
+                            <ui:Icon Kind="Trash" Size="16" />
                         </Button>
                     </Grid>
-                    <StackPanel Spacing="6" IsVisible="{Binding IsDescriptionImage}">
-                        <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
-                        <TextBox Classes="field on-page" Text="{Binding Id}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
-                    </StackPanel>
-                    <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" />
-                    <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrlHint}" TextWrapping="Wrap" />
-                    <TextBox Classes="field on-page" Text="{Binding Url}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" />
+                    <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" Margin="0,0,0,10" IsVisible="{Binding IsDescriptionImage}">
+                        <TextBox Text="{Binding Id}" />
+                    </ui:Field>
+                    <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrl}" Description="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUrlHint}">
+                        <TextBox Text="{Binding Url}" PlaceholderText="https://" />
+                    </ui:Field>
                     <WrapPanel ItemSpacing="8" LineSpacing="8">
                         <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingChooseFile}" Command="{Binding ChooseFileCommand}" />
                         <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMeasure}" Command="{Binding MeasureCommand}" />
                     </WrapPanel>
                     <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMeasureHint}" TextWrapping="Wrap" />
-                    <TextBlock Classes="body-sm danger" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Banner Classes="compact danger" Message="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <!-- what the check of a listed listing found at the address -->
-                    <StackPanel Spacing="4" IsVisible="{Binding HasChange}">
-                        <TextBlock Classes="body-sm danger" Text="{Binding ChangeText}" TextWrapping="Wrap" />
-                        <Button Classes="tertiary" Command="{Binding UseNewImageCommand}" HorizontalAlignment="Left" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseNewHint}">
-                            <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseNew}" />
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Classes="body-sm danger" Text="{Binding NoLongerFitsText}" TextWrapping="Wrap" IsVisible="{Binding HasNoLongerFits}" />
+                    <ui:Banner Classes="compact danger" Message="{Binding ChangeText}" IsVisible="{Binding HasChange}">
+                        <Button Classes="tertiary neutral" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseNew}" Command="{Binding UseNewImageCommand}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseNewHint}" />
+                    </ui:Banner>
+                    <ui:Banner Classes="compact danger" Message="{Binding NoLongerFitsText}" IsVisible="{Binding HasNoLongerFits}" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding CheckProblemText}" TextWrapping="Wrap" IsVisible="{Binding HasCheckProblem}" />
                     <StackPanel Spacing="4" IsVisible="{Binding HasBranchNote}">
                         <TextBlock Classes="body-sm secondary" Text="{Binding BranchNote}" TextWrapping="Wrap" />
                         <TextBlock Classes="body-sm secondary" Text="{Binding CommitText}" TextWrapping="Wrap" IsVisible="{Binding HasCommitUrl}" />
-                        <Button Classes="tertiary" Command="{Binding UseCommitAddressCommand}" HorizontalAlignment="Left" IsVisible="{Binding HasCommitUrl}">
-                            <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseCommit}" />
-                        </Button>
+                        <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageUseCommit}" Command="{Binding UseCommitAddressCommand}" HorizontalAlignment="Left" IsVisible="{Binding HasCommitUrl}" />
                     </StackPanel>
-                    <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" Margin="0,6,0,0" />
-                    <TextBox Classes="field on-page" Text="{Binding License}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" />
-                    <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" />
-                    <TextBox Classes="field on-page" Text="{Binding Attribution}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" />
-                    <TextBlock Classes="heading-sm" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" />
-                    <TextBox Classes="field on-page" Text="{Binding Source}" PlaceholderText="https://" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" />
+                    <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageLicense}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding License}" />
+                    </ui:Field>
+                    <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageAttribution}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding Attribution}" />
+                    </ui:Field>
+                    <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingImageSource}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding Source}" PlaceholderText="https://" />
+                    </ui:Field>
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -125,25 +107,18 @@
     <Grid RowDefinitions="*,Auto">
         <ScrollViewer x:Name="PageScroller">
             <!-- the start step has no side panel, so its cards take that room -->
-            <views:PageBodyPanel HasSidePanel="{Binding !ListingEditor.IsStartStep}">
+            <ui:PageBodyPanel HasSidePanel="{Binding !ListingEditor.IsStartStep}">
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                        <Button Classes="plain" Command="{Binding GoBackCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding Localization.NavigationBack}" AutomationProperties.Name="{Binding Localization.NavigationBack}">
-                            <Path Classes="icon" Data="{StaticResource Icon.ArrowLeft}" />
-                        </Button>
-                        <Path Classes="icon" Data="{StaticResource Icon.Compass}" />
-                        <Button Classes="plain" Command="{Binding SetMainWindowDiscover}">
-                            <TextBlock Classes="label-lg" Text="{Binding Localization.PageDiscoverHeading}" VerticalAlignment="Center" />
-                        </Button>
-                        <TextBlock Classes="label-lg" Text="/" VerticalAlignment="Center" />
-                        <TextBlock Classes="label-lg" Text="{Binding Localization.DiscoverListYourMod}" VerticalAlignment="Center" IsVisible="{Binding !ListingEditor.IsShareStep}" />
-                        <TextBlock Classes="label-lg" Text="{Binding Localization.GameSaveShare}" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.IsShareStep}" />
-                    </StackPanel>
+                    <ui:Breadcrumb BackCommand="{Binding GoBackCommand}" BackText="{Binding Localization.NavigationBack}">
+                        <ui:Crumb Icon="Compass" Text="{Binding Localization.PageDiscoverHeading}" Command="{Binding SetMainWindowDiscover}" />
+                        <ui:Crumb Text="{Binding Localization.DiscoverListYourMod}" IsVisible="{Binding !ListingEditor.IsShareStep}" />
+                        <ui:Crumb Text="{Binding Localization.GameSaveShare}" IsVisible="{Binding ListingEditor.IsShareStep}" />
+                    </ui:Breadcrumb>
                     <TextBlock Classes="body-md secondary" Text="{Binding ListingEditor.IntroText}" TextWrapping="Wrap" Margin="0,24,0,0" IsVisible="{Binding !ListingEditor.IsShareStep}" />
 
                     <!-- start: a share while the index accepts a type, a new listing from its release host, a new pack, or a listed one to change -->
                     <StackPanel Spacing="16" Margin="0,24,0,0" IsVisible="{Binding ListingEditor.IsStartStep}">
-                        <Border Classes="card" Padding="24">
+                        <Border Classes="card">
                             <Border.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="VehiclesSection.CanShare" />
@@ -156,77 +131,62 @@
                                 <Button Classes="primary" HorizontalAlignment="Left" Margin="0,4,0,0" Content="{Binding Localization.ListingShareCardAction}" Command="{Binding ShareFromListingStartCommand}" IsEnabled="{Binding !ListingEditor.IsBusy}" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card" Padding="24">
+                        <Border Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingNewTitle}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingNewHint}" TextWrapping="Wrap" />
                                 <Grid ColumnDefinitions="*,8,Auto" Margin="0,4,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <TextBox Classes="field compact" Text="{Binding ListingEditor.SourceText}" PlaceholderText="{Binding Localization.ListingSourcePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingNewTitle}" />
+                                    <TextBox Classes="small" Text="{Binding ListingEditor.SourceText}" PlaceholderText="{Binding Localization.ListingSourcePlaceholder}" AutomationProperties.Name="{Binding Localization.ListingNewTitle}" />
                                     <Button Grid.Column="2" Classes="primary" Content="{Binding Localization.ListingReadSource}" Command="{Binding ListingEditor.ReadSourceCommand}" />
                                 </Grid>
-                                <StackPanel Spacing="6" Margin="0,6,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesTagPrefix}" />
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasesTagPrefixHint}" TextWrapping="Wrap" />
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.SourceTagPrefix}" PlaceholderText="mymod-v" AutomationProperties.Name="{Binding Localization.ListingReleasesTagPrefix}" />
-                                </StackPanel>
+                                <ui:Field Header="{Binding Localization.ListingReleasesTagPrefix}" Description="{Binding Localization.ListingReleasesTagPrefixHint}" Margin="0,8,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
+                                    <TextBox Text="{Binding ListingEditor.SourceTagPrefix}" PlaceholderText="mymod-v" />
+                                </ui:Field>
                                 <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding ListingEditor.IsReadingSource}">
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.SourceProgress}" VerticalAlignment="Center" />
                                     <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelCommand}" />
                                 </Grid>
-                                <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.SourceError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.SourceError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                <Button Classes="tertiary" Command="{Binding ListingEditor.StartEmptyCommand}" HorizontalAlignment="Left" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <TextBlock Classes="action-md" Text="{Binding Localization.ListingStartEmpty}" />
-                                </Button>
+                                <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.SourceError}" IsVisible="{Binding ListingEditor.SourceError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <Button Classes="tertiary" Content="{Binding Localization.ListingStartEmpty}" Command="{Binding ListingEditor.StartEmptyCommand}" HorizontalAlignment="Left" IsEnabled="{Binding !ListingEditor.IsBusy}" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card" Padding="24">
+                        <Border Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingPackTitle}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingPackHint}" TextWrapping="Wrap" />
-                                <Button Classes="tertiary" Command="{Binding ListingEditor.StartPackCommand}" HorizontalAlignment="Left" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <TextBlock Classes="action-md" Text="{Binding Localization.ListingStartPack}" />
-                                </Button>
+                                <Button Classes="tertiary" Content="{Binding Localization.ListingStartPack}" Command="{Binding ListingEditor.StartPackCommand}" HorizontalAlignment="Left" IsEnabled="{Binding !ListingEditor.IsBusy}" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card" Padding="24">
+                        <Border Classes="card">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingChangeTitle}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingChangeHint}" TextWrapping="Wrap" />
                                 <Grid ColumnDefinitions="*,8,Auto" Margin="0,4,0,0" IsEnabled="{Binding !ListingEditor.IsBusy}">
-                                    <views:SearchBox x:Name="ListedSearch" Classes="compact" Text="{Binding ListingEditor.ListedQuery}" PlaceholderText="{Binding Localization.ListingSearchListed}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}" ClearText="{Binding Localization.SearchClear}">
-                                        <views:SearchBox.InnerLeftContent>
-                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
-                                        </views:SearchBox.InnerLeftContent>
-                                    </views:SearchBox>
+                                    <ui:SearchBox x:Name="ListedSearch" Classes="small" Text="{Binding ListingEditor.ListedQuery}" PlaceholderText="{Binding Localization.ListingSearchListed}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}" ClearText="{Binding Localization.SearchClear}" />
                                     <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.ListingLoad}" Command="{Binding ListingEditor.LoadListedCommand}" />
                                 </Grid>
-                                <ListBox x:Name="ListedResults" ItemsSource="{Binding ListingEditor.ListedMatches}" SelectedItem="{Binding ListingEditor.SelectedListed}" MaxHeight="240" IsEnabled="{Binding !ListingEditor.IsBusy}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}" IsVisible="{Binding !!ListingEditor.ListedMatches.Count}">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ListedListing">
-                                            <Grid ColumnDefinitions="*,16,Auto,8,Auto">
-                                                <StackPanel Spacing="2">
-                                                    <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Classes="label-md" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <Border Grid.Column="4" Classes="chip positive" VerticalAlignment="Center" IsVisible="{Binding IsOwn}">
-                                                    <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingYourMod}" />
-                                                </Border>
-                                                <Border Grid.Column="4" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsPack}">
-                                                    <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeModPack}" />
-                                                </Border>
-                                                <Border Grid.Column="4" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsVehicle}">
-                                                    <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeVehicle}" />
-                                                </Border>
-                                                <Border Grid.Column="4" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsSave}">
-                                                    <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeSave}" />
-                                                </Border>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                                <!-- the room under the last row scrolls with the rows, so a long list reaches the line -->
+                                <ui:Table Padding="0" IsVisible="{Binding !!ListingEditor.ListedMatches.Count}">
+                                    <ListBox x:Name="ListedResults" Classes="radio-rows" ItemsSource="{Binding ListingEditor.ListedMatches}" SelectedItem="{Binding ListingEditor.SelectedListed}" Padding="0,0,0,4" MaxHeight="240" IsEnabled="{Binding !ListingEditor.IsBusy}" AutomationProperties.Name="{Binding Localization.ListingChangeTitle}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ListedListing">
+                                                <Grid ColumnDefinitions="*,16,Auto,8,Auto">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <ui:Chip Grid.Column="4" Classes="positive" VerticalAlignment="Center" IsVisible="{Binding IsOwn}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingYourMod}" />
+                                                    <ui:Chip Grid.Column="4" VerticalAlignment="Center" IsVisible="{Binding IsPack}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeModPack}" />
+                                                    <ui:Chip Grid.Column="4" VerticalAlignment="Center" IsVisible="{Binding IsVehicle}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeVehicle}" />
+                                                    <ui:Chip Grid.Column="4" VerticalAlignment="Center" IsVisible="{Binding IsSave}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeSave}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </ui:Table>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingNoListedOrPackMatch}" IsVisible="{Binding ListingEditor.HasNoListedMatch}" />
-                                <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.ListedError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ListedError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.ListedError}" IsVisible="{Binding ListingEditor.ListedError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -249,9 +209,7 @@
 
                     <!-- form -->
                     <StackPanel x:Name="FormStep" Spacing="16" Margin="0,24,0,0" IsVisible="{Binding ListingEditor.IsFormStep}">
-                        <Button Classes="tertiary" Margin="-8,0,0,0" HorizontalAlignment="Left" Command="{Binding ListingEditor.BackToShareStepsCommand}" IsVisible="{Binding ListingEditor.HasShare}">
-                            <TextBlock Classes="action-md" Text="{Binding Localization.ShareBackToSteps}" />
-                        </Button>
+                        <Button Classes="tertiary plain" Content="{Binding Localization.ShareBackToSteps}" HorizontalAlignment="Left" Command="{Binding ListingEditor.BackToShareStepsCommand}" IsVisible="{Binding ListingEditor.HasShare}" />
                         <Grid ColumnDefinitions="*,16,Auto">
                             <Panel VerticalAlignment="Center">
                                 <TextBlock Classes="heading-lg" Text="{Binding ListingEditor.NewTitle}" IsVisible="{Binding ListingEditor.IsNew}" />
@@ -263,7 +221,7 @@
                         <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ArchiveText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.ArchiveText, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                         <!-- a vehicle or save shared from the instance page: what Borea could not map, and its archive -->
-                        <Border Classes="card" Padding="24" Tag="share" IsVisible="{Binding ListingEditor.HasShare}">
+                        <Border Classes="card" Tag="share" IsVisible="{Binding ListingEditor.HasShare}">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingShareHeading}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingShareHint}" TextWrapping="Wrap" />
@@ -306,25 +264,26 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="about">
+                        <Border Classes="card" Tag="about">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingAbout}" Margin="0,0,0,6" />
                                 <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingId}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.IdHint}" TextWrapping="Wrap" IsVisible="{Binding !ListingEditor.IsPack}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingPackIdHint}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsPack}" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Id}" IsReadOnly="{Binding ListingEditor.HasFixedId}" AutomationProperties.Name="{Binding Localization.ListingId}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingName}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Name}" AutomationProperties.Name="{Binding Localization.ListingName}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingAuthors}" Margin="0,10,0,0" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingAuthorsHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Authors}" AutomationProperties.Name="{Binding Localization.ListingAuthors}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingAbstract}" Margin="0,10,0,0" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingAbstractHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Abstract}" TextWrapping="Wrap" AutomationProperties.Name="{Binding Localization.ListingAbstract}" />
+                                <TextBox Text="{Binding ListingEditor.Id}" IsReadOnly="{Binding ListingEditor.HasFixedId}" AutomationProperties.Name="{Binding Localization.ListingId}" />
+                                <ui:Field Header="{Binding Localization.ListingName}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Name}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingAuthors}" Description="{Binding Localization.ListingAuthorsHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Authors}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingAbstract}" Description="{Binding Localization.ListingAbstractHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Abstract}" TextWrapping="Wrap" />
+                                </ui:Field>
                                 <Grid ColumnDefinitions="*,16,Auto,8,Auto" Margin="0,10,0,0">
                                     <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingDescription}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Classes="label-md" Text="{Binding Localization.ListingPreview}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Grid.Column="4" Classes="switch" IsChecked="{Binding ListingEditor.IsDescriptionPreviewOn}" AutomationProperties.Name="{Binding Localization.ListingDescriptionPreview}" />
+                                    <TextBlock Grid.Column="2" Classes="mono-md secondary" Text="{Binding Localization.ListingPreview}" VerticalAlignment="Center" />
+                                    <ToggleSwitch Grid.Column="4" IsChecked="{Binding ListingEditor.IsDescriptionPreviewOn}" AutomationProperties.Name="{Binding Localization.ListingDescriptionPreview}" />
                                 </Grid>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingDescriptionHint}" TextWrapping="Wrap" />
                                 <!-- the preview stands next to the field, so turning it on or off does not move the rest of the page -->
@@ -337,9 +296,9 @@
                                             <Setter Property="Grid.ColumnSpan" Value="1" />
                                         </Style>
                                     </Grid.Styles>
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="480" AutomationProperties.Name="{Binding Localization.ListingDescription}" />
+                                    <TextBox Text="{Binding ListingEditor.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="480" AutomationProperties.Name="{Binding Localization.ListingDescription}" />
                                     <!-- the description as the mod page draws it, with the same view -->
-                                    <Border Grid.Column="2" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="12" MaxHeight="480" IsVisible="{Binding ListingEditor.IsDescriptionPreviewOn}">
+                                    <Border Grid.Column="2" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" MaxHeight="480" IsVisible="{Binding ListingEditor.IsDescriptionPreviewOn}">
                                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                                             <Panel Margin="24">
                                                 <views:MarkdownView Markdown="{Binding ListingEditor.DescriptionPreview}" Images="{Binding ListingEditor.DescriptionPreviewImages}" IsVisible="{Binding ListingEditor.DescriptionPreview, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -348,73 +307,75 @@
                                         </ScrollViewer>
                                     </Border>
                                 </Grid>
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingLicense}" Margin="0,10,0,0" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingLicenseHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.License}" AutomationProperties.Name="{Binding Localization.ListingLicense}" />
+                                <ui:Field Header="{Binding Localization.ListingLicense}" Description="{Binding Localization.ListingLicenseHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.License}" />
+                                </ui:Field>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="links">
+                        <Border Classes="card" Tag="links">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingLinks}" Margin="0,0,0,6" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.LinkForum}" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.ForumsHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Forums}" PlaceholderText="https://forums.ahwoo.com/threads/" AutomationProperties.Name="{Binding Localization.LinkForum}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.LinkHomepage}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Homepage}" AutomationProperties.Name="{Binding Localization.LinkHomepage}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.LinkRepository}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Repository}" AutomationProperties.Name="{Binding Localization.LinkRepository}" />
-                                <TextBlock Classes="heading-sm" Text="SpaceDock" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.SpaceDockPage}" AutomationProperties.Name="SpaceDock" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.LinkBugTracker}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.BugTracker}" AutomationProperties.Name="{Binding Localization.LinkBugTracker}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.LinkDiscussions}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Discussions}" AutomationProperties.Name="{Binding Localization.LinkDiscussions}" />
+                                <ui:Field Header="{Binding Localization.LinkForum}" Description="{Binding ListingEditor.ForumsHint}">
+                                    <TextBox Text="{Binding ListingEditor.Forums}" PlaceholderText="https://forums.ahwoo.com/threads/" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.LinkHomepage}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Homepage}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.LinkRepository}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Repository}" />
+                                </ui:Field>
+                                <ui:Field Header="SpaceDock" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.SpaceDockPage}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.LinkBugTracker}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.BugTracker}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.LinkDiscussions}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Discussions}" />
+                                </ui:Field>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="releases" IsVisible="{Binding !ListingEditor.IsPack}">
+                        <Border Classes="card" Tag="releases" IsVisible="{Binding !ListingEditor.IsPack}">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingReleases}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasesHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesGitHub}" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.ReleasesGitHub}" PlaceholderText="owner/repository" AutomationProperties.Name="{Binding Localization.ListingReleasesGitHub}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesSpaceDock}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.ReleasesSpaceDock}" AutomationProperties.Name="{Binding Localization.ListingReleasesSpaceDock}" />
+                                <ui:Field Header="{Binding Localization.ListingReleasesGitHub}">
+                                    <TextBox Text="{Binding ListingEditor.ReleasesGitHub}" PlaceholderText="owner/repository" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingReleasesSpaceDock}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.ReleasesSpaceDock}" />
+                                </ui:Field>
                                 <TextBlock Classes="body-sm" Text="{Binding ListingEditor.ShareHostText}" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.ShareHostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                <StackPanel Spacing="6" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.NeedsAuthority}">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesAuthority}" />
-                                    <ComboBox ItemsSource="{Binding ListingEditor.AuthorityChoices}" SelectedItem="{Binding ListingEditor.ReleasesAuthority}" AutomationProperties.Name="{Binding Localization.ListingReleasesAuthority}" MinWidth="200" />
-                                </StackPanel>
-                                <StackPanel Spacing="6" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.HasReleasesHost}">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesSince}" />
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasesSinceHint}" TextWrapping="Wrap" />
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.ReleasesSince}" PlaceholderText="1.0.0" AutomationProperties.Name="{Binding Localization.ListingReleasesSince}" />
-                                </StackPanel>
-                                <StackPanel Spacing="6" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.ShowsTagPrefix}">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasesTagPrefix}" />
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasesTagPrefixHint}" TextWrapping="Wrap" />
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.ReleasesTagPrefix}" PlaceholderText="mymod-v" AutomationProperties.Name="{Binding Localization.ListingReleasesTagPrefix}" />
-                                </StackPanel>
+                                <ui:Field Header="{Binding Localization.ListingReleasesAuthority}" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.NeedsAuthority}">
+                                    <ComboBox ItemsSource="{Binding ListingEditor.AuthorityChoices}" SelectedItem="{Binding ListingEditor.ReleasesAuthority}" MinWidth="200" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingReleasesSince}" Description="{Binding Localization.ListingReleasesSinceHint}" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.HasReleasesHost}">
+                                    <TextBox Text="{Binding ListingEditor.ReleasesSince}" PlaceholderText="1.0.0" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingReleasesTagPrefix}" Description="{Binding Localization.ListingReleasesTagPrefixHint}" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.ShowsTagPrefix}">
+                                    <TextBox Text="{Binding ListingEditor.ReleasesTagPrefix}" PlaceholderText="mymod-v" />
+                                </ui:Field>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="pack" IsVisible="{Binding ListingEditor.IsPack}">
+                        <Border Classes="card" Tag="pack" IsVisible="{Binding ListingEditor.IsPack}">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingPack}" Margin="0,0,0,6" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingPackVersion}" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingPackVersionHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.PackVersion}" AutomationProperties.Name="{Binding Localization.ListingPackVersion}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingReleasedAt}" Margin="0,10,0,0" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReleasedAtHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.ReleasedAt}" AutomationProperties.Name="{Binding Localization.ListingReleasedAt}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingChangelog}" Margin="0,10,0,0" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingChangelogHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.Changelog}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="240" AutomationProperties.Name="{Binding Localization.ListingChangelog}" />
+                                <ui:Field Header="{Binding Localization.ListingPackVersion}" Description="{Binding Localization.ListingPackVersionHint}">
+                                    <TextBox Text="{Binding ListingEditor.PackVersion}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingReleasedAt}" Description="{Binding Localization.ListingReleasedAtHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.ReleasedAt}" />
+                                </ui:Field>
+                                <ui:Field Header="{Binding Localization.ListingChangelog}" Description="{Binding Localization.ListingChangelogHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.Changelog}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="240" />
+                                </ui:Field>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="members" IsVisible="{Binding ListingEditor.IsPack}">
+                        <Border Classes="card" Tag="members" IsVisible="{Binding ListingEditor.IsPack}">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingMembers}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingMembersHint}" TextWrapping="Wrap" />
@@ -442,26 +403,22 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ListingPackMemberRow">
-                                            <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12">
+                                            <Border Classes="card inset">
                                                 <StackPanel Spacing="6">
                                                     <Grid ColumnDefinitions="*,8,Auto,8,Auto">
                                                         <StackPanel Spacing="2" VerticalAlignment="Center">
                                                             <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Classes="label-md" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Classes="mono-md secondary" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
                                                             <!-- a vehicle or save pin names its section as a chip, a mod pin does not -->
-                                                            <Border Classes="chip" HorizontalAlignment="Left" Margin="0,2,0,0" IsVisible="{Binding TypeText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                <TextBlock Text="{Binding TypeText}" />
-                                                            </Border>
+                                                            <ui:Chip HorizontalAlignment="Left" Margin="0,2,0,0" IsVisible="{Binding TypeText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding TypeText}" />
                                                         </StackPanel>
-                                                        <ComboBox Classes="on-page" Grid.Column="2" MinWidth="180" VerticalAlignment="Center" ItemsSource="{Binding Releases}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMemberRelease}">
+                                                        <ComboBox Grid.Column="2" MinWidth="180" VerticalAlignment="Center" ItemsSource="{Binding Releases}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingMemberRelease}">
                                                             <ComboBox.ItemTemplate>
                                                                 <DataTemplate x:DataType="vm:ListingReleaseChoice">
                                                                     <StackPanel Spacing="4">
                                                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                                                             <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
-                                                                            <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding HasStatus}">
-                                                                                <TextBlock Text="{Binding Status}" />
-                                                                            </Border>
+                                                                            <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasStatus}" Text="{Binding Status}" />
                                                                         </StackPanel>
                                                                         <!-- the mark wraps on its own line, so a long one keeps the list close to the width of the box -->
                                                                         <Border Classes="mark" HorizontalAlignment="Left" MaxWidth="320" IsVisible="{Binding HasMark}">
@@ -475,40 +432,34 @@
                                                                 <DataTemplate x:DataType="vm:ListingReleaseChoice">
                                                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                                                         <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
-                                                                        <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding HasStatus}">
-                                                                            <TextBlock Text="{Binding Status}" />
-                                                                        </Border>
+                                                                        <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasStatus}" Text="{Binding Status}" />
                                                                     </StackPanel>
                                                                 </DataTemplate>
                                                             </ComboBox.SelectionBoxItemTemplate>
                                                         </ComboBox>
                                                         <Button Grid.Column="4" Classes="icon" Command="{Binding RemoveCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}">
-                                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" />
+                                                            <ui:Icon Kind="Trash" Size="16" />
                                                         </Button>
                                                     </Grid>
-                                                    <TextBlock Classes="body-sm danger" Text="{Binding SelectedMark}" TextWrapping="Wrap" IsVisible="{Binding HasSelectedMark}" />
+                                                    <ui:Banner Classes="compact danger" Message="{Binding SelectedMark}" IsVisible="{Binding HasSelectedMark}" />
                                                     <ItemsControl ItemsSource="{Binding Problems}" IsVisible="{Binding HasProblems}">
                                                         <ItemsControl.ItemsPanel>
                                                             <ItemsPanelTemplate>
-                                                                <StackPanel Spacing="4" />
+                                                                <StackPanel Spacing="6" />
                                                             </ItemsPanelTemplate>
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="x:String">
-                                                                <TextBlock Classes="body-sm danger" Text="{Binding}" TextWrapping="Wrap" />
+                                                                <ui:Banner Classes="compact danger" Message="{Binding}" />
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
                                                     <TextBlock Classes="body-sm" Text="{Binding DisputedNote}" TextWrapping="Wrap" IsVisible="{Binding IsDisputed}" />
-                                                    <TextBlock Classes="body-sm danger" Text="{Binding RetractionNote}" TextWrapping="Wrap" IsVisible="{Binding IsNamedInRetraction}" />
+                                                    <ui:Banner Classes="compact danger" Message="{Binding RetractionNote}" IsVisible="{Binding IsNamedInRetraction}" />
                                                     <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding HasNewer}">
-                                                        <Border Classes="chip" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding NewerText}" />
-                                                        </Border>
-                                                        <Button Classes="tertiary" Command="{Binding UseNewerCommand}" VerticalAlignment="Center" IsVisible="{Binding CanUseNewer}">
-                                                            <TextBlock Classes="action-md" Text="{Binding UseNewerText}" />
-                                                        </Button>
+                                                        <ui:Chip VerticalAlignment="Center" Text="{Binding NewerText}" />
+                                                        <Button Classes="tertiary" Content="{Binding UseNewerText}" Command="{Binding UseNewerCommand}" VerticalAlignment="Center" IsVisible="{Binding CanUseNewer}" />
                                                     </WrapPanel>
                                                 </StackPanel>
                                             </Border>
@@ -516,9 +467,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.CanAddMissingDependencies}">
-                                    <Button Classes="tertiary" Command="{Binding ListingEditor.AddMissingDependenciesCommand}" HorizontalAlignment="Left">
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingAddMissingDependencies}" />
-                                    </Button>
+                                    <Button Classes="tertiary" Content="{Binding Localization.ListingAddMissingDependencies}" Command="{Binding ListingEditor.AddMissingDependenciesCommand}" HorizontalAlignment="Left" />
                                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingAddMissingDependenciesHint}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.HasMissingDependencyNotes}">
@@ -536,82 +485,78 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-                                <!-- the type of the next pin, which decides its section, [[mods]], [[vehicles]] or [[saves]]. The list above keeps every type -->
-                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <!-- the type of the next pin, which decides its section, [[mods]], [[vehicles]] or [[saves]]. The list above keeps every type. Where the row is too narrow, the choices go under their words -->
+                                <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
                                     <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingMemberTypeAdd}" VerticalAlignment="Center" />
-                                    <Button Classes="tab" Classes.active="{Binding ListingEditor.IsMemberTypeMods}" Content="{Binding Localization.ListingMemberTypeMods}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Mod}" />
-                                    <Button Classes="tab" Classes.active="{Binding ListingEditor.IsMemberTypeVehicles}" Content="{Binding Localization.ListingMemberTypeVehicles}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Vehicle}" />
-                                    <Button Classes="tab" Classes.active="{Binding ListingEditor.IsMemberTypeSaves}" Content="{Binding Localization.ListingMemberTypeSaves}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Save}" />
-                                </StackPanel>
+                                    <ui:SegmentedInput Classes="small">
+                                        <Button Classes="segment" Classes.active="{Binding ListingEditor.IsMemberTypeMods}" Content="{Binding Localization.ListingMemberTypeMods}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Mod}" />
+                                        <Button Classes="segment" Classes.active="{Binding ListingEditor.IsMemberTypeVehicles}" Content="{Binding Localization.ListingMemberTypeVehicles}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Vehicle}" />
+                                        <Button Classes="segment" Classes.active="{Binding ListingEditor.IsMemberTypeSaves}" Content="{Binding Localization.ListingMemberTypeSaves}" Command="{Binding ListingEditor.ShowMemberTypeCommand}" CommandParameter="{x:Static mods:ContentType.Save}" />
+                                    </ui:SegmentedInput>
+                                </WrapPanel>
                                 <Grid ColumnDefinitions="*,8,Auto">
-                                    <views:SearchBox Classes="compact" Text="{Binding ListingEditor.MemberQuery}" PlaceholderText="{Binding ListingEditor.MemberSearchText}" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}" ClearText="{Binding Localization.SearchClear}">
-                                        <views:SearchBox.InnerLeftContent>
-                                            <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
-                                        </views:SearchBox.InnerLeftContent>
-                                    </views:SearchBox>
+                                    <ui:SearchBox Classes="small" Text="{Binding ListingEditor.MemberQuery}" PlaceholderText="{Binding ListingEditor.MemberSearchText}" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}" ClearText="{Binding Localization.SearchClear}" />
                                     <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.ListingAddMember}" Command="{Binding ListingEditor.AddMemberCommand}" />
                                 </Grid>
-                                <ListBox ItemsSource="{Binding ListingEditor.MemberMatches}" SelectedItem="{Binding ListingEditor.SelectedMemberMatch}" MaxHeight="240" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}" IsVisible="{Binding !!ListingEditor.MemberMatches.Count}">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ListedListing">
-                                            <Grid ColumnDefinitions="*,16,Auto">
-                                                <StackPanel Spacing="2">
-                                                    <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Classes="label-md" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                                <!-- the room under the last row scrolls with the rows, so a long list reaches the line -->
+                                <ui:Table Padding="0" IsVisible="{Binding !!ListingEditor.MemberMatches.Count}">
+                                    <ListBox Classes="radio-rows" ItemsSource="{Binding ListingEditor.MemberMatches}" SelectedItem="{Binding ListingEditor.SelectedMemberMatch}" Padding="0,0,0,4" MaxHeight="240" AutomationProperties.Name="{Binding ListingEditor.MemberSearchText}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ListedListing">
+                                                <Grid ColumnDefinitions="*,16,Auto">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="mono-md secondary" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </ui:Table>
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.MemberNoMatchText}" IsVisible="{Binding ListingEditor.HasNoMemberMatch}" />
                                 <Button Classes="tertiary" Command="{Binding ListingEditor.CopyForumListCommand}" HorizontalAlignment="Left" IsVisible="{Binding !!ListingEditor.Members.Count}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Copy}" />
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingCopyForumList}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <ui:IconText Icon="Copy" Text="{Binding Localization.ListingCopyForumList}" />
                                 </Button>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="compatibility">
+                        <Border Classes="card" Tag="compatibility">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingCompatibility}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.GameHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingGameMin}" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.GameMin}" AutomationProperties.Name="{Binding Localization.ListingGameMin}" />
+                                <ui:Field Header="{Binding Localization.ListingGameMin}">
+                                    <TextBox Text="{Binding ListingEditor.GameMin}" />
+                                </ui:Field>
                                 <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.GameMinProposal, Converter={x:Static ObjectConverters.IsNotNull}}">
                                     <TextBlock Classes="body-sm" Text="{Binding ListingEditor.GameMinProposalText}" TextWrapping="Wrap" />
-                                    <Button Classes="tertiary" Command="{Binding ListingEditor.UseGameMinProposalCommand}" HorizontalAlignment="Left">
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingUseGameMin}" />
-                                    </Button>
+                                    <Button Classes="tertiary" Content="{Binding Localization.ListingUseGameMin}" Command="{Binding ListingEditor.UseGameMinProposalCommand}" HorizontalAlignment="Left" />
                                 </StackPanel>
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingGameMax}" Margin="0,10,0,0" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.GameMax}" AutomationProperties.Name="{Binding Localization.ListingGameMax}" />
-                                <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.GameMaxHint}" TextWrapping="Wrap" />
+                                <ui:Field Header="{Binding Localization.ListingGameMax}" Description="{Binding ListingEditor.GameMaxHint}" Margin="0,10,0,0">
+                                    <TextBox Text="{Binding ListingEditor.GameMax}" />
+                                </ui:Field>
                                 <StackPanel Spacing="6" Margin="0,16,0,0" IsVisible="{Binding ListingEditor.CanUseLoader}">
-                                    <Grid ColumnDefinitions="*,16,Auto">
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingUsesLoader}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding ListingEditor.UsesLoader}" AutomationProperties.Name="{Binding Localization.ListingUsesLoader}" />
-                                    </Grid>
+                                    <ToggleSwitch Classes="heading-sm" Content="{Binding Localization.ListingUsesLoader}" IsChecked="{Binding ListingEditor.UsesLoader}" HorizontalAlignment="Stretch" />
                                     <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.UsesLoader}">
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingLoaderId}" Margin="0,6,0,0" />
-                                        <TextBox Classes="field" Text="{Binding ListingEditor.LoaderId}" AutomationProperties.Name="{Binding Localization.ListingLoaderId}" />
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingLoaderMin}" Margin="0,10,0,0" />
-                                        <TextBox Classes="field" Text="{Binding ListingEditor.LoaderMin}" AutomationProperties.Name="{Binding Localization.ListingLoaderMin}" />
-                                        <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingLoaderMax}" Margin="0,10,0,0" />
-                                        <TextBox Classes="field" Text="{Binding ListingEditor.LoaderMax}" AutomationProperties.Name="{Binding Localization.ListingLoaderMax}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingLoaderMaxHint}" TextWrapping="Wrap" />
+                                        <ui:Field Header="{Binding Localization.ListingLoaderId}" Margin="0,6,0,0">
+                                            <TextBox Text="{Binding ListingEditor.LoaderId}" />
+                                        </ui:Field>
+                                        <ui:Field Header="{Binding Localization.ListingLoaderMin}" Margin="0,10,0,0">
+                                            <TextBox Text="{Binding ListingEditor.LoaderMin}" />
+                                        </ui:Field>
+                                        <ui:Field Header="{Binding Localization.ListingLoaderMax}" Description="{Binding Localization.ListingLoaderMaxHint}" Margin="0,10,0,0">
+                                            <TextBox Text="{Binding ListingEditor.LoaderMax}" />
+                                        </ui:Field>
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="dependencies" IsVisible="{Binding !ListingEditor.IsPack}">
+                        <Border Classes="card" Tag="dependencies" IsVisible="{Binding !ListingEditor.IsPack}">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingDependencies}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.DependenciesHint}" TextWrapping="Wrap" />
-                                <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12" IsVisible="{Binding ListingEditor.HasDeclaredHelp}">
+                                <Border Classes="card inset" IsVisible="{Binding ListingEditor.HasDeclaredHelp}">
                                     <StackPanel Spacing="6">
                                         <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.DeclaredText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.DeclaredText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <ItemsControl ItemsSource="{Binding ListingEditor.DeclaredDependencies}">
@@ -624,12 +569,8 @@
                                                 <DataTemplate x:DataType="vm:ListingDeclaredDependencyRow">
                                                     <Grid ColumnDefinitions="*,8,Auto,8,Auto">
                                                         <TextBlock Classes="body-md" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                        <Border Grid.Column="2" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsLoader}">
-                                                            <TextBlock Text="{Binding ModLoaderText}" />
-                                                        </Border>
-                                                        <Button Grid.Column="4" Classes="tertiary" Command="{Binding AddBoundsCommand}" VerticalAlignment="Center" IsVisible="{Binding CanAddBounds}">
-                                                            <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingAddBounds}" />
-                                                        </Button>
+                                                        <ui:Chip Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding IsLoader}" Text="{Binding ModLoaderText}" />
+                                                        <Button Grid.Column="4" Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingAddBounds}" Command="{Binding AddBoundsCommand}" VerticalAlignment="Center" IsVisible="{Binding CanAddBounds}" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -637,10 +578,7 @@
                                         <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.HasReleasesHost}">
                                             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingReadArchiveHint}" TextWrapping="Wrap" />
                                             <Button Classes="tertiary" Command="{Binding ListingEditor.ReadArchiveDependenciesCommand}" HorizontalAlignment="Left">
-                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <Path Classes="icon size-16" Data="{StaticResource Icon.Download}" />
-                                                    <TextBlock Classes="action-md" Text="{Binding Localization.ListingReadArchive}" VerticalAlignment="Center" />
-                                                </StackPanel>
+                                                <ui:IconText Icon="DownloadSimple" Text="{Binding Localization.ListingReadArchive}" />
                                             </Button>
                                         </StackPanel>
                                         <Grid ColumnDefinitions="*,8,Auto" IsVisible="{Binding ListingEditor.ArchiveReadText, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -657,23 +595,21 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ListingDependencyRow">
-                                            <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12">
+                                            <Border Classes="card inset">
                                                 <Grid ColumnDefinitions="*,8,Auto">
                                                     <StackPanel Spacing="4">
                                                         <TextBlock Classes="body-md secondary" Text="{Binding PreservedText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsPreserved}" />
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsEditable}">
-                                                            <TextBox Classes="field on-page" Width="180" Text="{Binding Id}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
-                                                            <ComboBox Classes="on-page" Width="130" VerticalAlignment="Center" ItemsSource="{Binding KindChoices}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
+                                                            <TextBox Width="180" Text="{Binding Id}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingId}" />
+                                                            <ComboBox Width="130" VerticalAlignment="Center" ItemsSource="{Binding KindChoices}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
                                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                <TextBox Classes="field on-page" Width="150" Text="{Binding Min}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasNoVersions}" />
-                                                                <ComboBox Classes="on-page" Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Min}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasVersions}" />
-                                                                <Button Classes="tertiary" Command="{Binding NeedsNewestCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding NeedsNewestHint}" IsVisible="{Binding CanNeedNewest}">
-                                                                    <TextBlock Classes="action-md" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingNeedsNewest}" />
-                                                                </Button>
+                                                                <TextBox Width="150" Text="{Binding Min}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasNoVersions}" />
+                                                                <ComboBox Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Min}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMin}" IsVisible="{Binding HasVersions}" />
+                                                                <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingNeedsNewest}" Command="{Binding NeedsNewestCommand}" VerticalAlignment="Center" ToolTip.Tip="{Binding NeedsNewestHint}" IsVisible="{Binding CanNeedNewest}" />
                                                             </StackPanel>
                                                             <Panel>
-                                                                <TextBox Classes="field on-page" Width="150" Text="{Binding Max}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasNoVersions}" />
-                                                                <ComboBox Classes="on-page" Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Max}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasVersions}" />
+                                                                <TextBox Width="150" Text="{Binding Max}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasNoVersions}" />
+                                                                <ComboBox Width="150" VerticalAlignment="Center" IsEditable="True" ItemsSource="{Binding Versions}" Text="{Binding Max}" ItemTemplate="{StaticResource ReleaseChoiceTemplate}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyMax}" IsVisible="{Binding HasVersions}" />
                                                             </Panel>
                                                         </WrapPanel>
                                                         <TextBlock Classes="body-sm secondary" Text="{Binding KindText}" TextWrapping="Wrap" IsVisible="{Binding HasKindText}" />
@@ -681,7 +617,7 @@
                                                         <TextBlock Classes="body-sm" Text="{Binding NoteText}" TextWrapping="Wrap" IsVisible="{Binding HasNotes}" />
                                                     </StackPanel>
                                                     <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" VerticalAlignment="Top" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingRemove}">
-                                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Trash}" />
+                                                        <ui:Icon Kind="Trash" Size="16" />
                                                     </Button>
                                                 </Grid>
                                             </Border>
@@ -691,44 +627,38 @@
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ListingDependencySearch}" Margin="0,4,0,0" />
                                 <TextBlock Classes="body-sm" Text="{Binding ListingEditor.LoaderSetText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.LoaderSetText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <Button Classes="tertiary" Command="{Binding ListingEditor.AddDependencyCommand}" HorizontalAlignment="Left">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingAddDependency}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <ui:IconText Icon="Plus" Text="{Binding Localization.ListingAddDependency}" />
                                 </Button>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="tags">
+                        <Border Classes="card" Tag="tags">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingTags}" />
-                                <views:ActionList Wraps="True" ItemsSource="{Binding ListingEditor.CuratedTags}">
-                                    <views:ActionList.ItemTemplate>
+                                <ui:ActionList Wraps="True" ItemsSource="{Binding ListingEditor.CuratedTags}">
+                                    <ui:ActionList.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ListingTagChip">
-                                            <views:ActionRow Icon="{Binding Tag, Converter={x:Static views:LegacyCategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}" />
+                                            <ui:ActionRow Icon="{Binding Tag, Converter={x:Static views:CategoryIcon.FromTag}}" Text="{Binding Name}" IsSelected="{Binding IsSelected}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Meaning}" />
                                         </DataTemplate>
-                                    </views:ActionList.ItemTemplate>
-                                </views:ActionList>
+                                    </ui:ActionList.ItemTemplate>
+                                </ui:ActionList>
                                 <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingMoreTags}" Margin="0,8,0,0" IsVisible="{Binding !ListingEditor.IsVehicleOrSave}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingMoreTagsHint}" TextWrapping="Wrap" />
-                                <TextBox Classes="field" Text="{Binding ListingEditor.FreeTags}" AutomationProperties.Name="{Binding Localization.ListingMoreTags}" />
+                                <TextBox Text="{Binding ListingEditor.FreeTags}" AutomationProperties.Name="{Binding Localization.ListingMoreTags}" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.FreeTagsStoredText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.FreeTagsStoredText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="images">
+                        <Border Classes="card" Tag="images">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingImages}" />
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingIcon}" Margin="0,6,0,0" />
+                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingIcon}" Margin="0,4,0,0" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingIconHint}" TextWrapping="Wrap" />
                                 <ContentControl Content="{Binding ListingEditor.Icon}" ContentTemplate="{StaticResource ListingImageTemplate}" IsVisible="{Binding ListingEditor.HasIcon}" />
                                 <Button Classes="tertiary" Command="{Binding ListingEditor.AddIconCommand}" HorizontalAlignment="Left" IsVisible="{Binding ListingEditor.CanAddIcon}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingAddIcon}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <ui:IconText Icon="Plus" Text="{Binding Localization.ListingAddIcon}" />
                                 </Button>
-                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingDescriptionImages}" Margin="0,10,0,0" />
+                                <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingDescriptionImages}" Margin="0,8,0,0" />
                                 <ItemsControl ItemsSource="{Binding ListingEditor.DescriptionImages}" ItemTemplate="{StaticResource ListingImageTemplate}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -737,35 +667,26 @@
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                                 <Button Classes="tertiary" Command="{Binding ListingEditor.AddDescriptionImageCommand}" HorizontalAlignment="Left" IsEnabled="{Binding ListingEditor.CanAddDescriptionImage}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" />
-                                        <TextBlock Classes="action-md" Text="{Binding Localization.ListingAddImage}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <ui:IconText Icon="Plus" Text="{Binding Localization.ListingAddImage}" />
                                 </Button>
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card" Padding="24" Tag="status" IsVisible="{Binding ListingEditor.HasFixedId}">
+                        <Border Classes="card" Tag="status" IsVisible="{Binding ListingEditor.HasFixedId}">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingStatus}" Margin="0,0,0,6" />
-                                <Grid ColumnDefinitions="*,16,Auto">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingDeprecated}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                    <ToggleSwitch Grid.Column="2" Classes="switch" IsChecked="{Binding ListingEditor.IsDeprecated}" AutomationProperties.Name="{Binding Localization.ListingDeprecated}" />
-                                </Grid>
-                                <StackPanel Spacing="6" IsVisible="{Binding ListingEditor.IsDeprecated}">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Localization.ListingSupersededBy}" Margin="0,10,0,0" />
-                                    <TextBox Classes="field" Text="{Binding ListingEditor.SupersededBy}" AutomationProperties.Name="{Binding Localization.ListingSupersededBy}" />
-                                </StackPanel>
+                                <ToggleSwitch Classes="heading-sm" Content="{Binding Localization.ListingDeprecated}" IsChecked="{Binding ListingEditor.IsDeprecated}" HorizontalAlignment="Stretch" />
+                                <ui:Field Header="{Binding Localization.ListingSupersededBy}" Margin="0,10,0,0" IsVisible="{Binding ListingEditor.IsDeprecated}">
+                                    <TextBox Text="{Binding ListingEditor.SupersededBy}" />
+                                </ui:Field>
                             </StackPanel>
                         </Border>
 
                         <!-- the listing file, and what happens with it -->
-                        <Border Classes="card" Padding="24">
+                        <Border Classes="card">
                             <StackPanel Spacing="12">
                                 <TextBlock Classes="heading-md" Text="{Binding Localization.ListingFile}" />
-                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12">
-                                    <SelectableTextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding ListingEditor.DocumentText}" TextWrapping="Wrap" />
-                                </Border>
+                                <ui:CodeBlock Content="{Binding ListingEditor.DocumentText}" />
                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                                     <Button Classes="secondary" Content="{Binding Localization.ListingCopy}" Command="{Binding ListingEditor.CopyCommand}" />
                                     <Button Classes="secondary" Content="{Binding Localization.ListingSaveAs}" Command="{Binding ListingEditor.SaveCommand}" />
@@ -773,9 +694,7 @@
                                 <!-- the owner record that the first version of a new pack adds, for the browser path -->
                                 <StackPanel Spacing="8" IsVisible="{Binding ListingEditor.IsNewPack}">
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.OwnerFileText}" TextWrapping="Wrap" />
-                                    <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="12">
-                                        <SelectableTextBlock FontFamily="{StaticResource Font.Mono}" FontSize="12" Text="{Binding ListingEditor.OwnerFile}" TextWrapping="Wrap" />
-                                    </Border>
+                                    <ui:CodeBlock Content="{Binding ListingEditor.OwnerFile}" />
                                     <WrapPanel ItemSpacing="8" LineSpacing="8">
                                         <Button Classes="secondary" Content="{Binding Localization.ListingCopyOwnerFile}" Command="{Binding ListingEditor.CopyOwnerFileCommand}" />
                                         <Button Classes="secondary" Content="{Binding Localization.ListingSaveOwnerFile}" Command="{Binding ListingEditor.SaveOwnerFileCommand}" />
@@ -784,11 +703,8 @@
                                 <!-- no GitHub sign-in in this build, so the browser opens the pull request -->
                                 <StackPanel Spacing="12" IsVisible="{Binding ListingEditor.UsesBrowserOnly}">
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.PullRequestText}" TextWrapping="Wrap" />
-                                    <Button Classes="primary large with-icon" Command="{Binding ListingEditor.OpenPullRequestCommand}" IsEnabled="{Binding ListingEditor.CanOpenPullRequest}" HorizontalAlignment="Left">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Path Classes="icon size-16" Data="{StaticResource Icon.GithubLogo}" Stroke="{StaticResource Brush.SurfaceHeader}" VerticalAlignment="Center" />
-                                            <TextBlock Classes="action-lg" Text="{Binding Localization.ListingOpenPullRequest}" VerticalAlignment="Center" />
-                                        </StackPanel>
+                                    <Button Classes="primary large" Command="{Binding ListingEditor.OpenPullRequestCommand}" IsEnabled="{Binding ListingEditor.CanOpenPullRequest}" HorizontalAlignment="Left">
+                                        <ui:IconText Icon="GithubLogo" Text="{Binding Localization.ListingOpenPullRequest}" />
                                     </Button>
                                 </StackPanel>
 
@@ -799,88 +715,70 @@
                                         <TextBlock Classes="body-md" Classes.positive="{Binding ListingEditor.IsOwnershipVerified}" Text="{Binding ListingEditor.OwnershipText}" TextWrapping="Wrap" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.OwnershipDetail}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.OwnershipDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <WrapPanel ItemSpacing="16" LineSpacing="4">
-                                            <Button Classes="tertiary" Command="{Binding ListingEditor.OpenOwnershipFixCommand}" IsVisible="{Binding ListingEditor.OwnershipFixUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <TextBlock Classes="action-md" Text="{Binding ListingEditor.OwnershipFixLabel}" />
-                                            </Button>
-                                            <Button Classes="tertiary" Command="{Binding ListingEditor.CheckOwnershipAgainCommand}" IsVisible="{Binding ListingEditor.CanCheckOwnershipAgain}">
-                                                <TextBlock Classes="action-md" Text="{Binding Localization.ListingCheckAgain}" />
-                                            </Button>
+                                            <Button Classes="tertiary" Content="{Binding ListingEditor.OwnershipFixLabel}" Command="{Binding ListingEditor.OpenOwnershipFixCommand}" IsVisible="{Binding ListingEditor.OwnershipFixUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            <Button Classes="tertiary" Content="{Binding Localization.ListingCheckAgain}" Command="{Binding ListingEditor.CheckOwnershipAgainCommand}" IsVisible="{Binding ListingEditor.CanCheckOwnershipAgain}" />
                                         </WrapPanel>
                                     </StackPanel>
                                     <StackPanel Spacing="4" IsVisible="{Binding ListingEditor.HasForkStep}">
                                         <TextBlock Classes="body-md" Text="{Binding ListingEditor.ForkStepText}" TextWrapping="Wrap" />
                                         <WrapPanel ItemSpacing="16" LineSpacing="4">
-                                            <Button Classes="tertiary" Command="{Binding ListingEditor.OpenForkStepCommand}">
-                                                <TextBlock Classes="action-md" Text="{Binding ListingEditor.ForkStepLabel}" />
-                                            </Button>
-                                            <Button Classes="tertiary" Command="{Binding ListingEditor.PublishCommand}" IsEnabled="{Binding ListingEditor.CanPublish}">
-                                                <TextBlock Classes="action-md" Text="{Binding Localization.ListingCheckAgain}" />
-                                            </Button>
+                                            <Button Classes="tertiary" Content="{Binding ListingEditor.ForkStepLabel}" Command="{Binding ListingEditor.OpenForkStepCommand}" />
+                                            <Button Classes="tertiary" Content="{Binding Localization.ListingCheckAgain}" Command="{Binding ListingEditor.PublishCommand}" IsEnabled="{Binding ListingEditor.CanPublish}" />
                                         </WrapPanel>
                                     </StackPanel>
                                     <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                        <Button Classes="primary large with-icon" Command="{Binding ListingEditor.PublishCommand}" IsEnabled="{Binding ListingEditor.CanPublish}">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <Path Classes="icon size-16" Data="{StaticResource Icon.GithubLogo}" Stroke="{StaticResource Brush.SurfaceHeader}" VerticalAlignment="Center" />
-                                                <TextBlock Classes="action-lg" Text="{Binding ListingEditor.PublishLabel}" VerticalAlignment="Center" />
-                                            </StackPanel>
+                                        <Button Classes="primary large" Command="{Binding ListingEditor.PublishCommand}" IsEnabled="{Binding ListingEditor.CanPublish}">
+                                            <ui:IconText Icon="GithubLogo" Text="{Binding ListingEditor.PublishLabel}" />
                                         </Button>
                                         <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding ListingEditor.CancelPublishCommand}" IsVisible="{Binding ListingEditor.IsPublishing}" />
                                     </WrapPanel>
                                     <TextBlock Classes="body-sm secondary" Text="{Binding ListingEditor.PublishProgress}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.IsPublishing}" />
                                 </StackPanel>
 
-                                <Button Classes="tertiary" Command="{Binding ListingEditor.OpenPullRequestCommand}" IsEnabled="{Binding ListingEditor.CanOpenPullRequest}" HorizontalAlignment="Left" IsVisible="{Binding ListingEditor.OffersSignedInPublish}">
-                                    <TextBlock Classes="action-md" Text="{Binding Localization.ListingOpenInBrowser}" />
-                                </Button>
-                                <TextBlock Classes="body-sm danger" Text="{Binding Localization.ListingFixErrors}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.HasErrors}" />
-                                <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.PublishError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.PublishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <Button Classes="tertiary" Content="{Binding Localization.ListingOpenInBrowser}" Command="{Binding ListingEditor.OpenPullRequestCommand}" IsEnabled="{Binding ListingEditor.CanOpenPullRequest}" HorizontalAlignment="Left" IsVisible="{Binding ListingEditor.OffersSignedInPublish}" />
+                                <ui:Banner Classes="compact danger" Message="{Binding Localization.ListingFixErrors}" IsVisible="{Binding ListingEditor.HasErrors}" />
+                                <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.PublishError}" IsVisible="{Binding ListingEditor.PublishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <TextBlock Classes="body-sm" Text="{Binding ListingEditor.OutputMessage}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.OutputMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                                 <!-- the opened pull request, followed while the page is open -->
-                                <Border Background="{StaticResource Brush.Window}" CornerRadius="8" Padding="16" IsVisible="{Binding ListingEditor.HasPullRequest}">
+                                <Border Classes="card inset" IsVisible="{Binding ListingEditor.HasPullRequest}">
                                     <StackPanel Spacing="8">
                                         <Grid ColumnDefinitions="*,8,Auto">
-                                            <Button Classes="tertiary" Command="{Binding ListingEditor.OpenFollowedPullRequestCommand}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Classes="action-md" Text="{Binding ListingEditor.PullRequestTitle}" />
-                                            </Button>
+                                            <Button Classes="tertiary" Content="{Binding ListingEditor.PullRequestTitle}" Command="{Binding ListingEditor.OpenFollowedPullRequestCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" />
                                             <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.ListingRefresh}" Command="{Binding ListingEditor.RefreshStatusCommand}" IsEnabled="{Binding !ListingEditor.IsRefreshingStatus}" IsVisible="{Binding ListingEditor.HasOpenPullRequest}" />
                                         </Grid>
-                                        <TextBlock Classes="body-md" Classes.positive="{Binding ListingEditor.IsPullRequestGood}" Classes.danger="{Binding ListingEditor.IsPullRequestBad}" Text="{Binding ListingEditor.PullRequestStateText}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.PullRequestStateText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <Panel IsVisible="{Binding ListingEditor.PullRequestStateText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <TextBlock Classes="body-md" Classes.positive="{Binding ListingEditor.IsPullRequestGood}" Text="{Binding ListingEditor.PullRequestStateText}" TextWrapping="Wrap" IsVisible="{Binding !ListingEditor.IsPullRequestBad}" />
+                                            <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.PullRequestStateText}" IsVisible="{Binding ListingEditor.IsPullRequestBad}" />
+                                        </Panel>
                                         <views:MarkdownView Markdown="{Binding ListingEditor.PullRequestVerdict}" IsVisible="{Binding ListingEditor.PullRequestVerdict, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <SelectableTextBlock Classes="body-sm danger" Text="{Binding ListingEditor.StatusError}" TextWrapping="Wrap" IsVisible="{Binding ListingEditor.StatusError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <Button Classes="tertiary" Command="{Binding ListingEditor.SignInCommand}" HorizontalAlignment="Left" IsVisible="{Binding ListingEditor.NeedsSignInToFollow}">
-                                            <TextBlock Classes="action-md" Text="{Binding Localization.ListingSignIn}" />
-                                        </Button>
+                                        <ui:Banner Classes="compact danger" Message="{Binding ListingEditor.StatusError}" IsVisible="{Binding ListingEditor.StatusError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <Button Classes="tertiary" Content="{Binding Localization.ListingSignIn}" Command="{Binding ListingEditor.SignInCommand}" HorizontalAlignment="Left" IsVisible="{Binding ListingEditor.NeedsSignInToFollow}" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </StackPanel>
-            </views:PageBodyPanel>
+            </ui:PageBodyPanel>
         </ScrollViewer>
 
         <views:ScrollToTopButton Classes="beside-panel" Classes.start="{Binding ListingEditor.IsStartStep}" Target="{Binding #PageScroller}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
 
         <!-- the actions of a share step line up with the cards above them, and the tab order reaches them after the step -->
-        <views:PageBodyPanel Grid.Row="1" HasSidePanel="{Binding !ListingEditor.IsStartStep}" HasTopMargin="False" HasBottomMargin="False" IsVisible="{Binding ListingEditor.ShowsShareActionBar}">
+        <ui:PageBodyPanel Grid.Row="1" HasSidePanel="{Binding !ListingEditor.IsStartStep}" HasTopMargin="False" HasBottomMargin="False" IsVisible="{Binding ListingEditor.ShowsShareActionBar}">
             <share:ShareActionBar />
-        </views:PageBodyPanel>
+        </ui:PageBodyPanel>
 
         <!-- the preview, the steps and the problems, while the author types -->
         <Border Grid.RowSpan="2" Classes="side-panel" IsVisible="{Binding !ListingEditor.IsStartStep}">
             <ScrollViewer>
                 <StackPanel Spacing="16" Margin="24">
                     <TextBlock Classes="heading-md" Text="{Binding ListingEditor.PreviewHeading}" IsVisible="{Binding ListingEditor.ShowsPreviewCard}" />
-                    <Border Background="{StaticResource Brush.Window}" CornerRadius="12" Padding="12" IsVisible="{Binding ListingEditor.ShowsPreviewCard}">
-                        <Grid ColumnDefinitions="56,12,*">
-                            <Border Classes="thumbnail" Width="56" Height="56" VerticalAlignment="Top">
-                                <Panel>
-                                    <Path Classes="icon" Data="{StaticResource Icon.PuzzlePiece}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !ListingEditor.IsVehicleOrSave}" />
-                                    <Path Classes="icon" Data="{StaticResource Icon.Cylinder}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.IsVehicle}" />
-                                    <Path Classes="icon" Data="{StaticResource Icon.Planet}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ListingEditor.IsSave}" />
-                                </Panel>
+                    <Border Classes="card inset" IsVisible="{Binding ListingEditor.ShowsPreviewCard}">
+                        <Grid ColumnDefinitions="48,12,*">
+                            <Border Classes="thumbnail small" VerticalAlignment="Top">
+                                <ui:Icon Kind="{Binding ListingEditor.PreviewType, Converter={x:Static views:ContentIcon.FromType}}" />
                             </Border>
                             <StackPanel Grid.Column="2" Spacing="4">
                                 <TextBlock Classes="heading-sm" Text="{Binding ListingEditor.PreviewName}" TextTrimming="CharacterEllipsis" />
@@ -894,16 +792,14 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="x:String">
-                                            <Border Classes="chip">
-                                                <TextBlock Text="{Binding}" />
-                                            </Border>
+                                            <ui:Chip Text="{Binding}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
                         </Grid>
                     </Border>
-                    <Border Height="1" Background="{StaticResource Brush.BorderStrong}" IsVisible="{Binding ListingEditor.ShowsPreviewCard}" />
+                    <Separator IsVisible="{Binding ListingEditor.ShowsPreviewCard}" />
                     <ItemsControl ItemsSource="{Binding ListingEditor.ShareSteps}" ItemTemplate="{StaticResource ListingStepTemplate}" IsVisible="{Binding ListingEditor.IsShareStep}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -935,7 +831,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <TextBlock Classes="body-sm danger" Text="{Binding}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="body-sm" Text="{Binding}" TextWrapping="Wrap" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

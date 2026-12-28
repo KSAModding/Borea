@@ -576,31 +576,28 @@
     <DataTemplate x:Key="ListingDependencySearch" x:DataType="vm:MainViewModel">
         <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,8,Auto">
-                <views:SearchBox Classes="compact" Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" ClearText="{Binding Localization.SearchClear}">
-                    <views:SearchBox.InnerLeftContent>
-                        <Path Classes="icon size-16" Data="{StaticResource Icon.Search}" Margin="10,0,0,0" />
-                    </views:SearchBox.InnerLeftContent>
-                </views:SearchBox>
+                <ui:SearchBox Classes="small" Text="{Binding ListingEditor.DependencyQuery}" PlaceholderText="{Binding Localization.DiscoverSearchPlaceholder}" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" ClearText="{Binding Localization.SearchClear}" />
                 <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.ListingAddMember}" Command="{Binding ListingEditor.AddListedDependencyCommand}" />
             </Grid>
-            <ListBox ItemsSource="{Binding ListingEditor.DependencyMatches}" SelectedItem="{Binding ListingEditor.SelectedDependencyMatch}" MaxHeight="240" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}" IsVisible="{Binding !!ListingEditor.DependencyMatches.Count}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ListedListing">
-                        <Grid ColumnDefinitions="*,16,Auto">
-                            <StackPanel Spacing="2">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsLoader}">
-                                        <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeModLoader}" />
-                                    </Border>
+            <!-- the room under the last row scrolls with the rows, so a long list reaches the line -->
+            <ui:Table Padding="0" IsVisible="{Binding !!ListingEditor.DependencyMatches.Count}">
+                <ListBox Classes="radio-rows" ItemsSource="{Binding ListingEditor.DependencyMatches}" SelectedItem="{Binding ListingEditor.SelectedDependencyMatch}" Padding="0,0,0,4" MaxHeight="240" AutomationProperties.Name="{Binding Localization.ListingSearchDependencies}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ListedListing">
+                            <Grid ColumnDefinitions="*,16,Auto">
+                                <StackPanel Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <ui:Chip VerticalAlignment="Center" IsVisible="{Binding IsLoader}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentTypeModLoader}" />
+                                    </StackPanel>
+                                    <TextBlock Classes="mono-md secondary" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <TextBlock Classes="label-md" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                                <TextBlock Grid.Column="2" Classes="body-sm secondary" Text="{Binding AuthorsText}" MaxWidth="240" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ui:Table>
             <TextBlock Classes="body-sm secondary" Text="{Binding Localization.ListingNoListedMatch}" IsVisible="{Binding ListingEditor.HasNoDependencyMatch}" />
         </StackPanel>
     </DataTemplate>

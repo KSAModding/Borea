@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Borea.Core.Instances;
 using Borea.Core.Listings;
+using Borea.Core.Mods;
 using Borea.Core.Sharing;
 using CommunityToolkit.Mvvm.Input;
 
@@ -36,6 +37,9 @@ public sealed partial class ListingEditor
     public bool IsVehicle => Type == ListingFolders.VehicleType;
 
     public bool IsSave => Type == ListingFolders.SaveType;
+
+    /// <summary>The type whose icon stands in for the picture in the preview.</summary>
+    public ContentType PreviewType => IsPack ? ContentType.ModPack : IsVehicle ? ContentType.Vehicle : IsSave ? ContentType.Save : ContentType.Mod;
 
     public string IntroText => IsShareStep ? Localization.ShareFlowIntro : IsVehicleOrSave ? Localization.ListingShareIntro : Localization.ListingIntro;
 
