@@ -269,7 +269,10 @@
                                         <TextBlock Classes="body-sm secondary" Text="{Binding RangeText}" TextWrapping="Wrap" IsVisible="{Binding RangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding NeededByText}" TextWrapping="Wrap" IsVisible="{Binding NeededByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding NoneText}" TextWrapping="Wrap" IsVisible="{Binding NoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <WrapPanel ItemSpacing="8" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </WrapPanel>
                                     </StackPanel>
                                     <ui:Chip Classes.positive="{Binding IsInstalled}" Classes.warning="{Binding IsWarning}" Classes.danger="{Binding IsDanger}" HorizontalAlignment="Left" ToolTip.Tip="{Binding StatusToolTip}" Text="{Binding StatusText}" />
                                     <Panel HorizontalAlignment="Left">

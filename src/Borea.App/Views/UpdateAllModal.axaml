@@ -20,11 +20,12 @@
                     </Button>
                     <ui:Chip HorizontalAlignment="Left" Classes="warning" VerticalAlignment="Center" IsVisible="{Binding IsOlder}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateAllOlder}" />
                 </Panel>
+                <!-- a version that is cut off needs a tooltip of its own, because the button of the row has one -->
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Classes="mono-md secondary" MaxWidth="180" Text="{Binding FromVersion}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !IsNew}" />
+                    <TextBlock Classes="mono-md secondary" MaxWidth="180" Text="{Binding FromVersion}" ToolTip.Tip="{Binding FromVersion}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsVisible="{Binding !IsNew}" />
                     <ui:Icon Kind="ArrowRight" Size="16" VerticalAlignment="Center" IsVisible="{Binding !IsNew}" />
                     <ui:Chip Classes="positive" VerticalAlignment="Center" IsVisible="{Binding IsNew}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.UpdateAllNew}" />
-                    <TextBlock Classes="mono-md secondary" MaxWidth="180" Text="{Binding ToVersion}" AutomationProperties.Name="{Binding VersionChangeText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono-md secondary" MaxWidth="180" Text="{Binding ToVersion}" ToolTip.Tip="{Binding ToVersion}" AutomationProperties.Name="{Binding VersionChangeText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 </StackPanel>
                 <ui:Icon Classes.open="{Binding IsExpanded}" Kind="CaretDown" Size="16" IsVisible="{Binding CanExpand}" />
             </ui:TableRow>

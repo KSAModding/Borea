@@ -123,6 +123,23 @@ public sealed class FieldTests
         Assert.Equal(38, seen.Height);
     }
 
+    [Fact]
+    public async Task TheError_CanBeSelected_AndIsNoStopForTab()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var field = new Field { Error = "A name cannot hold a slash.", Content = new TextBox() };
+            return ThemedWindow.Read(field, _ =>
+            {
+                var error = field.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
+                error.SelectAll();
+                return (error.SelectedText, error.Focusable, error.IsTabStop);
+            });
+        });
+
+        Assert.Equal(("A name cannot hold a slash.", true, false), seen);
+    }
+
     /// <summary>The field's own binding says that its first value is fine, which clears an error that was there before.</summary>
     [Fact]
     public async Task AnErrorThatIsThereBeforeTheField_ShowsWithIt()

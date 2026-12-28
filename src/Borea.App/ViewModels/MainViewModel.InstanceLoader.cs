@@ -122,6 +122,8 @@ public partial class MainViewModel
 
     partial void OnSetupProgressStatusChanged(string? value) => RefreshLoaderRowProgress();
 
+    partial void OnSetupProgressDetailChanged(string? value) => RefreshLoaderRowProgress();
+
     partial void OnLoaderInstallRunChanged(InstallRun? value) => RefreshLoaderRowProgress();
 
     private void RefreshLoaderRowProgress()
@@ -426,6 +428,9 @@ public sealed partial class InstanceLoaderRow : ObservableObject, IInstallProgre
     /// <summary>What the install of this row is doing, in the line under the name as on a mod row. Null while this row does not install.</summary>
     public string? ProgressStatus => IsInstalling ? _owner.SetupProgressStatus ?? InstallingText : null;
 
+    /// <summary>The size and the time left of the download, beside <see cref="ProgressStatus"/>.</summary>
+    public string? ProgressDetail => IsInstalling ? _owner.SetupProgressDetail : null;
+
     public double Progress => _owner.SetupProgress;
 
     public InstallRun? Run => _owner.LoaderInstallRun;
@@ -434,6 +439,7 @@ public sealed partial class InstanceLoaderRow : ObservableObject, IInstallProgre
     internal void RefreshProgress()
     {
         OnPropertyChanged(nameof(ProgressStatus));
+        OnPropertyChanged(nameof(ProgressDetail));
         OnPropertyChanged(nameof(Progress));
         OnPropertyChanged(nameof(Run));
     }
