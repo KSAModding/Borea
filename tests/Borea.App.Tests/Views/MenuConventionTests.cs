@@ -39,7 +39,7 @@ public sealed class MenuConventionTests
         {
             var item = new MenuItem { Header = "Remove", IsEnabled = false };
             item.Classes.Add("danger");
-            var window = new Window { Width = 300, Height = 200, Content = new Menu { Items = { item } } };
+            var window = new OldScreenWindow { Width = 300, Height = 200, Content = new Menu { Items = { item } } };
             window.Show();
             window.UpdateLayout();
             var header = item.GetVisualDescendants().OfType<ContentPresenter>().Single(presenter => presenter.Name == "PART_HeaderPresenter");

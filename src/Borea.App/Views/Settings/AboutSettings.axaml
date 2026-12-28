@@ -5,6 +5,9 @@
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Settings.AboutSettings"
              x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <!-- About: what is installed, where it lives, where to report a problem -->
     <ScrollViewer>
         <StackPanel Margin="32,32,44,24" Spacing="6">

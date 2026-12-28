@@ -385,11 +385,11 @@
         "dependencies": {
           "Avalonia": "[12.2.2, )",
           "Avalonia.Desktop": "[12.2.2, )",
-          "Avalonia.Themes.Fluent": "[12.2.2, )",
           "AvaloniaUI.DiagnosticsSupport": "[2.2.3, )",
           "Borea.Composition": "[1.0.0, )",
           "Borea.Core": "[1.0.0, )",
           "Borea.Preview": "[1.0.0, )",
+          "Borea.UI": "[1.0.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "borea": "[1.0.0, )"
         }
@@ -427,6 +427,13 @@
           "Borea.Core": "[1.0.0, )",
           "JsonSchema.Net": "[9.7.3, )",
           "Tomlyn": "[2.11.6, )"
+        }
+      },
+      "borea.ui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "Avalonia.Themes.Fluent": "[12.2.2, )"
         }
       }
     }

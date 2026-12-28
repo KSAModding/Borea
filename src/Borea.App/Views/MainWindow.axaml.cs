@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Borea.App.ViewModels;
+using Borea.UI;
 
 namespace Borea.App.Views;
 
@@ -89,7 +90,9 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Escape)
         {
-            if (modal.GetVisualAncestors().OfType<Panel>().FirstOrDefault(panel => ModalBackdrop.GetCloseButton(panel) is not null) is { } backdrop)
+            if (modal is Dialog dialog)
+                e.Handled = dialog.TryClose();
+            else if (modal.GetVisualAncestors().OfType<Panel>().FirstOrDefault(panel => ModalBackdrop.GetCloseButton(panel) is not null) is { } backdrop)
                 e.Handled = ModalBackdrop.TryClose(backdrop);
             return;
         }
@@ -113,6 +116,7 @@ public partial class MainWindow : Window
     internal bool IsModalOpen() => TopModal() is not null;
 
     /// <summary>The open modal that is drawn over the others, because it comes last in the window.</summary>
-    private Border? TopModal() =>
-        this.GetVisualDescendants().OfType<Border>().LastOrDefault(border => border.Classes.Contains("modal") && border.IsEffectivelyVisible);
+    private Control? TopModal() =>
+        this.GetVisualDescendants().OfType<Control>().LastOrDefault(control =>
+            (control is Dialog || (control is Border && control.Classes.Contains("modal"))) && control.IsEffectivelyVisible);
 }

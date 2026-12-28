@@ -31,7 +31,7 @@ public sealed class ButtonStyleTests
             controls.Add(new ToggleSwitch { Classes = { "switch" }, IsEnabled = false });
             var panel = new StackPanel();
             panel.Children.AddRange(controls);
-            var window = new Window { Width = 400, Height = 1200, Content = panel };
+            var window = new OldScreenWindow { Width = 400, Height = 1200, Content = panel };
             window.Show();
             var result = controls.Select(control => control.Cursor?.ToString()).ToArray();
             window.Close();
@@ -64,7 +64,7 @@ public sealed class ButtonStyleTests
 
             var on = Make(true);
             var off = Make(false);
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { on, off } } };
             window.Show();
             try
             {
@@ -123,7 +123,7 @@ public sealed class ButtonStyleTests
                 return button;
             }
 
-            var window = new Window { Width = 400, Height = 400 };
+            var window = new OldScreenWindow { Width = 400, Height = 400 };
             var icon = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" } }, new TextBlock { Text = "Open" } } };
             Button[] buttons =
             [
@@ -156,7 +156,7 @@ public sealed class ButtonStyleTests
         {
             var icon = new Avalonia.Controls.Shapes.Path { Classes = { "icon" } };
             var back = new Button { Classes = { "plain" }, Content = icon, HorizontalAlignment = HorizontalAlignment.Left };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Margin = new Thickness(40), Children = { back } } };
             window.Show();
             window.UpdateLayout();
             var presenter = back.GetVisualDescendants().OfType<ContentPresenter>().First();
@@ -187,7 +187,7 @@ public sealed class ButtonStyleTests
             var rowTitle = new TextBlock { Text = "Alpha" };
             var card = new Border { Classes = { "card" }, Width = 200, Height = 40, Child = rowTitle };
             var row = new Button { Classes = { "plain", "card-button" }, Content = card };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { plain, row } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { plain, row } } };
             window.Show();
             window.UpdateLayout();
 
@@ -215,7 +215,7 @@ public sealed class ButtonStyleTests
         {
             var title = new TextBlock { Classes = { "label-lg" }, Text = "Library" };
             var plain = new Button { Classes = { "plain" }, Content = title, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            var window = new Window { Width = 400, Height = 300, Content = plain };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = plain };
             window.Show();
             window.UpdateLayout();
 
@@ -246,7 +246,7 @@ public sealed class ButtonStyleTests
         var seen = await HeadlessApp.RunAsync(async () =>
         {
             var button = new Button { Classes = { "icon" }, Content = "Library", HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            var window = new Window { Width = 400, Height = 300, Content = button };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = button };
             window.Show();
             window.UpdateLayout();
             var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().Single();
@@ -282,7 +282,7 @@ public sealed class ButtonStyleTests
         var (size, knobOff, knobOn) = await HeadlessApp.RunAsync(() =>
         {
             var toggle = new ToggleSwitch { Classes = { "switch" } };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { toggle } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { toggle } } };
             window.Show();
             window.UpdateLayout();
             var knobs = toggle.GetVisualDescendants().OfType<Control>().Single(control => control.Name == "PART_MovingKnobs");
@@ -313,7 +313,7 @@ public sealed class ButtonStyleTests
         var (primaryHeight, heights) = await HeadlessApp.RunAsync(harness, () =>
         {
             var modal = (Control)Activator.CreateInstance(modalType)!;
-            var window = new Window { Width = 1280, Height = 832, DataContext = harness.ViewModel, Content = modal };
+            var window = new OldScreenWindow { Width = 1280, Height = 832, DataContext = harness.ViewModel, Content = modal };
             window.Show();
             window.UpdateLayout();
             var primaries = modal.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("primary") && button.Classes.Contains("large")).ToList();
@@ -339,7 +339,7 @@ public sealed class ButtonStyleTests
         {
             var text = new TextBlock { Classes = { "action-lg" }, Text = "Use it" };
             var button = new Button { Classes = { "primary", "large" }, Content = text, HorizontalAlignment = HorizontalAlignment.Left };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
             window.Show();
             window.UpdateLayout();
             var start = text.TranslatePoint(new Point(0, 0), button)!.Value.X;
@@ -364,7 +364,7 @@ public sealed class ButtonStyleTests
         {
             var template = (Avalonia.Controls.Templates.IDataTemplate)Application.Current!.FindResource("InstalledPlayButton")!;
             var host = new ContentControl { Content = template.Build(null) };
-            var window = new Window { Width = 400, Height = 300, Content = host };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = host };
             window.Show();
             window.UpdateLayout();
             var play = host.GetVisualDescendants().OfType<Button>().Single();
@@ -388,7 +388,7 @@ public sealed class ButtonStyleTests
         var padding = await HeadlessApp.RunAsync(() =>
         {
             var button = new Button { Classes = { "primary", "large", "with-icon" }, Content = "Play" };
-            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
+            var window = new OldScreenWindow { Width = 400, Height = 300, Content = new StackPanel { Children = { button } } };
             window.Show();
             window.UpdateLayout();
             var result = button.Padding;
@@ -547,7 +547,7 @@ public sealed class ButtonStyleTests
         {
             var original = Application.Current!.RequestedThemeVariant;
             Application.Current.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
-            var window = new Window { Width = 200, Height = 100 };
+            var window = new OldScreenWindow { Width = 200, Height = 100 };
             window.Show();
             try
             {

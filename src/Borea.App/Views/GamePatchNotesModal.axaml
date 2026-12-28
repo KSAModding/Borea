@@ -4,6 +4,9 @@
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.GamePatchNotesModal"
              x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
         <Border Classes="modal" MaxWidth="800" HorizontalAlignment="Stretch" Margin="104,32,24,32">
             <DockPanel>

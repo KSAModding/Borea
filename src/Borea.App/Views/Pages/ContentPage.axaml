@@ -9,6 +9,7 @@
              x:Class="Borea.App.Views.Pages.ContentPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <StyleInclude Source="avares://Borea.App/Views/PageBodyStyles.axaml" />
         <!-- a medium page has no room for both the Size and the Downloads column of the Versions table, so Size hides there and leaves the room to the downloads -->
         <Style Selector="Border.versions-table:not(.no-downloads) TextBlock.hide-medium[(views|PageBodyPanel.IsMedium)=True]">

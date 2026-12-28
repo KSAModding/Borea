@@ -53,7 +53,7 @@ public sealed class ActionListTests
     {
         var parts = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var bare = new ActionRow { Text = "Source code" };
             var full = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link", TrailingText = "12" };
             window.Content = new ActionList { Items = { bare, full } };
@@ -77,7 +77,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var row = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link" };
             var other = new ActionRow { Text = "Share" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { row, other } } } };
@@ -121,7 +121,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(async () =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var row = new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Parts", TrailingText = "12", IsSelected = true };
             window.Content = new ActionList { Items = { row } };
             window.Show();
@@ -166,7 +166,7 @@ public sealed class ActionListTests
         {
             var clicked = new List<string>();
             var command = new RelayCommand<string>(value => clicked.Add(value!));
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var row = new ActionRow { Text = "Forum", Command = command, CommandParameter = "forum" };
             var off = new ActionRow { Text = "Wiki", Command = command, CommandParameter = "wiki", IsEnabled = false };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { row, off } } } };
@@ -192,7 +192,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var row = new ActionRow { Text = "Forum" };
             var named = new ActionRow { Text = "Forum" };
             AutomationProperties.SetName(named, "Forum of the mod");
@@ -227,7 +227,7 @@ public sealed class ActionListTests
         {
             var ran = new List<string>();
             var command = new RelayCommand<string>(value => ran.Add(value!));
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var template = new FuncDataTemplate<string>((_, _) =>
             {
                 var row = new ActionRow { Command = command };
@@ -286,7 +286,7 @@ public sealed class ActionListTests
         {
             var bare = new ActionList { Items = { new ActionRow { Text = "Icon source" } } };
             var full = new ActionList { Header = "Links", Description = "Shared on a host.", Items = { new ActionRow { Text = "Forum" } } };
-            var window = new Window { Width = 300, Height = 300, Content = new StackPanel { Children = { bare, full } } };
+            var window = new OldScreenWindow { Width = 300, Height = 300, Content = new StackPanel { Children = { bare, full } } };
             window.Show();
             window.UpdateLayout();
 
@@ -311,7 +311,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 300, Height = 400 };
+            var window = new OldScreenWindow { Width = 300, Height = 400 };
             var template = RowPerString();
             var nested = new ItemsControl { ItemsSource = new[] { "Forum", "Repository" }, ItemTemplate = template };
             var mixed = new ActionList { Header = "Links", Items = { nested, new ActionRow { Icon = Icon(window, "Icon.Copy"), Text = "Copy link" } } };
@@ -356,7 +356,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 400, Height = 300 };
+            var window = new OldScreenWindow { Width = 400, Height = 300 };
             var list = new ActionList { Header = "Tags", Wraps = true, Width = 200, ItemsSource = new[] { "Parts", "Audio", "Celestial bodies", "Gameplay", "User interface", "Visual" }, ItemTemplate = RowPerString() };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { list } };
             window.Show();
@@ -397,7 +397,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var on = new ActionRow { Text = "Parts", IsSelected = true };
             var off = new ActionRow { Text = "Science" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { on, off } } } };
@@ -418,7 +418,7 @@ public sealed class ActionListTests
     {
         var seen = await HeadlessApp.RunAsync(() =>
         {
-            var window = new Window { Width = 300, Height = 300 };
+            var window = new OldScreenWindow { Width = 300, Height = 300 };
             var link = new ActionRow { Text = "Forum", IsLink = true };
             var row = new ActionRow { Text = "Copy link" };
             window.Content = new StackPanel { Margin = new Thickness(20), Children = { new ActionList { Items = { link, row } } } };

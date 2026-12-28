@@ -3,6 +3,9 @@
              xmlns:vm="using:Borea.App.ViewModels"
              x:Class="Borea.App.Views.ToastView"
              x:DataType="vm:ToastItem">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <Border Classes="card" Background="{StaticResource Brush.SurfaceRaised}" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" Padding="16,12,8,12">
         <Grid ColumnDefinitions="Auto,12,*,8,Auto" RowDefinitions="Auto,Auto">
             <Panel VerticalAlignment="Top">

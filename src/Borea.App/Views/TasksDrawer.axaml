@@ -4,6 +4,9 @@
              x:Class="Borea.App.Views.TasksDrawer"
              x:DataType="vm:MainViewModel"
              AutomationProperties.Name="{Binding Localization.NavigationTasks}">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
+    </UserControl.Styles>
     <UserControl.Resources>
         <DataTemplate x:Key="RunningTaskRow" x:DataType="vm:TaskItem">
             <Border Classes="card" Background="{StaticResource Brush.Window}" Padding="12">

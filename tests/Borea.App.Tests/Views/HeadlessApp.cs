@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Borea.App.Tests.ViewModels;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -96,7 +97,8 @@ internal static class HeadlessApp
     private static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false, FrameBufferFormat = PixelFormat.Rgba8888 });
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false, FrameBufferFormat = PixelFormat.Rgba8888 })
+            .WithBoreaFont();
 }
 
 /// <summary>

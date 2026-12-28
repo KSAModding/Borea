@@ -8,6 +8,7 @@ using Borea.Composition;
 using Borea.Core.Links;
 using Borea.Core.Updates;
 using Borea.Storage.Updates;
+using Borea.UI;
 using System;
 
 namespace Borea.App;
@@ -177,6 +178,7 @@ sealed class Program
     private static AppBuilder Configure(AppBuilder builder)
         => builder
             .UsePlatformDetect()
+            .WithBoreaFont()
 #if DEBUG
             .WithDeveloperTools()
 #endif

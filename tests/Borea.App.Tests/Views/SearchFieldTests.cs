@@ -29,7 +29,7 @@ public sealed class SearchFieldTests
             var magnifier = new Avalonia.Controls.Shapes.Path { Classes = { "icon", "size-16" }, Margin = new Thickness(10, 0, 0, 0) };
             // a placeholder without descenders, so its ink runs from the cap height to the baseline
             var box = new TextBox { Classes = { "field", "search" }, PlaceholderText = "Search mods", Text = typed, Width = 280, InnerLeftContent = magnifier };
-            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             magnifier.Data = (Geometry)window.FindResource("Icon.Search")!;
             window.Show();
             window.UpdateLayout();
@@ -60,7 +60,7 @@ public sealed class SearchFieldTests
         var seen = await HeadlessApp.RunAsync(() =>
         {
             var box = new SearchBox { Width = 280, ClearText = "Clear search" };
-            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             window.Show();
             window.UpdateLayout();
             var clear = ClearButton(box);
@@ -89,7 +89,7 @@ public sealed class SearchFieldTests
         var (field, button, text) = await HeadlessApp.RunAsync(() =>
         {
             var box = new SearchBox { Width = 280, Text = "KSA" };
-            var window = new Window { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
+            var window = new OldScreenWindow { Width = 400, Height = 120, Content = new StackPanel { Margin = new Thickness(20), Children = { box } } };
             window.Show();
             window.UpdateLayout();
             var clear = ClearButton(box);

@@ -5,6 +5,7 @@
              x:Class="Borea.App.Views.Share.ShareDescribeStep"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
         <Style Selector="Path.opened">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
         </Style>
