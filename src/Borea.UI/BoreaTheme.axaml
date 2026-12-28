@@ -15,9 +15,11 @@
                 <ResourceInclude Source="avares://Borea.UI/Icons/Icon.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Button/Button.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/IconText/IconText.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/ProgressBar/ProgressBar.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/BusyIndicator/BusyIndicator.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

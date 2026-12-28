@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The moving bar at 38 and the words in body-sm secondary, 12 apart. The words wrap beside the bar, and the bar stays
+         centered against them. -->
+    <ControlTheme x:Key="{x:Type ui:BusyIndicator}" TargetType="ui:BusyIndicator">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <ProgressBar Width="38" VerticalAlignment="Center" IsIndeterminate="True" />
+                    <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="{TemplateBinding Text}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.AccessibilityView="Content" AutomationProperties.LiveSetting="{TemplateBinding AutomationProperties.LiveSetting}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>
