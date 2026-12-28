@@ -25,6 +25,7 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/RadioButton/RadioButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SegmentedInput/SegmentedInput.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Field/Field.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />

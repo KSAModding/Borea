@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The label in the small heading, the hint in small grey words right under it, then the field, 6 apart. Under the
+         field, 6 below it, one line holds the error at the left, in body text and the danger color, and the count at
+         the right. A part the screen leaves out takes no room. A screen reader finds the hint and the count, as
+         nothing else says them; it reads the error with the field. -->
+    <ControlTheme x:Key="{x:Type ui:Field}" TargetType="ui:Field">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="heading-sm" Text="{TemplateBinding Header}" TextWrapping="Wrap"
+                               IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="body-sm secondary" Text="{TemplateBinding Description}" TextWrapping="Wrap" AutomationProperties.AccessibilityView="Content"
+                               IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel>
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="body-md danger" Text="{TemplateBinding Error}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       IsVisible="{TemplateBinding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Grid.Column="1" Classes="body-sm secondary" Text="{TemplateBinding Count}" Margin="16,6,0,0" AutomationProperties.AccessibilityView="Content"
+                                       IsVisible="{TemplateBinding Count, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- Avalonia's own validation draws the words of an error inside the field's box; ui:Field draws them, on the line
+         of the count, so here only the box is left. -->
+    <ControlTheme x:Key="{x:Type DataValidationErrors}" TargetType="DataValidationErrors">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>
