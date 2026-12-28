@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A menu is Fluent's MenuFlyout, and every menu takes Borea's look without a class. The panel's fill, line and
+         corner are Fluent's own keys, set in Themes/Fluent.axaml.
+         An item is 36 high with its words 12 from the sides. The item under the pointer is a shape 4 in from the
+         panel with a corner of 8, and Fluent keeps 4 free at each end of the panel. small is 32 high, for the items
+         of a list of choices, such as the menu of a ui:DropDownButton. An item with ToggleType Radio is one choice
+         out of several, and the chosen one has the fill of a select's chosen row. danger is an item that destroys:
+         red words in every state.
+         An item that needs an explanation gives it as its tooltip. A "?" at the item's right edge says there is one,
+         and the tooltip also shows while the item is off. Off, the words fade and the "?" stays as it is. -->
+    <SolidColorBrush x:Key="MenuItemDangerOff" Color="{DynamicResource Color.Danger}" Opacity="{StaticResource Opacity.Off}" />
+
+    <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Margin" Value="4,0" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        <!-- The header, words or what a screen builds in their place, with the "?" after it. A header a screen builds
+             binds to the item's data, so the item's data stays the data here, where a template would see the header.
+             An underscore in the words is drawn, not read as an access key. -->
+        <Setter Property="HeaderTemplate">
+            <DataTemplate x:DataType="x:Object">
+                <Grid ColumnDefinitions="*,Auto" DataContext="{Binding $parent[MenuItem].DataContext}">
+                    <ContentPresenter Content="{Binding $parent[MenuItem].Header}" VerticalAlignment="Center" />
+                    <ui:Icon Grid.Column="1" Kind="Question" Size="16" Margin="16,0,0,0" VerticalAlignment="Center"
+                             IsVisible="{Binding $parent[MenuItem].(ToolTip.Tip), Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </Grid>
+            </DataTemplate>
+        </Setter>
+
+        <!-- Fluent keeps 24 at the right of every item for a shortcut; an item without one gives that room back -->
+        <Style Selector="^ /template/ TextBlock#PART_InputGestureText">
+            <Setter Property="IsVisible" Value="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Style>
+
+        <!-- a submenu opens with its first item level with the item that opened it: past the 4 that Fluent keeps free
+             at the panel's end, and its line -->
+        <Style Selector="^ /template/ Popup#PART_Popup">
+            <Setter Property="VerticalOffset" Value="-5" />
+        </Style>
+        <Style Selector="^ /template/ Popup#PART_Popup > Border">
+            <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Small}" />
+        </Style>
+
+        <Style Selector="^.small">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+
+        <!-- The chosen one of several: a fill in place of Fluent's dot. The fill is on the item and not on its shape, so
+             the item under the pointer or the arrow keys still shows as such. Off, Fluent clears the shape. -->
+        <Style Selector="^:radio:checked">
+            <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+            <Style Selector="^ /template/ ContentControl#PART_ToggleIconPresenter">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:disabled /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+            </Style>
+        </Style>
+
+        <!-- the red stays under the pointer and while pressed: these come after Fluent's rules for those states -->
+        <Style Selector="^.danger">
+            <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
+                <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+            </Style>
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_HeaderPresenter">
+                <Setter Property="Foreground" Value="{StaticResource MenuItemDangerOff}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+
+    <!-- The panel of a menu and of a flyout has the small shadow. It clips what it holds to its corner, so nothing squares
+         a corner off, but not itself, which would cut the shadow. -->
+    <ControlTheme x:Key="{x:Type MenuFlyoutPresenter}" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource {x:Type MenuFlyoutPresenter}}">
+        <!-- An opening menu gives the focus to the first thing that takes it. That is the panel, without a ring, because
+             an item with the focus looks like the item under the pointer. The arrow keys go on to the items, and Tab
+             does not come back to the panel. -->
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Style Selector="^ /template/ Border#LayoutRoot">
+            <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Small}" />
+            <Setter Property="ui:RoundedClip.IsEnabled" Value="True" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type FlyoutPresenter}" TargetType="FlyoutPresenter" BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Style Selector="^ /template/ Border#LayoutRoot">
+            <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Small}" />
+            <Setter Property="ui:RoundedClip.IsEnabled" Value="True" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

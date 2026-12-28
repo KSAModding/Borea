@@ -1,0 +1,7 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- The line between the groups of a menu starts and ends where the words of the items do. The menu's theme cannot
+         reach what a screen puts in the menu. -->
+    <Style Selector="MenuFlyoutPresenter Separator">
+        <Setter Property="Margin" Value="16,4" />
+    </Style>
+</Styles>

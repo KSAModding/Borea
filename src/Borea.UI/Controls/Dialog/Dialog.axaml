@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The backdrop fills the dialog's place, and the card stands in its middle: 560 wide at most, or 800 with the
+         class large, and narrower when the window is. Its header has 24 around it and a line under it. The body
+         starts 32 under the line, with 24 at its sides and under it, and scrolls in the height that is left. The
+         footer has 24 at its sides and under it; when the body holds more than it shows, a line stands over the
+         footer, with 24 above the buttons. Both lines take the color of the page, so they read as grooves in the card.
+         The class tall is for a dialog whose body changes pages: the card takes the height of the window, up to 760,
+         and keeps it from page to page. -->
+    <ControlTheme x:Key="{x:Type ui:Dialog}" TargetType="ui:Dialog">
+        <Setter Property="Padding" Value="24,32,24,24" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Name="PART_Backdrop" Background="{StaticResource Brush.Backdrop}">
+                    <!-- the shadow is on the outer border, because the inner one cuts its content at the round corners and would cut the shadow too -->
+                    <Border Name="PART_Card" Margin="{TemplateBinding Inset}" MaxWidth="560" VerticalAlignment="Center"
+                            Background="{StaticResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}"
+                            BoxShadow="{DynamicResource Shadow.Large}">
+                        <Border CornerRadius="{StaticResource Radius.Large}" ClipToBounds="True">
+                            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="24,24,24,0">
+                                    <TextBlock Name="PART_Title" Classes="heading-lg" Text="{TemplateBinding Title}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNull}}" />
+                                    <ContentPresenter Name="PART_Header" Content="{TemplateBinding Header}" VerticalAlignment="Center"
+                                                      IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <Button Name="PART_CloseButton" Grid.Column="1" Classes="icon" VerticalAlignment="Top"
+                                            Command="{TemplateBinding CloseCommand}" IsEnabled="{TemplateBinding IsCloseEnabled}"
+                                            AutomationProperties.Name="{TemplateBinding CloseText}">
+                                        <ui:Icon Kind="X" />
+                                    </Button>
+                                </Grid>
+                                <Separator Grid.Row="1" Margin="0,24,0,0" Background="{StaticResource Brush.Background}" />
+                                <ScrollViewer Name="PART_Scroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                    <ContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}"
+                                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                </ScrollViewer>
+                                <Border Name="PART_Footer" Grid.Row="3" Padding="24,0,24,24" BorderBrush="{StaticResource Brush.Background}"
+                                        IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <ContentPresenter Content="{TemplateBinding Footer}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.large /template/ Border#PART_Card">
+            <Setter Property="MaxWidth" Value="800" />
+        </Style>
+        <Style Selector="^.tall /template/ Border#PART_Card">
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="MaxHeight" Value="760" />
+        </Style>
+        <Style Selector="^:overflowing /template/ Border#PART_Footer">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="24" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- The card's color and corner, a thin line and the small shadow, since a toast floats over the page. The icon
+         takes the color of the status, which is a class named as the colors are: positive, warning and danger. The
+         close button stands 16 from the right edge with its icon, so the padding at the right is 8. -->
+    <ControlTheme x:Key="{x:Type ui:Toast}" TargetType="ui:Toast">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Large}" />
+        <Setter Property="Padding" Value="16,12,8,12" />
+        <!-- a templated control cuts at its own edge unless told not to, and the shadow falls outside it -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}" BoxShadow="{DynamicResource Shadow.Small}">
+                    <Grid ColumnDefinitions="Auto,*,8,Auto" RowDefinitions="Auto,Auto">
+                        <ui:Icon Name="PART_Icon" Kind="{TemplateBinding Icon}" Margin="0,0,12,0" VerticalAlignment="Top"
+                                 IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <!-- 3 above puts the title in the middle of the icon's line -->
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="0,3,0,0">
+                            <TextBlock Name="PART_Title" Classes="heading-sm" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+                            <TextBlock Name="PART_Message" Classes="body-sm secondary" Text="{TemplateBinding Message}" TextWrapping="Wrap"
+                                       MaxLines="3" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{TemplateBinding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Button Name="PART_CloseButton" Grid.Column="3" Classes="icon" Margin="0,-4,0,0" VerticalAlignment="Top"
+                                Command="{TemplateBinding CloseCommand}" AutomationProperties.Name="{TemplateBinding CloseText}">
+                            <ui:Icon Kind="X" Size="16" />
+                        </Button>
+                        <ContentPresenter Name="PART_Actions" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,12,0,0" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ ContentPresenter#PART_Actions">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:actions /template/ ContentPresenter#PART_Actions">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^.positive">
+            <Setter Property="Icon" Value="CheckCircle" />
+        </Style>
+        <Style Selector="^.positive /template/ ui|Icon#PART_Icon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Positive}" />
+        </Style>
+        <Style Selector="^.warning">
+            <Setter Property="Icon" Value="Warning" />
+        </Style>
+        <Style Selector="^.warning /template/ ui|Icon#PART_Icon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+        </Style>
+        <Style Selector="^.danger">
+            <Setter Property="Icon" Value="Warning" />
+        </Style>
+        <Style Selector="^.danger /template/ ui|Icon#PART_Icon">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

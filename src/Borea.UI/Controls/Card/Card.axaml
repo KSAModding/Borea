@@ -1,0 +1,27 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- A card is a Border with the class card: the surface color with a corner of 16, cut at its corners. Its
+         padding follows its kind. With no second class it holds content and has 24 around it. list is one card per
+         item of a list: 24 at the sides, 16 above and below. row is a card that is a row: 12. inset is a card inside
+         a card or a panel: the color of the page, so it stands out from the surface around it, with a smaller corner and
+         12. large holds a long text: 32. The card that is clicked is a button with the class card or card row, in Button.axaml. -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Large}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Padding" Value="24" />
+    </Style>
+    <Style Selector="Border.card.list">
+        <Setter Property="Padding" Value="24,16" />
+    </Style>
+    <Style Selector="Border.card.row">
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.card.inset">
+        <Setter Property="Background" Value="{StaticResource Brush.Background}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Medium}" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.card.large">
+        <Setter Property="Padding" Value="32" />
+    </Style>
+</Styles>
