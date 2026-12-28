@@ -1,41 +1,45 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI"
                     xmlns:vm="using:Borea.App.ViewModels"
                     xmlns:views="using:Borea.App.Views">
     <!-- The row templates the pages use. App.axaml merges this file, so every page can reach them. -->
     <!-- the game is not set up: one line and the way to the Game tab (#152) -->
     <DataTemplate x:Key="GameSetupBanner" x:DataType="vm:MainViewModel">
-        <views:Banner Kind="Accent" Margin="0,16,0,0" Message="{Binding GameSetupBannerText}" ActionText="{Binding Localization.SetupBannerAction}" ActionCommand="{Binding OpenGameSetupCommand}" />
+        <ui:Banner Classes="warning" Margin="0,16,0,0" Message="{Binding GameSetupBannerText}">
+            <Button Classes="tertiary neutral" Content="{Binding Localization.SetupBannerAction}" Command="{Binding OpenGameSetupCommand}" />
+        </ui:Banner>
     </DataTemplate>
     <!-- what the last launch said, on Home, in the Library and on the instance page -->
     <DataTemplate x:Key="LaunchStatus" x:DataType="vm:MainViewModel">
-        <!-- one line, and the way out: the launch modal when the loader stopped, the use-current modal when the kept build is not found, the Game tab when the game folder holds no KSA.dll, the end of the game when the instance still runs -->
-        <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" IsVisible="{Binding LaunchMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Classes="body-md secondary" Text="{Binding LaunchMessage}" TextWrapping="Wrap" VerticalAlignment="Center" Classes.danger="{Binding HasLaunchFailed}" IsVisible="{Binding !IsConfirmingEndGame}" />
-            <TextBlock Classes="body-md danger" Text="{Binding Localization.LaunchEndGameConfirm}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingEndGame}" />
-            <!-- a loader that found no KSA.dll has both its details and the Game tab, so the links stand side by side -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding ShowLaunchFailureCommand}" IsVisible="{Binding HasLaunchOutput}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.LaunchShowDetails}" />
+        <Panel>
+            <TextBlock Classes="body-md secondary" Text="{Binding LaunchMessage}" TextWrapping="Wrap" Margin="0,16,0,0">
+                <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="LaunchMessage" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        <Binding Path="!HasLaunchFailed" />
+                    </MultiBinding>
+                </TextBlock.IsVisible>
+            </TextBlock>
+            <ui:Banner Classes="danger" Margin="0,16,0,0" Message="{Binding LaunchMessage}" IsVisible="{Binding HasLaunchFailed}">
+                <Button Classes="tertiary neutral" Content="{Binding Localization.LaunchShowDetails}" Command="{Binding ShowLaunchFailureCommand}" IsVisible="{Binding HasLaunchOutput}" />
+                <Button Classes="tertiary neutral" Content="{Binding Localization.InstanceUseCurrentGameBuild}" Command="{Binding LaunchGameBuildMissingItem.BeginUseCurrentGameBuildCommand}" IsVisible="{Binding LaunchGameBuildMissingItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Classes="tertiary neutral" Content="{Binding Localization.SetupBannerAction}" Command="{Binding OpenGameSetupCommand}" IsVisible="{Binding IsLaunchNotGameFolder}" />
+                <Button Classes="tertiary neutral" Content="{Binding Localization.LaunchEndGame}" IsVisible="{Binding ShowsEndGame}">
+                    <Button.Flyout>
+                        <ui:ConfirmationFlyout Text="{Binding Localization.LaunchEndGameConfirm}" Placement="BottomEdgeAlignedRight">
+                            <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" />
+                            <Button Classes="danger" Content="{Binding Localization.LaunchEndGame}" Command="{Binding EndRunningGameCommand}" />
+                        </ui:ConfirmationFlyout>
+                    </Button.Flyout>
                 </Button>
-                <Button Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding LaunchGameBuildMissingItem.BeginUseCurrentGameBuildCommand}" IsVisible="{Binding LaunchGameBuildMissingItem, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.InstanceUseCurrentGameBuild}" />
-                </Button>
-                <Button Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding OpenGameSetupCommand}" IsVisible="{Binding IsLaunchNotGameFolder}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.SetupBannerAction}" />
-                </Button>
-                <Button Classes="tertiary" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding BeginEndGameCommand}" IsVisible="{Binding ShowsEndGame}">
-                    <TextBlock Classes="action-md" Text="{Binding Localization.LaunchEndGame}" />
-                </Button>
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsConfirmingEndGame}">
-                    <Button Classes="danger" Content="{Binding Localization.LaunchEndGame}" Command="{Binding EndRunningGameCommand}" />
-                    <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelEndGameCommand}" />
-                </StackPanel>
-            </StackPanel>
-        </Grid>
+            </ui:Banner>
+        </Panel>
     </DataTemplate>
     <DataTemplate x:Key="SharedProfileBanner" x:DataType="vm:MainViewModel">
-        <views:Banner Kind="Outline" Margin="0,16,0,0" Message="{Binding SharedProfileBannerText}" ActionText="{Binding Localization.SharedProfileCreateInstance}" ActionCommand="{Binding BeginImportSharedProfileCommand}" DismissCommand="{Binding DismissSharedProfileBannerCommand}" DismissText="{Binding Localization.SharedProfileDismiss}" />
+        <ui:Banner Margin="0,16,0,0" Message="{Binding SharedProfileBannerText}" CloseCommand="{Binding DismissSharedProfileBannerCommand}" CloseText="{Binding Localization.SharedProfileDismiss}">
+            <Button Classes="tertiary" Content="{Binding Localization.SharedProfileCreateInstance}" Command="{Binding BeginImportSharedProfileCommand}" />
+        </ui:Banner>
     </DataTemplate>
     <DataTemplate x:Key="InstanceHint" x:DataType="vm:MainViewModel">
         <WrapPanel ItemSpacing="12" LineSpacing="4">
@@ -66,76 +70,55 @@
     </DataTemplate>
     <!-- c/instance-row: used by the library list and by the Current Install card on Home -->
     <DataTemplate x:Key="InstanceRow" x:DataType="vm:InstanceItem">
-        <Button Classes="plain card-button" views:RowButton.IgnoresDisabled="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
-            <Border Classes="card" Padding="12">
-                <Grid ColumnDefinitions="70,16,*" RowDefinitions="Auto,*,Auto" Height="70">
-                    <Border Grid.RowSpan="3" Classes="thumbnail" Width="70" Height="70">
-                        <Path Classes="icon size-32" Data="{StaticResource Icon.Box}" />
-                    </Border>
+        <Button Classes="card row" views:RowButton.IgnoresDisabled="True" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+            <Grid ColumnDefinitions="70,16,*" RowDefinitions="Auto,*,Auto" Height="70">
+                <Border Grid.RowSpan="3" Classes="thumbnail medium">
+                    <ui:Icon Kind="Cube" />
+                </Border>
 
-                    <!-- Title row: the name, and Play on the active row of the Library, the switch + more -->
-                    <Grid Grid.Column="2" Grid.Row="0" ColumnDefinitions="*,16,Auto">
-                        <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                            <Button Classes="primary large with-icon" Command="{Binding PlayCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).EnableActiveInstance}" VerticalAlignment="Center">
-                                <Button.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="IsActive" />
-                                        <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CurrentWindowLibrary" />
-                                    </MultiBinding>
-                                </Button.IsVisible>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Path Classes="icon-filled size-16" Fill="{StaticResource Brush.SurfaceHeader}" Data="{StaticResource Icon.Play}" VerticalAlignment="Center" />
-                                    <TextBlock Classes="action-lg" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstancePlay}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <ToggleSwitch Classes="switch" IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding ToggleActiveCommand}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryActivate}" VerticalAlignment="Center" />
-                            <views:InstanceMenu />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Bottom row: chips, and the meta on the right -->
-                    <Grid Grid.Column="2" Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,0,4,0">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Border Classes="chip positive" IsVisible="{Binding SourceText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Text="{Binding SourceText}" />
-                            </Border>
-                            <!-- after an update, the chip shows which instances still start the build they keep -->
-                            <Border Classes="chip muted" IsVisible="{Binding GameBuildText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding GameBuildToolTip}" AutomationProperties.Name="{Binding GameBuildToolTip}">
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                    <Path Classes="icon size-16" Data="{StaticResource Icon.PushPin}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding GameBuildText}" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                        <!-- c/meta: GameController + when the instance was last played, CirclesThree + the number of installed mods -->
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0" ToolTip.Tip="{Binding LastPlayedToolTip}">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.GameController}" />
-                                <TextBlock Classes="label-md" Text="{Binding LastPlayedText}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{Binding ModCountToolTip}">
-                                <Path Classes="icon size-16" Data="{StaticResource Icon.CirclesThree}" />
-                                <TextBlock Classes="label-md" Text="{Binding ModCount}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </StackPanel>
-                        <!-- the update count shows only on the Current Install card of Home, and only for the active instance it counts -->
-                        <Button Grid.Column="2" Classes="tertiary" Height="24" Padding="6,0" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenCommand}">
+                <!-- Title row: the name, and Play on the active row of the Library, the switch + more -->
+                <Grid Grid.Column="2" Grid.Row="0" ColumnDefinitions="*,16,Auto">
+                    <TextBlock Classes="heading-md" Text="{Binding Name}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Button Classes="primary large" Command="{Binding PlayCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).EnableActiveInstance}" VerticalAlignment="Center">
                             <Button.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="IsActive" />
-                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CurrentWindowHome" />
-                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).HasActiveInstanceUpdates" />
+                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CurrentWindowLibrary" />
                                 </MultiBinding>
                             </Button.IsVisible>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Path Classes="icon size-16" Stroke="{StaticResource Brush.Accent}" Data="{StaticResource Icon.ArrowsLeftRight}" />
-                                <TextBlock Classes="label-md" Foreground="{StaticResource Brush.Accent}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ActiveInstanceUpdatesText}" VerticalAlignment="Center" />
-                            </StackPanel>
+                            <ui:IconText Icon="Play" IconWeight="Fill" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstancePlay}" />
                         </Button>
-                    </Grid>
+                        <ToggleSwitch IsChecked="{Binding IsActive, Mode=OneWay}" Command="{Binding ToggleActiveCommand}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryActivate}" VerticalAlignment="Center" />
+                        <views:InstanceMenu />
+                    </StackPanel>
                 </Grid>
-            </Border>
+
+                <!-- Bottom row: chips, and the meta on the right -->
+                <Grid Grid.Column="2" Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <ui:Chip Classes="positive" IsVisible="{Binding SourceText, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding SourceText}" />
+                        <!-- after an update, the chip shows which instances still start the build they keep -->
+                        <ui:Chip IsVisible="{Binding GameBuildText, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding GameBuildToolTip}" AutomationProperties.Name="{Binding GameBuildToolTip}" Icon="PushPin" Text="{Binding GameBuildText}" />
+                    </StackPanel>
+                    <!-- c/meta: GameController + when the instance was last played, CirclesThree + the number of installed mods -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <ui:IconText Classes="meta" Icon="GameController" Text="{Binding LastPlayedText}" Margin="0,0,12,0" ToolTip.Tip="{Binding LastPlayedToolTip}" />
+                        <ui:IconText Classes="meta" Icon="CirclesThree" Text="{Binding ModCount}" ToolTip.Tip="{Binding ModCountToolTip}" />
+                    </StackPanel>
+                    <!-- the update count shows only on the Current Install card of Home, and only for the active instance it counts -->
+                    <Button Grid.Column="2" Classes="tertiary small" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding OpenCommand}">
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsActive" />
+                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CurrentWindowHome" />
+                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).HasActiveInstanceUpdates" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                        <ui:IconText Classes="meta" Icon="ArrowsLeftRight" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).ActiveInstanceUpdatesText}" Foreground="{StaticResource Brush.Accent}" />
+                    </Button>
+                </Grid>
+            </Grid>
         </Button>
     </DataTemplate>
 
@@ -757,14 +740,14 @@
     </DataTemplate>
     <!-- a screenshot of the Library: the picture, where it comes from and when the game saved it. A click opens it in the viewer of the system -->
     <DataTemplate x:Key="ScreenshotTile" x:DataType="vm:ScreenshotItem">
-        <views:ScreenshotTile Classes="plain screenshot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding TakenText}">
+        <views:ScreenshotTile Classes="plain thumbnail" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding TakenText}">
             <StackPanel Spacing="6">
-                <Border Classes="thumbnail" views:RoundedClip.IsEnabled="True">
-                    <views:AspectRatioPanel>
+                <Border Classes="thumbnail">
+                    <ui:AspectRatioPanel>
                         <views:ScreenshotThumbnail Screenshot="{Binding Screenshot}" />
-                    </views:AspectRatioPanel>
+                    </ui:AspectRatioPanel>
                 </Border>
-                <TextBlock Classes="label-md" Text="{Binding SourceName}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="mono-md secondary" Text="{Binding SourceName}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Classes="body-sm secondary" Text="{Binding TakenText}" />
             </StackPanel>
         </views:ScreenshotTile>

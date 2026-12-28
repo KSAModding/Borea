@@ -16,6 +16,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Borea.App/Assets/Icons.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/ListingImageView.axaml" />
+                <ResourceInclude Source="avares://Borea.App/Views/PreviewStillView.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/Templates.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.App/Views/ActionList.axaml" />

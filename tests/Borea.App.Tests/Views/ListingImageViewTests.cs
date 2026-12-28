@@ -72,20 +72,7 @@ public sealed class ListingImageViewTests
     }
 
     [Fact]
-    public async Task AView_TakesItsFillAndThePulseColorFromItsTheme()
-    {
-        var taken = await HeadlessApp.RunAsync(() =>
-        {
-            var view = Show(new ListingImage(new MainViewModel(), Icon(256, 256)));
-            return Task.FromResult((Fill: view.Background is { } fill && ReferenceEquals(fill, view.FindResource("Brush.Surface")),
-                Pulse: view.PulseBrush is { } pulse && ReferenceEquals(pulse, view.FindResource("Brush.Raised"))));
-        });
-
-        Assert.Equal((true, true), taken);
-    }
-
-    [Fact]
-    public async Task Render_ClipsTheBackgroundAndTheImageToTheCornerRadius()
+    public async Task Render_InAThumbnail_CutsTheBackgroundAndTheImageAtItsCorner()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 
@@ -97,10 +84,9 @@ public sealed class ListingImageViewTests
                 Image = image,
                 Background = Brushes.Red,
                 PulseBrush = Brushes.Red,
-                CornerRadius = new CornerRadius(12),
                 Child = new Border(),
             };
-            var window = new Window { Width = 40, Height = 40, Background = Brushes.White, Content = view };
+            var window = new Window { Width = 40, Height = 40, Background = Brushes.White, Content = new Border { Classes = { "thumbnail" }, Child = view } };
             window.Show();
 
             async Task<(Color TopLeft, Color TopRight, Color Left, Color Right)> RenderFrame()
@@ -126,6 +112,19 @@ public sealed class ListingImageViewTests
 
         Assert.Equal((Colors.White, Colors.White, Colors.Red, Colors.Red), pixels.Skeleton);
         Assert.Equal((Colors.White, Colors.White, Colors.Blue, Colors.Red), pixels.Loaded);
+    }
+
+    [Fact]
+    public async Task AView_TakesItsFillAndThePulseColorFromItsTheme()
+    {
+        var taken = await HeadlessApp.RunAsync(() =>
+        {
+            var view = Show(new ListingImage(new MainViewModel(), Icon(256, 256)));
+            return Task.FromResult((Fill: view.Background is { } fill && ReferenceEquals(fill, view.FindResource("Brush.Surface")),
+                Pulse: view.PulseBrush is { } pulse && ReferenceEquals(pulse, view.FindResource("Brush.Raised"))));
+        });
+
+        Assert.Equal((true, true), taken);
     }
 
     [Fact]

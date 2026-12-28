@@ -136,12 +136,7 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(ShowsEndGame))]
     private Guid? _launchRunningInstanceId;
 
-    /// <summary>True while the launch line asks whether to end the running game.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsEndGame))]
-    private bool _isConfirmingEndGame;
-
-    public bool ShowsEndGame => LaunchRunningInstanceId is not null && !IsConfirmingEndGame;
+    public bool ShowsEndGame => LaunchRunningInstanceId is not null;
 
     [ObservableProperty]
     private bool _isLaunchOutputShown;
@@ -983,12 +978,6 @@ public partial class MainViewModel
         LaunchRunningInstanceId = instanceId;
     }
 
-    [RelayCommand]
-    private void BeginEndGame() => IsConfirmingEndGame = true;
-
-    [RelayCommand]
-    private void CancelEndGame() => IsConfirmingEndGame = false;
-
     /// <summary>Ends the game of the launch that Borea started for the instance that the launch line names.</summary>
     [RelayCommand]
     private async Task EndRunningGameAsync()
@@ -996,7 +985,6 @@ public partial class MainViewModel
         if (_services is not { } services || LaunchRunningInstanceId is not { } instanceId)
             return;
 
-        IsConfirmingEndGame = false;
         LaunchRunningInstanceId = null;
         if (await services.Launcher.EndAsync(instanceId))
         {
@@ -1162,7 +1150,6 @@ public partial class MainViewModel
         LaunchGameBuildMissingItem = null;
         IsLaunchNotGameFolder = false;
         LaunchRunningInstanceId = null;
-        IsConfirmingEndGame = false;
         LaunchFailureError = null;
         LaunchOutputText = null;
         IsLaunchOutputShown = false;

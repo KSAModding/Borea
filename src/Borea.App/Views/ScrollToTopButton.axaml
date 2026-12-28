@@ -1,0 +1,12 @@
+<Button xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Borea.App.ViewModels"
+        xmlns:ui="using:Borea.UI"
+        x:Class="Borea.App.Views.ScrollToTopButton"
+        x:DataType="vm:MainViewModel"
+        Classes="secondary"
+        BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1"
+        AutomationProperties.Name="{Binding Localization.DiscoverBackToTop}">
+    <!-- the line sets the button apart from the rows and cards it floats over -->
+    <ui:IconText Icon="ArrowUp" IconWeight="Bold" Text="{Binding Localization.DiscoverBackToTop}" />
+</Button>

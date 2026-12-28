@@ -1,93 +1,75 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Pages.LibraryPage"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-        <!-- the sort row sits closer below the tab row than below the header. Both margins are style setters, because a value set on the button itself would win over the setter of the tab row state -->
+        <!-- the sort row is 32 below the tab row, and 24 below the header when there is none. Both margins are style setters, because a value set on the button itself would win over the setter of the tab row state -->
         <Style Selector="Button.library-sort">
             <Setter Property="Margin" Value="0,24,0,0" />
         </Style>
         <Style Selector="Button.library-sort.below-tabs">
-            <Setter Property="Margin" Value="0,16,0,0" />
+            <Setter Property="Margin" Value="0,32,0,0" />
         </Style>
     </UserControl.Styles>
     <!-- Library -->
     <Grid RowDefinitions="Auto,*">
-        <views:PageBodyPanel HasBottomMargin="False">
+        <ui:PageBodyPanel HasBottomMargin="False">
             <!-- header: breadcrumb, a tertiary button, the menu, bottom border -->
-            <Border BorderBrush="{StaticResource Brush.Surface}" BorderThickness="0,0,0,1" Padding="0,0,0,12">
+            <Border BorderBrush="{StaticResource Brush.Divider}" BorderThickness="0,0,0,1" Padding="0,0,0,16">
                 <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="24">
-                    <StackPanel Orientation="Horizontal" Spacing="4" Height="24">
-                        <Path Classes="icon" Data="{StaticResource Icon.Library}" />
-                        <TextBlock Classes="label-lg" Text="{Binding Localization.PageLibraryHeading}" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <ui:Breadcrumb>
+                        <ui:Crumb Icon="HardDrives" Text="{Binding Localization.PageLibraryHeading}" />
+                    </ui:Breadcrumb>
                     <Button Grid.Column="1" Classes="tertiary" Command="{Binding BeginCreateInstanceCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Classes="icon size-16" Data="{StaticResource Icon.Plus}" Stroke="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
-                            <TextBlock Classes="action-md" Text="{Binding Localization.LibraryNewInstance}" VerticalAlignment="Center" />
-                        </StackPanel>
+                        <ui:IconText Icon="Plus" Text="{Binding Localization.LibraryNewInstance}" />
                     </Button>
                     <Button Grid.Column="2" Classes="icon" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <MenuItem Command="{Binding BeginImportSharedProfileCommand}" IsVisible="{Binding HasSharedProfileMods}" ToolTip.Tip="{Binding Localization.LibraryImportFromProfileToolTip}" AutomationProperties.Name="{Binding Localization.LibraryImportFromProfile}" AutomationProperties.HelpText="{Binding Localization.LibraryImportFromProfileToolTip}">
-                                    <MenuItem.Header>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{Binding Localization.LibraryImportFromProfile}" VerticalAlignment="Center" />
-                                            <views:InfoButton Text="{Binding Localization.LibraryImportFromProfileToolTip}" AutomationProperties.Name="{Binding Localization.MoreInformation}" />
-                                        </StackPanel>
-                                    </MenuItem.Header>
-                                </MenuItem>
+                                <MenuItem Header="{Binding Localization.LibraryImportFromProfile}" Command="{Binding BeginImportSharedProfileCommand}" IsVisible="{Binding HasSharedProfileMods}" ToolTip.Tip="{Binding Localization.LibraryImportFromProfileToolTip}" AutomationProperties.Name="{Binding Localization.LibraryImportFromProfile}" AutomationProperties.HelpText="{Binding Localization.LibraryImportFromProfileToolTip}" />
                                 <MenuItem Header="{Binding Localization.LibraryImportModList}" Command="{Binding ImportModListCommand}" />
                             </MenuFlyout>
                         </Button.Flyout>
-                        <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
+                        <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
                     </Button>
                 </Grid>
             </Border>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource GameSetupBanner}" IsVisible="{Binding NeedsGameSetup}" />
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SharedProfileBanner}" IsVisible="{Binding ShowSharedProfileBanner}" />
 
-            <ScrollViewer MaxHeight="{Binding $parent[UserControl].Bounds.Height, Converter={x:Static views:PageBodyPanel.HeaderMessagesMaxHeight}}">
+            <ScrollViewer MaxHeight="{Binding $parent[UserControl].Bounds.Height, Converter={x:Static ui:PageBodyPanel.HeaderMessagesMaxHeight}}">
                 <StackPanel>
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LaunchStatus}" />
                 </StackPanel>
             </ScrollViewer>
 
             <!-- c/inner-nav-bar, as on the instance page -->
-            <Border Background="{StaticResource Brush.SurfaceHeader}" CornerRadius="100" Padding="6" Margin="0,24,0,0" IsVisible="{Binding ShowsLibraryTabs}">
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <Button Classes="tab quiet" Classes.active="{Binding IsLibraryInstancesTab}" Content="{Binding Localization.LibraryTabInstances}" Command="{Binding ShowLibraryInstancesCommand}" />
-                    <Button Classes="tab quiet" Classes.active="{Binding IsLibraryScreenshotsTab}" Content="{Binding Localization.LibraryTabScreenshots}" Command="{Binding ShowLibraryScreenshotsCommand}" />
-                </StackPanel>
-            </Border>
+            <ui:TabBar Margin="0,24,0,0" IsVisible="{Binding ShowsLibraryTabs}">
+                <Button Classes="tab" Classes.active="{Binding IsLibraryInstancesTab}" Content="{Binding Localization.LibraryTabInstances}" Command="{Binding ShowLibraryInstancesCommand}" />
+                <Button Classes="tab" Classes.active="{Binding IsLibraryScreenshotsTab}" Content="{Binding Localization.LibraryTabScreenshots}" Command="{Binding ShowLibraryScreenshotsCommand}" />
+            </ui:TabBar>
 
-            <Button Classes="dropdown library-sort" Classes.below-tabs="{Binding ShowsLibraryTabs}" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Localization.DiscoverSortBy}">
-                <Button.IsVisible>
+            <ui:DropDownButton Header="{Binding Localization.DiscoverSortBy}" Content="{Binding LibrarySortText}" Classes="library-sort" Classes.below-tabs="{Binding ShowsLibraryTabs}" HorizontalAlignment="Left">
+                <ui:DropDownButton.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="IsLibraryInstancesTab" />
                         <Binding Path="!!Instances.Count" />
                     </MultiBinding>
-                </Button.IsVisible>
-                <Button.Flyout>
+                </ui:DropDownButton.IsVisible>
+                <ui:DropDownButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                        <MenuItem Header="{Binding Localization.LibrarySortName}" Command="{Binding SelectLibrarySortCommand}" CommandParameter="{x:Static vm:LibrarySort.Name}" />
-                        <MenuItem Header="{Binding Localization.LibrarySortLastPlayed}" Command="{Binding SelectLibrarySortCommand}" CommandParameter="{x:Static vm:LibrarySort.LastPlayed}" />
+                        <MenuItem Classes="small" Header="{Binding Localization.LibrarySortName}" Command="{Binding SelectLibrarySortCommand}" CommandParameter="{x:Static vm:LibrarySort.Name}" />
+                        <MenuItem Classes="small" Header="{Binding Localization.LibrarySortLastPlayed}" Command="{Binding SelectLibrarySortCommand}" CommandParameter="{x:Static vm:LibrarySort.LastPlayed}" />
                     </MenuFlyout>
-                </Button.Flyout>
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Classes="body-md secondary" Text="{Binding Localization.DiscoverSortBy, StringFormat='{}{0}:'}" VerticalAlignment="Center" />
-                    <TextBlock Classes="body-md" Text="{Binding LibrarySortText}" VerticalAlignment="Center" />
-                    <Path Classes="icon size-16" Data="{StaticResource Icon.CaretDown}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
+                </ui:DropDownButton.Flyout>
+            </ui:DropDownButton>
 
-            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" IsVisible="{Binding IsLibraryScreenshotsTab}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,32,0,0" IsVisible="{Binding IsLibraryScreenshotsTab}">
                 <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding HasScreenshots}">
-                    <ComboBox Classes="on-page" ItemsSource="{Binding ScreenshotFilters}" SelectedItem="{Binding SelectedScreenshotFilter}" MinWidth="200" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.ScreenshotsFilterName}">
+                    <ComboBox ItemsSource="{Binding ScreenshotFilters}" SelectedItem="{Binding SelectedScreenshotFilter}" MinWidth="200" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.ScreenshotsFilterName}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:ScreenshotFilter">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -97,22 +79,19 @@
                     <TextBlock Classes="body-md secondary" Text="{Binding ScreenshotCountText}" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button Grid.Column="2" Classes="tertiary" VerticalAlignment="Center" Command="{Binding ReloadScreenshotsCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowClockwise}" Stroke="{StaticResource Brush.Accent}" VerticalAlignment="Center" />
-                        <TextBlock Classes="action-md" Text="{Binding Localization.ScreenshotsRefresh}" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <ui:IconText Icon="ArrowClockwise" Text="{Binding Localization.ScreenshotsRefresh}" />
                 </Button>
             </Grid>
-        </views:PageBodyPanel>
+        </ui:PageBodyPanel>
 
         <ScrollViewer x:Name="PageScroller" Grid.Row="1">
-            <views:PageBodyPanel HasTopMargin="False">
+            <ui:PageBodyPanel HasTopMargin="False">
                 <StackPanel IsVisible="{Binding IsLibraryInstancesTab}">
                     <TextBlock Classes="body-md muted" Text="{Binding Localization.LibraryEmpty}" Margin="8,24,0,0" IsVisible="{Binding !Instances.Count}" />
 
-                    <TextBlock Classes="heading-sm heading" Text="{Binding Localization.LibraryActiveHeading}" Margin="8,16,0,0" IsVisible="{Binding HasActiveInstance}" />
+                    <TextBlock Classes="heading-sm" Text="{Binding Localization.LibraryActiveHeading}" Margin="8,16,0,0" IsVisible="{Binding HasActiveInstance}" />
                     <ContentControl Content="{Binding ActiveInstance}" ContentTemplate="{StaticResource InstanceRow}" Margin="0,8,0,0" IsVisible="{Binding HasActiveInstance}" />
-                    <TextBlock Classes="heading-sm heading" Text="{Binding Localization.LibraryOtherInstancesHeading}" Margin="8,24,0,0">
+                    <TextBlock Classes="heading-sm" Text="{Binding Localization.LibraryOtherInstancesHeading}" Margin="8,24,0,0">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="HasActiveInstance" />
@@ -133,16 +112,11 @@
                 <!-- the rows of tiles virtualize, because a library can hold thousands of screenshots -->
                 <StackPanel IsVisible="{Binding IsLibraryScreenshotsTab}" Margin="0,16,0,0">
                     <TextBlock Classes="body-md muted" Text="{Binding Localization.ScreenshotsEmpty}" TextWrapping="Wrap" Margin="8,8,0,0" IsVisible="{Binding ShowsScreenshotsEmpty}" />
-                    <views:TileGrid Items="{Binding ShownScreenshots}" ItemTemplate="{StaticResource ScreenshotTile}" MinTileWidth="200" Spacing="16" />
+                    <ui:TileGrid ItemsSource="{Binding ShownScreenshots}" ItemTemplate="{StaticResource ScreenshotTile}" MinTileWidth="200" Spacing="16" />
                 </StackPanel>
-            </views:PageBodyPanel>
+            </ui:PageBodyPanel>
         </ScrollViewer>
 
-        <views:ScrollToTopButton Grid.Row="1" Target="{Binding #PageScroller}" Margin="{x:Static views:PageBodyPanel.FloatingBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" AutomationProperties.Name="{Binding Localization.DiscoverBackToTop}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Path Classes="icon size-16" Data="{StaticResource Icon.ArrowUp}" />
-                <TextBlock Classes="action-md" Text="{Binding Localization.DiscoverBackToTop}" VerticalAlignment="Center" />
-            </StackPanel>
-        </views:ScrollToTopButton>
+        <views:ScrollToTopButton Grid.Row="1" Target="{Binding #PageScroller}" Margin="{x:Static ui:PageBodyPanel.FloatingBottomMargin}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
     </Grid>
 </UserControl>

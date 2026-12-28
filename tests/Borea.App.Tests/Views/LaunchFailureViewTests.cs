@@ -7,6 +7,8 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Launch;
 using Borea.Core.Mods;
+using Borea.UI;
+using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 
@@ -96,6 +98,36 @@ public sealed class LaunchFailureViewTests
         Assert.Single(shown, text => text == viewModel.LaunchMessage);
         Assert.Single(shown, text => text == harness.Localization.SetupBannerAction);
         Assert.DoesNotContain(harness.Localization.LaunchShowDetails, shown);
+    }
+
+    [Fact]
+    public async Task TheStatusLine_IsABannerOnlyForAFailedStart()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        viewModel.LaunchMessage = harness.Localization.LaunchGameEnded;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
+        var (quiet, failed) = await HeadlessApp.Session.Dispatch(() =>
+        {
+            var page = new InstancePage { DataContext = viewModel };
+            var window = new Window { Width = 1280, Height = 832, Content = page };
+            window.Show();
+
+            bool InABanner()
+            {
+                window.UpdateLayout();
+                var line = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == viewModel.LaunchMessage);
+                return line.FindAncestorOfType<Banner>() is not null;
+            }
+
+            var quiet = InABanner();
+            viewModel.HasLaunchFailed = true;
+            return (quiet, InABanner());
+        }, timeout.Token);
+
+        Assert.False(quiet);
+        Assert.True(failed);
     }
 
     [Fact]

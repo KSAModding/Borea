@@ -5,7 +5,6 @@ using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -14,6 +13,7 @@ using Avalonia.Rendering.Composition;
 using Avalonia.Rendering.Composition.Animations;
 using Borea.App.ViewModels;
 using Borea.Core.Index;
+using Borea.UI;
 
 namespace Borea.App.Views;
 
@@ -21,10 +21,7 @@ namespace Borea.App.Views;
 public sealed class ListingImageView : Decorator
 {
     private static readonly TimeSpan PulseDelay = TimeSpan.FromMilliseconds(300);
-    private static readonly TimeSpan PulseCycle = TimeSpan.FromMilliseconds(1800);
     private static readonly TimeSpan PulseLimit = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(200);
-    private static readonly TimeSpan CachedFadeDuration = TimeSpan.FromMilliseconds(100);
     // a few windows of recently shown icons, so a long list does not keep every icon it scrolled past
     internal static readonly BitmapShelf Shelf = new(8 * 1024 * 1024);
 
@@ -36,9 +33,6 @@ public sealed class ListingImageView : Decorator
 
     public static readonly StyledProperty<IBrush?> PulseBrushProperty =
         AvaloniaProperty.Register<ListingImageView, IBrush?>(nameof(PulseBrush));
-
-    public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
-        Border.CornerRadiusProperty.AddOwner<ListingImageView>();
 
     public static readonly StyledProperty<bool> LayoutFromRecordProperty =
         AvaloniaProperty.Register<ListingImageView, bool>(nameof(LayoutFromRecord));
@@ -94,12 +88,6 @@ public sealed class ListingImageView : Decorator
     {
         get => GetValue(PulseBrushProperty);
         set => SetValue(PulseBrushProperty, value);
-    }
-
-    public CornerRadius CornerRadius
-    {
-        get => GetValue(CornerRadiusProperty);
-        set => SetValue(CornerRadiusProperty, value);
     }
 
     /// <summary>Sizes the slot from the shown part of the record, at most the available width, so the layout does not move when the image loads.</summary>
@@ -183,10 +171,6 @@ public sealed class ListingImageView : Decorator
         {
             _pulse.Background = PulseBrush;
         }
-        else if (change.Property == CornerRadiusProperty)
-        {
-            UpdateClip();
-        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -210,7 +194,6 @@ public sealed class ListingImageView : Decorator
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        UpdateClip();
         Show();
     }
 
@@ -384,11 +367,14 @@ public sealed class ListingImageView : Decorator
         if (state != State)
         {
             if (fadeIn && state == DisplayState.Loaded && image is { LoadsFromAuthorHosts: true })
-                fade = IsPulsing && Stopwatch.GetElapsedTime(_pulseStartedAt) >= PulseDelay ? FadeDuration : CachedFadeDuration;
+            {
+                // an image that kept the skeleton pulsing fades in slowly, one that came at once fades in fast
+                fade = IsPulsing && Stopwatch.GetElapsedTime(_pulseStartedAt) >= PulseDelay ? Motion.Slow(this) : Motion.Fast(this);
+            }
 
             State = state;
             UpdatePlaceholder();
-            _skeleton.Transitions = fade > TimeSpan.Zero ? [new DoubleTransition { Property = OpacityProperty, Duration = fade, Easing = new SineEaseInOut() }] : null;
+            _skeleton.Transitions = fade > TimeSpan.Zero ? [new DoubleTransition { Property = OpacityProperty, Duration = fade, Easing = Motion.Easing(this) }] : null;
             _skeleton.Opacity = state == DisplayState.Loading ? 1 : 0;
         }
 
@@ -408,16 +394,18 @@ public sealed class ListingImageView : Decorator
         var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
         if (pulse)
         {
+            var cycle = Motion.Pulse(this);
+            var easing = Motion.Easing(this);
             animation.InsertKeyFrame(0, 0);
-            animation.InsertKeyFrame(0.5f, 1, new SineEaseInOut());
-            animation.InsertKeyFrame(1, 0, new SineEaseInOut());
-            animation.Duration = PulseCycle;
+            animation.InsertKeyFrame(0.5f, 1, easing);
+            animation.InsertKeyFrame(1, 0, easing);
+            animation.Duration = cycle;
             animation.DelayTime = PulseDelay;
             animation.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
 
             // a load that never reports back and a hidden page do not end the pulse, so it ends by itself
             animation.IterationBehavior = AnimationIterationBehavior.Count;
-            animation.IterationCount = (int)Math.Ceiling(PulseLimit / PulseCycle);
+            animation.IterationCount = (int)Math.Ceiling(PulseLimit / cycle);
             _pulseStartedAt = Stopwatch.GetTimestamp();
         }
         else
@@ -436,11 +424,5 @@ public sealed class ListingImageView : Decorator
     {
         if (Child is { } placeholder)
             placeholder.IsVisible = State == DisplayState.Placeholder;
-    }
-
-    private void UpdateClip()
-    {
-        var radius = CornerRadius.TopLeft;
-        Clip = radius > 0 ? new RectangleGeometry(new Rect(Bounds.Size), radius, radius) : null;
     }
 }

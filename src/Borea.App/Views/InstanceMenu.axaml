@@ -1,11 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              x:Class="Borea.App.Views.InstanceMenu"
              x:DataType="vm:InstanceItem">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- c/button-icon-more of an instance, the same on the Library row, the Home card and the instance page. Menu order: open, everyday edits, copy and share, game build and backups, then the destructive item, with a separator between the groups. -->
     <Button Classes="icon" AutomationProperties.Name="{Binding Name}">
         <Button.Flyout>
@@ -25,23 +23,12 @@
                 <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceCopySettingsToGame}" Command="{Binding CopySettingsToGameCommand}" />
                 <Separator />
                 <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceKeepGameBuild}" Command="{Binding BeginKeepGameBuildCommand}" IsVisible="{Binding GameBuildText, Converter={x:Static ObjectConverters.IsNull}}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).GameFolderKeepRefusalText, Converter={x:Static ObjectConverters.IsNull}}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).GameFolderKeepRefusalText}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).GameFolderKeepRefusalText}" />
-                <MenuItem IsEnabled="False">
-                    <MenuItem.IsVisible>
-                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                            <Binding Path="GameBuildText" Converter="{x:Static ObjectConverters.IsNull}" />
-                            <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).GameFolderKeepRefusalText" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                        </MultiBinding>
-                    </MenuItem.IsVisible>
-                    <MenuItem.Header>
-                        <TextBlock Classes="body-sm secondary" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).GameFolderKeepRefusalText}" TextWrapping="Wrap" MaxWidth="260" />
-                    </MenuItem.Header>
-                </MenuItem>
                 <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceUseCurrentGameBuild}" Command="{Binding BeginUseCurrentGameBuildCommand}" IsVisible="{Binding GameBuildText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceBackUpAllSaves}" Command="{Binding BackUpAllSavesCommand}" />
                 <Separator />
                 <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding BeginDeleteCommand}" />
             </MenuFlyout>
         </Button.Flyout>
-        <Path Classes="icon-filled" Data="{StaticResource Icon.More}" />
+        <ui:Icon Kind="DotsThreeVertical" Weight="Bold" />
     </Button>
 </UserControl>

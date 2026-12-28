@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
 using Borea.App.Views;
+using Borea.Core.Instances;
 using Borea.UI;
 using CommunityToolkit.Mvvm.Input;
 
@@ -109,6 +110,23 @@ public sealed class ConfirmationQuestionTests
 
         Assert.Empty(viewModel.LoaderVersionItems);
         Assert.True(Directory.Exists(row.Version.DirectoryPath));
+    }
+
+    [Fact]
+    public async Task EndTheGame_AsksUnderItsButton()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, "MeasureTools", activate: true);
+        await viewModel.LoadAsync();
+        viewModel.LaunchMessage = harness.Localization.LaunchAlreadyRunning;
+        viewModel.HasLaunchFailed = true;
+        viewModel.LaunchRunningInstanceId = instance.InstanceId;
+
+        await AskAsync(harness, viewModel, harness.Localization.LaunchEndGame, harness.Localization.LaunchEndGameConfirm, viewModel.EndRunningGameCommand, () => viewModel.ShowsEndGame);
+
+        Assert.False(viewModel.ShowsEndGame);
+        Assert.NotEqual(harness.Localization.LaunchAlreadyRunning, viewModel.LaunchMessage);
     }
 
     /// <summary>

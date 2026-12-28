@@ -418,8 +418,6 @@ public sealed class LaunchFailureTests
         await viewModel.PlayActiveInstanceCommand.ExecuteAsync(null);
         Assert.True(viewModel.ShowsEndGame);
 
-        viewModel.BeginEndGameCommand.Execute(null);
-        Assert.True(viewModel.IsConfirmingEndGame);
         await viewModel.EndRunningGameCommand.ExecuteAsync(null);
 
         Assert.Equal(harness.Localization.LaunchGameEnded, viewModel.LaunchMessage);
