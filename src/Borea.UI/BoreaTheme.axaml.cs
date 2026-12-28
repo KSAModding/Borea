@@ -8,7 +8,7 @@ namespace Borea.UI;
 
 /// <summary>
 /// Borea's look, the way an app takes Fluent: <c>&lt;ui:BoreaTheme /&gt;</c> first in the app's styles, so the app's
-/// own styles come after and win. It holds Fluent, Borea.UI's resources and the basic look. Pair it with
+/// own styles come after and win. It holds Fluent, Borea.UI's resources, the basic look and the text styles. Pair it with
 /// <see cref="BoreaAppBuilderExtensions.WithBoreaFont"/>.
 /// </summary>
 public sealed class BoreaTheme : Styles
