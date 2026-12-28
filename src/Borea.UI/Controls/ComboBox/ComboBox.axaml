@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A select is Fluent's ComboBox, and every ComboBox takes Borea's look without a class: the box of a text field,
+         a corner of 8 and the well inside, 38 high, or 32 when small, with a chip among its words too. Its fill
+         and its line at rest and under the pointer are Fluent's own keys, set in Themes/Fluent.axaml. -->
+    <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="12,5,0,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ui:DropdownAnimation.IsEnabled" Value="True" />
+
+        <!-- the fill covers the whole box, under the line too, as a text field's does -->
+        <Style Selector="^ /template/ Border#Background">
+            <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
+        </Style>
+        <!-- the text box of a select that takes typed words is drawn by the select: it has no height of its own, and
+             while off it fades with the select and not a second time -->
+        <Style Selector="^[IsEditable=True] /template/ TextBox#PART_EditableTextBox">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- a select shows the focus line of a text field while it is open, while the keyboard is on it and while
+             words are typed into it, in place of the wash of the accent that Fluent lays over it -->
+        <Style Selector="^:dropdownopen, ^:focus-visible, ^[IsEditable=True]:focus-within">
+            <Style Selector="^ /template/ Border#HighlightBackground">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+            </Style>
+        </Style>
+
+        <!-- an error keeps its red line while the select is open or in focus, as a text field's does -->
+        <Style Selector="^:error /template/ Border#HighlightBackground">
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+        </Style>
+
+        <Style Selector="^.small">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4,0,3" />
+        </Style>
+
+        <!-- off: the select keeps its own look and fades whole. Fluent fades each part that draws it on its own
+             instead, so the colors of rest go back on those parts. -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Style Selector="^ /template/ Border#Background">
+                <Setter Property="Background" Value="{TemplateBinding Background}" />
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+            <Style Selector="^ /template/ ContentControl#ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxForeground}" />
+            </Style>
+            <Style Selector="^ /template/ TextBlock#PlaceholderTextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxPlaceHolderForeground}" />
+            </Style>
+            <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+                <Setter Property="Foreground" Value="{DynamicResource ComboBoxDropDownGlyphForeground}" />
+            </Style>
+            <Style Selector="^ /template/ TextBox#PART_EditableTextBox">
+                <Setter Property="Foreground" Value="{DynamicResource TextControlForeground}" />
+            </Style>
+        </Style>
+
+        <!-- the list has the small shadow and clips to its corner, and a list wider than its box opens from the box's left
+             edge, not centered under it, so its words stay in line with the box's -->
+        <Style Selector="^ /template/ Border#PopupBorder">
+            <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Small}" />
+            <Setter Property="ui:RoundedClip.IsEnabled" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+        </Style>
+    </ControlTheme>
+
+    <!-- A row of a select's list is 32 high, with the highlight of a menu's item: 4 in from the list with a corner of
+         8. Its words stand under the box's: the list's line of 1, the 4 and 7 make the box's 12. -->
+    <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+        <Setter Property="Margin" Value="4,0" />
+        <Setter Property="Padding" Value="7,6" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </ControlTheme>
+</ResourceDictionary>

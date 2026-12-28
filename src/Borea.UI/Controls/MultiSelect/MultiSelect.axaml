@@ -1,0 +1,59 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- A multi-select looks like the selects beside it: a select's sizes, 38 and 32 when small, its fill, its lines and
+         the place of its caret. The line is see-through at rest, grey under the pointer, and the accent's while its
+         flyout is open or the keyboard is on it, in place of Fluent's outline. empty: nothing is chosen, so its words
+         are as faint as a select's placeholder. -->
+    <ControlTheme x:Key="{x:Type ui:MultiSelect}" TargetType="ui:MultiSelect">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="12,10,0,9" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Well}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ComboBoxBorderThemeThickness}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Box" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+                    <DockPanel>
+                        <ui:Icon DockPanel.Dock="Right" Kind="CaretDown" Size="16" Margin="8,0" Foreground="{DynamicResource ComboBoxDropDownGlyphForeground}" VerticalAlignment="Center" />
+                        <ContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.small">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,7,0,6" />
+        </Style>
+        <Style Selector="^.empty /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{DynamicResource TextControlPlaceholderOpacity}" />
+        </Style>
+
+        <Style Selector="^ /template/ Border#PART_Box">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ui:BrushFade Property="BorderBrush" Duration="{StaticResource Motion.Fast}" Easing="{StaticResource Motion.Easing}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_Box, ^:pressed /template/ Border#PART_Box">
+            <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrushPointerOver}" />
+        </Style>
+        <Style Selector="^:flyout-open /template/ Border#PART_Box, ^:focus-visible /template/ Border#PART_Box">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThicknessFocused}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
