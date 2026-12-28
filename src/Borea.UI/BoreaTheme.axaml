@@ -34,6 +34,8 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Banner/Banner.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Toast/Toast.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/TabBar/TabBar.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/Breadcrumb/Breadcrumb.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/BusyIndicator/BusyIndicator.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
