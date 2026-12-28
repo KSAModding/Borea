@@ -313,7 +313,7 @@ public sealed class ButtonStyleTests
         var (primaryHeight, heights) = await HeadlessApp.RunAsync(harness, () =>
         {
             var modal = (Control)Activator.CreateInstance(modalType)!;
-            var window = new OldScreenWindow { Width = 1280, Height = 832, DataContext = harness.ViewModel, Content = modal };
+            var window = new Window { Width = 1280, Height = 832, DataContext = harness.ViewModel, Content = modal };
             window.Show();
             window.UpdateLayout();
             var primaries = modal.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("primary") && button.Classes.Contains("large")).ToList();
@@ -323,7 +323,7 @@ public sealed class ButtonStyleTests
                 .Where(button => !primaries.Contains(button) && button.Classes.Any(name => name is "secondary" or "primary" or "danger") && button.IsEffectivelyVisible)
                 .Select(button => button.Bounds.Height)
                 .ToList();
-            var primaryHeight = primaries[0].Height;
+            var primaryHeight = primaries[0].MinHeight;
             window.Close();
             return Task.FromResult((primaryHeight, besides));
         });

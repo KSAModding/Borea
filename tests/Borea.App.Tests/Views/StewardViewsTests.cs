@@ -708,7 +708,7 @@ public sealed class StewardViewsTests
             {
                 window.UpdateLayout();
                 var shown = modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToList();
-                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && (button.Content as TextBlock)?.Text == harness.Localization.ListingPublish);
+                var open = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == harness.Localization.ListingPublish);
                 var point = open.TranslatePoint(new Point(open.Bounds.Width / 2, open.Bounds.Height / 2), window)!.Value;
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);
@@ -794,12 +794,16 @@ public sealed class StewardViewsTests
             {
                 window.UpdateLayout();
                 var shown = modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToList();
-                var send = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && (button.Content as TextBlock)?.Text == harness.Localization.StewardActionComment);
+                var send = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == harness.Localization.StewardActionComment);
                 var point = send.TranslatePoint(new Point(send.Bounds.Width / 2, send.Bounds.Height / 2), window)!.Value;
+                // GitHub has not answered when the second click comes, so it lands on Send and not on the Close that
+                // takes its place
+                _actions.Hold = new TaskCompletionSource();
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);
+                _actions.Hold.SetResult();
                 await viewModel.StewardAction.WhenDoneAsync();
                 window.UpdateLayout();
                 shown.AddRange(modal.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text));
@@ -861,7 +865,7 @@ public sealed class StewardViewsTests
             {
                 window.UpdateLayout();
                 var shown = Shown(modal);
-                var send = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && (button.Content as TextBlock)?.Text == harness.Localization.StewardReportCloseNotPlanned);
+                var send = modal.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == harness.Localization.StewardReportCloseNotPlanned);
                 var point = send.TranslatePoint(new Point(send.Bounds.Width / 2, send.Bounds.Height / 2), window)!.Value;
                 window.MouseDown(point, MouseButton.Left);
                 window.MouseUp(point, MouseButton.Left);

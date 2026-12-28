@@ -1,45 +1,29 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.RuntimePromptModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
     <!-- a launch through a Wine wrapper whose prefix lacks the .NET runtime of the loader -->
-    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
-        <Border Classes="modal" Width="561" Margin="80,0,0,0">
-            <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="24,24,24,0">
-                    <TextBlock Classes="heading-lg" Text="{Binding RuntimePromptTitle}" VerticalAlignment="Center" />
-                    <Button x:Name="CloseButton" Grid.Column="1" Classes="icon" Command="{Binding CloseRuntimePromptCommand}" AutomationProperties.Name="{Binding Localization.ModalClose}">
-                        <Path Classes="icon" Data="{StaticResource Icon.Close}" />
-                    </Button>
-                </Grid>
-                <Border Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
-                <StackPanel Margin="36,32,24,32" Spacing="16">
-                    <TextBlock Classes="body-md" Text="{Binding RuntimePromptText}" TextWrapping="Wrap" />
-                    <!-- the numbers sit in the layout, so a translation holds only the steps -->
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
-                        <TextBlock Classes="body-md" Text="1." VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Classes="tertiary" HorizontalAlignment="Left" Command="{Binding OpenRuntimeDownloadCommand}" ToolTip.Tip="{Binding PromptedRuntime.Runtime.DownloadPage}">
-                            <TextBlock Classes="action-md" Text="{Binding RuntimeDownloadText}" TextWrapping="Wrap" />
-                        </Button>
-                        <TextBlock Grid.Row="1" Classes="body-md" Text="2." />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-md" Text="{Binding Localization.LaunchRuntimeInstallStep}" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="2" Classes="body-md" Text="3." />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-md" Text="{Binding Localization.LaunchRuntimeCheckStep}" TextWrapping="Wrap" />
-                    </Grid>
-                    <SelectableTextBlock Classes="body-md danger" Text="{Binding RuntimePromptError}" TextWrapping="Wrap" IsVisible="{Binding RuntimePromptError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseRuntimePromptCommand}" VerticalAlignment="Center" />
-                        <Button Classes="primary large" Command="{Binding CheckRuntimeAgainCommand}" IsEnabled="{Binding !IsLaunching}">
-                            <TextBlock Classes="action-lg" Text="{Binding Localization.LaunchRuntimeCheckAgain}" VerticalAlignment="Center" />
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Panel>
+    <ui:Dialog Title="{Binding RuntimePromptTitle}" CloseCommand="{Binding CloseRuntimePromptCommand}" CloseText="{Binding Localization.ModalClose}">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="body-md" Text="{Binding RuntimePromptText}" TextWrapping="Wrap" />
+            <!-- the numbers sit in the layout, so a translation holds only the steps -->
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                <TextBlock Classes="body-md" Text="1." VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="tertiary" TextBlock.TextWrapping="Wrap" Content="{Binding RuntimeDownloadText}" HorizontalAlignment="Left" Command="{Binding OpenRuntimeDownloadCommand}" ToolTip.Tip="{Binding PromptedRuntime.Runtime.DownloadPage}" />
+                <TextBlock Grid.Row="1" Classes="body-md" Text="2." />
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-md" Text="{Binding Localization.LaunchRuntimeInstallStep}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="2" Classes="body-md" Text="3." />
+                <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-md" Text="{Binding Localization.LaunchRuntimeCheckStep}" TextWrapping="Wrap" />
+            </Grid>
+            <ui:Banner Classes="compact danger" Message="{Binding RuntimePromptError}" IsVisible="{Binding RuntimePromptError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseRuntimePromptCommand}" VerticalAlignment="Center" />
+                <Button Classes="primary large" Content="{Binding Localization.LaunchRuntimeCheckAgain}" Command="{Binding CheckRuntimeAgainCommand}" IsEnabled="{Binding !IsLaunching}" />
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
 </UserControl>

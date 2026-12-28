@@ -1,64 +1,55 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
-             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.GamePatchNotesModal"
              x:DataType="vm:MainViewModel">
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Borea.App/Views/Legacy/LegacyStyles.axaml" />
-    </UserControl.Styles>
-    <Panel Background="{StaticResource Brush.Backdrop}" views:ModalBackdrop.CloseButton="{Binding #CloseButton}">
-        <Border Classes="modal" MaxWidth="800" HorizontalAlignment="Stretch" Margin="104,32,24,32">
-            <DockPanel>
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="24,24,24,0">
-                    <TextBlock Classes="heading-lg" Text="{Binding Localization.GamePatchNotesTitle}" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="tertiary" Margin="16,0" VerticalAlignment="Center" Command="{Binding OpenGameBuildDownloadCommand}" ToolTip.Tip="{Binding GameBuildDownloadToolTip}" IsVisible="{Binding GameBuildDownloadUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <TextBlock Classes="action-md" Text="{Binding GameBuildDownloadActionText}" />
-                    </Button>
-                    <Button x:Name="CloseButton" Grid.Column="2" Classes="icon" Command="{Binding CloseGamePatchNotesCommand}" AutomationProperties.Name="{Binding Localization.ModalClose}">
-                        <Path Classes="icon" Data="{StaticResource Icon.Close}" />
-                    </Button>
-                </Grid>
-                <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Brush.Window}" Margin="0,24,0,0" />
-                <SelectableTextBlock DockPanel.Dock="Top" Classes="body-md danger" Margin="36,24,24,0" Text="{Binding GamePatchNotesError}" TextWrapping="Wrap" IsVisible="{Binding GamePatchNotesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock DockPanel.Dock="Top" Classes="body-md muted" Margin="36,24,24,0" Text="{Binding Localization.GamePatchNotesLoading}" TextWrapping="Wrap" IsVisible="{Binding IsLoadingNewerGamePatchNotes}" />
-                <TextBlock DockPanel.Dock="Top" Classes="body-md muted" Margin="36,24,24,0" Text="{Binding Localization.GamePatchNotesLoadFailed}" TextWrapping="Wrap" IsVisible="{Binding NewerGamePatchNotesFailed}" />
-                <TextBlock DockPanel.Dock="Top" Classes="body-md muted" Margin="36,24,24,0" Text="{Binding NewerGamePatchNotesCappedText}" TextWrapping="Wrap" IsVisible="{Binding NewerGamePatchNotesCapped}" />
-                <TextBlock DockPanel.Dock="Top" Classes="body-md muted" Margin="36,24,24,32" Text="{Binding Localization.GamePatchNotesEmpty}" IsVisible="{Binding HasNoGamePatchNotes}" />
-                <!-- the full history has thousands of lines, so only the builds in view are created -->
-                <ScrollViewer>
-                    <ItemsControl ItemsSource="{Binding GamePatchNotes}" Margin="36,24,24,8">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GamePatchNotesItem">
-                                <StackPanel Spacing="8" Margin="0,0,0,24">
-                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                        <SelectableTextBlock Classes="heading-md" Text="{Binding Build}" VerticalAlignment="Center" />
-                                        <Border Classes="chip" VerticalAlignment="Center" IsVisible="{Binding !IsInstalled}">
-                                            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GamePatchNotesNotInstalled}" />
-                                        </Border>
-                                        <TextBlock Classes="label-md" Text="{Binding DateText}" VerticalAlignment="Center" IsVisible="{Binding DateText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </WrapPanel>
-                                    <ItemsControl ItemsSource="{Binding Lines}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,0,4">
-                                                    <Ellipse Width="4" Height="4" Margin="0,8,0,0" VerticalAlignment="Top" Fill="{DynamicResource Brush.TextMuted}" />
-                                                    <TextBlock Grid.Column="1" Classes="body-md" Text="{Binding}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-    </Panel>
+    <!-- every build brings the room under it, so the body has none of its own at the end -->
+    <ui:Dialog Classes="large" Padding="24,32,24,0" Title="{Binding Localization.GamePatchNotesTitle}" CloseCommand="{Binding CloseGamePatchNotesCommand}" CloseText="{Binding Localization.ModalClose}">
+        <StackPanel Spacing="24">
+            <TextBlock Classes="body-md muted" Text="{Binding Localization.GamePatchNotesLoading}" TextWrapping="Wrap" IsVisible="{Binding IsLoadingNewerGamePatchNotes}" />
+            <TextBlock Classes="body-md muted" Text="{Binding Localization.GamePatchNotesLoadFailed}" TextWrapping="Wrap" IsVisible="{Binding NewerGamePatchNotesFailed}" />
+            <TextBlock Classes="body-md muted" Text="{Binding NewerGamePatchNotesCappedText}" TextWrapping="Wrap" IsVisible="{Binding NewerGamePatchNotesCapped}" />
+            <TextBlock Classes="body-md muted" Text="{Binding Localization.GamePatchNotesEmpty}" IsVisible="{Binding HasNoGamePatchNotes}" />
+            <!-- the full history has thousands of lines, so only the builds in view are created -->
+            <ItemsControl ItemsSource="{Binding GamePatchNotes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GamePatchNotesItem">
+                        <StackPanel Spacing="8" Margin="0,0,0,24">
+                            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                <SelectableTextBlock Classes="heading-md" Text="{Binding Build}" VerticalAlignment="Center" />
+                                <ui:Chip VerticalAlignment="Center" IsVisible="{Binding !IsInstalled}" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GamePatchNotesNotInstalled}" />
+                                <TextBlock Classes="mono-md secondary" Text="{Binding DateText}" VerticalAlignment="Center" IsVisible="{Binding DateText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,0,4">
+                                            <Ellipse Width="4" Height="4" Margin="0,8,0,0" VerticalAlignment="Top" Fill="{DynamicResource Brush.TextMuted}" />
+                                            <TextBlock Grid.Column="1" Classes="body-md" Text="{Binding}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <!-- the error stands over the buttons, so it is in view wherever the list is -->
+            <StackPanel Spacing="16">
+                <ui:Banner Classes="compact danger" Message="{Binding GamePatchNotesError}" IsVisible="{Binding GamePatchNotesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ui:ButtonGroup>
+                    <Button Classes="secondary large" Content="{Binding Localization.ModalClose}" Command="{Binding CloseGamePatchNotesCommand}" />
+                    <Button Classes="primary large" Content="{Binding GameBuildDownloadActionText}" Command="{Binding OpenGameBuildDownloadCommand}" ToolTip.Tip="{Binding GameBuildDownloadToolTip}" IsVisible="{Binding GameBuildDownloadUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </ui:ButtonGroup>
+            </StackPanel>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
 </UserControl>
