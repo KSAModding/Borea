@@ -118,6 +118,18 @@ public partial class MainViewModel
         return false;
     }
 
+    partial void OnSetupProgressChanged(double value) => RefreshLoaderRowProgress();
+
+    partial void OnSetupProgressStatusChanged(string? value) => RefreshLoaderRowProgress();
+
+    partial void OnLoaderInstallRunChanged(InstallRun? value) => RefreshLoaderRowProgress();
+
+    private void RefreshLoaderRowProgress()
+    {
+        foreach (var row in InstanceLoader?.Rows ?? [])
+            row.RefreshProgress();
+    }
+
     /// <summary>True while a Mod loader row installs <paramref name="release"/> of the loader.</summary>
     internal bool IsRowInstalling(string loaderId, ModVersionMetadata? release) =>
         _rowLoaderInstall is { } running && release is not null && ModIds.Equals(running.LoaderId, loaderId) && running.Version == release.Version;
@@ -137,9 +149,18 @@ public partial class MainViewModel
         }
         finally
         {
-            _rowLoaderInstall = null;
-            RefreshInstanceLoader();
+            EndRowLoaderInstall();
         }
+    }
+
+    /// <summary>
+    /// The rows no longer show an install. The end of the run calls it before the pages load again, because without a
+    /// run the progress would look as if the install starts anew.
+    /// </summary>
+    private void EndRowLoaderInstall()
+    {
+        _rowLoaderInstall = null;
+        RefreshInstanceLoader();
     }
 }
 
@@ -204,7 +225,7 @@ public enum InstanceLoaderState
 /// One loader of the instance. The first row is the loader version that starts it, chosen as Play chooses it.
 /// Further rows are other loaders the mods name, which that launch does not start.
 /// </summary>
-public sealed partial class InstanceLoaderRow : ObservableObject
+public sealed partial class InstanceLoaderRow : ObservableObject, IInstallProgress
 {
     private readonly MainViewModel _owner;
     private readonly string _loaderId;
@@ -383,7 +404,7 @@ public sealed partial class InstanceLoaderRow : ObservableObject
             ? _owner.Localization.FormatInstanceLoaderInstall(offer.Version.ToString())
             : _owner.Localization.FormatSetupUpdateLoader(offer.Version.ToString());
 
-    /// <summary>The button hides while the row installs, because Stop takes its place.</summary>
+    /// <summary>The button hides while the row installs, because the progress takes its place.</summary>
     public bool CanUpdate => _offer is not null && !IsInstalling;
 
     /// <summary>"Install 0.4.8" when the version that would start the instance is not installed and the index offers it, else null.</summary>
@@ -401,6 +422,21 @@ public sealed partial class InstanceLoaderRow : ObservableObject
     public string? InstallingText => IsInstalling && (_missing ?? _offer) is { } release
         ? _owner.Localization.FormatInstanceLoaderInstalling($"{Name} {release.Version}")
         : null;
+
+    /// <summary>What the install of this row is doing, in the line under the name as on a mod row. Null while this row does not install.</summary>
+    public string? ProgressStatus => IsInstalling ? _owner.SetupProgressStatus ?? InstallingText : null;
+
+    public double Progress => _owner.SetupProgress;
+
+    public InstallRun? Run => _owner.LoaderInstallRun;
+
+    /// <summary>Reads the install of the owner again.</summary>
+    internal void RefreshProgress()
+    {
+        OnPropertyChanged(nameof(ProgressStatus));
+        OnPropertyChanged(nameof(Progress));
+        OnPropertyChanged(nameof(Run));
+    }
 
     [RelayCommand]
     private async Task UpdateAsync()

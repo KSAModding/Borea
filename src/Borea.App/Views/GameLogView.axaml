@@ -1,0 +1,23 @@
+<SelectableTextBlock xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     x:Class="Borea.App.Views.GameLogView"
+                     Classes="mono-md">
+    <!-- the parts of a line, colored by the level the game wrote -->
+    <SelectableTextBlock.Styles>
+        <Style Selector="Run.muted">
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        </Style>
+        <Style Selector="Run.information">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        </Style>
+        <Style Selector="Run.warning">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+        </Style>
+        <Style Selector="Run.error">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        </Style>
+        <Style Selector="Run.tag">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </SelectableTextBlock.Styles>
+</SelectableTextBlock>

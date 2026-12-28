@@ -1119,7 +1119,7 @@ public sealed class UserContentViewModelTests
     }
 
     /// <summary>An active instance with AdvancedFlightComputer 0.7.5 from Borea and the recorded Example Rover 1.0.0.</summary>
-    private static async Task<Instance> InstanceWithAfcAndRoverAsync(ViewModelHarness harness)
+    internal static async Task<Instance> InstanceWithAfcAndRoverAsync(ViewModelHarness harness)
     {
         var instance = await InstalledContent.AddAsync(harness, "AdvancedFlightComputer", activate: true, ownership: ModInstallOwnership.Borea);
         var release = (await harness.Services.UserContent.GetReleaseAsync("ExampleRover", ModVersion.Parse("1.0.0")))!;

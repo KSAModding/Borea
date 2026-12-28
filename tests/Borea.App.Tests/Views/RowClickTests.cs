@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
@@ -12,6 +13,7 @@ using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.Core.Planning;
+using Borea.UI;
 
 namespace Borea.App.Tests.Views;
 
@@ -73,7 +75,7 @@ public sealed class RowClickTests
     /// <summary>The button around a whole row, which carries the open command of that row.</summary>
     private static Button Row(Control page, ICommand open)
         => page.GetVisualDescendants().OfType<Button>()
-            .Single(button => button.Classes.Contains("card-button") && ReferenceEquals(button.Command, open));
+            .Single(button => (button.Classes.Contains("card") || button.Classes.Contains("table-row") || button.Classes.Contains("card-button")) && ReferenceEquals(button.Command, open));
 
     private static Button Inside(Visual row, ICommand command)
         => row.GetVisualDescendants().OfType<Button>()
@@ -82,6 +84,14 @@ public sealed class RowClickTests
     private static Button Shown(Visual row, string content)
         => row.GetVisualDescendants().OfType<Button>()
             .Single(button => button.IsEffectivelyVisible && button.Content as string == content);
+
+    /// <summary>A button of the open question, which lives in a layer of its own above the page.</summary>
+    private static Button Answer(Window window, string content)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        return Shown(Assert.Single(window.GetVisualDescendants().OfType<FlyoutPresenter>(), question => question.IsEffectivelyVisible), content);
+    }
 
     /// <summary>
     /// Opens the menu of the row and returns its entry with the command. The menu
@@ -224,6 +234,50 @@ public sealed class RowClickTests
         Assert.NotNull(running);
         Assert.True(opened);
         Assert.Equal(ModId, selected);
+    }
+
+    [Fact]
+    public async Task ContentRow_TheWordsOfAnError_OpenTheModPage()
+    {
+        using var harness = await InstanceAsync();
+        var viewModel = harness.ViewModel;
+        var item = viewModel.ContentGroups.Single().Items.Single();
+        item.InstallError = "The server did not answer.";
+
+        var running = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
+        {
+            ClickCenter(window, Row(page, item.OpenCommand).GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == item.InstallError));
+            var running = item.OpenCommand.ExecutionTask;
+            if (running is not null)
+                await running;
+            return running;
+        });
+
+        Assert.NotNull(running);
+        Assert.True(viewModel.CurrentWindowContent);
+    }
+
+    [Fact]
+    public async Task ContentRow_TheChipOfAModNotOnDisk_OpensTheModPage()
+    {
+        using var harness = await InstanceAsync();
+        var viewModel = harness.ViewModel;
+        Directory.Delete(Path.Combine(harness.Services.Paths.GetInstanceModsFolder(viewModel.ActiveInstance!.InstanceId), ModId), recursive: true);
+        await viewModel.ActiveInstance.OpenCommand.ExecuteAsync(null);
+        var item = viewModel.ContentGroups.Single().Items.Single();
+        Assert.True(item.IsMissing);
+
+        var running = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
+        {
+            ClickCenter(window, Row(page, item.OpenCommand).GetVisualDescendants().OfType<Chip>().Single(chip => chip.IsEffectivelyVisible && chip.Text == harness.Localization.ContentNotOnDisk));
+            var running = item.OpenCommand.ExecutionTask;
+            if (running is not null)
+                await running;
+            return running;
+        });
+
+        Assert.NotNull(running);
+        Assert.True(viewModel.CurrentWindowContent);
     }
 
     [Fact]
@@ -389,19 +443,19 @@ public sealed class RowClickTests
         var item = viewModel.ContentGroups.Single().Items.Single();
         Assert.True(item.CanManage);
 
-        var (buttons, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
+        var (buttons, confirming, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
         {
             var row = Row(page, item.OpenCommand);
             var buttons = row.GetVisualDescendants().OfType<Button>().Count(button => button.IsEffectivelyVisible && button.Classes.Any(name => name is "secondary" or "primary" or "danger"));
             ClickCenter(window, MenuEntry(window, row, item.BeginManageCommand));
             if (item.BeginManageCommand.ExecutionTask is { } running)
                 await running;
-            return (buttons, item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
+            return (buttons, item.IsConfirmingManage, item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
         });
 
         // the row itself carries no button with words, only the switch, the update and the menu
         Assert.Equal(0, buttons);
-        Assert.True(item.IsConfirmingManage);
+        Assert.True(confirming);
         Assert.Null(opened);
         Assert.Null(selected);
     }
@@ -418,9 +472,11 @@ public sealed class RowClickTests
         {
             var row = Row(page, item.OpenCommand);
             ClickCenter(window, MenuEntry(window, row, item.BeginRemoveCommand));
+            var cancel = Answer(window, harness.Localization.LibraryCancel);
             var confirming = item.IsConfirmingRemove;
-            page.UpdateLayout();
-            ClickCenter(window, Shown(row, harness.Localization.LibraryCancel));
+            // the words of the question are no part of the row behind them
+            ClickCenter(window, cancel.GetVisualAncestors().OfType<FlyoutPresenter>().Single().GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == item.RemoveConfirmText));
+            ClickCenter(window, cancel);
             return Task.FromResult((confirming, item.IsConfirmingRemove, item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
         });
 
@@ -442,8 +498,7 @@ public sealed class RowClickTests
         {
             var row = Row(page, item.OpenCommand);
             ClickCenter(window, MenuEntry(window, row, item.BeginRemoveCommand));
-            page.UpdateLayout();
-            ClickCenter(window, Shown(row, harness.Localization.ContentRemove));
+            ClickCenter(window, Answer(window, harness.Localization.ContentRemove));
             if (item.ConfirmRemoveCommand.ExecutionTask is { } running)
                 await running;
             return (item.OpenCommand.ExecutionTask, viewModel.SelectedContent);
@@ -518,12 +573,13 @@ public sealed class RowClickTests
             var row = Row(page, item.OpenCommand);
             var remove = MenuEntry(window, row, item.BeginRemoveCommand);
             var wasOff = !remove.IsEffectivelyEnabled;
-            var reasonShown = window.GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Text == item.RemoveBlockedText);
+            var reasonShown = ToolTip.GetTip(remove) as string == item.RemoveBlockedText
+                && remove.GetVisualDescendants().OfType<Borea.UI.Icon>().Any(mark => mark.IsEffectivelyVisible && mark.Kind == Borea.UI.IconKind.Question);
             ClickCenter(window, remove);
             return Task.FromResult((wasOff, reasonShown, item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
         });
 
-        // the menu explains why Remove is off, so a click on it must answer nothing at all
+        // the tooltip of Remove explains why it is off, and its "?" says so, so a click on it must answer nothing at all
         Assert.True(wasOff);
         Assert.True(reasonShown);
         Assert.False(item.IsConfirmingRemove);
@@ -568,11 +624,11 @@ public sealed class RowClickTests
         var (rowButtons, nameInARowButton, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), async (window, page) =>
         {
             var name = page.GetVisualDescendants().OfType<TextBlock>().First(text => text.IsEffectivelyVisible && text.Text == item.Name);
-            var rowButtons = page.GetVisualDescendants().OfType<Button>().Count(button => button.Classes.Contains("card-button") && button.IsEffectivelyVisible);
-            var inside = name.GetVisualAncestors().OfType<Button>().Any(button => button.Classes.Contains("card-button"));
+            var rowButtons = page.GetVisualDescendants().OfType<Button>().Count(button => button.Classes.Contains("table-row") && button.IsEffectivelyVisible);
+            var inside = name.GetVisualAncestors().OfType<Button>().Any(button => button.Classes.Contains("table-row"));
 
             // the padding that opens the page on a row which links, and which here must open nothing
-            var body = name.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("list-row"));
+            var body = name.GetVisualAncestors().OfType<TableRow>().First();
             Click(window, body, new Point(4, body.Bounds.Height / 2));
             ClickCenter(window, page.GetVisualDescendants().OfType<ToggleSwitch>().Single());
             if (item.ToggleEnabledCommand.ExecutionTask is { } running)

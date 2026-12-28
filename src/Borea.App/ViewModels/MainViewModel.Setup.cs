@@ -716,6 +716,7 @@ public partial class MainViewModel
         finally
         {
             EndInstallRun(run, completed, stopped, error);
+            EndRowLoaderInstall();
             LoaderInstallRun = null;
         }
     }

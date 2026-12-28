@@ -223,8 +223,7 @@ public sealed class MissingContentTests
         await viewModel.LoadAsync();
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
 
-        viewModel.MissingContent!.BeginDropCommand.Execute(null);
-        await viewModel.MissingContent!.ConfirmDropCommand.ExecuteAsync(null);
+        await viewModel.MissingContent!.DropCommand.ExecuteAsync(null);
 
         Assert.Null(viewModel.MissingContent);
         Assert.Empty(Rows(viewModel));

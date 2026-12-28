@@ -481,8 +481,8 @@ public sealed class ButtonStyleTests
                 .Select(button => (Where: $"{Path.GetFileName(path)} line {((IXmlLineInfo)button).LineNumber}", Button: button)))
             .ToList();
 
-        // the Instance, Listing, Steward and Pack pages, and two on the page of a mod
-        Assert.Equal(6, arrows.Count);
+        // the Listing, Steward and Pack pages, and two on the page of a mod
+        Assert.Equal(5, arrows.Count);
         Assert.All(arrows, arrow =>
         {
             Assert.True(ClassesOf(arrow.Button) is ["plain"], arrow.Where);

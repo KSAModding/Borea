@@ -8,6 +8,8 @@ using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
+using Borea.UI;
+using PageBodyPanel = Borea.UI.PageBodyPanel;
 
 namespace Borea.App.Tests.Views;
 
@@ -50,16 +52,10 @@ public sealed class InstanceColumnsViewTests
     [Theory]
     [InlineData("en", RowState.Installing)]
     [InlineData("de", RowState.Installing)]
-    [InlineData("en", RowState.ConfirmingRemove)]
-    [InlineData("de", RowState.ConfirmingRemove)]
     [InlineData("en", RowState.ConfirmingUpdate)]
     [InlineData("de", RowState.ConfirmingUpdate)]
-    [InlineData("en", RowState.ConfirmingManage)]
-    [InlineData("de", RowState.ConfirmingManage)]
     [InlineData("en", RowState.ChoosingCopyTarget)]
     [InlineData("de", RowState.ChoosingCopyTarget)]
-    [InlineData("en", RowState.ConfirmingSaveDelete)]
-    [InlineData("de", RowState.ConfirmingSaveDelete)]
     public async Task ContentTab_KeepsEveryRowWholeWhileOneRowWorksOrConfirms(string culture, RowState state)
     {
         using var harness = await ContentAsync();
@@ -76,22 +72,13 @@ public sealed class InstanceColumnsViewTests
                 installing.IsInstalling = true;
                 installing.Progress = 40;
                 break;
-            case RowState.ConfirmingRemove:
-                items.Single(item => item.ModId == "KSArmory").IsConfirmingRemove = true;
-                break;
             case RowState.ConfirmingUpdate:
                 items.Single(item => item.ModId == "AdvancedFlightComputer").PackVersionText = harness.Localization.FormatContentAttachVersion("0.7.3", "Starter Pack", "1.0.0");
-                break;
-            case RowState.ConfirmingManage:
-                items.Single(item => item.ModId == "KSArmory").IsConfirmingManage = true;
                 break;
             case RowState.ChoosingCopyTarget:
                 save.CopyTargets = [viewModel.ActiveInstance!];
                 save.CopyTarget = viewModel.ActiveInstance;
                 save.IsChoosingTarget = true;
-                break;
-            case RowState.ConfirmingSaveDelete:
-                save.IsConfirmingDelete = true;
                 break;
         }
 
@@ -103,11 +90,8 @@ public sealed class InstanceColumnsViewTests
     public enum RowState
     {
         Installing,
-        ConfirmingRemove,
         ConfirmingUpdate,
-        ConfirmingManage,
         ChoosingCopyTarget,
-        ConfirmingSaveDelete,
     }
 
     /// <summary>The checks of <see cref="Lined"/> for the mod rows and the vehicle and save rows of the Content tab.</summary>
@@ -247,14 +231,14 @@ public sealed class InstanceColumnsViewTests
 
     /// <summary>The visible rows whose item is a <typeparamref name="T"/>, each a border around the grid of its cells.</summary>
     private static List<Border> Rows<T>(Control page)
-        => [.. page.GetVisualDescendants().OfType<Border>().Where(border => border.IsEffectivelyVisible && border.DataContext is T && border.Child is Grid)];
+        => [.. page.GetVisualDescendants().OfType<Border>().Where(border => border.IsEffectivelyVisible && border.TemplatedParent is null && border.DataContext is T && border.Child is Grid)];
 
     /// <summary>The one visible text block of <paramref name="row"/> that shows <paramref name="text"/>, or fails.</summary>
     private static TextBlock Text(Visual row, string text)
         => row.GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == text);
 
-    private static Border Chip(TextBlock text)
-        => text.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("chip"));
+    private static Chip Chip(TextBlock text)
+        => text.GetVisualAncestors().OfType<Chip>().First();
 
     /// <summary>The visible menu button of <paramref name="row"/>, or null while the row asks for a confirmation.</summary>
     private static Button? Menu(Visual row)

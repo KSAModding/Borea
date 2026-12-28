@@ -5,6 +5,7 @@ using Borea.App.Tests.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
 using Borea.Core.Mods;
+using Borea.UI;
 using ContentPage = Borea.App.Views.Pages.ContentPage;
 
 namespace Borea.App.Tests.Views;
@@ -32,7 +33,7 @@ public sealed class ScrollPolishTests
                 var root = page.GetVisualDescendants().OfType<Grid>().First(grid => grid.Name == "InstanceRoot");
                 var body = page.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "BodyScroller");
                 var play = page.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("primary") && button.Classes.Contains("large"));
-                var tabs = page.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("full-only") && border.CornerRadius == new CornerRadius(100));
+                var tabs = page.GetVisualDescendants().OfType<TabBar>().First(bar => bar.Classes.Contains("full-only"));
                 var fullHeight = root.Children[0].Bounds.Height;
                 var atTop = (root.Classes.Contains("compact"), tabs.IsEffectivelyVisible);
 

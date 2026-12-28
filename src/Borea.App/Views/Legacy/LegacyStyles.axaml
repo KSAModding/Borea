@@ -160,8 +160,8 @@
             </Transitions>
         </Setter>
     </Style>
-    <!-- the card and the row that a card-button lights up -->
-    <Style Selector="Button.card-button Border.card, Button.card-button Border.list-row">
+    <!-- the card that a card-button lights up -->
+    <Style Selector="Button.card-button Border.card">
         <Setter Property="Transitions">
             <Transitions>
                 <views:BrushFade Property="Background" Duration="0:0:0.12" Easing="CubicEaseInOut" />
@@ -420,29 +420,6 @@
         <Setter Property="Foreground" Value="{StaticResource Brush.ChannelDev}" />
     </Style>
 
-    <!-- Game log lines, colored by the level the game wrote -->
-    <Style Selector="SelectableTextBlock.log-line">
-        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-    </Style>
-    <Style Selector="Run.log-muted">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
-    </Style>
-    <Style Selector="Run.log-information">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
-    </Style>
-    <Style Selector="Run.log-warning">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Untested}" />
-    </Style>
-    <Style Selector="Run.log-error">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
-    </Style>
-    <Style Selector="Run.log-tag">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
     <!-- Buttons -->
     <Style Selector="Button, ToggleSwitch, ComboBox, CheckBox, RadioButton">
         <Setter Property="Cursor" Value="Hand" />
@@ -676,10 +653,6 @@
     <Style Selector="Button.card-button:pointerover Border.card">
         <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
     </Style>
-    <!-- a row of a list carries the same hover state, without the surface of a card -->
-    <Style Selector="Button.card-button:pointerover Border.list-row">
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceRaised}" />
-    </Style>
     <!-- a button as wide as a row keeps its size under the pointer, because the press scale of the theme would pull its edge away from the pointer -->
     <Style Selector="Button.card-button:pressed">
         <Setter Property="RenderTransform" Value="none" />
@@ -813,7 +786,7 @@
         <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
         <Setter Property="Opacity" Value="0.4" />
     </Style>
-    <!-- views:InfoButton adds the class itself: a round 24px button with a 16px question mark -->
+    <!-- a round 24px button with a 16px question mark -->
     <Style Selector="Button.info">
         <Setter Property="Width" Value="24" />
         <Setter Property="Height" Value="24" />
@@ -837,10 +810,6 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}" />
         <Setter Property="Opacity" Value="0.4" />
-    </Style>
-    <Style Selector="TextBlock.info-text">
-        <Setter Property="MaxWidth" Value="320" />
-        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!-- Fields: a text field, a select and the select button (Button.select, with the buttons) share one look,

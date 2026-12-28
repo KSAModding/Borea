@@ -1762,7 +1762,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
     private readonly InstalledMod _mod;
 
     /// <summary>
-    /// Why Remove in the row menu is off, which the menu shows below it. Null when
+    /// Why Remove in the row menu is off, which the item gives as its tooltip. Null when
     /// the mod can be removed, which a mod without a folder always can, because
     /// Remove then only drops its record.
     /// </summary>
@@ -1947,7 +1947,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
         _isEnabled = enabled;
     }
 
-    /// <summary>A mod that a recorded vehicle or save needs stays on until the player confirms below the row.</summary>
+    /// <summary>A mod that a recorded vehicle or save needs stays on until the player confirms at the switch.</summary>
     [RelayCommand]
     private Task ToggleEnabledAsync()
     {

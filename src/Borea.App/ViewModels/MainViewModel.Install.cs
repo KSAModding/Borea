@@ -15,11 +15,19 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Borea.App.ViewModels;
 
-internal interface IInstallProgressRow
+/// <summary>What InstallProgressView shows: how far an install is, and the run that Pause and Stop act on, or null while there is none.</summary>
+internal interface IInstallProgress
+{
+    double Progress { get; }
+
+    InstallRun? Run { get; }
+}
+
+internal interface IInstallProgressRow : IInstallProgress
 {
     bool IsInstalling { get; set; }
 
-    double Progress { get; set; }
+    new double Progress { get; set; }
 
     /// <summary>
     /// What the install is doing, for example "Downloading MeasureTools 1.1.10 (2 of 3)",
@@ -30,7 +38,7 @@ internal interface IInstallProgressRow
     /// <summary>Size and time left while downloading, otherwise null.</summary>
     string? ProgressDetail { get; set; }
 
-    InstallRun? Run { get; set; }
+    new InstallRun? Run { get; set; }
 }
 
 /// <summary>A row that holds a plan until the user confirms it.</summary>

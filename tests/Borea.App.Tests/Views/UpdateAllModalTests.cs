@@ -12,6 +12,7 @@ using Borea.Core.Mods;
 using Borea.Core.Planning;
 using Borea.UI;
 using static Borea.App.Tests.ViewModels.UpdateAllChangesTests;
+using Banner = Borea.UI.Banner;
 
 namespace Borea.App.Tests.Views;
 
@@ -129,7 +130,7 @@ public sealed class UpdateAllModalTests
     }
 
     [Fact]
-    public async Task WhileChecking_ThePageHidesPauseAndTheBarHasNoPercent_UntilTheFirstReport()
+    public async Task WhileChecking_PauseOnThePageIsOffAndTheBarHasNoPercent_UntilTheFirstReport()
     {
         var gate = new PlanGate();
         using var harness = await HoldingAsync(gate: gate);
@@ -142,12 +143,15 @@ public sealed class UpdateAllModalTests
             var update = updateAll.UpdateCommand.ExecuteAsync(null);
             await gate.Reached;
             await SettleAsync(window);
-            var bar = window.GetVisualDescendants().OfType<Borea.App.Views.Pages.InstancePage>().Single().GetVisualDescendants().OfType<ProgressBar>().Single(item => item.IsEffectivelyVisible);
-            var checking = (bar.IsIndeterminate, VisibleTexts(window).Contains(localization.InstallPause), VisibleTexts(window).Contains(localization.InstallStop), VisibleTexts(window).Contains(localization.UpdateChecking));
+            var progress = window.GetVisualDescendants().OfType<InstallProgressView>().Single(view => view.IsEffectivelyVisible && view.DataContext == updateAll);
+            var bar = progress.GetVisualDescendants().OfType<ProgressBar>().Single();
+            var pause = progress.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.TogglePauseCommand);
+            var stop = progress.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand);
+            var checking = (bar.IsIndeterminate, pause.IsEffectivelyEnabled, stop.IsEffectivelyEnabled, VisibleTexts(window).Contains(localization.UpdateChecking));
 
             updateAll.Run!.Report(InstallPhase.Downloading);
             await SettleAsync(window);
-            var reported = (bar.IsIndeterminate, VisibleTexts(window).Contains(localization.InstallPause));
+            var reported = (bar.IsIndeterminate, pause.IsEffectivelyEnabled);
 
             gate.Open();
             await update;
@@ -446,7 +450,7 @@ public sealed class UpdateAllModalTests
 
         var marks = await InWindowAsync(harness, 1000, 832, async (window, modal) =>
         {
-            int Marks() => modal.GetVisualDescendants().OfType<Borea.UI.Banner>().Count(banner => banner.Classes.Contains("danger") && banner.IsEffectivelyVisible);
+            int Marks() => modal.GetVisualDescendants().OfType<Banner>().Count(banner => banner.Classes.Contains("danger") && banner.IsEffectivelyVisible);
             await updateAll.UpdateCommand.ExecuteAsync(null);
             var plan = updateAll.PendingPlan!;
             var compatibility = new PlanningMessage("alpha", PlanningMessageKind.Compatibility);

@@ -995,6 +995,8 @@ public sealed partial class GameSaveItem : ObservableObject
 
     public string FolderName => Entry.FolderName;
 
+    public ContentType Type => Entry.Kind.ToContentType();
+
     public bool IsVehicle => Entry.Kind == GameSaveKind.Vehicle;
 
     public string UpdatedText => _owner.Localization.FormatGameSaveUpdated(MainViewModel.DateTimeText(Entry.UpdatedAt));
@@ -1050,8 +1052,6 @@ public sealed partial class GameSaveItem : ObservableObject
     partial void OnIsSelectedChanged(bool value) => Section.OnProfileSelectionChanged();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyPropertyChangedFor(nameof(ShowsShareButton))]
     private bool _isConfirmingDelete;
 
     [ObservableProperty]
@@ -1060,8 +1060,6 @@ public sealed partial class GameSaveItem : ObservableObject
     private bool _isChoosingTarget;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyPropertyChangedFor(nameof(ShowsShareButton))]
     private bool _isConfirmingReplace;
 
     [ObservableProperty]
@@ -1073,7 +1071,7 @@ public sealed partial class GameSaveItem : ObservableObject
 
     public string? ReplaceText => CopyTarget is null ? null : _owner.Localization.FormatGameSaveReplace(Name, CopyTarget.Name);
 
-    public bool IsIdle => !IsConfirmingDelete && !IsChoosingTarget && !IsConfirmingReplace && !IsConfirmingInstall && !IsInstalling;
+    public bool IsIdle => !IsChoosingTarget && !IsConfirmingInstall && !IsInstalling;
 
     /// <summary>An item of an instance, of a type that the index accepts.</summary>
     public bool CanShare => InstanceId != Guid.Empty && Section.CanShare;

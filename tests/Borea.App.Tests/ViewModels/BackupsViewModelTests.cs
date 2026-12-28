@@ -2,6 +2,7 @@ using System.Globalization;
 using Borea.App.ViewModels;
 using Borea.Core.History;
 using Borea.Core.Instances;
+using Borea.Core.Mods;
 using Borea.Core.Preferences;
 
 namespace Borea.App.Tests.ViewModels;
@@ -23,7 +24,7 @@ public sealed class BackupsViewModelTests
 
         var items = harness.ViewModel.BackupItems;
         Assert.Equal(["Rocket", "Orbit", "copied by hand"], items.Select(item => item.Name));
-        Assert.True(items[0].IsVehicle);
+        Assert.Equal([ContentType.Vehicle, ContentType.Save, null], items.Select(item => item.Type));
         var time = new DateTimeOffset(2026, 9, 1, 8, 0, 0, TimeSpan.Zero).ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
         Assert.Equal(harness.Localization.FormatBackupMoved(time), items[1].TimeText);
         Assert.True(items[1].CanRestore);
@@ -81,18 +82,14 @@ public sealed class BackupsViewModelTests
     }
 
     [Fact]
-    public async Task Delete_AsksFirstAndThenDeletes()
+    public async Task Delete_RemovesTheBackupAndItsRow()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var (_, backups) = await AddMainWithOrbitBackupAsync(harness);
         await OpenGameDataAsync(harness, "Main");
         var row = Assert.Single(harness.ViewModel.BackupItems);
 
-        row.BeginDeleteCommand.Execute(null);
-        Assert.True(row.IsConfirmingDelete);
-        Assert.True(Directory.Exists(Path.Combine(backups, "Orbit-2026-09-01T080000Z")));
-
-        await row.ConfirmDeleteCommand.ExecuteAsync(null);
+        await row.DeleteCommand.ExecuteAsync(null);
 
         Assert.Empty(Directory.GetFileSystemEntries(backups));
         Assert.Empty(harness.ViewModel.BackupItems);
@@ -117,7 +114,7 @@ public sealed class BackupsViewModelTests
         Assert.Equal(harness.Localization.GameSaveCloseGame, harness.ViewModel.Toasts.Items[^1].Detail);
         Assert.False(Directory.Exists(harness.Services.Paths.GetInstanceSavesFolder(instance.InstanceId)));
 
-        await harness.ViewModel.BackupItems.Single(item => item.Name == "Moon").ConfirmDeleteCommand.ExecuteAsync(null);
+        await harness.ViewModel.BackupItems.Single(item => item.Name == "Moon").DeleteCommand.ExecuteAsync(null);
 
         Assert.Equal(["Orbit"], harness.ViewModel.BackupItems.Select(item => item.Name));
         Assert.Equal(TaskState.Finished, Assert.Single(harness.ViewModel.Tasks.History, task => task.Kind == TaskKind.BackupDelete).State);
