@@ -230,6 +230,7 @@ The exit code is 0 when the command completed, 1 when the operation failed and t
 | `src/Borea.Network` | Everything over the network: the content index, SpaceDock, downloads, images. |
 | `src/Borea.Composition` | The composition root. Builds every service from the saved settings, once, for the App and the CLI. |
 | `src/Borea.App` | The desktop App, built with Avalonia. |
+| `src/Borea.UI` | The App's look, on Avalonia's Fluent theme. See its [README](src/Borea.UI/README.md). |
 | `src/Borea.Cli` | The command line, `borea`. A thin wrapper over the same services. |
 | `tests` | One test project per source project. |
 
