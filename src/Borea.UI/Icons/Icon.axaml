@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Borea.UI">
+    <!-- An icon is grey unless the place it sits in colors it.
+         open: upside down, the caret of something that opens, while it is open. -->
+    <ControlTheme x:Key="{x:Type ui:Icon}" TargetType="ui:Icon">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Style Selector="^.open">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

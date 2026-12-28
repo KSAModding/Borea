@@ -1,0 +1,144 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- One palette per theme, Borealis (dark) and Light, with the same keys and values of their own. -->
+    <!-- Depth: four steps from far to near, Sunken, Background, Surface, Raised. Light falls on the page from the
+         viewer, so a nearer step is lighter, in both themes. Background is the page; a card, dialog, menu or toast is a
+         Surface on it; a button is Raised. SurfaceHover is a clickable card or table row under the pointer, a
+         little over half of the way from Surface to Raised. A well (a field, a code block, the track of a switch) is one
+         step behind whatever holds it: Well is a see-through dark layer, so the same fill reads as a step back on the
+         page, in a card and in a dialog. Strip is the see-through white of a strip in a table, one step in front of whatever
+         holds the table in the same way. -->
+    <!-- Statuses: each is its main color, a fill (10% of the main over black in dark, over white in light) and a line
+         (50% over the same base), all solid. Info names the accent, so the two cannot drift. -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="{x:Static ThemeVariant.Dark}">
+            <Color x:Key="Color.Sunken">#000000</Color>
+            <Color x:Key="Color.Background">#171717</Color>
+            <Color x:Key="Color.Surface">#262626</Color>
+            <Color x:Key="Color.SurfaceHover">#2E2E2E</Color>
+            <Color x:Key="Color.Raised">#333333</Color>
+            <Color x:Key="Color.Well">#66000000</Color>
+            <Color x:Key="Color.Strip">#0FFFFFFF</Color>
+            <Color x:Key="Color.Border">#000000</Color>
+            <Color x:Key="Color.BorderStrong">#3A3A3A</Color>
+            <Color x:Key="Color.Text">#FFFFFF</Color>
+            <Color x:Key="Color.TextSecondary">#ABABAB</Color>
+            <Color x:Key="Color.TextMuted">#777777</Color>
+            <Color x:Key="Color.Accent">#CABCFF</Color>
+            <Color x:Key="Color.AccentSoft">#26CABCFF</Color>
+            <Color x:Key="Color.AccentMuted">#787192</Color>
+            <Color x:Key="Color.OnAccent">#000000</Color>
+            <Color x:Key="Color.Positive">#C1FFB5</Color>
+            <Color x:Key="Color.PositiveFill">#131A12</Color>
+            <Color x:Key="Color.PositiveLine">#60805A</Color>
+            <Color x:Key="Color.OnPositive">#000000</Color>
+            <Color x:Key="Color.Warning">#F5B35C</Color>
+            <Color x:Key="Color.WarningFill">#181209</Color>
+            <Color x:Key="Color.WarningLine">#7A5A2E</Color>
+            <Color x:Key="Color.Danger">#F07178</Color>
+            <Color x:Key="Color.DangerFill">#180B0C</Color>
+            <Color x:Key="Color.DangerLine">#78383C</Color>
+            <StaticResource x:Key="Color.Info" ResourceKey="Color.Accent" />
+            <Color x:Key="Color.InfoFill">#14131A</Color>
+            <Color x:Key="Color.InfoLine">#655E80</Color>
+            <Color x:Key="Color.AltInfo">#7AB6FF</Color>
+            <Color x:Key="Color.AltInfoFill">#0C121A</Color>
+            <Color x:Key="Color.AltInfoLine">#3D5B80</Color>
+            <Color x:Key="Color.Backdrop">#99000000</Color>
+            <Color x:Key="Color.ThumbStart">#262626</Color>
+            <Color x:Key="Color.ThumbEnd">#171717</Color>
+            <Color x:Key="Color.ScrimStart">#33000000</Color>
+            <Color x:Key="Color.ScrimEnd">#CC000000</Color>
+            <BoxShadows x:Key="Shadow.Small">0 4 16 0 #80000000</BoxShadows>
+            <BoxShadows x:Key="Shadow.Large">0 16 48 0 #A6000000</BoxShadows>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static ThemeVariant.Light}">
+            <Color x:Key="Color.Sunken">#D9DADF</Color>
+            <Color x:Key="Color.Background">#E4E5E9</Color>
+            <Color x:Key="Color.Surface">#F1F2F4</Color>
+            <Color x:Key="Color.SurfaceHover">#F9FAFB</Color>
+            <Color x:Key="Color.Raised">#FFFFFF</Color>
+            <Color x:Key="Color.Well">#0D000000</Color>
+            <Color x:Key="Color.Strip">#99FFFFFF</Color>
+            <Color x:Key="Color.Border">#D0D1D7</Color>
+            <Color x:Key="Color.BorderStrong">#BBBCC4</Color>
+            <Color x:Key="Color.Text">#1A1A1E</Color>
+            <Color x:Key="Color.TextSecondary">#52525C</Color>
+            <Color x:Key="Color.TextMuted">#7E7E88</Color>
+            <Color x:Key="Color.Accent">#6A56E0</Color>
+            <Color x:Key="Color.AccentSoft">#266A56E0</Color>
+            <Color x:Key="Color.AccentMuted">#8C7DE5</Color>
+            <Color x:Key="Color.OnAccent">#FFFFFF</Color>
+            <Color x:Key="Color.Positive">#2B6A1A</Color>
+            <Color x:Key="Color.PositiveFill">#EAF0E8</Color>
+            <Color x:Key="Color.PositiveLine">#95B48C</Color>
+            <Color x:Key="Color.OnPositive">#FFFFFF</Color>
+            <Color x:Key="Color.Warning">#A76300</Color>
+            <Color x:Key="Color.WarningFill">#F6EFE6</Color>
+            <Color x:Key="Color.WarningLine">#D3B180</Color>
+            <Color x:Key="Color.Danger">#A3262F</Color>
+            <Color x:Key="Color.DangerFill">#F6E9EA</Color>
+            <Color x:Key="Color.DangerLine">#D19297</Color>
+            <StaticResource x:Key="Color.Info" ResourceKey="Color.Accent" />
+            <Color x:Key="Color.InfoFill">#F0EEFC</Color>
+            <Color x:Key="Color.InfoLine">#B4AAF0</Color>
+            <Color x:Key="Color.AltInfo">#1F6CC9</Color>
+            <Color x:Key="Color.AltInfoFill">#E9F0FA</Color>
+            <Color x:Key="Color.AltInfoLine">#8FB6E4</Color>
+            <Color x:Key="Color.Backdrop">#99000000</Color>
+            <Color x:Key="Color.ThumbStart">#F1F2F4</Color>
+            <Color x:Key="Color.ThumbEnd">#D9DADF</Color>
+            <Color x:Key="Color.ScrimStart">#33F1F2F4</Color>
+            <Color x:Key="Color.ScrimEnd">#CCF1F2F4</Color>
+            <BoxShadows x:Key="Shadow.Small">0 4 12 0 #26000000</BoxShadows>
+            <BoxShadows x:Key="Shadow.Large">0 16 40 0 #3D000000</BoxShadows>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Brushes resolve their color per theme, so styles can keep StaticResource on the brush -->
+    <SolidColorBrush x:Key="Brush.Sunken" Color="{DynamicResource Color.Sunken}" />
+    <SolidColorBrush x:Key="Brush.Background" Color="{DynamicResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="{DynamicResource Color.Surface}" />
+    <SolidColorBrush x:Key="Brush.SurfaceHover" Color="{DynamicResource Color.SurfaceHover}" />
+    <SolidColorBrush x:Key="Brush.Raised" Color="{DynamicResource Color.Raised}" />
+    <SolidColorBrush x:Key="Brush.Well" Color="{DynamicResource Color.Well}" />
+    <SolidColorBrush x:Key="Brush.Strip" Color="{DynamicResource Color.Strip}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{DynamicResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="{DynamicResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{DynamicResource Color.Text}" />
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="{DynamicResource Color.TextSecondary}" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="{DynamicResource Color.TextMuted}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="{DynamicResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="Brush.AccentMuted" Color="{DynamicResource Color.AccentMuted}" />
+    <!-- selected text: the accent at 30%, so the words keep their own color -->
+    <SolidColorBrush x:Key="Brush.Selection" Color="{DynamicResource Color.Accent}" Opacity="0.3" />
+    <!-- the one divider: the text color at 16%, so it shows on every surface -->
+    <SolidColorBrush x:Key="Brush.Divider" Color="{DynamicResource Color.Text}" Opacity="0.16" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="{DynamicResource Color.OnAccent}" />
+    <SolidColorBrush x:Key="Brush.Positive" Color="{DynamicResource Color.Positive}" />
+    <SolidColorBrush x:Key="Brush.PositiveFill" Color="{DynamicResource Color.PositiveFill}" />
+    <SolidColorBrush x:Key="Brush.PositiveLine" Color="{DynamicResource Color.PositiveLine}" />
+    <SolidColorBrush x:Key="Brush.OnPositive" Color="{DynamicResource Color.OnPositive}" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="{DynamicResource Color.Warning}" />
+    <SolidColorBrush x:Key="Brush.WarningFill" Color="{DynamicResource Color.WarningFill}" />
+    <SolidColorBrush x:Key="Brush.WarningLine" Color="{DynamicResource Color.WarningLine}" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="{DynamicResource Color.Danger}" />
+    <SolidColorBrush x:Key="Brush.DangerFill" Color="{DynamicResource Color.DangerFill}" />
+    <SolidColorBrush x:Key="Brush.DangerLine" Color="{DynamicResource Color.DangerLine}" />
+    <SolidColorBrush x:Key="Brush.Info" Color="{DynamicResource Color.Info}" />
+    <SolidColorBrush x:Key="Brush.InfoFill" Color="{DynamicResource Color.InfoFill}" />
+    <SolidColorBrush x:Key="Brush.InfoLine" Color="{DynamicResource Color.InfoLine}" />
+    <SolidColorBrush x:Key="Brush.AltInfo" Color="{DynamicResource Color.AltInfo}" />
+    <SolidColorBrush x:Key="Brush.AltInfoFill" Color="{DynamicResource Color.AltInfoFill}" />
+    <SolidColorBrush x:Key="Brush.AltInfoLine" Color="{DynamicResource Color.AltInfoLine}" />
+    <SolidColorBrush x:Key="Brush.Backdrop" Color="{DynamicResource Color.Backdrop}" />
+    <LinearGradientBrush x:Key="Brush.Thumbnail" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="{DynamicResource Color.ThumbStart}" />
+        <GradientStop Offset="1" Color="{DynamicResource Color.ThumbEnd}" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Scrim" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.2" Color="{DynamicResource Color.ScrimStart}" />
+        <GradientStop Offset="0.75" Color="{DynamicResource Color.ScrimEnd}" />
+    </LinearGradientBrush>
+</ResourceDictionary>

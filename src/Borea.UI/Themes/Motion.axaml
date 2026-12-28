@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System">
+    <!-- Motion: the speed of the app's quick motion, such as a hover, a press or the off state fading into its look and a menu opening. Long enough to read as motion, short enough that the pointer never waits. -->
+    <sys:TimeSpan x:Key="Motion.Fast">0:0:0.12</sys:TimeSpan>
+    <!-- for something that people waited for, such as a picture that took a while to load -->
+    <sys:TimeSpan x:Key="Motion.Slow">0:0:0.24</sys:TimeSpan>
+    <!-- one round of a pulse that repeats while something loads: to its other color and back -->
+    <sys:TimeSpan x:Key="Motion.Pulse">0:0:1.8</sys:TimeSpan>
+    <!-- in and out, so a fade neither jumps at its start nor stops short at its end -->
+    <CubicEaseInOut x:Key="Motion.Easing" />
+</ResourceDictionary>

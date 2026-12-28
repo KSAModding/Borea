@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Corner radius: four steps, and the side panel's own. A pill is rounded by half its height, whatever the height. -->
+    <CornerRadius x:Key="Radius.Small">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Medium">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Large">16</CornerRadius>
+    <CornerRadius x:Key="Radius.Pill">100</CornerRadius>
+    <CornerRadius x:Key="Radius.Panel">24</CornerRadius>
+</ResourceDictionary>

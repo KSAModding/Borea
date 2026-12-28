@@ -1,0 +1,31 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Borea.UI.BoreaTheme">
+    <!-- the resources: the colors of each theme, the corner radii, the state opacities, the motion, the fonts,
+         the icons and the Fluent resources set to Borea's colors -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Borea.UI/Themes/Colors.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Themes/Radius.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Themes/Opacity.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Themes/Motion.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Themes/Fonts.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Themes/Fluent.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Icons/Icon.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- BoreaTheme.axaml.cs gives each palette Borea's accent and text color -->
+    <FluentTheme>
+        <FluentTheme.Palettes>
+            <ColorPaletteResources x:Key="Dark" />
+            <ColorPaletteResources x:Key="Light" />
+        </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <StyleInclude Source="avares://Borea.UI/Themes/Base.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Themes/Type.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Themes/Popup.axaml" />
+</Styles>

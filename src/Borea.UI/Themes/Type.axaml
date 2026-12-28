@@ -1,0 +1,98 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- Borea's text styles, from the Figma file: a role and a size. mono-* is IBM Plex Mono; heading-* is
+         IBM Plex Sans SemiBold. A text style sets the family, size and weight; the color is the app's text color unless
+         the text has one of the color classes at the end. Inside a button, the button's look sets the size, weight and
+         color of its words; the words of a plain button and of a look of the app's own take a text style. -->
+    <Style Selector="TextBlock.mono-sm, SelectableTextBlock.mono-sm">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="TextBlock.mono-md, SelectableTextBlock.mono-md">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.mono-lg, SelectableTextBlock.mono-lg">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="TextBlock.mono-xl, SelectableTextBlock.mono-xl">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="32" />
+    </Style>
+    <Style Selector="TextBlock.heading-xs, SelectableTextBlock.heading-xs">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.heading-sm, SelectableTextBlock.heading-sm">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.heading-md, SelectableTextBlock.heading-md">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.heading-lg, SelectableTextBlock.heading-lg">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.heading-xl, SelectableTextBlock.heading-xl">
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.body-sm, SelectableTextBlock.body-sm">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.body-md, SelectableTextBlock.body-md">
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- with a body style: text of several paragraphs, with more room between its lines -->
+    <Style Selector="TextBlock.body-sm.prose, SelectableTextBlock.body-sm.prose">
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.body-md.prose, SelectableTextBlock.body-md.prose">
+        <Setter Property="LineHeight" Value="22" />
+    </Style>
+
+    <!-- a link inside a sentence, on a Run; a link that stands alone is a tertiary button -->
+    <Style Selector="Run.inline-link">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+
+    <!-- a quoted text: a Border with a bar at its left -->
+    <Style Selector="Border.quote">
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="Padding" Value="16,0,0,0" />
+    </Style>
+
+    <!-- code inside a sentence, on a Run: the font and the fill of a code block. The words keep the color of the text. -->
+    <Style Selector="Run.inline-code">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="{StaticResource Brush.Well}" />
+    </Style>
+
+    <!-- the color of a text that is not in the text color -->
+    <Style Selector="TextBlock.secondary, SelectableTextBlock.secondary">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+    </Style>
+    <Style Selector="TextBlock.positive, SelectableTextBlock.positive">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Positive}" />
+    </Style>
+    <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+    </Style>
+    <Style Selector="TextBlock.warning, SelectableTextBlock.warning">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    </Style>
+    <Style Selector="TextBlock.danger, SelectableTextBlock.danger">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+    </Style>
+
+    <!-- a text that is cut off with "…" under the pointer; CutText.cs marks it -->
+    <Style Selector=":is(TextBlock):cut">
+        <Setter Property="ToolTip.Tip" Value="{Binding $self.Text}" />
+    </Style>
+</Styles>

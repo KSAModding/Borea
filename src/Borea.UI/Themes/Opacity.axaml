@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Opacity of a control's states. A control that cannot be used keeps its own look and fades whole to the off
+         state. A button shows its hover and its press with a layer: its words' color over its fill, at
+         Opacity.HoverLayer and Opacity.PressedLayer. One filled with the accent or the positive color needs more, set in
+         Button.axaml. -->
+    <x:Double x:Key="Opacity.Off">0.4</x:Double>
+    <x:Double x:Key="Opacity.HoverLayer">0.1</x:Double>
+    <x:Double x:Key="Opacity.PressedLayer">0.2</x:Double>
+</ResourceDictionary>

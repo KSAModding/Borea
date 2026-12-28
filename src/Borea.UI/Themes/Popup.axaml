@@ -1,0 +1,10 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- Whatever opens over the page, a menu, a flyout, a select's list or a tooltip, is drawn inside the window. In a small
+         window of its own its shadow would be cut off at that window's edge. -->
+    <Style Selector="Popup">
+        <Setter Property="ShouldUseOverlayLayer" Value="True" />
+    </Style>
+    <Style Selector="OverlayPopupHost, OverlayPopupHost /template/ LayoutTransformControl">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+</Styles>
