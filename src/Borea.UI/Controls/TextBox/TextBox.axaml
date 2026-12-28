@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- A text field is Fluent's TextBox, and every TextBox takes Borea's look without a class: a corner of 8 and the
+         see-through well inside, so it reads one step behind the page, a card or a dialog alike. 38 high with one line
+         of words, the height of a large button; small makes it 32, the height of a medium button, for a side panel and
+         for a field on a line with medium buttons. It shows no line at rest, Fluent's grey line under the pointer and
+         the accent's line in focus.
+         Its words start 12 in, as a select's do: the line's 1 and 11.
+         The fill covers the whole box, under the line too, so the box does not shrink while the line is see-through. -->
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="11,9,11,8" />
+        <Setter Property="Background" Value="{StaticResource Brush.Well}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="SelectionBrush" Value="{StaticResource Brush.Selection}" />
+
+        <Style Selector="^ /template/ Border#PART_BorderElement">
+            <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
+        </Style>
+        <!-- Fluent swaps the fill of a text field under the pointer, in focus and while off; a field keeps its own -->
+        <Style Selector="^:pointerover, ^:focus, ^:disabled">
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="Background" Value="{TemplateBinding Background}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^.small">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="11,6,11,5" />
+        </Style>
+
+        <!-- off: the field keeps its own look and fades whole, where Fluent would grey its line -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            <Setter Property="Opacity" Value="{StaticResource Opacity.Off}" />
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+            </Style>
+        </Style>
+
+        <!-- read-only: the box stays, the words turn grey and italic, and no line shows under the pointer or in focus;
+             the words can still be selected and copied -->
+        <Style Selector="^[IsReadOnly=True]">
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+                <Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" />
+            </Style>
+        </Style>
+
+        <!-- an error: a red line; after read-only, so an error shows on a read-only field too -->
+        <Style Selector="^:error /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

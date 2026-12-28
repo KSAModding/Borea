@@ -16,6 +16,8 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Button/Button.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/IconText/IconText.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ProgressBar/ProgressBar.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/TextBox/TextBox.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBox.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/SplitButton/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
@@ -37,4 +39,5 @@
     <StyleInclude Source="avares://Borea.UI/Themes/Type.axaml" />
     <StyleInclude Source="avares://Borea.UI/Themes/Popup.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Button/ButtonContent.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBoxContent.axaml" />
 </Styles>
