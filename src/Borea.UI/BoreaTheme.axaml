@@ -28,6 +28,7 @@
                 <ResourceInclude Source="avares://Borea.UI/Controls/Field/Field.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Chip/Chip.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/Separator/Separator.axaml" />
+                <ResourceInclude Source="avares://Borea.UI/Controls/CodeBlock/CodeBlock.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/ActionList/ActionList.axaml" />
                 <ResourceInclude Source="avares://Borea.UI/Controls/BusyIndicator/BusyIndicator.axaml" />
             </ResourceDictionary.MergedDictionaries>
@@ -48,4 +49,5 @@
     <StyleInclude Source="avares://Borea.UI/Controls/Button/ButtonContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBoxContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBoxContent.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/Card/Card.axaml" />
 </Styles>
