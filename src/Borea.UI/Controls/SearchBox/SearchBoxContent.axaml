@@ -1,8 +1,0 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:ui="using:Borea.UI">
-    <!-- While a search field is off, its x fades with the field and not a second time. The x is a button in the field,
-         which the field's theme cannot reach. -->
-    <Style Selector="ui|SearchBox:disabled Button#PART_ClearButton /template/ ContentPresenter">
-        <Setter Property="Opacity" Value="1" />
-    </Style>
-</Styles>

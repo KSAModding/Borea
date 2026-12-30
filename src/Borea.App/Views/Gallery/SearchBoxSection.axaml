@@ -7,7 +7,7 @@
              x:DataType="loc:LocalizationService">
     <!-- Empty and with words, in both sizes, round, and on each surface. -->
     <gallery:GalleryPage Title="SearchBox" Element="&lt;ui:SearchBox&gt;" Markup="{x:Static gallery:SearchBoxSection.Markup}"
-                         About="A text field for a search: a magnifier at its start, and an x at its end that empties it and shows only while the field holds text.">
+                         About="A text field for a search: a magnifier at its start, and a circled x at its end that empties it and shows only while the field holds text.">
         <gallery:GalleryPage.ClassRows>
             <gallery:GalleryRows>
                 <gallery:GalleryRow Name="small" About="32 high, as a small text field." />

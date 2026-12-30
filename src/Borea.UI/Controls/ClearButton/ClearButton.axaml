@@ -1,0 +1,6 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <!-- While a field is off, its x fades with the field and not a second time. -->
+    <Style Selector="Button#PART_ClearButton:disabled /template/ ContentPresenter">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+</Styles>
