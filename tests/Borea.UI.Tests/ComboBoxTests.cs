@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace Borea.UI.Tests;
@@ -79,6 +81,107 @@ public sealed class ComboBoxTests
 
         Assert.Equal((true, new CornerRadius(6), new Thickness(6, 2)), look);
     }
+
+    /// <summary>The x shows only while a value is chosen, and a click on it takes the value away and leaves the list closed.</summary>
+    [Fact]
+    public async Task WithAClearText_ItShowsAnXWhileAValueIsChosen_ThatClearsIt()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var select = new ComboBox { ItemsSource = new[] { "0.4.6" }, Width = 200 };
+            ClearButton.SetText(select, "Clear Max");
+            return ThemedWindow.Read(select, _ =>
+            {
+                var window = (Window)TopLevel.GetTopLevel(select)!;
+                var clear = Clear(select);
+                var empty = clear.IsEffectivelyVisible;
+                select.SelectedIndex = 0;
+                window.UpdateLayout();
+                var chosen = clear.IsEffectivelyVisible;
+                var middle = clear.TranslatePoint(new Point(12, 12), window)!.Value;
+                window.MouseDown(middle, MouseButton.Left);
+                window.MouseUp(middle, MouseButton.Left);
+                return (empty, chosen, select.SelectedItem, After: clear.IsEffectivelyVisible, select.IsDropDownOpen, Tip: ToolTip.GetTip(clear), clear.Focusable);
+            });
+        });
+
+        Assert.Equal((false, true, null, false, false, "Clear Max", false), seen);
+    }
+
+    /// <summary>The text of the x can come after the select is on the screen, as a bound one may.</summary>
+    [Fact]
+    public async Task AClearTextThatComesLate_StillGivesItOneX()
+    {
+        var count = await HeadlessApp.RunAsync(() =>
+        {
+            var select = new ComboBox { ItemsSource = new[] { "0.4.6" }, SelectedIndex = 0, Width = 200 };
+            return ThemedWindow.Read(select, _ =>
+            {
+                ClearButton.SetText(select, "Clear Max");
+                ClearButton.SetText(select, "Max zurücksetzen");
+                return (select.GetVisualDescendants().OfType<ClearButton>().Count(), Clear(select).IsVisible, ToolTip.GetTip(Clear(select)));
+            });
+        });
+
+        Assert.Equal((1, true, "Max zurücksetzen"), count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ItsX_StandsBetweenItsWordsAndItsCaret_AndChangesNeitherItsHeightNorTheCaret(bool small)
+    {
+        var (plain, cleared, words, x) = await HeadlessApp.RunAsync(() =>
+        {
+            const string Long = "A version with a name that is far too long for the box";
+            var plain = new ComboBox { ItemsSource = new[] { Long }, SelectedIndex = 0, Width = 200 };
+            var cleared = new ComboBox { ItemsSource = new[] { Long }, SelectedIndex = 0, Width = 200 };
+            ClearButton.SetText(cleared, "Clear Max");
+            plain.Classes.Set("small", small);
+            cleared.Classes.Set("small", small);
+            return ThemedWindow.Read(new StackPanel { Children = { plain, cleared } }, _ =>
+            {
+                var words = cleared.GetVisualDescendants().OfType<ContentControl>().Single(part => part.Name == "ContentPresenter");
+                var clear = Clear(cleared);
+                return (Box(plain), Box(cleared), words.TranslatePoint(new Point(words.Bounds.Width, 0), cleared)!.Value.X,
+                    (Left: Start(cleared, clear), Right: Start(cleared, clear) + clear.Bounds.Width, Middle: clear.TranslatePoint(new Point(0, 12), cleared)!.Value.Y));
+            });
+        });
+
+        Assert.Equal(plain, cleared);
+        Assert.Equal(small ? 32 : 38, cleared.Height);
+        Assert.Equal((140, 144, 168), (words, x.Left, x.Right));
+        Assert.Equal(cleared.Height / 2, x.Middle);
+
+        static (double Height, double Caret) Box(ComboBox select) =>
+            (select.Bounds.Height, Start(select, select.GetVisualDescendants().OfType<PathIcon>().Single()));
+    }
+
+    [Fact]
+    public async Task WithoutAClearText_ItHasNoX()
+    {
+        var any = await HeadlessApp.RunAsync(() => ThemedWindow.Read(new ComboBox { ItemsSource = new[] { "0.4.6" }, SelectedIndex = 0 }, select =>
+            select.GetVisualDescendants().OfType<ClearButton>().Any()));
+
+        Assert.False(any);
+    }
+
+    /// <summary>The whole select fades while it is off, so the x in it does not fade once more.</summary>
+    [Fact]
+    public async Task WhileOff_ItsXFadesWithItAndNotASecondTime()
+    {
+        var seen = await HeadlessApp.RunAsync(() =>
+        {
+            var select = new ComboBox { ItemsSource = new[] { "0.4.6" }, SelectedIndex = 0, IsEnabled = false };
+            ClearButton.SetText(select, "Clear Max");
+            return ThemedWindow.Read(select, _ =>
+                (select.Opacity, Clear(select).Opacity * Clear(select).GetVisualDescendants().OfType<ContentPresenter>().First().Opacity));
+        });
+
+        Assert.Equal((0.4, 1d), seen);
+    }
+
+    private static ClearButton Clear(ComboBox select) => select.GetVisualDescendants().OfType<ClearButton>().Single();
 
     private static double Start(Control box, Control words) => words.TranslatePoint(default, box)!.Value.X;
 }
