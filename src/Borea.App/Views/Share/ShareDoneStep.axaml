@@ -41,7 +41,7 @@
                             <WrapPanel ItemsAlignment="Justify" LineSpacing="4">
                                 <Grid ColumnDefinitions="16,8,*" VerticalAlignment="Center">
                                     <ui:Icon Kind="CheckCircle" Size="16" Foreground="{StaticResource Brush.Positive}" VerticalAlignment="Top" IsVisible="{Binding IsSent}" />
-                                    <ui:Icon Kind="XCircle" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" IsVisible="{Binding HasError}" />
+                                    <ui:Icon Kind="WarningCircle" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" IsVisible="{Binding HasError}" />
                                     <TextBlock Grid.Column="2" Classes="body-sm" Text="{Binding Name}" TextWrapping="Wrap" />
                                 </Grid>
                                 <ui:Banner Classes="compact danger" Margin="24,0,0,0" Message="{Binding Error}" IsVisible="{Binding HasError}" />

@@ -52,7 +52,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <ui:Chip Icon="PushPin" Text="{Binding PackMemberPinned}" />
                     <ui:Chip Icon="LinkSimpleBreak" Text="{Binding ContentDetached}" />
-                    <ui:Chip Classes="danger" Icon="XCircle" Text="{Binding CompatibilityIncompatible}" />
+                    <ui:Chip Classes="danger" Icon="WarningCircle" Text="{Binding CompatibilityIncompatible}" />
                 </StackPanel>
             </gallery:GalleryExample>
 
