@@ -167,12 +167,7 @@
                                         </StackPanel>
                                         <ComboBox Width="130" VerticalAlignment="Top" ItemsSource="{x:Static vm:ReleaseAmendmentDependencyRow.Kinds}" SelectedItem="{Binding Kind}" IsVisible="{Binding IsMissing}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
                                         <StackPanel Width="166" Spacing="4" IsVisible="{Binding CanChangeKind}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <ComboBox Width="130" VerticalAlignment="Center" ItemsSource="{x:Static vm:ReleaseAmendmentDependencyRow.Kinds}" SelectedItem="{Binding NewKind}" IsEnabled="{Binding KeepsDependency}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardAmendKindUnchanged}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
-                                                <Button Classes="icon" Command="{Binding KeepKindCommand}" IsVisible="{Binding HasNewKind}" VerticalAlignment="Center" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardAmendKindUnchanged}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardAmendKindUnchanged}">
-                                                    <ui:Icon Kind="X" Size="16" />
-                                                </Button>
-                                            </StackPanel>
+                                            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:ReleaseAmendmentDependencyRow.Kinds}" SelectedItem="{Binding NewKind}" IsEnabled="{Binding KeepsDependency}" PlaceholderText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardAmendKindUnchanged}" ui:ClearButton.Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.StewardAmendKindUnchanged}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ListingDependencyKind}" />
                                             <ContentControl Content="{Binding KindHint}" ContentTemplate="{StaticResource AmendHintTemplate}" IsVisible="{Binding KindHint.IsShown}" />
                                             <!-- only an entry that the listing declared and the mod.toml of no selected archive declares, because one from the mod.toml stays -->
                                             <CheckBox IsChecked="{Binding RemoveDependency}" IsVisible="{Binding CanRemoveDependency}">

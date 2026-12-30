@@ -557,7 +557,6 @@ public sealed partial class ReleaseAmendmentDependencyRow : ObservableObject
 
     /// <summary>The new kind of a stated entry, or null to keep its kind.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNewKind))]
     private string? _newKind;
 
     [ObservableProperty]
@@ -600,8 +599,6 @@ public sealed partial class ReleaseAmendmentDependencyRow : ObservableObject
     public bool IsMinEnabled => !RemoveMin && !RemovesDependency;
 
     public bool IsMaxEnabled => !RemoveMax && !RemovesDependency;
-
-    public bool HasNewKind => NewKind is not null;
 
     private IReadOnlyList<ReleaseAmendmentChoice> _versions = [];
 
@@ -747,10 +744,6 @@ public sealed partial class ReleaseAmendmentDependencyRow : ObservableObject
 
         OnPropertyChanged(nameof(CanChangeKind));
     }
-
-    /// <summary>Goes back to the kind that the releases state.</summary>
-    [RelayCommand]
-    private void KeepKind() => NewKind = null;
 
     [RelayCommand]
     private void Remove() => _dialog.Remove(this);

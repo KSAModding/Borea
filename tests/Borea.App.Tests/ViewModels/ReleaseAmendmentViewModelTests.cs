@@ -361,13 +361,10 @@ public sealed class ReleaseAmendmentViewModelTests
         row.Id = "KittenExtensions";
         row.Max = "0.9.0";
         row.NewKind = "required";
-        Assert.True(row.HasNewKind);
 
-        row.KeepKindCommand.Execute(null);
+        row.NewKind = null;
         await dialog.PreviewCommand.ExecuteAsync(null);
 
-        Assert.Null(row.NewKind);
-        Assert.False(row.HasNewKind);
         var change = Assert.Single(_amendments.Previewed).Change;
         Assert.Empty(change.DependencyKinds);
         Assert.Equal([new ReleaseDependencyBounds("KittenExtensions", null, "0.9.0")], change.DependencyBounds);
