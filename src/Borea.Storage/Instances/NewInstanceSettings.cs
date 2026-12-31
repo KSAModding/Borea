@@ -38,7 +38,7 @@ public sealed class NewInstanceSettings(IGamePathProvider paths, IGameSettingsPr
             var layoutsFolder = source is InstanceSettingsSource.FromInstance { InstanceId: var sourceId }
                 ? paths.GetInstanceHudLayoutsFolder(sourceId)
                 : paths.GetSharedProfileHudLayoutsFolder();
-            await hudLayouts.CopyMissingAsync(layoutsFolder, paths.GetInstanceHudLayoutsFolder(instanceId), cancellationToken).ConfigureAwait(false);
+            await hudLayouts.CopyMissingAsync(layoutsFolder, paths.GetInstanceHudLayoutsFolder(instanceId), keepDefault: true, cancellationToken).ConfigureAwait(false);
             return null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)

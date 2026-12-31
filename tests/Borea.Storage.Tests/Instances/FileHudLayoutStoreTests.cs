@@ -27,12 +27,14 @@ public sealed class FileHudLayoutStoreTests : IDisposable
         WriteLayout(GameFolder, "Flight", Metadata("Flight"), "game");
         WriteLayout(GameFolder, "Renamed", Metadata("Docking"), "game");
         WriteLayout(GameFolder, "Landing", Metadata("Landing"), "game");
-        Directory.CreateDirectory(Path.Combine(GameFolder, "NotALayout"));
+        Directory.CreateDirectory(Path.Combine(GameFolder, "WithoutMetadata"));
+        WriteLayout(GameFolder, "WithoutLayout", Metadata("WithoutLayout"), "game");
+        File.Delete(Path.Combine(GameFolder, "WithoutLayout", "layout.xml"));
         WriteLayout(TargetFolder, "flight", Metadata("Other"), "own");
         WriteLayout(TargetFolder, "Docking", Metadata("Docking"), "own");
 
         var layouts = await _store.ListAsync(GameFolder, TargetFolder);
-        await _store.CopyAsync(layouts, TargetFolder);
+        await _store.CopyAsync(layouts, TargetFolder, keepDefault: true);
 
         Assert.Equal(["Docking", "Flight", "Landing"], layouts.Select(layout => layout.Name).Order());
         Assert.Equal("Landing", Assert.Single(layouts, layout => !layout.ExistsInTarget).Name);
@@ -44,18 +46,19 @@ public sealed class FileHudLayoutStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Copy_StaysTheDefaultOnlyWhenTheInstanceHasNone(bool instanceHasDefault)
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    public async Task Copy_StaysTheDefaultOnlyWhenItMayAndTheInstanceHasNone(bool keepDefault, bool instanceHasDefault, bool expected)
     {
         var metadata = Metadata("Flight", isDefault: true);
         WriteLayout(GameFolder, "Flight", metadata, "game");
         WriteLayout(TargetFolder, "Own", Metadata("Own", instanceHasDefault), "own");
 
-        await _store.CopyMissingAsync(GameFolder, TargetFolder);
+        await _store.CopyMissingAsync(GameFolder, TargetFolder, keepDefault);
 
         var copied = File.ReadAllText(Path.Combine(TargetFolder, "Flight", "meta.toml")).ReplaceLineEndings("\n");
-        Assert.Equal(instanceHasDefault ? Metadata("Flight", isDefault: false) : metadata, copied);
+        Assert.Equal(Metadata("Flight", expected), copied);
         Assert.Equal(metadata, File.ReadAllText(Path.Combine(GameFolder, "Flight", "meta.toml")));
     }
 

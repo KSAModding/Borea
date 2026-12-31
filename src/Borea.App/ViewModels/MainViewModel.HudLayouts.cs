@@ -91,7 +91,7 @@ public partial class MainViewModel
             () => Localization.ToastCopyHudLayoutsFailed,
             async services =>
             {
-                await services.HudLayouts.CopyAsync(chosen, services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId));
+                await services.HudLayouts.CopyAsync(chosen, services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId), keepDefault: true);
                 return () => Localization.FormatHudLayoutsCopied(target.Name);
             },
             ShowErrorInModal);

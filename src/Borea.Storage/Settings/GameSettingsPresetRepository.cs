@@ -81,7 +81,7 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
 
         var text = await File.ReadAllTextAsync(sourcePath, cancellationToken).ConfigureAwait(false);
         await AtomicFile.WriteAllTextAsync(_pathProvider.GetInstanceSettingsPath(instanceId), text, cancellationToken).ConfigureAwait(false);
-        await _hudLayouts.CopyMissingAsync(Path.Combine(presetDir, HudLayoutsFolderName), _pathProvider.GetInstanceHudLayoutsFolder(instanceId), cancellationToken).ConfigureAwait(false);
+        await _hudLayouts.CopyMissingAsync(Path.Combine(presetDir, HudLayoutsFolderName), _pathProvider.GetInstanceHudLayoutsFolder(instanceId), keepDefault: true, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<GameSettingsPreset> SaveAsync(
@@ -105,7 +105,7 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
 
         Directory.CreateDirectory(tempDir);
         await File.WriteAllTextAsync(Path.Combine(tempDir, SettingsFileName), sourceText, cancellationToken).ConfigureAwait(false);
-        await _hudLayouts.CopyMissingAsync(_pathProvider.GetInstanceHudLayoutsFolder(sourceInstanceId), Path.Combine(tempDir, HudLayoutsFolderName), cancellationToken).ConfigureAwait(false);
+        await _hudLayouts.CopyMissingAsync(_pathProvider.GetInstanceHudLayoutsFolder(sourceInstanceId), Path.Combine(tempDir, HudLayoutsFolderName), keepDefault: true, cancellationToken).ConfigureAwait(false);
         await TomlFileStore.WriteAsync(Path.Combine(tempDir, MetadataFileName), GameSettingsPresetMapper.ToDto(preset), cancellationToken).ConfigureAwait(false);
 
         Directory.Move(tempDir, presetDir);

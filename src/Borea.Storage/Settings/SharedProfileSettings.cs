@@ -43,7 +43,7 @@ public sealed class SharedProfileSettings(IGamePathProvider paths, IHudLayoutSto
         }
 
         // the layouts go first, because they only add to the profile, so when their copy fails the settings of the game are still the old ones
-        await hudLayouts.CopyMissingAsync(paths.GetInstanceHudLayoutsFolder(instanceId), paths.GetSharedProfileHudLayoutsFolder(), cancellationToken).ConfigureAwait(false);
+        await hudLayouts.CopyMissingAsync(paths.GetInstanceHudLayoutsFolder(instanceId), paths.GetSharedProfileHudLayoutsFolder(), keepDefault: false, cancellationToken).ConfigureAwait(false);
 
         var targetPath = SettingsPath(paths);
         var backupPath = File.Exists(targetPath) ? Backup(targetPath) : null;

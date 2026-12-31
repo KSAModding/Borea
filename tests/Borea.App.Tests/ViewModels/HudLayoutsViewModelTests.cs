@@ -52,5 +52,6 @@ public sealed class HudLayoutsViewModelTests
     {
         var path = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
         File.WriteAllText(Path.Combine(path, "meta.toml"), $"name = \"{name}\"\nupdated = 2026-12-02T14:34:32.4054896\n");
+        File.WriteAllText(Path.Combine(path, "layout.xml"), "<Layout />");
     }
 }

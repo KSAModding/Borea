@@ -13,8 +13,9 @@ public interface IHudLayoutStore
     /// Skips a layout that the target already has. A copy is not a default layout when the target has one, because the
     /// game starts with only one of them.
     /// </summary>
-    Task CopyAsync(IEnumerable<HudLayout> layouts, string targetFolder, CancellationToken cancellationToken = default);
+    /// <param name="keepDefault">False when no copy may be a default layout, even in a target that has none. The game then starts with its built-in one.</param>
+    Task CopyAsync(IEnumerable<HudLayout> layouts, string targetFolder, bool keepDefault, CancellationToken cancellationToken = default);
 
     /// <summary>Copies every layout that the target does not have, as <see cref="CopyAsync"/> does. A source folder that is not there has none.</summary>
-    Task CopyMissingAsync(string sourceFolder, string targetFolder, CancellationToken cancellationToken = default);
+    Task CopyMissingAsync(string sourceFolder, string targetFolder, bool keepDefault, CancellationToken cancellationToken = default);
 }

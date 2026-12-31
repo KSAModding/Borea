@@ -5,7 +5,7 @@ using Tomlyn.Model;
 namespace Borea.Storage.Instances;
 
 /// <summary>
-/// Reads each folder the way HudLayoutMetaData.FromDirectory does.
+/// Reads each folder the way HudLayoutMetaData.FromDirectory does, and skips one without the layout.xml that LayoutSave needs.
 /// </summary>
 public sealed class FileHudLayoutStore : IHudLayoutStore
 {
@@ -18,24 +18,24 @@ public sealed class FileHudLayoutStore : IHudLayoutStore
             return Read(sourceFolder)
                 .Select(layout => new HudLayout(
                     layout.Folder.FullName,
-                    NameOf(layout.Folder, layout.Metadata),
+                    layout.Name,
                     FileGameSaveStore.Updated(layout.Metadata) ?? new DateTimeOffset(layout.Folder.LastWriteTimeUtc),
-                    taken.Contains(layout.Folder.Name) || taken.Contains(NameOf(layout.Folder, layout.Metadata))))
+                    taken.Contains(layout.Folder.Name) || taken.Contains(layout.Name)))
                 .OrderByDescending(layout => layout.UpdatedAt)
                 .ToList();
         }, cancellationToken);
 
-    public Task CopyAsync(IEnumerable<HudLayout> layouts, string targetFolder, CancellationToken cancellationToken = default)
+    public Task CopyAsync(IEnumerable<HudLayout> layouts, string targetFolder, bool keepDefault, CancellationToken cancellationToken = default)
         => Task.Run(() =>
         {
             foreach (var layout in layouts)
-                Copy(layout, targetFolder, cancellationToken);
+                Copy(layout, targetFolder, keepDefault, cancellationToken);
         }, cancellationToken);
 
-    public async Task CopyMissingAsync(string sourceFolder, string targetFolder, CancellationToken cancellationToken = default)
-        => await CopyAsync(await ListAsync(sourceFolder, targetFolder, cancellationToken).ConfigureAwait(false), targetFolder, cancellationToken).ConfigureAwait(false);
+    public async Task CopyMissingAsync(string sourceFolder, string targetFolder, bool keepDefault, CancellationToken cancellationToken = default)
+        => await CopyAsync(await ListAsync(sourceFolder, targetFolder, cancellationToken).ConfigureAwait(false), targetFolder, keepDefault, cancellationToken).ConfigureAwait(false);
 
-    private static void Copy(HudLayout layout, string targetFolder, CancellationToken cancellationToken)
+    private static void Copy(HudLayout layout, string targetFolder, bool keepDefault, CancellationToken cancellationToken)
     {
         var source = new DirectoryInfo(layout.Path);
         var taken = TakenNames(targetFolder);
@@ -47,7 +47,7 @@ public sealed class FileHudLayoutStore : IHudLayoutStore
         try
         {
             FileGameSaveStore.CopyFolder(source, staging, cancellationToken);
-            if (Read(targetFolder).Any(existing => IsDefault(existing.Metadata)))
+            if (!keepDefault || Read(targetFolder).Any(existing => IsDefault(existing.Metadata)))
                 ClearDefault(Path.Combine(staging, FileGameSaveStore.MetadataFileName));
 
             Directory.CreateDirectory(targetFolder);
@@ -60,14 +60,14 @@ public sealed class FileHudLayoutStore : IHudLayoutStore
         }
     }
 
-    private static List<(DirectoryInfo Folder, TomlTable Metadata)> Read(string folder)
+    private static List<(DirectoryInfo Folder, string Name, TomlTable Metadata)> Read(string folder)
     {
-        var layouts = new List<(DirectoryInfo, TomlTable)>();
+        var layouts = new List<(DirectoryInfo, string, TomlTable)>();
         foreach (var item in Subfolders(folder))
         {
             var path = Path.Combine(item.FullName, FileGameSaveStore.MetadataFileName);
-            if (File.Exists(path) && FileGameSaveStore.ParseTable(File.ReadAllText(path)) is { } metadata)
-                layouts.Add((item, metadata));
+            if (File.Exists(path) && File.Exists(Path.Combine(item.FullName, "layout.xml")) && FileGameSaveStore.ParseTable(File.ReadAllText(path)) is { } metadata)
+                layouts.Add((item, NameOf(item, metadata), metadata));
         }
 
         return layouts;
@@ -75,7 +75,7 @@ public sealed class FileHudLayoutStore : IHudLayoutStore
 
     /// <summary>The names of the layouts and of every folder, because a folder that the game does not list is in the way of a copy too.</summary>
     private static HashSet<string> TakenNames(string folder)
-        => Read(folder).Select(layout => NameOf(layout.Folder, layout.Metadata))
+        => Read(folder).Select(layout => layout.Name)
             .Concat(Subfolders(folder).Select(item => item.Name))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
