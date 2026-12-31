@@ -21,7 +21,7 @@ public sealed class NewInstanceSettingsTests : IDisposable
     {
         _paths = new TestGamePathProvider(_tempRoot);
         _presets = new GameSettingsPresetRepository(_paths);
-        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets));
+        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, new FileHudLayoutStore(_paths)));
     }
 
     public void Dispose()
@@ -60,6 +60,24 @@ public sealed class NewInstanceSettingsTests : IDisposable
         var path = _paths.GetInstanceSettingsPath(created.Instance.InstanceId);
         Assert.Equal(expected, File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
         Assert.Equal(profile, Snapshot(_paths.GetSharedProfileRoot()));
+    }
+
+    [Theory]
+    [InlineData(Source.Default, "game")]
+    [InlineData(Source.GameDefaults, null)]
+    [InlineData(Source.InstanceWithSettings, "source")]
+    [InlineData(Source.Preset, null)]
+    public async Task Create_StartsWithTheHudLayoutsOfItsSource(Source source, string? expected)
+    {
+        var settings = await SettingsOfAsync(source);
+        Write(Path.Combine(_paths.GetSharedProfileRoot(), "HUDLayouts", "Flight", "meta.toml"), "name = \"game\"");
+        if (settings is InstanceSettingsSource.FromInstance from)
+            Write(Path.Combine(_paths.GetInstanceHudLayoutsFolder(from.InstanceId), "Flight", "meta.toml"), "name = \"source\"");
+
+        var created = await _repository.CreateAsync(new Instance("New", InstanceSource.Custom.Value), InstanceOrigin.New, settings);
+
+        var path = Path.Combine(_paths.GetInstanceHudLayoutsFolder(created.Instance.InstanceId), "Flight", "meta.toml");
+        Assert.Equal(expected is null ? null : $"name = \"{expected}\"", File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
     }
 
     [Fact]

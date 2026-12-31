@@ -59,7 +59,7 @@ public sealed class LoggingInstanceRepository : IInstanceRepository
 
         _log.Write($"Instance {Describe(instance.InstanceId, instance.Name)} created {DescribeOrigin(instance, origin)}{(result.Activated ? " and made active" : "")}.");
         if (result.SettingsError is { } settingsError)
-            _log.Write($"Instance {Describe(instance.InstanceId, instance.Name)} has no copied settings.toml. {settingsError}");
+            _log.Write($"Instance {Describe(instance.InstanceId, instance.Name)} did not get all settings and HUD layouts. {settingsError}");
         return result;
     }
 

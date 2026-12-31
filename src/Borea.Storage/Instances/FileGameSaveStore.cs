@@ -222,7 +222,7 @@ public sealed partial class FileGameSaveStore : IGameSaveStore
         return table is not null;
     }
 
-    private static TomlTable? ParseTable(string text)
+    internal static TomlTable? ParseTable(string text)
     {
         try
         {
@@ -234,9 +234,9 @@ public sealed partial class FileGameSaveStore : IGameSaveStore
         }
     }
 
-    private static string? Text(TomlTable table, string key) => table.TryGetValue(key, out var value) ? value as string : null;
+    internal static string? Text(TomlTable table, string key) => table.TryGetValue(key, out var value) ? value as string : null;
 
-    private static DateTimeOffset? Updated(TomlTable table)
+    internal static DateTimeOffset? Updated(TomlTable table)
     {
         if (!table.TryGetValue("updated", out var value) || value is not TomlDateTime updated)
             return null;
@@ -442,7 +442,7 @@ public sealed partial class FileGameSaveStore : IGameSaveStore
         return string.Equals(TomlSerializer.Serialize(before), TomlSerializer.Serialize(after), StringComparison.Ordinal) ? renamed : null;
     }
 
-    private static void CopyFolder(DirectoryInfo source, string destination, CancellationToken cancellationToken)
+    internal static void CopyFolder(DirectoryInfo source, string destination, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(destination);
         foreach (var item in source.EnumerateFileSystemInfos("*", EveryEntry))

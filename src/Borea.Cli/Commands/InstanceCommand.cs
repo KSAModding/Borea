@@ -284,7 +284,7 @@ internal static class InstanceCommand
     internal static void WarnSettingsNotCopied(TextWriter error, string? settingsError)
     {
         if (settingsError is not null)
-            error.WriteLine($"warning: Borea could not copy the settings.toml into the new instance, so the game writes its default settings there. {settingsError}");
+            error.WriteLine($"warning: Borea could not copy all settings and HUD layouts into the new instance, so the game uses its defaults for what is missing. {settingsError}");
     }
 
     private static string NowActive(bool activated) => activated ? " It is now the active instance." : string.Empty;

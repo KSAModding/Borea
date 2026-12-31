@@ -132,6 +132,8 @@ public sealed class BoreaServices : IDisposable
 
     public required IGameSaveStore GameSaves { get; init; }
 
+    public required IHudLayoutStore HudLayouts { get; init; }
+
     public required IGameSaveBackupStore GameSaveBackups { get; init; }
 
     /// <summary>The vehicles and saves Borea installed. One instance, so one store writes each file.</summary>
@@ -590,7 +592,8 @@ public sealed class BoreaServices : IDisposable
         var loaderConfiguration = new LoaderConfigurator();
         var modStore = new ModStore(paths, new DirectoryLinker(), settings.SharedModStore);
         var gameSettingsPresets = new LoggingGameSettingsPresetRepository(new GameSettingsPresetRepository(paths), log);
-        var fileInstances = new FileInstanceRepository(paths, modStore, new NewInstanceSettings(paths, gameSettingsPresets));
+        var hudLayouts = new FileHudLayoutStore(paths);
+        var fileInstances = new FileInstanceRepository(paths, modStore, new NewInstanceSettings(paths, gameSettingsPresets, hudLayouts));
         var instances = new LoggingInstanceRepository(fileInstances, paths, log);
         var loaderAdopter = new FileLoaderAdopter(settingsRepository, loaderConfiguration, paths.GetLoadersRoot());
         installCandidates ??= HostInstallCandidates();
@@ -660,6 +663,7 @@ public sealed class BoreaServices : IDisposable
             GameData = new FileGameDataReader(paths, screenshots),
             Screenshots = screenshots,
             GameSaves = new FileGameSaveStore(paths, records: installedContent, sharedContent: sharedContent),
+            HudLayouts = hudLayouts,
             GameSaveBackups = new FileGameSaveBackupStore(paths, records: installedContent),
             InstalledContent = installedContent,
             UserContentInstaller = userContentInstaller,
