@@ -452,8 +452,8 @@ public sealed class ConfirmationQuestionTests
     {
         await viewModel.LoadAsync();
         viewModel.SetMainWindowSettings();
-        await viewModel.ShowGameSettingsCommand.ExecuteAsync(null);
         await viewModel.WhenGameTabReopenRefreshedAsync();
+        await viewModel.ShowGameSettingsCommand.ExecuteAsync(null);
     }
 
     private static Task<T> InWindowAsync<T>(ViewModelHarness harness, Func<Window, Task<T>> body) =>
