@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Borea.Core.Instances;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Borea.App.ViewModels;
+
+/// <summary>
+/// The modal that copies HUD layouts into the instance of the instance page.
+/// </summary>
+public partial class MainViewModel
+{
+    /// <summary>The instance that gets the layouts. Null while the modal is closed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCopyHudLayoutsModalOpen), nameof(CopyHudLayoutsTitle))]
+    private InstanceItem? _copyingHudLayoutsTo;
+
+    /// <summary>The game without mods and the other instances, without those that have no layouts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHudLayoutSources))]
+    private IReadOnlyList<HudLayoutSource> _hudLayoutSources = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmCopyHudLayoutsCommand))]
+    private HudLayoutSource? _selectedHudLayoutSource;
+
+    [ObservableProperty]
+    private string? _copyHudLayoutsError;
+
+    public bool IsCopyHudLayoutsModalOpen => CopyingHudLayoutsTo is not null;
+
+    public string? CopyHudLayoutsTitle => CopyingHudLayoutsTo is { } target ? Localization.FormatCopyHudLayoutsTitle(target.Name) : null;
+
+    public bool HasHudLayoutSources => HudLayoutSources.Count > 0;
+
+    private bool CanCopyHudLayouts => SelectedHudLayoutSource?.Layouts.Any(layout => layout.IsSelected) == true;
+
+    /// <summary>Selects the first source with a layout that the instance does not have, and every such layout.</summary>
+    internal async Task BeginCopyHudLayoutsAsync()
+    {
+        if (_services is not { } services || SelectedInstance is not { } target)
+            return;
+
+        var sources = new List<HudLayoutSource>();
+        try
+        {
+            await AddSourceAsync(Localization.CopyHudLayoutsFromGame, null);
+            foreach (var instance in Instances.Where(instance => instance.InstanceId != target.InstanceId).ToList())
+                await AddSourceAsync(instance.Name, instance.InstanceId);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            ShowErrorToast(() => Localization.ToastCopyHudLayoutsFailed, exception.Message);
+            return;
+        }
+
+        if (SelectedInstance?.InstanceId != target.InstanceId)
+            return;
+
+        HudLayoutSources = sources;
+        SelectedHudLayoutSource = sources.FirstOrDefault(source => source.Layouts.Any(layout => layout.IsSelected)) ?? sources.FirstOrDefault();
+        CopyHudLayoutsError = null;
+        CopyingHudLayoutsTo = target;
+
+        async Task AddSourceAsync(string name, Guid? instanceId)
+        {
+            var layouts = await services.HudLayouts.ListAsync(instanceId, target.InstanceId);
+            if (layouts.Count > 0)
+                sources.Add(new HudLayoutSource(name, layouts.Select(layout => new HudLayoutItem(this, layout)).ToList()));
+        }
+    }
+
+    [RelayCommand]
+    private void CancelCopyHudLayouts() => CopyingHudLayoutsTo = null;
+
+    [RelayCommand(CanExecute = nameof(CanCopyHudLayouts))]
+    private async Task ConfirmCopyHudLayoutsAsync()
+    {
+        if (CopyingHudLayoutsTo is not { } target || SelectedHudLayoutSource is not { } source)
+            return;
+
+        CopyHudLayoutsError = null;
+        var chosen = source.Layouts.Where(layout => layout.IsSelected).Select(layout => layout.Layout).ToList();
+        var copied = await RunGameSaveActionAsync(
+            Instances.Select(instance => instance.InstanceId).ToList(),
+            () => Localization.ToastCopyHudLayoutsFailed,
+            async services =>
+            {
+                await services.HudLayouts.CopyAsync(chosen, target.InstanceId);
+                return () => Localization.FormatHudLayoutsCopied(target.Name);
+            },
+            ShowErrorInModal);
+
+        if (copied && CopyingHudLayoutsTo == target)
+            CopyingHudLayoutsTo = null;
+        await LoadGameDataRowsAsync();
+
+        bool ShowErrorInModal(Func<string> message, string? reason)
+        {
+            if (reason is null || CopyingHudLayoutsTo != target)
+                return false;
+
+            CopyHudLayoutsError = reason;
+            return true;
+        }
+    }
+}
+
+/// <summary>One place that the modal copies HUD layouts from.</summary>
+public sealed record HudLayoutSource(string Name, IReadOnlyList<HudLayoutItem> Layouts);
+
+public sealed partial class HudLayoutItem : ObservableObject
+{
+    private readonly MainViewModel _owner;
+
+    public HudLayoutItem(MainViewModel owner, HudLayout layout)
+    {
+        _owner = owner;
+        Layout = layout;
+        _isSelected = CanSelect;
+    }
+
+    internal HudLayout Layout { get; }
+
+    public string Name => Layout.Name;
+
+    public bool CanSelect => !Layout.ExistsInTarget;
+
+    public string DetailText => CanSelect
+        ? _owner.Localization.FormatGameSaveUpdated(MainViewModel.DateTimeText(Layout.UpdatedAt))
+        : _owner.Localization.GameSaveExistsInInstance;
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    partial void OnIsSelectedChanged(bool value) => _owner.ConfirmCopyHudLayoutsCommand.NotifyCanExecuteChanged();
+}

@@ -5974,7 +5974,7 @@
     <value>In diesem Ordner ändert sich nichts.</value>
   </data>
   <data name="SharedProfileModalSettings" xml:space="preserve">
-    <value>Wenn das Spiel gespeicherte Einstellungen hat, startet die neue Instanz auch mit einer Kopie davon.</value>
+    <value>Wenn das Spiel gespeicherte Einstellungen oder HUD-Layouts hat, startet die neue Instanz auch mit einer Kopie davon.</value>
   </data>
   <data name="SharedProfileImporting" xml:space="preserve">
     <value>Borea kopiert die Mods und vergleicht sie mit dem Inhaltsindex. Schließe dieses Fenster, um abzubrechen.</value>
@@ -6433,7 +6433,7 @@
     <value>Spieleinstellungen</value>
   </data>
   <data name="ModalGameSettingsHint" xml:space="preserve">
-    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht.</value>
+    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht. Mit den Einstellungen aus dem Spiel kommen auch seine HUD-Layouts.</value>
   </data>
   <data name="ModalGameSettingsNoGameFile" xml:space="preserve">
     <value>Das Spiel ohne Mods hat noch keine gespeicherten Einstellungen, deshalb startet die neue Instanz mit den Standardeinstellungen des Spiels.</value>
@@ -6473,6 +6473,27 @@
   </data>
   <data name="CopySettingsToGameGameRunning" xml:space="preserve">
     <value>Schließe zuerst das Spiel. Borea ändert die Spieleinstellungen nicht, während das Spiel läuft.</value>
+  </data>
+  <data name="GameDataCopyHudLayouts" xml:space="preserve">
+    <value>Kopieren aus...</value>
+  </data>
+  <data name="CopyHudLayoutsTitleFormat" xml:space="preserve">
+    <value>HUD-Layouts nach {0} kopieren</value>
+  </data>
+  <data name="CopyHudLayoutsSource" xml:space="preserve">
+    <value>Kopieren aus</value>
+  </data>
+  <data name="CopyHudLayoutsFromGame" xml:space="preserve">
+    <value>Spiel ohne Mods</value>
+  </data>
+  <data name="CopyHudLayoutsEmpty" xml:space="preserve">
+    <value>Das Spiel ohne Mods und deine anderen Instanzen haben noch keine HUD-Layouts. Speichere dort eines im Menü HUD des Spiels, dann kannst du es hierher kopieren.</value>
+  </data>
+  <data name="HudLayoutsCopiedFormat" xml:space="preserve">
+    <value>HUD-Layouts nach {0} kopiert</value>
+  </data>
+  <data name="ToastCopyHudLayoutsFailed" xml:space="preserve">
+    <value>Die HUD-Layouts konnten nicht kopiert werden</value>
   </data>
   <data name="InstanceKeepGameBuild" xml:space="preserve">
     <value>Diesen Spiel-Build behalten</value>
@@ -6562,7 +6583,7 @@
     <value>{0} wurde ohne die Vorlage erstellt</value>
   </data>
   <data name="ToastSettingsNotCopiedFormat" xml:space="preserve">
-    <value>{0} wurde ohne die Spieleinstellungen erstellt</value>
+    <value>{0} wurde erstellt, aber nicht alle Einstellungen und HUD-Layouts wurden kopiert</value>
   </data>
   <data name="ToastSettingsCopiedToGameFormat" xml:space="preserve">
     <value>Die Einstellungen von {0} wurden ins Spiel kopiert</value>

@@ -111,6 +111,8 @@ public sealed partial class GameDataItem
 
     public GameDataKind Kind { get; }
 
+    public bool IsHudLayouts => Kind == GameDataKind.HudLayouts;
+
     public string Name { get; }
 
     /// <summary>The name of the file or folder on the disk, which the row shows as a tooltip.</summary>
@@ -137,4 +139,7 @@ public sealed partial class GameDataItem
 
     [RelayCommand]
     private void OpenFolder() => _owner.OpenGameDataFolder(FolderPath);
+
+    [RelayCommand]
+    private Task CopyHudLayoutsAsync() => _owner.BeginCopyHudLayoutsAsync();
 }

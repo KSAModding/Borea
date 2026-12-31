@@ -3929,6 +3929,22 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string CopySettingsToGameGameRunning => Resources.CopySettingsToGameGameRunning;
 
+    public string GameDataCopyHudLayouts => Resources.GameDataCopyHudLayouts;
+
+    public string FormatCopyHudLayoutsTitle(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.CopyHudLayoutsTitleFormat, instanceName);
+
+    public string CopyHudLayoutsSource => Resources.CopyHudLayoutsSource;
+
+    public string CopyHudLayoutsFromGame => Resources.CopyHudLayoutsFromGame;
+
+    public string CopyHudLayoutsEmpty => Resources.CopyHudLayoutsEmpty;
+
+    public string FormatHudLayoutsCopied(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.HudLayoutsCopiedFormat, instanceName);
+
+    public string ToastCopyHudLayoutsFailed => Resources.ToastCopyHudLayoutsFailed;
+
     public string InstanceKeepGameBuild => Resources.InstanceKeepGameBuild;
 
     public string InstanceUseCurrentGameBuild => Resources.InstanceUseCurrentGameBuild;
