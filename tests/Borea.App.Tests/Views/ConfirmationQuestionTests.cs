@@ -44,8 +44,9 @@ public sealed class ConfirmationQuestionTests
     {
         using var harness = await InstanceGameBuildTests.CreateWithKeptBuildAsync();
         var viewModel = harness.ViewModel;
-        var source = Path.Combine(harness.Root, "source-settings.toml");
-        File.WriteAllText(source, "[Graphics]\nQuality = \"high\"\n");
+        var source = Guid.NewGuid();
+        Directory.CreateDirectory(harness.Services.Paths.GetInstanceRoot(source));
+        File.WriteAllText(harness.Services.Paths.GetInstanceSettingsPath(source), "[Graphics]\nQuality = \"high\"\n");
         await harness.Services.GameSettingsPresets.SaveAsync("Full screen", harness.Services.InstalledVersion.GetInstalledVersion()!.Version!.Value, source);
         await ShowGameSettingsAsync(viewModel);
         await viewModel.LoadGameSettingsPresetsAsync();

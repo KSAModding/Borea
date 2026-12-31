@@ -84,7 +84,7 @@ public sealed class GameSettingsPresetTests
         using var harness = await CreateAsync();
         var viewModel = harness.ViewModel;
         await WithSettingsAsync(harness, Settings);
-        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceFile(harness));
+        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceInstance(harness.Services));
 
         viewModel.BeginCreateInstanceCommand.Execute(null);
         await viewModel.WhenGameSettingsPresetsLoadedAsync();
@@ -101,7 +101,7 @@ public sealed class GameSettingsPresetTests
     {
         using var harness = await CreateAsync();
         var viewModel = harness.ViewModel;
-        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceFile(harness));
+        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceInstance(harness.Services));
 
         viewModel.BeginCreateInstanceCommand.Execute(null);
         await viewModel.WhenGameSettingsPresetsLoadedAsync();
@@ -184,11 +184,41 @@ public sealed class GameSettingsPresetTests
     }
 
     [Fact]
+    public async Task CopySettings_OffersTheSourcesWithSettings_AndReplacesThemOnceTheGameIsClosed()
+    {
+        const string oldSettings = "[Graphics]\nQuality = \"low\"\n";
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceInstance(harness.Services));
+        await harness.Services.Instances.CreateAsync("Without settings", InstanceSource.Custom.Value);
+        var instance = await WithSettingsAsync(harness, oldSettings);
+        await instance.OpenCommand.ExecuteAsync(null);
+        await viewModel.ShowInstanceGameDataCommand.ExecuteAsync(null);
+
+        await viewModel.GameDataItems.Single(item => item.Kind == GameDataKind.Settings).CopyCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.FormatCopySettingsFromPreset("Full screen"), Assert.Single(viewModel.SettingsSources).Name);
+        harness.IsGameProcessRunning = () => true;
+        await viewModel.ConfirmCopySettingsCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.GameSaveCloseGame, viewModel.CopySettingsError);
+        Assert.Equal(oldSettings, await File.ReadAllTextAsync(harness.Services.Paths.GetInstanceSettingsPath(instance.InstanceId)));
+
+        harness.IsGameProcessRunning = () => false;
+        await viewModel.ConfirmCopySettingsCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.IsCopySettingsModalOpen);
+        Assert.Equal(Settings, await File.ReadAllTextAsync(harness.Services.Paths.GetInstanceSettingsPath(instance.InstanceId)));
+        var toast = Assert.Single(viewModel.Toasts.Items, toast => toast.Message == harness.Localization.FormatSettingsCopied("Main"));
+        Assert.NotNull(toast.Detail);
+    }
+
+    [Fact]
     public async Task DeletePreset_RemovesIt()
     {
         using var harness = await CreateAsync();
         var viewModel = harness.ViewModel;
-        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceFile(harness));
+        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceInstance(harness.Services));
         await viewModel.LoadGameSettingsPresetsAsync();
         var row = Assert.Single(viewModel.SavedGameSettingsPresets);
 
@@ -393,8 +423,8 @@ public sealed class GameSettingsPresetTests
         public Task ApplyAsync(Guid presetId, Guid instanceId, CancellationToken cancellationToken = default) =>
             inner.ApplyAsync(presetId, instanceId, cancellationToken);
 
-        public Task<GameSettingsPreset> SaveAsync(string name, Borea.Core.Game.GameVersion gameVersion, string sourceSettingsTomlPath, CancellationToken cancellationToken = default) =>
-            inner.SaveAsync(name, gameVersion, sourceSettingsTomlPath, cancellationToken);
+        public Task<GameSettingsPreset> SaveAsync(string name, Borea.Core.Game.GameVersion gameVersion, Guid sourceInstanceId, CancellationToken cancellationToken = default) =>
+            inner.SaveAsync(name, gameVersion, sourceInstanceId, cancellationToken);
 
         public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
             inner.DeleteAsync(id, cancellationToken);
@@ -437,22 +467,20 @@ public sealed class GameSettingsPresetTests
     }
 
     /// <summary>One saved preset, written before the view model reads anything.</summary>
-    private static async Task SeedPresetAsync(Borea.Composition.BoreaServices services)
-    {
-        var path = Path.Combine(Path.GetDirectoryName(services.Paths.GetBoreaSettingsPath())!, "seed-settings.toml");
-        await File.WriteAllTextAsync(path, Settings);
-        await services.GameSettingsPresets.SaveAsync("Full screen", Borea.Core.Game.GameVersion.Parse("2026.8.3.5117"), path);
-    }
+    private static Task SeedPresetAsync(Borea.Composition.BoreaServices services) =>
+        services.GameSettingsPresets.SaveAsync("Full screen", Borea.Core.Game.GameVersion.Parse("2026.8.3.5117"), SourceInstance(services));
 
     private static Borea.Core.Game.GameVersion InstalledVersion(ViewModelHarness harness) =>
         harness.Services.InstalledVersion.GetInstalledVersion()!.Version!.Value;
 
-    /// <summary>A settings.toml outside any instance, for seeding a preset directly.</summary>
-    private static string SourceFile(ViewModelHarness harness)
+    /// <summary>The folder of an instance that Borea does not list, for seeding a preset directly.</summary>
+    private static Guid SourceInstance(Borea.Composition.BoreaServices services)
     {
-        var path = Path.Combine(harness.Root, "source-settings.toml");
+        var instanceId = Guid.NewGuid();
+        var path = services.Paths.GetInstanceSettingsPath(instanceId);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, Settings);
-        return path;
+        return instanceId;
     }
 
     /// <summary>An active instance, with or without a settings.toml of its own.</summary>
@@ -467,6 +495,6 @@ public sealed class GameSettingsPresetTests
         }
 
         await harness.ViewModel.LoadAsync();
-        return harness.ViewModel.Instances.Single();
+        return harness.ViewModel.Instances.Single(item => item.InstanceId == instance.Instance.InstanceId);
     }
 }

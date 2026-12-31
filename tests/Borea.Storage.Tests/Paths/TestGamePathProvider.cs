@@ -73,6 +73,7 @@ internal sealed class TestGamePathProvider : IGamePathProvider
     public string GetLanguagesFolder() => Path.Combine(_root, "Languages");
     public string GetSharedProfileRoot() => Path.Combine(_root, "GameProfile");
     public string GetSharedProfileScreenshotsFolder() => Path.Combine(GetSharedProfileRoot(), "exports", "screenshots");
+    public string GetSharedProfileHudLayoutsFolder() => Path.Combine(GetSharedProfileRoot(), "HUDLayouts");
     public string? GetGameDirectoryPath() => _hasGameDirectory ? Path.Combine(_root, "Game") : null;
     public string? GetLoaderDirectoryPath(string loaderId)
     {

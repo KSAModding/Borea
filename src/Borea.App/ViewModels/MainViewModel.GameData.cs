@@ -111,6 +111,9 @@ public sealed partial class GameDataItem
 
     public GameDataKind Kind { get; }
 
+    /// <summary>Crash dumps, screenshots and exports belong to the instance that made them, so they have no copy.</summary>
+    public bool CanCopy => Kind is GameDataKind.Settings or GameDataKind.HudLayouts;
+
     public string Name { get; }
 
     /// <summary>The name of the file or folder on the disk, which the row shows as a tooltip.</summary>
@@ -137,4 +140,7 @@ public sealed partial class GameDataItem
 
     [RelayCommand]
     private void OpenFolder() => _owner.OpenGameDataFolder(FolderPath);
+
+    [RelayCommand]
+    private Task CopyAsync() => Kind == GameDataKind.Settings ? _owner.BeginCopySettingsAsync() : _owner.BeginCopyHudLayoutsAsync();
 }

@@ -24,7 +24,7 @@ public sealed class FileInstanceRepository : IInstanceRepository, IInstanceLocks
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SemaphoreSlim> _fileLocks = new();
     private readonly SemaphoreSlim _activeInstanceLock = new(1, 1);
 
-    /// <param name="settings">Writes the first settings.toml of each new instance. Null leaves a new instance without one.</param>
+    /// <param name="settings">Writes the first settings.toml and HUD layouts of each new instance. Null leaves a new instance without them.</param>
     public FileInstanceRepository(IGamePathProvider pathProvider, ModStore? store = null, NewInstanceSettings? settings = null)
     {
         _pathProvider = pathProvider ?? throw new ArgumentNullException(nameof(pathProvider));

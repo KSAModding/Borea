@@ -594,7 +594,10 @@
                                             </Border>
                                             <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DiskName}" />
                                             <TextBlock Classes="mono-md secondary" Text="{Binding SizeText}" />
-                                            <Button Classes="secondary" HorizontalAlignment="Right" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryOpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding Exists}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.GameDataCopy}" Command="{Binding CopyCommand}" IsVisible="{Binding CanCopy}" />
+                                                <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryOpenFolder}" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding Exists}" />
+                                            </StackPanel>
                                         </ui:TableRow>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

@@ -213,11 +213,17 @@
     <!-- modal: the code of a GitHub sign-in, over the settings and the pages -->
     <views:GitHubSignInModal IsVisible="{Binding IsGitHubSignInOpen}" />
 
-    <!-- modal: create a game settings preset from an instance's settings.toml -->
+    <!-- modal: create a game settings preset from an instance's settings.toml and HUD layouts -->
     <views:CreateGameSettingsPresetModal IsVisible="{Binding IsCreatingGameSettingsPreset}" />
 
-    <!-- modal: copy the settings.toml of an instance to the game without mods -->
+    <!-- modal: copy the settings.toml and the HUD layouts of an instance to the game without mods -->
     <views:CopySettingsToGameModal IsVisible="{Binding IsCopySettingsToGameModalOpen}" />
+
+    <!-- modal: copy a settings.toml into an instance -->
+    <views:CopySettingsModal IsVisible="{Binding IsCopySettingsModalOpen}" />
+
+    <!-- modal: copy HUD layouts into an instance -->
+    <views:CopyHudLayoutsModal IsVisible="{Binding IsCopyHudLayoutsModalOpen}" />
 
     <!-- the window stays open until the running installs reached a safe point -->
     <Border Background="{StaticResource Brush.Raised}" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="16,10" Margin="96,0,24,16" VerticalAlignment="Bottom" IsVisible="{Binding IsClosing}">

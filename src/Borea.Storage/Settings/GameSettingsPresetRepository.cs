@@ -1,7 +1,9 @@
 ﻿using Borea.Core.Game;
+using Borea.Core.Instances;
 using Borea.Core.Paths;
 using Borea.Core.Settings;
 using Borea.Storage.Files;
+using Borea.Storage.Instances;
 using Borea.Storage.Toml;
 using Tomlyn;
 using Tomlyn.Parsing;
@@ -13,12 +15,15 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
     private const string MetadataFileName = "preset.toml";
     private const string TempSuffix = ".tmp";
     private const string SettingsFileName = "settings.toml";
+    private const string HudLayoutsFolderName = "HUDLayouts";
 
     private readonly IGamePathProvider _pathProvider;
+    private readonly IHudLayoutStore _hudLayouts;
 
-    public GameSettingsPresetRepository(IGamePathProvider pathProvider)
+    public GameSettingsPresetRepository(IGamePathProvider pathProvider, IHudLayoutStore hudLayouts)
     {
         _pathProvider = pathProvider ?? throw new ArgumentNullException(nameof(pathProvider));
+        _hudLayouts = hudLayouts ?? throw new ArgumentNullException(nameof(hudLayouts));
     }
 
     public async Task<IReadOnlyList<GameSettingsPreset>> ListAsync(CancellationToken cancellationToken = default)
@@ -68,20 +73,24 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
         return dto is null ? null : GameSettingsPresetMapper.FromDto(dto);
     }
 
+    internal static string SettingsPath(IGamePathProvider paths, Guid presetId) => Path.Combine(paths.GetGameSettingsPresetsRoot(), presetId.ToString(), SettingsFileName);
+
     public async Task ApplyAsync(Guid presetId, Guid instanceId, CancellationToken cancellationToken = default)
     {
-        var sourcePath = Path.Combine(_pathProvider.GetGameSettingsPresetsRoot(), presetId.ToString(), SettingsFileName);
+        var sourcePath = SettingsPath(_pathProvider, presetId);
         if (!File.Exists(sourcePath))
             throw new InvalidOperationException($"Settings preset '{presetId}' has no settings.toml.");
 
         var text = await File.ReadAllTextAsync(sourcePath, cancellationToken).ConfigureAwait(false);
         await AtomicFile.WriteAllTextAsync(_pathProvider.GetInstanceSettingsPath(instanceId), text, cancellationToken).ConfigureAwait(false);
+        await _hudLayouts.CopyMissingAsync(Path.Combine(Path.GetDirectoryName(sourcePath)!, HudLayoutsFolderName), _pathProvider.GetInstanceHudLayoutsFolder(instanceId), keepDefault: true, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<GameSettingsPreset> SaveAsync(
-        string name, GameVersion gameVersion, string sourceSettingsTomlPath, CancellationToken cancellationToken = default)
+        string name, GameVersion gameVersion, Guid sourceInstanceId, CancellationToken cancellationToken = default)
     {
-        var sourceText = await File.ReadAllTextAsync(sourceSettingsTomlPath, cancellationToken).ConfigureAwait(false);
+        var sourcePath = _pathProvider.GetInstanceSettingsPath(sourceInstanceId);
+        var sourceText = await File.ReadAllTextAsync(sourcePath, cancellationToken).ConfigureAwait(false);
 
         try
         {
@@ -89,19 +98,28 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
         }
         catch (TomlException exception)
         {
-            throw new InvalidOperationException($"'{sourceSettingsTomlPath}' is not valid TOML. {exception.Message}", exception);
+            throw new InvalidOperationException($"'{sourcePath}' is not valid TOML. {exception.Message}", exception);
         }
 
         var preset = new GameSettingsPreset(Guid.NewGuid(), name, gameVersion);
         var presetDir = Path.Combine(_pathProvider.GetGameSettingsPresetsRoot(), preset.Id.ToString());
         var tempDir = presetDir + TempSuffix;
 
-        Directory.CreateDirectory(tempDir);
-        await File.WriteAllTextAsync(Path.Combine(tempDir, SettingsFileName), sourceText, cancellationToken).ConfigureAwait(false);
-        await TomlFileStore.WriteAsync(Path.Combine(tempDir, MetadataFileName), GameSettingsPresetMapper.ToDto(preset), cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            await File.WriteAllTextAsync(Path.Combine(tempDir, SettingsFileName), sourceText, cancellationToken).ConfigureAwait(false);
+            await _hudLayouts.CopyMissingAsync(_pathProvider.GetInstanceHudLayoutsFolder(sourceInstanceId), Path.Combine(tempDir, HudLayoutsFolderName), keepDefault: true, cancellationToken).ConfigureAwait(false);
+            await TomlFileStore.WriteAsync(Path.Combine(tempDir, MetadataFileName), GameSettingsPresetMapper.ToDto(preset), cancellationToken).ConfigureAwait(false);
 
-        Directory.Move(tempDir, presetDir);
-        return preset;
+            Directory.Move(tempDir, presetDir);
+            return preset;
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                FileGameSaveStore.TryDelete(() => Directory.Delete(tempDir, recursive: true));
+        }
     }
 
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)

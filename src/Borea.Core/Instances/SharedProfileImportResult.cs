@@ -3,7 +3,7 @@ using Borea.Core.Mods;
 namespace Borea.Core.Instances;
 
 /// <summary>The created instance, every copied mod folder in load order, and whether the instance became the active one.</summary>
-/// <param name="SettingsError">Why the instance has no copy of the game's settings.toml, or null when the copy worked or the game has none.</param>
+/// <param name="SettingsError">Why the instance has no copy of the game's settings.toml or not all of its HUD layouts, or null when the copy worked or the game has none.</param>
 public sealed record SharedProfileImportResult(Instance Instance, IReadOnlyList<SharedProfileImportedMod> Mods, bool Activated, string? SettingsError = null);
 
 /// <param name="HasManifestEntry">

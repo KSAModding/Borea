@@ -5974,7 +5974,7 @@
     <value>In diesem Ordner ändert sich nichts.</value>
   </data>
   <data name="SharedProfileModalSettings" xml:space="preserve">
-    <value>Wenn das Spiel gespeicherte Einstellungen hat, startet die neue Instanz auch mit einer Kopie davon.</value>
+    <value>Wenn das Spiel gespeicherte Einstellungen oder HUD-Layouts hat, startet die neue Instanz auch mit einer Kopie davon.</value>
   </data>
   <data name="SharedProfileImporting" xml:space="preserve">
     <value>Borea kopiert die Mods und vergleicht sie mit dem Inhaltsindex. Schließe dieses Fenster, um abzubrechen.</value>
@@ -6433,7 +6433,7 @@
     <value>Spieleinstellungen</value>
   </data>
   <data name="ModalGameSettingsHint" xml:space="preserve">
-    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht.</value>
+    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht. Einstellungen aus dem Spiel oder aus einer Vorlage bringen ihre HUD-Layouts mit.</value>
   </data>
   <data name="ModalGameSettingsNoGameFile" xml:space="preserve">
     <value>Das Spiel ohne Mods hat noch keine gespeicherten Einstellungen, deshalb startet die neue Instanz mit den Standardeinstellungen des Spiels.</value>
@@ -6448,7 +6448,7 @@
     <value>Spieleinstellungen als Vorlage speichern</value>
   </data>
   <data name="PresetModalHint" xml:space="preserve">
-    <value>Borea kopiert die settings.toml dieser Instanz. Eine neue Instanz kann damit starten, statt mit den Einstellungen, die das Spiel neu schreibt.</value>
+    <value>Borea kopiert die settings.toml und die HUD-Layouts dieser Instanz. Eine neue Instanz kann damit starten, statt mit den Einstellungen, die das Spiel neu schreibt.</value>
   </data>
   <data name="PresetModalNoSettings" xml:space="preserve">
     <value>Diese Instanz hat noch keine settings.toml. Starte das Spiel einmal und speichere die Vorlage dann.</value>
@@ -6463,7 +6463,7 @@
     <value>Einstellungen ins Spiel kopieren</value>
   </data>
   <data name="CopySettingsToGameTextFormat" xml:space="preserve">
-    <value>Borea ersetzt die Einstellungen des Spiels ohne Mods (Grafik, Steuerung, Sound und die anderen Optionen) durch die Einstellungen von {0}. Die Mods, Spielstände und Fahrzeuge des Spiels bleiben, wie sie sind. Borea behält die alten Einstellungen als Sicherung in {1}.</value>
+    <value>Borea ersetzt die Einstellungen des Spiels ohne Mods (Grafik, Steuerung, Sound und die anderen Optionen) durch die Einstellungen von {0}. Borea kopiert auch die HUD-Layouts, die das Spiel noch nicht hat. Die Mods, Spielstände, Fahrzeuge und HUD-Layouts des Spiels bleiben, wie sie sind, und sein Standardlayout bleibt der Standard. Borea behält die alten Einstellungen als Sicherung in {1}.</value>
   </data>
   <data name="CopySettingsToGameConfirm" xml:space="preserve">
     <value>Spieleinstellungen ersetzen</value>
@@ -6473,6 +6473,45 @@
   </data>
   <data name="CopySettingsToGameGameRunning" xml:space="preserve">
     <value>Schließe zuerst das Spiel. Borea ändert die Spieleinstellungen nicht, während das Spiel läuft.</value>
+  </data>
+  <data name="GameDataCopy" xml:space="preserve">
+    <value>Kopieren aus...</value>
+  </data>
+  <data name="CopySettingsTitleFormat" xml:space="preserve">
+    <value>Spieleinstellungen nach {0} kopieren</value>
+  </data>
+  <data name="CopySettingsTextFormat" xml:space="preserve">
+    <value>Borea ersetzt die Einstellungen von {0} (Grafik, Steuerung, Sound und die anderen Optionen) und behält die alten als Sicherung in {1}. Die HUD-Layouts der Instanz bleiben, wie sie sind.</value>
+  </data>
+  <data name="CopySettingsFromPresetFormat" xml:space="preserve">
+    <value>Vorlage: {0}</value>
+  </data>
+  <data name="CopySettingsEmpty" xml:space="preserve">
+    <value>Das Spiel ohne Mods und deine anderen Instanzen haben noch keine gespeicherten Einstellungen, und es gibt keine Vorlagen. Starte das Spiel dort einmal, dann kannst du seine Einstellungen hierher kopieren.</value>
+  </data>
+  <data name="SettingsCopiedFormat" xml:space="preserve">
+    <value>Spieleinstellungen nach {0} kopiert</value>
+  </data>
+  <data name="ToastCopySettingsFailed" xml:space="preserve">
+    <value>Die Spieleinstellungen konnten nicht kopiert werden</value>
+  </data>
+  <data name="CopyHudLayoutsTitleFormat" xml:space="preserve">
+    <value>HUD-Layouts nach {0} kopieren</value>
+  </data>
+  <data name="GameDataCopySource" xml:space="preserve">
+    <value>Kopieren aus</value>
+  </data>
+  <data name="GameDataCopyFromGame" xml:space="preserve">
+    <value>Spiel ohne Mods</value>
+  </data>
+  <data name="CopyHudLayoutsEmpty" xml:space="preserve">
+    <value>Das Spiel ohne Mods und deine anderen Instanzen haben noch keine HUD-Layouts. Speichere dort eines im Menü HUD des Spiels, dann kannst du es hierher kopieren.</value>
+  </data>
+  <data name="HudLayoutsCopiedFormat" xml:space="preserve">
+    <value>HUD-Layouts nach {0} kopiert</value>
+  </data>
+  <data name="ToastCopyHudLayoutsFailed" xml:space="preserve">
+    <value>Die HUD-Layouts konnten nicht kopiert werden</value>
   </data>
   <data name="InstanceKeepGameBuild" xml:space="preserve">
     <value>Diesen Spiel-Build behalten</value>
@@ -6559,10 +6598,10 @@
     <value>Vorlage {0} gespeichert</value>
   </data>
   <data name="ToastPresetNotAppliedFormat" xml:space="preserve">
-    <value>{0} wurde ohne die Vorlage erstellt</value>
+    <value>{0} wurde erstellt, aber nicht alles aus der Vorlage wurde kopiert</value>
   </data>
   <data name="ToastSettingsNotCopiedFormat" xml:space="preserve">
-    <value>{0} wurde ohne die Spieleinstellungen erstellt</value>
+    <value>{0} wurde erstellt, aber nicht alle Einstellungen und HUD-Layouts wurden kopiert</value>
   </data>
   <data name="ToastSettingsCopiedToGameFormat" xml:space="preserve">
     <value>Die Einstellungen von {0} wurden ins Spiel kopiert</value>

@@ -530,7 +530,8 @@ public sealed class InstanceTablesTests
             var tables = names.Select(name => TableAround(page, name)).Distinct().ToList();
             var table = tables[0]!;
             var buttons = table.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-            return (tables, TextsIn(table), buttons.Count == names.Count && buttons.All(button => Holds(table, button)));
+            // each row opens its folder, and the settings and the HUD layouts also have a copy
+            return (tables, TextsIn(table), buttons.Count == names.Count + 2 && buttons.All(button => Holds(table, button)));
         });
 
         Assert.NotNull(Assert.Single(tables));

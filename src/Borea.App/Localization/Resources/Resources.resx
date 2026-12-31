@@ -5983,7 +5983,7 @@
     <value>Nothing in that folder changes.</value>
   </data>
   <data name="SharedProfileModalSettings" xml:space="preserve">
-    <value>When the game has saved settings, the new instance also starts with a copy of them.</value>
+    <value>When the game has saved settings or HUD layouts, the new instance also starts with a copy of them.</value>
   </data>
   <data name="SharedProfileImporting" xml:space="preserve">
     <value>Borea copies the mods and compares them with the content index. Close this window to stop.</value>
@@ -6442,7 +6442,7 @@
     <value>Game settings</value>
   </data>
   <data name="ModalGameSettingsHint" xml:space="preserve">
-    <value>The instance keeps its own settings (graphics, controls, sound and the other options). Your choice here is only where they start, and later changes do not change the game without mods.</value>
+    <value>The instance keeps its own settings (graphics, controls, sound and the other options). Your choice here is only where they start, and later changes do not change the game without mods. Settings from the game or from a preset bring their HUD layouts along.</value>
   </data>
   <data name="ModalGameSettingsNoGameFile" xml:space="preserve">
     <value>The game without mods has no saved settings yet, so the new instance starts with the game defaults.</value>
@@ -6457,7 +6457,7 @@
     <value>Save the game settings as a preset</value>
   </data>
   <data name="PresetModalHint" xml:space="preserve">
-    <value>Borea copies this instance's settings.toml. A new instance can start from it instead of the settings the game writes fresh.</value>
+    <value>Borea copies this instance's settings.toml and its HUD layouts. A new instance can start from them instead of the settings the game writes fresh.</value>
   </data>
   <data name="PresetModalNoSettings" xml:space="preserve">
     <value>This instance has no settings.toml yet. Start the game once, then save the preset.</value>
@@ -6472,7 +6472,7 @@
     <value>Copy settings to the game</value>
   </data>
   <data name="CopySettingsToGameTextFormat" xml:space="preserve">
-    <value>Borea replaces the settings of the game without mods (graphics, controls, sound and the other options) with the settings of {0}. The mods, saves and vehicles of the game stay as they are. Borea keeps the old settings as a backup in {1}.</value>
+    <value>Borea replaces the settings of the game without mods (graphics, controls, sound and the other options) with the settings of {0}. It also copies the HUD layouts that the game does not have yet. The mods, saves, vehicles and HUD layouts of the game stay as they are, and its default layout stays the default. Borea keeps the old settings as a backup in {1}.</value>
   </data>
   <data name="CopySettingsToGameConfirm" xml:space="preserve">
     <value>Replace the game settings</value>
@@ -6482,6 +6482,45 @@
   </data>
   <data name="CopySettingsToGameGameRunning" xml:space="preserve">
     <value>Close the game first. Borea does not change the game settings while the game runs.</value>
+  </data>
+  <data name="GameDataCopy" xml:space="preserve">
+    <value>Copy from...</value>
+  </data>
+  <data name="CopySettingsTitleFormat" xml:space="preserve">
+    <value>Copy game settings to {0}</value>
+  </data>
+  <data name="CopySettingsTextFormat" xml:space="preserve">
+    <value>Borea replaces the settings of {0} (graphics, controls, sound and the other options) and keeps the old ones as a backup in {1}. The HUD layouts of the instance stay as they are.</value>
+  </data>
+  <data name="CopySettingsFromPresetFormat" xml:space="preserve">
+    <value>Preset: {0}</value>
+  </data>
+  <data name="CopySettingsEmpty" xml:space="preserve">
+    <value>The game without mods and your other instances have no saved settings yet, and there are no presets. Start the game there once, then you can copy its settings here.</value>
+  </data>
+  <data name="SettingsCopiedFormat" xml:space="preserve">
+    <value>Copied game settings to {0}</value>
+  </data>
+  <data name="ToastCopySettingsFailed" xml:space="preserve">
+    <value>Could not copy the game settings</value>
+  </data>
+  <data name="CopyHudLayoutsTitleFormat" xml:space="preserve">
+    <value>Copy HUD layouts to {0}</value>
+  </data>
+  <data name="GameDataCopySource" xml:space="preserve">
+    <value>Copy from</value>
+  </data>
+  <data name="GameDataCopyFromGame" xml:space="preserve">
+    <value>Game without mods</value>
+  </data>
+  <data name="CopyHudLayoutsEmpty" xml:space="preserve">
+    <value>The game without mods and your other instances have no HUD layouts yet. Save one there in the HUD menu of the game, then you can copy it here.</value>
+  </data>
+  <data name="HudLayoutsCopiedFormat" xml:space="preserve">
+    <value>Copied HUD layouts to {0}</value>
+  </data>
+  <data name="ToastCopyHudLayoutsFailed" xml:space="preserve">
+    <value>Could not copy the HUD layouts</value>
   </data>
   <data name="InstanceKeepGameBuild" xml:space="preserve">
     <value>Keep this game build</value>
@@ -6568,10 +6607,10 @@
     <value>Saved the preset {0}</value>
   </data>
   <data name="ToastPresetNotAppliedFormat" xml:space="preserve">
-    <value>Created {0} without the preset</value>
+    <value>Created {0}, but not everything in the preset was copied</value>
   </data>
   <data name="ToastSettingsNotCopiedFormat" xml:space="preserve">
-    <value>Created {0} without the game settings</value>
+    <value>Created {0}, but not all settings and HUD layouts were copied</value>
   </data>
   <data name="ToastSettingsCopiedToGameFormat" xml:space="preserve">
     <value>Copied the settings of {0} to the game</value>

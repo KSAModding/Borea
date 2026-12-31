@@ -15,7 +15,7 @@ namespace Borea.App.ViewModels;
 /// <summary>
 /// Game settings presets: saving one from an instance, picking the settings a new
 /// instance starts with, and the saved presets in the Game settings. It also copies the settings of an instance
-/// to the game without mods.
+/// to the game without mods. The HUD layouts go along with the settings.
 /// </summary>
 public partial class MainViewModel
 {
@@ -37,7 +37,8 @@ public partial class MainViewModel
 
     /// <summary>
     /// The picker belongs to a plain new instance. An import from the game and a pack instance offer no choice and
-    /// always start with a copy of the game's settings.toml, which the instance repository makes when it creates them.
+    /// always start with a copy of the game's settings.toml and HUD layouts, which the instance repository makes when
+    /// it creates them.
     /// </summary>
     public bool CanPickGameSettingsPreset => IsCreatingInstance && !IsImportingSharedProfile && _newInstancePack is null;
 
@@ -181,8 +182,7 @@ public partial class MainViewModel
             return;
         }
 
-        var sourcePath = services.Paths.GetInstanceSettingsPath(source.InstanceId);
-        if (!File.Exists(sourcePath))
+        if (!File.Exists(services.Paths.GetInstanceSettingsPath(source.InstanceId)))
         {
             GameSettingsPresetError = Localization.PresetModalNoSettings;
             return;
@@ -190,7 +190,7 @@ public partial class MainViewModel
 
         try
         {
-            await services.GameSettingsPresets.SaveAsync(name, version, sourcePath);
+            await services.GameSettingsPresets.SaveAsync(name, version, source.InstanceId);
         }
         catch (Exception exception) when (exception is InvalidOperationException or IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -251,8 +251,8 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Replaces the game's settings.toml with the settings of the instance in the modal. The game can start between
-    /// the open and the confirm, so the check runs again here and in the storage.
+    /// Replaces the game's settings.toml with the settings of the instance in the modal and adds its HUD layouts. The
+    /// game can start between the open and the confirm, so the check runs again here and in the storage.
     /// </summary>
     [RelayCommand]
     private async Task ConfirmCopySettingsToGameAsync()
@@ -289,19 +289,24 @@ public partial class MainViewModel
 
         CopySettingsToGameError = null;
         CopyingSettingsToGame = null;
-        services.Log.Write($"Copied the settings.toml of instance {item.InstanceId} to the game without mods. Old file: {copy.BackupPath ?? "none"}.");
+        services.Log.Write($"Copied the settings.toml and the missing HUD layouts of instance {item.InstanceId} to the game without mods. Old file: {copy.BackupPath ?? "none"}.");
         var name = item.Name;
-        if (copy.BackupPath is not { } backup)
+        ShowSettingsCopied(() => Localization.FormatToastSettingsCopiedToGame(name), copy.BackupPath);
+    }
+
+    /// <summary>The toast names the backup file and opens its folder, because a full path does not fit the toast.</summary>
+    private void ShowSettingsCopied(Func<string> message, string? backup)
+    {
+        if (backup is null)
         {
-            ShowSuccessToast(() => Localization.FormatToastSettingsCopiedToGame(name));
+            ShowSuccessToast(message);
             return;
         }
 
-        // the toast names the backup file and opens its folder, because a full path does not fit the toast
-        var folder = Path.GetDirectoryName(backup) ?? services.SharedProfileSettings.BackupFolder;
+        var folder = Path.GetDirectoryName(backup)!;
         Toasts.ShowMessage(
             ToastKind.Success,
-            () => Localization.FormatToastSettingsCopiedToGame(name),
+            message,
             Localization.FormatToastSettingsBackup(Path.GetFileName(backup)),
             new ToastAction(() => Localization.LibraryOpenFolder, () => ShowOpenError(() => PathName(folder), TryOpenWithSystem(folder))));
     }

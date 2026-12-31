@@ -1,4 +1,5 @@
 using Borea.Core.Game;
+using Borea.Storage.Instances;
 using Borea.Storage.Settings;
 using Borea.Storage.Tests.Paths;
 
@@ -16,7 +17,7 @@ public sealed class GameSettingsPresetRepositoryTests : IDisposable
     public GameSettingsPresetRepositoryTests()
     {
         _paths = new TestGamePathProvider(_tempRoot);
-        _repository = new GameSettingsPresetRepository(_paths);
+        _repository = new GameSettingsPresetRepository(_paths, new FileHudLayoutStore());
     }
 
     public void Dispose()
@@ -42,12 +43,25 @@ public sealed class GameSettingsPresetRepositoryTests : IDisposable
     [Fact]
     public async Task SaveAsync_SettingsThatDoNotParse_SavesNothing()
     {
-        var path = WriteSettings("not = toml = at all\n");
+        var instanceId = WriteSettings("not = toml = at all\n");
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _repository.SaveAsync("Broken", _version, path));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _repository.SaveAsync("Broken", _version, instanceId));
 
         Assert.Empty(await _repository.ListAsync());
         Assert.False(Directory.Exists(_paths.GetGameSettingsPresetsRoot()) && Directory.EnumerateDirectories(_paths.GetGameSettingsPresetsRoot()).Any());
+    }
+
+    [Fact]
+    public async Task SaveAsync_AHudLayoutThatCannotBeRead_LeavesNothingBehind()
+    {
+        var instanceId = WriteSettings();
+        var layout = Directory.CreateDirectory(Path.Combine(_paths.GetInstanceHudLayoutsFolder(instanceId), "Flight")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(layout, "meta.toml"), "name = \"Flight\"\n");
+        using var locked = new FileStream(Path.Combine(layout, "layout.xml"), FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+
+        await Assert.ThrowsAsync<IOException>(() => _repository.SaveAsync("Full screen", _version, instanceId));
+
+        Assert.Empty(Directory.EnumerateDirectories(_paths.GetGameSettingsPresetsRoot()));
     }
 
     [Fact]
@@ -141,11 +155,13 @@ public sealed class GameSettingsPresetRepositoryTests : IDisposable
         return folder;
     }
 
-    private string WriteSettings(string text = Settings)
+    /// <summary>A new instance folder with a settings.toml, to save a preset from.</summary>
+    private Guid WriteSettings(string text = Settings)
     {
-        var path = Path.Combine(_tempRoot, "source", Guid.NewGuid() + ".toml");
+        var instanceId = Guid.NewGuid();
+        var path = _paths.GetInstanceSettingsPath(instanceId);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text);
-        return path;
+        return instanceId;
     }
 }

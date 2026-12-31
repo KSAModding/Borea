@@ -106,6 +106,7 @@ public sealed class GamePathProviderTests
         Assert.Equal(Path.Combine(documents, "My Games", "Kitten Space Agency"), new GamePathProvider(null).GetSharedProfileRoot());
         Assert.Equal(@"E:\Profile", new GamePathProvider(null, sharedProfileRoot: @"E:\Profile").GetSharedProfileRoot());
         Assert.Equal(Path.Combine(@"E:\Profile", "exports", "screenshots"), new GamePathProvider(null, sharedProfileRoot: @"E:\Profile").GetSharedProfileScreenshotsFolder());
+        Assert.Equal(Path.Combine(@"E:\Profile", "HUDLayouts"), new GamePathProvider(null, sharedProfileRoot: @"E:\Profile").GetSharedProfileHudLayoutsFolder());
     }
 
     [Fact]

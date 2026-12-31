@@ -3929,6 +3929,38 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string CopySettingsToGameGameRunning => Resources.CopySettingsToGameGameRunning;
 
+    public string GameDataCopy => Resources.GameDataCopy;
+
+    public string GameDataCopySource => Resources.GameDataCopySource;
+
+    public string GameDataCopyFromGame => Resources.GameDataCopyFromGame;
+
+    public string FormatCopySettingsTitle(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.CopySettingsTitleFormat, instanceName);
+
+    public string FormatCopySettingsText(string instanceName, string backupFolder)
+        => string.Format(CultureInfo.CurrentCulture, Resources.CopySettingsTextFormat, instanceName, backupFolder);
+
+    public string FormatCopySettingsFromPreset(string presetName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.CopySettingsFromPresetFormat, presetName);
+
+    public string CopySettingsEmpty => Resources.CopySettingsEmpty;
+
+    public string FormatSettingsCopied(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.SettingsCopiedFormat, instanceName);
+
+    public string ToastCopySettingsFailed => Resources.ToastCopySettingsFailed;
+
+    public string FormatCopyHudLayoutsTitle(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.CopyHudLayoutsTitleFormat, instanceName);
+
+    public string CopyHudLayoutsEmpty => Resources.CopyHudLayoutsEmpty;
+
+    public string FormatHudLayoutsCopied(string instanceName)
+        => string.Format(CultureInfo.CurrentCulture, Resources.HudLayoutsCopiedFormat, instanceName);
+
+    public string ToastCopyHudLayoutsFailed => Resources.ToastCopyHudLayoutsFailed;
+
     public string InstanceKeepGameBuild => Resources.InstanceKeepGameBuild;
 
     public string InstanceUseCurrentGameBuild => Resources.InstanceUseCurrentGameBuild;

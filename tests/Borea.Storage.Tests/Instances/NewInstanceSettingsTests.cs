@@ -20,8 +20,9 @@ public sealed class NewInstanceSettingsTests : IDisposable
     public NewInstanceSettingsTests()
     {
         _paths = new TestGamePathProvider(_tempRoot);
-        _presets = new GameSettingsPresetRepository(_paths);
-        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets));
+        var hudLayouts = new FileHudLayoutStore();
+        _presets = new GameSettingsPresetRepository(_paths, hudLayouts);
+        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, hudLayouts));
     }
 
     public void Dispose()
@@ -62,6 +63,24 @@ public sealed class NewInstanceSettingsTests : IDisposable
         Assert.Equal(profile, Snapshot(_paths.GetSharedProfileRoot()));
     }
 
+    [Theory]
+    [InlineData(Source.Default, "game")]
+    [InlineData(Source.GameDefaults, null)]
+    [InlineData(Source.InstanceWithSettings, "source")]
+    [InlineData(Source.Preset, "preset")]
+    public async Task Create_StartsWithTheHudLayoutsOfItsSource(Source source, string? expected)
+    {
+        var settings = await SettingsOfAsync(source);
+        WriteLayout(_paths.GetSharedProfileHudLayoutsFolder(), "game");
+        if (settings is InstanceSettingsSource.FromInstance from)
+            WriteLayout(_paths.GetInstanceHudLayoutsFolder(from.InstanceId), "source");
+
+        var created = await _repository.CreateAsync(new Instance("New", InstanceSource.Custom.Value), InstanceOrigin.New, settings);
+
+        var path = Path.Combine(_paths.GetInstanceHudLayoutsFolder(created.Instance.InstanceId), "Flight", "meta.toml");
+        Assert.Equal(expected is null ? null : $"name = \"{expected}\"", File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
+    }
+
     [Fact]
     public async Task Create_WhenTheCopyFails_CreatesTheInstanceAndSaysWhy()
     {
@@ -87,13 +106,20 @@ public sealed class NewInstanceSettingsTests : IDisposable
                     Write(_paths.GetInstanceSettingsPath(created.Instance.InstanceId), SourceSettings);
                 return new InstanceSettingsSource.FromInstance(created.Instance.InstanceId);
             case Source.Preset:
-                var file = Path.Combine(_tempRoot, "preset-settings.toml");
-                Write(file, PresetSettings);
-                var preset = await _presets.SaveAsync("Preset", GameVersion.Parse("2026.9.7.5402"), file);
+                var saved = Guid.NewGuid();
+                Write(_paths.GetInstanceSettingsPath(saved), PresetSettings);
+                WriteLayout(_paths.GetInstanceHudLayoutsFolder(saved), "preset");
+                var preset = await _presets.SaveAsync("Preset", GameVersion.Parse("2026.9.7.5402"), saved);
                 return new InstanceSettingsSource.FromPreset(preset.Id);
             default:
                 return null;
         }
+    }
+
+    private static void WriteLayout(string folder, string name)
+    {
+        Write(Path.Combine(folder, "Flight", "meta.toml"), $"name = \"{name}\"");
+        Write(Path.Combine(folder, "Flight", "layout.xml"), "<Layout />");
     }
 
     private static void Write(string path, string text)

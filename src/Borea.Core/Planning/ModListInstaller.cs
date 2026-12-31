@@ -15,7 +15,7 @@ namespace Borea.Core.Planning;
 /// takes only its release from this list, so it cannot resolve to another release of the same id and version, such as one of another source.
 /// </param>
 /// <param name="ListId">The id of the modlist link, which the new instance records, or null when no link with an id made the request.</param>
-/// <param name="Settings">Where the first settings.toml of the new instance comes from. Null means the game's own file.</param>
+/// <param name="Settings">Where the first settings.toml and HUD layouts of the new instance come from. Null means the game without mods.</param>
 public sealed record ModListRequest(
     ModList ModList,
     InstanceSource Source,

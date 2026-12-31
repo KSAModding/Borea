@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
+             xmlns:vm="using:Borea.App.ViewModels"
+             x:Class="Borea.App.Views.CopyHudLayoutsModal"
+             x:DataType="vm:MainViewModel">
+    <!-- modal: copy HUD layouts of the game without mods or of another instance into an instance -->
+    <ui:Dialog Title="{Binding CopyHudLayoutsTitle}" CloseCommand="{Binding CancelCopyHudLayoutsCommand}" CloseText="{Binding Localization.ModalClose}">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="body-md" Text="{Binding Localization.CopyHudLayoutsEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasHudLayoutSources}" />
+            <ui:Field Header="{Binding Localization.GameDataCopySource}" IsVisible="{Binding HasHudLayoutSources}">
+                <ComboBox ItemsSource="{Binding HudLayoutSources}" SelectedItem="{Binding SelectedHudLayoutSource}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HudLayoutSource">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:Field>
+            <ItemsControl ItemsSource="{Binding SelectedHudLayoutSource.Layouts, FallbackValue={x:Null}}" IsVisible="{Binding HasHudLayoutSources}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HudLayoutItem">
+                        <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding DetailText}" Margin="0,4">
+                            <StackPanel>
+                                <TextBlock Classes="heading-sm" Text="{Binding Name}" TextWrapping="Wrap" />
+                                <TextBlock Classes="body-sm secondary" Text="{Binding DetailText}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ui:Banner Classes="compact danger" Message="{Binding CopyHudLayoutsError}" IsVisible="{Binding CopyHudLayoutsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelCopyHudLayoutsCommand}" />
+                <Button Classes="primary large" Content="{Binding Localization.GameSaveCopy}" Command="{Binding ConfirmCopyHudLayoutsCommand}" />
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
+</UserControl>
