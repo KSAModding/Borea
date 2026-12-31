@@ -38,12 +38,12 @@ public sealed class LoggingGameSettingsPresetRepository : IGameSettingsPresetRep
     }
 
     public async Task<GameSettingsPreset> SaveAsync(
-        string name, GameVersion gameVersion, string sourceSettingsTomlPath, CancellationToken cancellationToken = default)
+        string name, GameVersion gameVersion, Guid sourceInstanceId, CancellationToken cancellationToken = default)
     {
         GameSettingsPreset preset;
         try
         {
-            preset = await Inner.SaveAsync(name, gameVersion, sourceSettingsTomlPath, cancellationToken).ConfigureAwait(false);
+            preset = await Inner.SaveAsync(name, gameVersion, sourceInstanceId, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -51,7 +51,7 @@ public sealed class LoggingGameSettingsPresetRepository : IGameSettingsPresetRep
             throw;
         }
 
-        _log.Write($"Settings preset {Describe(preset)} created from {sourceSettingsTomlPath}.");
+        _log.Write($"Settings preset {Describe(preset)} created from instance {sourceInstanceId}.");
         return preset;
     }
 

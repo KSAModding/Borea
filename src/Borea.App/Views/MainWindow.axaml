@@ -213,7 +213,7 @@
     <!-- modal: the code of a GitHub sign-in, over the settings and the pages -->
     <views:GitHubSignInModal IsVisible="{Binding IsGitHubSignInOpen}" />
 
-    <!-- modal: create a game settings preset from an instance's settings.toml -->
+    <!-- modal: create a game settings preset from an instance's settings.toml and HUD layouts -->
     <views:CreateGameSettingsPresetModal IsVisible="{Binding IsCreatingGameSettingsPreset}" />
 
     <!-- modal: copy the settings.toml of an instance to the game without mods -->

@@ -37,7 +37,7 @@ public partial class MainViewModel
 
     /// <summary>
     /// The picker belongs to a plain new instance. An import from the game and a pack instance offer no choice and
-    /// always start with a copy of the game's settings.toml, which the instance repository makes when it creates them.
+    /// always start with a copy of the game's settings.toml and HUD layouts, which the instance repository makes when it creates them.
     /// </summary>
     public bool CanPickGameSettingsPreset => IsCreatingInstance && !IsImportingSharedProfile && _newInstancePack is null;
 
@@ -181,8 +181,7 @@ public partial class MainViewModel
             return;
         }
 
-        var sourcePath = services.Paths.GetInstanceSettingsPath(source.InstanceId);
-        if (!File.Exists(sourcePath))
+        if (!File.Exists(services.Paths.GetInstanceSettingsPath(source.InstanceId)))
         {
             GameSettingsPresetError = Localization.PresetModalNoSettings;
             return;
@@ -190,7 +189,7 @@ public partial class MainViewModel
 
         try
         {
-            await services.GameSettingsPresets.SaveAsync(name, version, sourcePath);
+            await services.GameSettingsPresets.SaveAsync(name, version, source.InstanceId);
         }
         catch (Exception exception) when (exception is InvalidOperationException or IOException or UnauthorizedAccessException or ArgumentException)
         {

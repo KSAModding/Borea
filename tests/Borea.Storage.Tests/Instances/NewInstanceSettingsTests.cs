@@ -20,8 +20,9 @@ public sealed class NewInstanceSettingsTests : IDisposable
     public NewInstanceSettingsTests()
     {
         _paths = new TestGamePathProvider(_tempRoot);
-        _presets = new GameSettingsPresetRepository(_paths);
-        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, new FileHudLayoutStore()));
+        var hudLayouts = new FileHudLayoutStore();
+        _presets = new GameSettingsPresetRepository(_paths, hudLayouts);
+        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, hudLayouts));
     }
 
     public void Dispose()
@@ -66,7 +67,7 @@ public sealed class NewInstanceSettingsTests : IDisposable
     [InlineData(Source.Default, "game")]
     [InlineData(Source.GameDefaults, null)]
     [InlineData(Source.InstanceWithSettings, "source")]
-    [InlineData(Source.Preset, null)]
+    [InlineData(Source.Preset, "preset")]
     public async Task Create_StartsWithTheHudLayoutsOfItsSource(Source source, string? expected)
     {
         var settings = await SettingsOfAsync(source);
@@ -105,9 +106,10 @@ public sealed class NewInstanceSettingsTests : IDisposable
                     Write(_paths.GetInstanceSettingsPath(created.Instance.InstanceId), SourceSettings);
                 return new InstanceSettingsSource.FromInstance(created.Instance.InstanceId);
             case Source.Preset:
-                var file = Path.Combine(_tempRoot, "preset-settings.toml");
-                Write(file, PresetSettings);
-                var preset = await _presets.SaveAsync("Preset", GameVersion.Parse("2026.9.7.5402"), file);
+                var saved = Guid.NewGuid();
+                Write(_paths.GetInstanceSettingsPath(saved), PresetSettings);
+                Write(Path.Combine(_paths.GetInstanceHudLayoutsFolder(saved), "Flight", "meta.toml"), "name = \"preset\"");
+                var preset = await _presets.SaveAsync("Preset", GameVersion.Parse("2026.9.7.5402"), saved);
                 return new InstanceSettingsSource.FromPreset(preset.Id);
             default:
                 return null;

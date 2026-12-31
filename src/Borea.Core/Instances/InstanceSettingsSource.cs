@@ -30,7 +30,7 @@ public abstract record InstanceSettingsSource
         }
     }
 
-    /// <summary>The settings.toml of a preset, and no HUD layouts.</summary>
+    /// <summary>The settings.toml and the HUD layouts of a preset.</summary>
     public sealed record FromPreset(Guid PresetId) : InstanceSettingsSource;
 
     /// <summary>The HUD layouts and the settings.toml of another instance, or the settings.toml of the game when that instance has none.</summary>

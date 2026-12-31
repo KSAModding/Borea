@@ -3,7 +3,7 @@
 namespace Borea.Core.Settings;
 
 /// <summary>
-/// A copy of an instance's <c>settings.toml</c>, kept under its own id, that a
+/// A copy of an instance's <c>settings.toml</c> and HUD layouts, kept under its own id, that a
 /// new instance can start from instead of the settings the game writes fresh.
 /// </summary>
 public sealed class GameSettingsPreset

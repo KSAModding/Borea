@@ -6433,7 +6433,7 @@
     <value>Spieleinstellungen</value>
   </data>
   <data name="ModalGameSettingsHint" xml:space="preserve">
-    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht. Mit den Einstellungen aus dem Spiel kommen auch seine HUD-Layouts.</value>
+    <value>Die Instanz hat ihre eigenen Einstellungen (Grafik, Steuerung, Sound und die anderen Optionen). Hier wählst du nur, womit sie startet, und spätere Änderungen ändern das Spiel ohne Mods nicht. Einstellungen aus dem Spiel oder aus einer Vorlage bringen ihre HUD-Layouts mit.</value>
   </data>
   <data name="ModalGameSettingsNoGameFile" xml:space="preserve">
     <value>Das Spiel ohne Mods hat noch keine gespeicherten Einstellungen, deshalb startet die neue Instanz mit den Standardeinstellungen des Spiels.</value>
@@ -6448,7 +6448,7 @@
     <value>Spieleinstellungen als Vorlage speichern</value>
   </data>
   <data name="PresetModalHint" xml:space="preserve">
-    <value>Borea kopiert die settings.toml dieser Instanz. Eine neue Instanz kann damit starten, statt mit den Einstellungen, die das Spiel neu schreibt.</value>
+    <value>Borea kopiert die settings.toml und die HUD-Layouts dieser Instanz. Eine neue Instanz kann damit starten, statt mit den Einstellungen, die das Spiel neu schreibt.</value>
   </data>
   <data name="PresetModalNoSettings" xml:space="preserve">
     <value>Diese Instanz hat noch keine settings.toml. Starte das Spiel einmal und speichere die Vorlage dann.</value>
@@ -6580,7 +6580,7 @@
     <value>Vorlage {0} gespeichert</value>
   </data>
   <data name="ToastPresetNotAppliedFormat" xml:space="preserve">
-    <value>{0} wurde ohne die Vorlage erstellt</value>
+    <value>{0} wurde erstellt, aber nicht alles aus der Vorlage wurde kopiert</value>
   </data>
   <data name="ToastSettingsNotCopiedFormat" xml:space="preserve">
     <value>{0} wurde erstellt, aber nicht alle Einstellungen und HUD-Layouts wurden kopiert</value>

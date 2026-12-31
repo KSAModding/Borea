@@ -6442,7 +6442,7 @@
     <value>Game settings</value>
   </data>
   <data name="ModalGameSettingsHint" xml:space="preserve">
-    <value>The instance keeps its own settings (graphics, controls, sound and the other options). Your choice here is only where they start, and later changes do not change the game without mods. The settings from the game come with its HUD layouts.</value>
+    <value>The instance keeps its own settings (graphics, controls, sound and the other options). Your choice here is only where they start, and later changes do not change the game without mods. Settings from the game or from a preset bring their HUD layouts along.</value>
   </data>
   <data name="ModalGameSettingsNoGameFile" xml:space="preserve">
     <value>The game without mods has no saved settings yet, so the new instance starts with the game defaults.</value>
@@ -6457,7 +6457,7 @@
     <value>Save the game settings as a preset</value>
   </data>
   <data name="PresetModalHint" xml:space="preserve">
-    <value>Borea copies this instance's settings.toml. A new instance can start from it instead of the settings the game writes fresh.</value>
+    <value>Borea copies this instance's settings.toml and its HUD layouts. A new instance can start from them instead of the settings the game writes fresh.</value>
   </data>
   <data name="PresetModalNoSettings" xml:space="preserve">
     <value>This instance has no settings.toml yet. Start the game once, then save the preset.</value>
@@ -6589,7 +6589,7 @@
     <value>Saved the preset {0}</value>
   </data>
   <data name="ToastPresetNotAppliedFormat" xml:space="preserve">
-    <value>Created {0} without the preset</value>
+    <value>Created {0}, but not everything in the preset was copied</value>
   </data>
   <data name="ToastSettingsNotCopiedFormat" xml:space="preserve">
     <value>Created {0}, but not all settings and HUD layouts were copied</value>
