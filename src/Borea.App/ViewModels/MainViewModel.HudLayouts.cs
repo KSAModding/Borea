@@ -47,20 +47,20 @@ public partial class MainViewModel
 
         var sources = new List<HudLayoutSource>();
         var targetFolder = services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId);
-        try
-        {
-            await AddSourceAsync(Localization.CopyHudLayoutsFromGame, services.Paths.GetSharedProfileHudLayoutsFolder());
-            foreach (var instance in Instances.Where(instance => instance.InstanceId != target.InstanceId).ToList())
-                await AddSourceAsync(instance.Name, services.Paths.GetInstanceHudLayoutsFolder(instance.InstanceId));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            ShowErrorToast(() => Localization.ToastCopyHudLayoutsFailed, exception.Message);
-            return;
-        }
+        string? error = null;
+        await AddSourceAsync(Localization.CopyHudLayoutsFromGame, services.Paths.GetSharedProfileHudLayoutsFolder());
+        foreach (var instance in Instances.Where(instance => instance.InstanceId != target.InstanceId).ToList())
+            await AddSourceAsync(instance.Name, services.Paths.GetInstanceHudLayoutsFolder(instance.InstanceId));
 
         if (SelectedInstance?.InstanceId != target.InstanceId)
             return;
+
+        // the modal would say that there is nothing to copy
+        if (sources.Count == 0 && error is not null)
+        {
+            ShowErrorToast(() => Localization.ToastCopyHudLayoutsFailed, error);
+            return;
+        }
 
         HudLayoutSources = sources;
         SelectedHudLayoutSource = sources.FirstOrDefault(source => source.Layouts.Any(layout => layout.IsSelected)) ?? sources.FirstOrDefault();
@@ -69,9 +69,18 @@ public partial class MainViewModel
 
         async Task AddSourceAsync(string name, string folder)
         {
-            var layouts = await services.HudLayouts.ListAsync(folder, targetFolder);
-            if (layouts.Count > 0)
-                sources.Add(new HudLayoutSource(name, layouts.Select(layout => new HudLayoutItem(this, layout)).ToList()));
+            try
+            {
+                var layouts = await services.HudLayouts.ListAsync(folder, targetFolder);
+                if (layouts.Count > 0)
+                    sources.Add(new HudLayoutSource(name, layouts.Select(layout => new HudLayoutItem(this, layout)).ToList()));
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // one source Borea cannot read leaves the other sources alone
+                error = exception.Message;
+                services.Log.Write($"The HUD layouts in '{folder}' cannot be copied to instance {target.InstanceId}: {error}");
+            }
         }
     }
 
@@ -87,7 +96,7 @@ public partial class MainViewModel
         CopyHudLayoutsError = null;
         var chosen = source.Layouts.Where(layout => layout.IsSelected).Select(layout => layout.Layout).ToList();
         var copied = await RunGameSaveActionAsync(
-            Instances.Select(instance => instance.InstanceId).ToList(),
+            [target.InstanceId],
             () => Localization.ToastCopyHudLayoutsFailed,
             async services =>
             {

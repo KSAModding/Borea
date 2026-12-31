@@ -20,9 +20,9 @@
             <ItemsControl ItemsSource="{Binding SelectedHudLayoutSource.Layouts, FallbackValue={x:Null}}" IsVisible="{Binding HasHudLayoutSources}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HudLayoutItem">
-                        <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" AutomationProperties.Name="{Binding Name}" Margin="0,4">
+                        <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding DetailText}" Margin="0,4">
                             <StackPanel>
-                                <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="heading-sm" Text="{Binding Name}" TextWrapping="Wrap" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding DetailText}" />
                             </StackPanel>
                         </CheckBox>

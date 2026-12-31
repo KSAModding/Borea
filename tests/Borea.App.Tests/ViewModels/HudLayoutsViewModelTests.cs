@@ -12,7 +12,9 @@ public sealed class HudLayoutsViewModelTests
         var paths = harness.Services.Paths;
         var main = await CreateAsync(harness, "Main");
         var other = await CreateAsync(harness, "Other");
+        var locked = await CreateAsync(harness, "Locked");
         await CreateAsync(harness, "Empty");
+        WriteLayout(paths.GetInstanceHudLayoutsFolder(locked), "Flight");
         WriteLayout(paths.GetInstanceHudLayoutsFolder(main), "Flight");
         WriteLayout(paths.GetSharedProfileHudLayoutsFolder(), "Flight");
         foreach (var name in new[] { "Flight", "Docking", "Landing" })
@@ -21,7 +23,8 @@ public sealed class HudLayoutsViewModelTests
         await viewModel.Instances.Single(instance => instance.Name == "Main").OpenCommand.ExecuteAsync(null);
         await viewModel.ShowInstanceGameDataCommand.ExecuteAsync(null);
 
-        await viewModel.GameDataItems.Single(item => item.IsHudLayouts).CopyHudLayoutsCommand.ExecuteAsync(null);
+        using (new FileStream(Path.Combine(paths.GetInstanceHudLayoutsFolder(locked), "Flight", "meta.toml"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            await viewModel.GameDataItems.Single(item => item.IsHudLayouts).CopyHudLayoutsCommand.ExecuteAsync(null);
 
         Assert.Equal([harness.Localization.CopyHudLayoutsFromGame, "Other"], viewModel.HudLayoutSources.Select(source => source.Name));
         Assert.Equal("Other", viewModel.SelectedHudLayoutSource!.Name);
