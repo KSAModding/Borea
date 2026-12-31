@@ -8,7 +8,7 @@
     <ui:Dialog Title="{Binding CopyHudLayoutsTitle}" CloseCommand="{Binding CancelCopyHudLayoutsCommand}" CloseText="{Binding Localization.ModalClose}">
         <StackPanel Spacing="16">
             <TextBlock Classes="body-md" Text="{Binding Localization.CopyHudLayoutsEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasHudLayoutSources}" />
-            <ui:Field Header="{Binding Localization.CopyHudLayoutsSource}" IsVisible="{Binding HasHudLayoutSources}">
+            <ui:Field Header="{Binding Localization.GameDataCopySource}" IsVisible="{Binding HasHudLayoutSources}">
                 <ComboBox ItemsSource="{Binding HudLayoutSources}" SelectedItem="{Binding SelectedHudLayoutSource}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:HudLayoutSource">

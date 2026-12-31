@@ -48,7 +48,7 @@ public partial class MainViewModel
         var sources = new List<HudLayoutSource>();
         var targetFolder = services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId);
         string? error = null;
-        await AddSourceAsync(Localization.CopyHudLayoutsFromGame, services.Paths.GetSharedProfileHudLayoutsFolder());
+        await AddSourceAsync(Localization.GameDataCopyFromGame, services.Paths.GetSharedProfileHudLayoutsFolder());
         foreach (var instance in Instances.Where(instance => instance.InstanceId != target.InstanceId).ToList())
             await AddSourceAsync(instance.Name, services.Paths.GetInstanceHudLayoutsFolder(instance.InstanceId));
 

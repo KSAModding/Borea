@@ -73,16 +73,17 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
         return dto is null ? null : GameSettingsPresetMapper.FromDto(dto);
     }
 
+    internal static string SettingsPath(IGamePathProvider paths, Guid presetId) => Path.Combine(paths.GetGameSettingsPresetsRoot(), presetId.ToString(), SettingsFileName);
+
     public async Task ApplyAsync(Guid presetId, Guid instanceId, CancellationToken cancellationToken = default)
     {
-        var presetDir = Path.Combine(_pathProvider.GetGameSettingsPresetsRoot(), presetId.ToString());
-        var sourcePath = Path.Combine(presetDir, SettingsFileName);
+        var sourcePath = SettingsPath(_pathProvider, presetId);
         if (!File.Exists(sourcePath))
             throw new InvalidOperationException($"Settings preset '{presetId}' has no settings.toml.");
 
         var text = await File.ReadAllTextAsync(sourcePath, cancellationToken).ConfigureAwait(false);
         await AtomicFile.WriteAllTextAsync(_pathProvider.GetInstanceSettingsPath(instanceId), text, cancellationToken).ConfigureAwait(false);
-        await _hudLayouts.CopyMissingAsync(Path.Combine(presetDir, HudLayoutsFolderName), _pathProvider.GetInstanceHudLayoutsFolder(instanceId), keepDefault: true, cancellationToken).ConfigureAwait(false);
+        await _hudLayouts.CopyMissingAsync(Path.Combine(Path.GetDirectoryName(sourcePath)!, HudLayoutsFolderName), _pathProvider.GetInstanceHudLayoutsFolder(instanceId), keepDefault: true, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<GameSettingsPreset> SaveAsync(

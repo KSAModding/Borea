@@ -111,7 +111,8 @@ public sealed partial class GameDataItem
 
     public GameDataKind Kind { get; }
 
-    public bool IsHudLayouts => Kind == GameDataKind.HudLayouts;
+    /// <summary>Crash dumps, screenshots and exports belong to the instance that made them, so they have no copy.</summary>
+    public bool CanCopy => Kind is GameDataKind.Settings or GameDataKind.HudLayouts;
 
     public string Name { get; }
 
@@ -141,5 +142,5 @@ public sealed partial class GameDataItem
     private void OpenFolder() => _owner.OpenGameDataFolder(FolderPath);
 
     [RelayCommand]
-    private Task CopyHudLayoutsAsync() => _owner.BeginCopyHudLayoutsAsync();
+    private Task CopyAsync() => Kind == GameDataKind.Settings ? _owner.BeginCopySettingsAsync() : _owner.BeginCopyHudLayoutsAsync();
 }

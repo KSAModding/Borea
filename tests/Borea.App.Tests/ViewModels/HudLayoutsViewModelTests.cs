@@ -24,9 +24,9 @@ public sealed class HudLayoutsViewModelTests
         await viewModel.ShowInstanceGameDataCommand.ExecuteAsync(null);
 
         using (new FileStream(Path.Combine(paths.GetInstanceHudLayoutsFolder(locked), "Flight", "meta.toml"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            await viewModel.GameDataItems.Single(item => item.IsHudLayouts).CopyHudLayoutsCommand.ExecuteAsync(null);
+            await viewModel.GameDataItems.Single(item => item.Kind == GameDataKind.HudLayouts).CopyCommand.ExecuteAsync(null);
 
-        Assert.Equal([harness.Localization.CopyHudLayoutsFromGame, "Other"], viewModel.HudLayoutSources.Select(source => source.Name));
+        Assert.Equal([harness.Localization.GameDataCopyFromGame, "Other"], viewModel.HudLayoutSources.Select(source => source.Name));
         Assert.Equal("Other", viewModel.SelectedHudLayoutSource!.Name);
         var layouts = viewModel.SelectedHudLayoutSource.Layouts;
         Assert.Equal(["Docking", "Landing"], layouts.Where(layout => layout.IsSelected).Select(layout => layout.Name).Order());

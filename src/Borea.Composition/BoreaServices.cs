@@ -134,6 +134,8 @@ public sealed class BoreaServices : IDisposable
 
     public required IHudLayoutStore HudLayouts { get; init; }
 
+    public required IInstanceSettingsStore InstanceSettings { get; init; }
+
     public required IGameSaveBackupStore GameSaveBackups { get; init; }
 
     /// <summary>The vehicles and saves Borea installed. One instance, so one store writes each file.</summary>
@@ -664,6 +666,7 @@ public sealed class BoreaServices : IDisposable
             Screenshots = screenshots,
             GameSaves = new FileGameSaveStore(paths, records: installedContent, sharedContent: sharedContent),
             HudLayouts = hudLayouts,
+            InstanceSettings = new FileInstanceSettingsStore(paths),
             GameSaveBackups = new FileGameSaveBackupStore(paths, records: installedContent),
             InstalledContent = installedContent,
             UserContentInstaller = userContentInstaller,

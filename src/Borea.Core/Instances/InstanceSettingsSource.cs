@@ -3,6 +3,8 @@ namespace Borea.Core.Instances;
 /// <summary>
 /// Where the settings.toml and the HUD layouts of a new instance come from. Borea copies them once, when it creates the
 /// instance, so a later change in the instance or in the source does not reach the other.
+/// <see cref="IInstanceSettingsStore"/> takes only the settings.toml of a source, for an instance that is
+/// already there.
 /// </summary>
 public abstract record InstanceSettingsSource
 {

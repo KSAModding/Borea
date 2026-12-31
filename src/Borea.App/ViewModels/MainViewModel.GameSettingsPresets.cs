@@ -291,17 +291,22 @@ public partial class MainViewModel
         CopyingSettingsToGame = null;
         services.Log.Write($"Copied the settings.toml and the missing HUD layouts of instance {item.InstanceId} to the game without mods. Old file: {copy.BackupPath ?? "none"}.");
         var name = item.Name;
-        if (copy.BackupPath is not { } backup)
+        ShowSettingsCopied(() => Localization.FormatToastSettingsCopiedToGame(name), copy.BackupPath);
+    }
+
+    /// <summary>The toast names the backup file and opens its folder, because a full path does not fit the toast.</summary>
+    private void ShowSettingsCopied(Func<string> message, string? backup)
+    {
+        if (backup is null)
         {
-            ShowSuccessToast(() => Localization.FormatToastSettingsCopiedToGame(name));
+            ShowSuccessToast(message);
             return;
         }
 
-        // the toast names the backup file and opens its folder, because a full path does not fit the toast
-        var folder = Path.GetDirectoryName(backup) ?? services.SharedProfileSettings.BackupFolder;
+        var folder = Path.GetDirectoryName(backup)!;
         Toasts.ShowMessage(
             ToastKind.Success,
-            () => Localization.FormatToastSettingsCopiedToGame(name),
+            message,
             Localization.FormatToastSettingsBackup(Path.GetFileName(backup)),
             new ToastAction(() => Localization.LibraryOpenFolder, () => ShowOpenError(() => PathName(folder), TryOpenWithSystem(folder))));
     }

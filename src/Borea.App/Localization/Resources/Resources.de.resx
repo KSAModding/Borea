@@ -6474,16 +6474,34 @@
   <data name="CopySettingsToGameGameRunning" xml:space="preserve">
     <value>Schließe zuerst das Spiel. Borea ändert die Spieleinstellungen nicht, während das Spiel läuft.</value>
   </data>
-  <data name="GameDataCopyHudLayouts" xml:space="preserve">
+  <data name="GameDataCopy" xml:space="preserve">
     <value>Kopieren aus...</value>
+  </data>
+  <data name="CopySettingsTitleFormat" xml:space="preserve">
+    <value>Spieleinstellungen nach {0} kopieren</value>
+  </data>
+  <data name="CopySettingsTextFormat" xml:space="preserve">
+    <value>Borea ersetzt die Einstellungen von {0} (Grafik, Steuerung, Sound und die anderen Optionen) und behält die alten als Sicherung in {1}. Die HUD-Layouts der Instanz bleiben, wie sie sind.</value>
+  </data>
+  <data name="CopySettingsFromPresetFormat" xml:space="preserve">
+    <value>Vorlage: {0}</value>
+  </data>
+  <data name="CopySettingsEmpty" xml:space="preserve">
+    <value>Das Spiel ohne Mods und deine anderen Instanzen haben noch keine gespeicherten Einstellungen, und es gibt keine Vorlagen. Starte das Spiel dort einmal, dann kannst du seine Einstellungen hierher kopieren.</value>
+  </data>
+  <data name="SettingsCopiedFormat" xml:space="preserve">
+    <value>Spieleinstellungen nach {0} kopiert</value>
+  </data>
+  <data name="ToastCopySettingsFailed" xml:space="preserve">
+    <value>Die Spieleinstellungen konnten nicht kopiert werden</value>
   </data>
   <data name="CopyHudLayoutsTitleFormat" xml:space="preserve">
     <value>HUD-Layouts nach {0} kopieren</value>
   </data>
-  <data name="CopyHudLayoutsSource" xml:space="preserve">
+  <data name="GameDataCopySource" xml:space="preserve">
     <value>Kopieren aus</value>
   </data>
-  <data name="CopyHudLayoutsFromGame" xml:space="preserve">
+  <data name="GameDataCopyFromGame" xml:space="preserve">
     <value>Spiel ohne Mods</value>
   </data>
   <data name="CopyHudLayoutsEmpty" xml:space="preserve">

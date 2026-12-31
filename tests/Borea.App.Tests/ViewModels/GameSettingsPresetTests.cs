@@ -184,6 +184,36 @@ public sealed class GameSettingsPresetTests
     }
 
     [Fact]
+    public async Task CopySettings_OffersTheSourcesWithSettings_AndReplacesThemOnceTheGameIsClosed()
+    {
+        const string oldSettings = "[Graphics]\nQuality = \"low\"\n";
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        await harness.Services.GameSettingsPresets.SaveAsync("Full screen", InstalledVersion(harness), SourceInstance(harness.Services));
+        await harness.Services.Instances.CreateAsync("Without settings", InstanceSource.Custom.Value);
+        var instance = await WithSettingsAsync(harness, oldSettings);
+        await instance.OpenCommand.ExecuteAsync(null);
+        await viewModel.ShowInstanceGameDataCommand.ExecuteAsync(null);
+
+        await viewModel.GameDataItems.Single(item => item.Kind == GameDataKind.Settings).CopyCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.FormatCopySettingsFromPreset("Full screen"), Assert.Single(viewModel.SettingsSources).Name);
+        harness.IsGameProcessRunning = () => true;
+        await viewModel.ConfirmCopySettingsCommand.ExecuteAsync(null);
+
+        Assert.Equal(harness.Localization.GameSaveCloseGame, viewModel.CopySettingsError);
+        Assert.Equal(oldSettings, await File.ReadAllTextAsync(harness.Services.Paths.GetInstanceSettingsPath(instance.InstanceId)));
+
+        harness.IsGameProcessRunning = () => false;
+        await viewModel.ConfirmCopySettingsCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.IsCopySettingsModalOpen);
+        Assert.Equal(Settings, await File.ReadAllTextAsync(harness.Services.Paths.GetInstanceSettingsPath(instance.InstanceId)));
+        var toast = Assert.Single(viewModel.Toasts.Items, toast => toast.Message == harness.Localization.FormatSettingsCopied("Main"));
+        Assert.NotNull(toast.Detail);
+    }
+
+    [Fact]
     public async Task DeletePreset_RemovesIt()
     {
         using var harness = await CreateAsync();
@@ -465,6 +495,6 @@ public sealed class GameSettingsPresetTests
         }
 
         await harness.ViewModel.LoadAsync();
-        return harness.ViewModel.Instances.Single();
+        return harness.ViewModel.Instances.Single(item => item.InstanceId == instance.Instance.InstanceId);
     }
 }
