@@ -31,8 +31,8 @@ public interface IInstanceRepository
 
     /// <summary>
     /// Saves a new instance, and makes it active when no existing instance is active. The instance gets a copy of the
-    /// settings.toml and the HUD layouts of the game without mods once, and a copy that fails leaves the instance created and sets
-    /// <see cref="InstanceCreateResult.SettingsError"/>.
+    /// settings.toml and the HUD layouts of the game without mods once, and a copy that fails leaves the instance
+    /// created and sets <see cref="InstanceCreateResult.SettingsError"/>.
     /// </summary>
     Task<InstanceCreateResult> CreateAsync(string name, InstanceSource source);
 

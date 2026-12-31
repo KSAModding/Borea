@@ -37,7 +37,8 @@ public partial class MainViewModel
 
     /// <summary>
     /// The picker belongs to a plain new instance. An import from the game and a pack instance offer no choice and
-    /// always start with a copy of the game's settings.toml and HUD layouts, which the instance repository makes when it creates them.
+    /// always start with a copy of the game's settings.toml and HUD layouts, which the instance repository makes when
+    /// it creates them.
     /// </summary>
     public bool CanPickGameSettingsPreset => IsCreatingInstance && !IsImportingSharedProfile && _newInstancePack is null;
 
@@ -250,8 +251,8 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Replaces the game's settings.toml with the settings of the instance in the modal and adds its HUD layouts. The game can start between
-    /// the open and the confirm, so the check runs again here and in the storage.
+    /// Replaces the game's settings.toml with the settings of the instance in the modal and adds its HUD layouts. The
+    /// game can start between the open and the confirm, so the check runs again here and in the storage.
     /// </summary>
     [RelayCommand]
     private async Task ConfirmCopySettingsToGameAsync()
