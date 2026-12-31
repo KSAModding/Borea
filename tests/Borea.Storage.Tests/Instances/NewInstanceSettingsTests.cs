@@ -21,7 +21,7 @@ public sealed class NewInstanceSettingsTests : IDisposable
     {
         _paths = new TestGamePathProvider(_tempRoot);
         _presets = new GameSettingsPresetRepository(_paths);
-        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, new FileHudLayoutStore(_paths)));
+        _repository = new FileInstanceRepository(_paths, settings: new NewInstanceSettings(_paths, _presets, new FileHudLayoutStore()));
     }
 
     public void Dispose()
@@ -70,7 +70,7 @@ public sealed class NewInstanceSettingsTests : IDisposable
     public async Task Create_StartsWithTheHudLayoutsOfItsSource(Source source, string? expected)
     {
         var settings = await SettingsOfAsync(source);
-        Write(Path.Combine(_paths.GetSharedProfileRoot(), "HUDLayouts", "Flight", "meta.toml"), "name = \"game\"");
+        Write(Path.Combine(_paths.GetSharedProfileHudLayoutsFolder(), "Flight", "meta.toml"), "name = \"game\"");
         if (settings is InstanceSettingsSource.FromInstance from)
             Write(Path.Combine(_paths.GetInstanceHudLayoutsFolder(from.InstanceId), "Flight", "meta.toml"), "name = \"source\"");
 

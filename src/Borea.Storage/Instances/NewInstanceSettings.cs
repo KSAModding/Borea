@@ -35,8 +35,10 @@ public sealed class NewInstanceSettings(IGamePathProvider paths, IGameSettingsPr
             if (bytes is not null)
                 await AtomicFile.WriteAllBytesAsync(paths.GetInstanceSettingsPath(instanceId), bytes, cancellationToken).ConfigureAwait(false);
 
-            var layouts = await hudLayouts.ListAsync((source as InstanceSettingsSource.FromInstance)?.InstanceId, instanceId, cancellationToken).ConfigureAwait(false);
-            await hudLayouts.CopyAsync(layouts, instanceId, cancellationToken).ConfigureAwait(false);
+            var layoutsFolder = source is InstanceSettingsSource.FromInstance { InstanceId: var sourceId }
+                ? paths.GetInstanceHudLayoutsFolder(sourceId)
+                : paths.GetSharedProfileHudLayoutsFolder();
+            await hudLayouts.CopyMissingAsync(layoutsFolder, paths.GetInstanceHudLayoutsFolder(instanceId), cancellationToken).ConfigureAwait(false);
             return null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)

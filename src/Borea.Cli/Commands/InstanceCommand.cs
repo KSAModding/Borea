@@ -252,7 +252,7 @@ internal static class InstanceCommand
     {
         var name = ArgumentRules.Text("name", "The display name. Names compare case-insensitively.");
         var json = ArgumentRules.Json();
-        var create = new Command("create", "Create an empty instance with a copy of the game's settings.toml.");
+        var create = new Command("create", "Create an empty instance with a copy of the game's settings.toml and HUD layouts.");
         create.Arguments.Add(name);
         create.Options.Add(json);
 

@@ -201,6 +201,8 @@ public interface IGamePathProvider
     /// </summary>
     string GetSharedProfileScreenshotsFolder();
 
+    string GetSharedProfileHudLayoutsFolder();
+
     /// <summary>
     /// The folder of the installation that the settings record for a loader, which an older Borea starts. Other
     /// versions of the loader can be installed beside it, and an instance can start any of them. Ids compare

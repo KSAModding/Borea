@@ -108,6 +108,7 @@ public sealed class GamePathProvider : IGamePathProvider
     public string? GetGameDirectoryPath() => _gameDirectory;
     public string GetSharedProfileRoot() => _sharedProfileRoot;
     public string GetSharedProfileScreenshotsFolder() => Path.Combine(_sharedProfileRoot, "exports", "screenshots");
+    public string GetSharedProfileHudLayoutsFolder() => Path.Combine(_sharedProfileRoot, "HUDLayouts");
 
     public string GetLoaderVersionDirectoryPath(string loaderId, ModVersion version)
     {

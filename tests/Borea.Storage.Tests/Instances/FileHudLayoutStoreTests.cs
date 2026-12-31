@@ -8,12 +8,11 @@ public sealed class FileHudLayoutStoreTests : IDisposable
     private readonly string _tempRoot = Path.Combine(Path.GetTempPath(), "BoreaTest_" + Guid.NewGuid());
     private readonly Guid _target = Guid.NewGuid();
     private readonly TestGamePathProvider _paths;
-    private readonly FileHudLayoutStore _store;
+    private readonly FileHudLayoutStore _store = new();
 
     public FileHudLayoutStoreTests()
     {
         _paths = new TestGamePathProvider(_tempRoot);
-        _store = new FileHudLayoutStore(_paths);
     }
 
     public void Dispose()
@@ -32,8 +31,8 @@ public sealed class FileHudLayoutStoreTests : IDisposable
         WriteLayout(TargetFolder, "flight", Metadata("Other"), "own");
         WriteLayout(TargetFolder, "Docking", Metadata("Docking"), "own");
 
-        var layouts = await _store.ListAsync(null, _target);
-        await _store.CopyAsync(layouts, _target);
+        var layouts = await _store.ListAsync(GameFolder, TargetFolder);
+        await _store.CopyAsync(layouts, TargetFolder);
 
         Assert.Equal(["Docking", "Flight", "Landing"], layouts.Select(layout => layout.Name).Order());
         Assert.Equal("Landing", Assert.Single(layouts, layout => !layout.ExistsInTarget).Name);
@@ -53,14 +52,14 @@ public sealed class FileHudLayoutStoreTests : IDisposable
         WriteLayout(GameFolder, "Flight", metadata, "game");
         WriteLayout(TargetFolder, "Own", Metadata("Own", instanceHasDefault), "own");
 
-        await _store.CopyAsync(await _store.ListAsync(null, _target), _target);
+        await _store.CopyMissingAsync(GameFolder, TargetFolder);
 
         var copied = File.ReadAllText(Path.Combine(TargetFolder, "Flight", "meta.toml")).ReplaceLineEndings("\n");
         Assert.Equal(instanceHasDefault ? Metadata("Flight", isDefault: false) : metadata, copied);
         Assert.Equal(metadata, File.ReadAllText(Path.Combine(GameFolder, "Flight", "meta.toml")));
     }
 
-    private string GameFolder => Path.Combine(_paths.GetSharedProfileRoot(), "HUDLayouts");
+    private string GameFolder => _paths.GetSharedProfileHudLayoutsFolder();
 
     private string TargetFolder => _paths.GetInstanceHudLayoutsFolder(_target);
 

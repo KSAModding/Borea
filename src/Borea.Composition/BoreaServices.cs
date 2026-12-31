@@ -592,7 +592,7 @@ public sealed class BoreaServices : IDisposable
         var loaderConfiguration = new LoaderConfigurator();
         var modStore = new ModStore(paths, new DirectoryLinker(), settings.SharedModStore);
         var gameSettingsPresets = new LoggingGameSettingsPresetRepository(new GameSettingsPresetRepository(paths), log);
-        var hudLayouts = new FileHudLayoutStore(paths);
+        var hudLayouts = new FileHudLayoutStore();
         var fileInstances = new FileInstanceRepository(paths, modStore, new NewInstanceSettings(paths, gameSettingsPresets, hudLayouts));
         var instances = new LoggingInstanceRepository(fileInstances, paths, log);
         var loaderAdopter = new FileLoaderAdopter(settingsRepository, loaderConfiguration, paths.GetLoadersRoot());

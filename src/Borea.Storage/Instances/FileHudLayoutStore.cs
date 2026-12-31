@@ -1,5 +1,4 @@
 using Borea.Core.Instances;
-using Borea.Core.Paths;
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -8,18 +7,15 @@ namespace Borea.Storage.Instances;
 /// <summary>
 /// Reads each folder the way HudLayoutMetaData.FromDirectory does.
 /// </summary>
-public sealed class FileHudLayoutStore(IGamePathProvider paths) : IHudLayoutStore
+public sealed class FileHudLayoutStore : IHudLayoutStore
 {
     private const string DefaultKey = "default";
 
-    public Task<IReadOnlyList<HudLayout>> ListAsync(Guid? sourceInstanceId, Guid targetInstanceId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<HudLayout>> ListAsync(string sourceFolder, string targetFolder, CancellationToken cancellationToken = default)
         => Task.Run<IReadOnlyList<HudLayout>>(() =>
         {
-            var source = sourceInstanceId is { } instanceId
-                ? paths.GetInstanceHudLayoutsFolder(instanceId)
-                : Path.Combine(paths.GetSharedProfileRoot(), "HUDLayouts");
-            var taken = TakenNames(paths.GetInstanceHudLayoutsFolder(targetInstanceId));
-            return Read(source)
+            var taken = TakenNames(targetFolder);
+            return Read(sourceFolder)
                 .Select(layout => new HudLayout(
                     layout.Folder.FullName,
                     NameOf(layout.Folder, layout.Metadata),
@@ -29,31 +25,33 @@ public sealed class FileHudLayoutStore(IGamePathProvider paths) : IHudLayoutStor
                 .ToList();
         }, cancellationToken);
 
-    public Task CopyAsync(IEnumerable<HudLayout> layouts, Guid targetInstanceId, CancellationToken cancellationToken = default)
+    public Task CopyAsync(IEnumerable<HudLayout> layouts, string targetFolder, CancellationToken cancellationToken = default)
         => Task.Run(() =>
         {
             foreach (var layout in layouts)
-                Copy(layout, targetInstanceId, cancellationToken);
+                Copy(layout, targetFolder, cancellationToken);
         }, cancellationToken);
 
-    private void Copy(HudLayout layout, Guid targetInstanceId, CancellationToken cancellationToken)
+    public async Task CopyMissingAsync(string sourceFolder, string targetFolder, CancellationToken cancellationToken = default)
+        => await CopyAsync(await ListAsync(sourceFolder, targetFolder, cancellationToken).ConfigureAwait(false), targetFolder, cancellationToken).ConfigureAwait(false);
+
+    private static void Copy(HudLayout layout, string targetFolder, CancellationToken cancellationToken)
     {
         var source = new DirectoryInfo(layout.Path);
-        var folder = paths.GetInstanceHudLayoutsFolder(targetInstanceId);
-        var taken = TakenNames(folder);
+        var taken = TakenNames(targetFolder);
         if (taken.Contains(source.Name) || taken.Contains(layout.Name))
             return;
 
         // the game reads every folder in HUDLayouts, so a copy that stops must not leave a half layout there
-        var staging = Path.Combine(paths.GetInstanceRoot(targetInstanceId), ".borea-copy-" + Guid.NewGuid().ToString("N"));
+        var staging = Path.Combine(Path.GetDirectoryName(targetFolder)!, ".borea-copy-" + Guid.NewGuid().ToString("N"));
         try
         {
             FileGameSaveStore.CopyFolder(source, staging, cancellationToken);
-            if (Read(folder).Any(existing => IsDefault(existing.Metadata)))
+            if (Read(targetFolder).Any(existing => IsDefault(existing.Metadata)))
                 ClearDefault(Path.Combine(staging, FileGameSaveStore.MetadataFileName));
 
-            Directory.CreateDirectory(folder);
-            Directory.Move(staging, Path.Combine(folder, source.Name));
+            Directory.CreateDirectory(targetFolder);
+            Directory.Move(staging, Path.Combine(targetFolder, source.Name));
         }
         finally
         {

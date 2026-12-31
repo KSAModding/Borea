@@ -46,11 +46,12 @@ public partial class MainViewModel
             return;
 
         var sources = new List<HudLayoutSource>();
+        var targetFolder = services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId);
         try
         {
-            await AddSourceAsync(Localization.CopyHudLayoutsFromGame, null);
+            await AddSourceAsync(Localization.CopyHudLayoutsFromGame, services.Paths.GetSharedProfileHudLayoutsFolder());
             foreach (var instance in Instances.Where(instance => instance.InstanceId != target.InstanceId).ToList())
-                await AddSourceAsync(instance.Name, instance.InstanceId);
+                await AddSourceAsync(instance.Name, services.Paths.GetInstanceHudLayoutsFolder(instance.InstanceId));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -66,9 +67,9 @@ public partial class MainViewModel
         CopyHudLayoutsError = null;
         CopyingHudLayoutsTo = target;
 
-        async Task AddSourceAsync(string name, Guid? instanceId)
+        async Task AddSourceAsync(string name, string folder)
         {
-            var layouts = await services.HudLayouts.ListAsync(instanceId, target.InstanceId);
+            var layouts = await services.HudLayouts.ListAsync(folder, targetFolder);
             if (layouts.Count > 0)
                 sources.Add(new HudLayoutSource(name, layouts.Select(layout => new HudLayoutItem(this, layout)).ToList()));
         }
@@ -90,7 +91,7 @@ public partial class MainViewModel
             () => Localization.ToastCopyHudLayoutsFailed,
             async services =>
             {
-                await services.HudLayouts.CopyAsync(chosen, target.InstanceId);
+                await services.HudLayouts.CopyAsync(chosen, services.Paths.GetInstanceHudLayoutsFolder(target.InstanceId));
                 return () => Localization.FormatHudLayoutsCopied(target.Name);
             },
             ShowErrorInModal);

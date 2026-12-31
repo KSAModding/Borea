@@ -556,6 +556,7 @@ public sealed class ContentIndexModRepositoryTests : IDisposable
         public string GetLanguagesFolder() => throw new NotSupportedException();
         public string GetSharedProfileRoot() => throw new NotSupportedException();
         public string GetSharedProfileScreenshotsFolder() => throw new NotSupportedException();
+        public string GetSharedProfileHudLayoutsFolder() => throw new NotSupportedException();
         public string GetInstanceRoot(Guid instanceId) => throw new NotSupportedException();
         public string GetInstanceModsFolder(Guid instanceId) => throw new NotSupportedException();
         public string GetInstanceSavesFolder(Guid instanceId) => throw new NotSupportedException();

@@ -14,7 +14,7 @@ public sealed class HudLayoutsViewModelTests
         var other = await CreateAsync(harness, "Other");
         await CreateAsync(harness, "Empty");
         WriteLayout(paths.GetInstanceHudLayoutsFolder(main), "Flight");
-        WriteLayout(Path.Combine(paths.GetSharedProfileRoot(), "HUDLayouts"), "Flight");
+        WriteLayout(paths.GetSharedProfileHudLayoutsFolder(), "Flight");
         foreach (var name in new[] { "Flight", "Docking", "Landing" })
             WriteLayout(paths.GetInstanceHudLayoutsFolder(other), name);
         await viewModel.LoadAsync();
