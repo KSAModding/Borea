@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:gallery="using:Borea.App.Views.Gallery"
              xmlns:loc="using:Borea.App.Localization"
+             xmlns:ui="using:Borea.UI"
              x:Class="Borea.App.Views.Gallery.ComboBoxSection"
              x:DataType="loc:LocalizationService">
     <!-- The select in each size and state, with a warning in its list, and on each surface. -->
@@ -18,13 +19,14 @@
                 <gallery:GalleryRow Name="ItemsSource" Type="IEnumerable?" About="The values to choose from." />
                 <gallery:GalleryRow Name="SelectedItem" Type="object?" About="The chosen value." />
                 <gallery:GalleryRow Name="PlaceholderText" Type="string?" About="Grey words that show while nothing is chosen." />
+                <gallery:GalleryRow Name="ui:ClearButton.Text" Type="string?" About="Gives the select a circled x that shows while a value is chosen, and says what the x is called, as its tooltip and for a screen reader. A click on it leaves nothing chosen." />
                 <gallery:GalleryRow Name="IsEditable" Type="bool" Default="False" About="True lets the player type a value that is not in the list." />
                 <gallery:GalleryRow Name="IsEnabled" Type="bool" Default="True" About="False turns the select off: it keeps its look and fades." />
             </gallery:GalleryRows>
         </gallery:GalleryPage.PropertyRows>
         <StackPanel Spacing="40">
             <gallery:GalleryExample About="Sizes and states.">
-                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
+                <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="16" Width="560" HorizontalAlignment="Left">
                     <TextBlock Grid.Row="0" Classes="body-sm" Text="Chosen" VerticalAlignment="Center" />
                     <ComboBox Grid.Row="0" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch">
                         <ComboBoxItem>1.0.0</ComboBoxItem>
@@ -51,6 +53,12 @@
                     </ComboBox>
                     <TextBlock Grid.Row="4" Classes="body-sm" Text="IsEnabled False" VerticalAlignment="Center" />
                     <ComboBox Grid.Row="4" Grid.Column="1" SelectedIndex="0" IsEnabled="False" HorizontalAlignment="Stretch">
+                        <ComboBoxItem>1.0.0</ComboBoxItem>
+                        <ComboBoxItem>1.1.0</ComboBoxItem>
+                        <ComboBoxItem>1.2.0</ComboBoxItem>
+                    </ComboBox>
+                    <TextBlock Grid.Row="5" Classes="body-sm" Text="ui:ClearButton.Text" VerticalAlignment="Center" />
+                    <ComboBox Grid.Row="5" Grid.Column="1" SelectedIndex="0" PlaceholderText="{Binding DiscoverGameVersionMax}" ui:ClearButton.Text="{Binding DiscoverGameVersionClearMax}" HorizontalAlignment="Stretch">
                         <ComboBoxItem>1.0.0</ComboBoxItem>
                         <ComboBoxItem>1.1.0</ComboBoxItem>
                         <ComboBoxItem>1.2.0</ComboBoxItem>

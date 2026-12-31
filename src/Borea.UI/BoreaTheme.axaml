@@ -55,7 +55,7 @@
     <StyleInclude Source="avares://Borea.UI/Themes/Type.axaml" />
     <StyleInclude Source="avares://Borea.UI/Themes/Popup.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Button/ButtonContent.axaml" />
-    <StyleInclude Source="avares://Borea.UI/Controls/SearchBox/SearchBoxContent.axaml" />
+    <StyleInclude Source="avares://Borea.UI/Controls/ClearButton/ClearButton.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/ComboBox/ComboBoxContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Menu/MenuContent.axaml" />
     <StyleInclude Source="avares://Borea.UI/Controls/Card/Card.axaml" />

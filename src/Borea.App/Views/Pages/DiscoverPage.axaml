@@ -65,7 +65,7 @@
                         <!-- the chips wrap onto more lines, and the first line stays level with Sort by -->
                         <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4" IsVisible="{Binding HasDiscoverFilters}">
                             <Button Classes="chip" Command="{Binding ClearDiscoverFiltersCommand}">
-                                <ui:IconText Icon="X" Text="{Binding Localization.DiscoverClearAll}" />
+                                <ui:IconText Icon="XCircle" IconWeight="Fill" Text="{Binding Localization.DiscoverClearAll}" />
                             </Button>
                             <Button Classes="chip" Command="{Binding ClearSelectedAuthorCommand}" IsVisible="{Binding SelectedAuthor, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="174">
                                 <ui:IconText Icon="X" Text="{Binding SelectedAuthorText}" />
@@ -245,10 +245,9 @@
                         <Separator IsVisible="{Binding !!GameVersionOptions.Count}" />
                         <StackPanel Spacing="10" IsVisible="{Binding !!GameVersionOptions.Count}">
                             <TextBlock Classes="heading-md" Text="{Binding Localization.ContentGameVersionHeader}" />
-                            <!-- the X of an empty box stays in place and only turns inactive, so the box keeps its width -->
-                            <Grid ColumnDefinitions="*,8,Auto" RowDefinitions="Auto,8,Auto">
+                            <StackPanel Spacing="8">
                                 <!-- a chosen build keeps its "Min:" or "Max:" label, like the inline dropdowns -->
-                                <ComboBox Classes="small" ItemsSource="{Binding GameVersionOptions}" SelectedItem="{Binding DiscoverGameMax}" PlaceholderText="{Binding Localization.DiscoverGameVersionMax}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionMax}" HorizontalAlignment="Stretch" MaxDropDownHeight="300">
+                                <ComboBox Classes="small" ItemsSource="{Binding GameVersionOptions}" SelectedItem="{Binding DiscoverGameMax}" PlaceholderText="{Binding Localization.DiscoverGameVersionMax}" ui:ClearButton.Text="{Binding Localization.DiscoverGameVersionClearMax}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionMax}" HorizontalAlignment="Stretch" MaxDropDownHeight="300">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:GameVersionOption">
                                             <TextBlock Text="{Binding Text}" />
@@ -263,10 +262,7 @@
                                         </DataTemplate>
                                     </ComboBox.SelectionBoxItemTemplate>
                                 </ComboBox>
-                                <Button Grid.Column="2" Classes="icon" Command="{Binding ClearDiscoverGameMaxCommand}" IsEnabled="{Binding DiscoverGameMax, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Localization.DiscoverGameVersionClearMax}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionClearMax}">
-                                    <ui:Icon Kind="X" Size="16" />
-                                </Button>
-                                <ComboBox Classes="small" Grid.Row="2" ItemsSource="{Binding GameVersionOptions}" SelectedItem="{Binding DiscoverGameMin}" PlaceholderText="{Binding Localization.DiscoverGameVersionMin}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionMin}" HorizontalAlignment="Stretch" MaxDropDownHeight="300">
+                                <ComboBox Classes="small" ItemsSource="{Binding GameVersionOptions}" SelectedItem="{Binding DiscoverGameMin}" PlaceholderText="{Binding Localization.DiscoverGameVersionMin}" ui:ClearButton.Text="{Binding Localization.DiscoverGameVersionClearMin}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionMin}" HorizontalAlignment="Stretch" MaxDropDownHeight="300">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:GameVersionOption">
                                             <TextBlock Text="{Binding Text}" />
@@ -281,10 +277,7 @@
                                         </DataTemplate>
                                     </ComboBox.SelectionBoxItemTemplate>
                                 </ComboBox>
-                                <Button Grid.Row="2" Grid.Column="2" Classes="icon" Command="{Binding ClearDiscoverGameMinCommand}" IsEnabled="{Binding DiscoverGameMin, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding Localization.DiscoverGameVersionClearMin}" AutomationProperties.Name="{Binding Localization.DiscoverGameVersionClearMin}">
-                                    <ui:Icon Kind="X" Size="16" />
-                                </Button>
-                            </Grid>
+                            </StackPanel>
                         </StackPanel>
                         <Separator IsVisible="{Binding !!OsOptions.Count}" />
                         <ui:ActionList Header="{Binding Localization.DiscoverOperatingSystem}" ItemsSource="{Binding OsOptions}" IsVisible="{Binding !!OsOptions.Count}">
@@ -324,35 +317,30 @@
                                 </ui:ActionList.ItemTemplate>
                             </ui:ActionList>
                             <!-- the exact licenses narrow the chosen groups, or filter on their own, in a list that stays open while the player checks several -->
-                            <Grid ColumnDefinitions="*,8,Auto">
-                                <ui:MultiSelect Classes="small" Classes.empty="{Binding !SelectedLicenses.Count}" Content="{Binding LicenseFilterText}" AutomationProperties.Name="{Binding Localization.DiscoverLicenseExact}">
-                                    <ui:MultiSelect.Flyout>
-                                        <Flyout Placement="BottomEdgeAlignedLeft">
-                                            <StackPanel Spacing="8" Width="240">
-                                                <TextBlock Classes="body-sm secondary" Text="{Binding LicenseListHint}" TextWrapping="Wrap" />
-                                                <!-- the right margin keeps the counts clear of the scroll bar -->
-                                                <ScrollViewer MaxHeight="320">
-                                                    <ItemsControl ItemsSource="{Binding LicenseOptions}" Margin="0,0,14,0">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:LicenseChoice">
-                                                                <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleLicenseCommand}" CommandParameter="{Binding Value}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                                                                    <DockPanel>
-                                                                        <TextBlock DockPanel.Dock="Right" Classes="mono-sm secondary" Text="{Binding Count}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                                                                        <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                                    </DockPanel>
-                                                                </CheckBox>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </ScrollViewer>
-                                            </StackPanel>
-                                        </Flyout>
-                                    </ui:MultiSelect.Flyout>
-                                </ui:MultiSelect>
-                                <Button Grid.Column="2" Classes="icon" Command="{Binding ClearLicensesCommand}" IsEnabled="{Binding !!SelectedLicenses.Count}" ToolTip.Tip="{Binding Localization.DiscoverLicenseClear}" AutomationProperties.Name="{Binding Localization.DiscoverLicenseClear}">
-                                    <ui:Icon Kind="X" Size="16" />
-                                </Button>
-                            </Grid>
+                            <ui:MultiSelect Classes="small" Classes.empty="{Binding !SelectedLicenses.Count}" Content="{Binding LicenseFilterText}" ClearCommand="{Binding ClearLicensesCommand}" ClearText="{Binding Localization.DiscoverLicenseClear}" AutomationProperties.Name="{Binding Localization.DiscoverLicenseExact}">
+                                <ui:MultiSelect.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft">
+                                        <StackPanel Spacing="8" Width="240">
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding LicenseListHint}" TextWrapping="Wrap" />
+                                            <!-- the right margin keeps the counts clear of the scroll bar -->
+                                            <ScrollViewer MaxHeight="320">
+                                                <ItemsControl ItemsSource="{Binding LicenseOptions}" Margin="0,0,14,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:LicenseChoice">
+                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleLicenseCommand}" CommandParameter="{Binding Value}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                                <DockPanel>
+                                                                    <TextBlock DockPanel.Dock="Right" Classes="mono-sm secondary" Text="{Binding Count}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                                    <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                                </DockPanel>
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Flyout>
+                                </ui:MultiSelect.Flyout>
+                            </ui:MultiSelect>
                         </StackPanel>
                         <Separator IsVisible="{Binding ShowsModAuthors}" />
                         <StackPanel Spacing="10" IsVisible="{Binding ShowsModAuthors}">

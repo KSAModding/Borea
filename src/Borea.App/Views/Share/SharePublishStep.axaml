@@ -124,7 +124,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
                             <Grid ColumnDefinitions="Auto,8,*">
-                                <ui:Icon Kind="XCircle" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" />
+                                <ui:Icon Kind="WarningCircle" Size="16" Foreground="{StaticResource Brush.Danger}" VerticalAlignment="Top" />
                                 <TextBlock Grid.Column="2" Classes="body-sm" Text="{Binding}" TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>

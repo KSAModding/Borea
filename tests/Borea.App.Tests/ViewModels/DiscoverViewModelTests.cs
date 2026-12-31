@@ -1458,12 +1458,12 @@ public sealed class DiscoverViewModelTests
         viewModel.DiscoverGameMin = older;
         viewModel.DiscoverGameMax = newer;
 
-        viewModel.ClearDiscoverGameMaxCommand.Execute(null);
+        viewModel.DiscoverGameMax = null;
         Assert.Same(older, viewModel.DiscoverGameMin);
         Assert.Equal(">= 2026.8.19.5261", viewModel.DiscoverGameVersionRangeText);
 
         viewModel.DiscoverGameMax = newer;
-        viewModel.ClearDiscoverGameMinCommand.Execute(null);
+        viewModel.DiscoverGameMin = null;
         Assert.Same(newer, viewModel.DiscoverGameMax);
         Assert.Equal("<= 2026.9.7.5402", viewModel.DiscoverGameVersionRangeText);
 

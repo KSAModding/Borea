@@ -43,6 +43,14 @@
             <Setter Property="Padding" Value="12,4,0,3" />
         </Style>
 
+        <!-- while the select shows its x, the words end 4 before it -->
+        <Style Selector="^[(ui|ComboBoxClear.IsShown)=True]">
+            <Setter Property="Padding" Value="12,5,28,4" />
+        </Style>
+        <Style Selector="^.small[(ui|ComboBoxClear.IsShown)=True]">
+            <Setter Property="Padding" Value="12,4,28,3" />
+        </Style>
+
         <!-- off: the select keeps its own look and fades whole. Fluent fades each part that draws it on its own
              instead, so the colors of rest go back on those parts. -->
         <Style Selector="^:disabled">

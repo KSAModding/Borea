@@ -4,7 +4,7 @@
     <!-- A multi-select looks like the selects beside it: a select's sizes, 38 and 32 when small, its fill, its lines and
          the place of its caret. The line is see-through at rest, grey under the pointer, and the accent's while its
          flyout is open or the keyboard is on it, in place of Fluent's outline. empty: nothing is chosen, so its words
-         are as faint as a select's placeholder. -->
+         are as faint as a select's placeholder and it has no x. -->
     <ControlTheme x:Key="{x:Type ui:MultiSelect}" TargetType="ui:MultiSelect">
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="12,10,0,9" />
@@ -22,6 +22,8 @@
                     <Border Name="PART_Box" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
                     <DockPanel>
                         <ui:Icon DockPanel.Dock="Right" Kind="CaretDown" Size="16" Margin="8,0" Foreground="{DynamicResource ComboBoxDropDownGlyphForeground}" VerticalAlignment="Center" />
+                        <ui:ClearButton Name="PART_ClearButton" DockPanel.Dock="Right" Margin="4,0,0,0" VerticalAlignment="Center" Command="{TemplateBinding ClearCommand}" ui:ClearButton.Text="{TemplateBinding ClearText}"
+                                        IsVisible="{TemplateBinding ClearCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </DockPanel>
                 </Panel>
@@ -34,6 +36,9 @@
         </Style>
         <Style Selector="^.empty /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Opacity" Value="{DynamicResource TextControlPlaceholderOpacity}" />
+        </Style>
+        <Style Selector="^.empty /template/ Button#PART_ClearButton">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <Style Selector="^ /template/ Border#PART_Box">

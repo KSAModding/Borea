@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 
 namespace Borea.UI.Tests;
 
-/// <summary>The search box: a text field with a magnifier at its start and an x at its end that empties it.</summary>
+/// <summary>The search box: a text field with a magnifier at its start and a circled x at its end that empties it.</summary>
 public sealed class SearchBoxTests
 {
     /// <summary>Its theme sits on the text field's, so a search box has a field's look and sizes.</summary>
@@ -62,7 +62,7 @@ public sealed class SearchBoxTests
             box.Text = "KSA";
             var typed = clear.IsVisible;
             clear.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            return (Magnifier: (box.InnerLeftContent as Icon)?.Kind, Empty: empty, Typed: typed, box.Text, After: clear.IsVisible, Tip: ToolTip.GetTip(clear), clear.Focusable);
+            return (Magnifier: (box.InnerLeftContent as Icon)?.Kind, Empty: empty, Typed: typed, box.Text, After: clear.IsVisible, Tip: ToolTip.GetTip(clear), clear.Focusable, Icon: ((Icon)clear.Content!).Kind, ((Icon)clear.Content!).Weight);
         }));
 
         Assert.Equal(IconKind.MagnifyingGlass, seen.Magnifier);
@@ -72,6 +72,7 @@ public sealed class SearchBoxTests
         Assert.False(seen.After);
         Assert.Equal("Clear search", seen.Tip);
         Assert.False(seen.Focusable);
+        Assert.Equal((IconKind.XCircle, IconWeight.Fill), (seen.Icon, seen.Weight));
     }
 
     /// <summary>The whole field fades while it is off, so the x in it, which is off too, does not fade once more.</summary>

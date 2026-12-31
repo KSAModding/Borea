@@ -32,10 +32,10 @@ public sealed class DiscoverPageTests
         {
             viewModel.DiscoverGameMin = older;
             viewModel.DiscoverGameMax = newer;
-            Click(SidePanelButton(page, viewModel.ClearDiscoverGameMaxCommand));
+            Click(ClearOf(page, harness.Localization.DiscoverGameVersionClearMax));
             var maxCleared = ReadGameVersionControls(viewModel, page);
 
-            Click(SidePanelButton(page, viewModel.ClearDiscoverGameMinCommand));
+            Click(ClearOf(page, harness.Localization.DiscoverGameVersionClearMin));
             return (maxCleared, ReadGameVersionControls(viewModel, page));
         });
 
@@ -537,8 +537,8 @@ public sealed class DiscoverPageTests
             viewModel.DiscoverGameMin,
             viewModel.DiscoverGameMax,
             page.GetVisualDescendants().OfType<Button>().Count(button => button.Command == viewModel.ClearDiscoverGameVersionRangeCommand && button.IsEffectivelyVisible),
-            SidePanelButton(page, viewModel.ClearDiscoverGameMinCommand).IsEffectivelyEnabled,
-            SidePanelButton(page, viewModel.ClearDiscoverGameMaxCommand).IsEffectivelyEnabled);
+            ClearOf(page, viewModel.Localization.DiscoverGameVersionClearMin).IsEffectivelyVisible,
+            ClearOf(page, viewModel.Localization.DiscoverGameVersionClearMax).IsEffectivelyVisible);
     }
 
     /// <summary>The scroll viewer of the list, which is the first one of the page, and the button that takes it back to the top.</summary>
@@ -550,6 +550,10 @@ public sealed class DiscoverPageTests
 
     private static Button SidePanelButton(Visual page, ICommand command) =>
         SidePanel(page).GetVisualDescendants().OfType<Button>().Single(button => button.Command == command);
+
+    /// <summary>The x in a box of the side panel, by what it is called.</summary>
+    private static ClearButton ClearOf(Visual page, string text) =>
+        SidePanel(page).GetVisualDescendants().OfType<ClearButton>().Single(button => ClearButton.GetText(button) == text);
 
     /// <summary>The box of the exact licenses of the License filter, which opens their list.</summary>
     private static MultiSelect LicenseBox(Visual page) =>

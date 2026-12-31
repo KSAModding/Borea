@@ -144,10 +144,10 @@
                     <Grid ColumnDefinitions="140,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="24" RowSpacing="18">
                         <TextBlock Classes="body-sm" Text="chip" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Classes="chip">
-                            <ui:IconText Icon="X" Text="{Binding DiscoverClearAll}" />
+                            <ui:IconText Icon="XCircle" IconWeight="Fill" Text="{Binding DiscoverClearAll}" />
                         </Button>
                         <Button Grid.Column="2" Classes="chip" IsEnabled="False">
-                            <ui:IconText Icon="X" Text="{Binding DiscoverClearAll}" />
+                            <ui:IconText Icon="XCircle" IconWeight="Fill" Text="{Binding DiscoverClearAll}" />
                         </Button>
 
                         <TextBlock Grid.Row="1" Classes="body-sm" Text="chip action" VerticalAlignment="Center" />
