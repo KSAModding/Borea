@@ -15,7 +15,7 @@ namespace Borea.App.ViewModels;
 /// <summary>
 /// Game settings presets: saving one from an instance, picking the settings a new
 /// instance starts with, and the saved presets in the Game settings. It also copies the settings of an instance
-/// to the game without mods.
+/// to the game without mods. The HUD layouts go along with the settings.
 /// </summary>
 public partial class MainViewModel
 {
@@ -250,7 +250,7 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Replaces the game's settings.toml with the settings of the instance in the modal. The game can start between
+    /// Replaces the game's settings.toml with the settings of the instance in the modal and adds its HUD layouts. The game can start between
     /// the open and the confirm, so the check runs again here and in the storage.
     /// </summary>
     [RelayCommand]
@@ -288,7 +288,7 @@ public partial class MainViewModel
 
         CopySettingsToGameError = null;
         CopyingSettingsToGame = null;
-        services.Log.Write($"Copied the settings.toml of instance {item.InstanceId} to the game without mods. Old file: {copy.BackupPath ?? "none"}.");
+        services.Log.Write($"Copied the settings.toml and the missing HUD layouts of instance {item.InstanceId} to the game without mods. Old file: {copy.BackupPath ?? "none"}.");
         var name = item.Name;
         if (copy.BackupPath is not { } backup)
         {

@@ -216,7 +216,7 @@
     <!-- modal: create a game settings preset from an instance's settings.toml and HUD layouts -->
     <views:CreateGameSettingsPresetModal IsVisible="{Binding IsCreatingGameSettingsPreset}" />
 
-    <!-- modal: copy the settings.toml of an instance to the game without mods -->
+    <!-- modal: copy the settings.toml and the HUD layouts of an instance to the game without mods -->
     <views:CopySettingsToGameModal IsVisible="{Binding IsCopySettingsToGameModalOpen}" />
 
     <!-- modal: copy HUD layouts into an instance -->

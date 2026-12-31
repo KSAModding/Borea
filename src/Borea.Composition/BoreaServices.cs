@@ -677,7 +677,7 @@ public sealed class BoreaServices : IDisposable
             ModListFormat = new TomlModListFormat(),
             ModState = checkedModState,
             GameSettingsPresets = gameSettingsPresets,
-            SharedProfileSettings = new SharedProfileSettings(paths, isGameProcessRunning),
+            SharedProfileSettings = new SharedProfileSettings(paths, hudLayouts, isGameProcessRunning),
             ModFavorites = new FileModFavoritesRepository(paths),
             ModPackFavorites = new FileModPackFavoritesRepository(paths),
             SharedContent = sharedContent,

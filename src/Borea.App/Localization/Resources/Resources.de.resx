@@ -6463,7 +6463,7 @@
     <value>Einstellungen ins Spiel kopieren</value>
   </data>
   <data name="CopySettingsToGameTextFormat" xml:space="preserve">
-    <value>Borea ersetzt die Einstellungen des Spiels ohne Mods (Grafik, Steuerung, Sound und die anderen Optionen) durch die Einstellungen von {0}. Die Mods, Spielstände und Fahrzeuge des Spiels bleiben, wie sie sind. Borea behält die alten Einstellungen als Sicherung in {1}.</value>
+    <value>Borea ersetzt die Einstellungen des Spiels ohne Mods (Grafik, Steuerung, Sound und die anderen Optionen) durch die Einstellungen von {0}. Borea kopiert auch die HUD-Layouts, die das Spiel noch nicht hat. Die Mods, Spielstände, Fahrzeuge und HUD-Layouts des Spiels bleiben, wie sie sind, und sein Standardlayout bleibt der Standard. Borea behält die alten Einstellungen als Sicherung in {1}.</value>
   </data>
   <data name="CopySettingsToGameConfirm" xml:space="preserve">
     <value>Spieleinstellungen ersetzen</value>

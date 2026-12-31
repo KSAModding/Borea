@@ -1,4 +1,5 @@
 using System.Globalization;
+using Borea.Core.Instances;
 using Borea.Core.Paths;
 using Borea.Core.Settings;
 using Borea.Storage.Files;
@@ -8,15 +9,15 @@ using Tomlyn.Parsing;
 namespace Borea.Storage.Settings;
 
 /// <param name="isGameProcessRunning">Whether a KSA or mod loader process runs, which can write the game's settings.toml when it closes.</param>
-public sealed class SharedProfileSettings(IGamePathProvider paths, Func<bool> isGameProcessRunning) : ISharedProfileSettings
+public sealed class SharedProfileSettings(IGamePathProvider paths, IHudLayoutStore hudLayouts, Func<bool> isGameProcessRunning) : ISharedProfileSettings
 {
     internal const string BackupFolderName = "GameSettings";
 
     public bool Exists() => File.Exists(SettingsPath(paths));
 
     /// <summary>
-    /// A folder of its own under the Backups folder of the library, so the copy writes nothing but the settings.toml
-    /// into the game's profile. Its name is not an instance id, so the age cleanup of the save backups skips it.
+    /// A folder of its own under the Backups folder of the library, so the backups do not pile up in the game's profile.
+    /// Its name is not an instance id, so the age cleanup of the save backups skips it.
     /// </summary>
     public string BackupFolder => Path.Combine(paths.GetBackupsRoot(), BackupFolderName);
 
@@ -40,6 +41,9 @@ public sealed class SharedProfileSettings(IGamePathProvider paths, Func<bool> is
         {
             throw new InvalidOperationException($"'{sourcePath}' is not valid TOML. {exception.Message}", exception);
         }
+
+        // the layouts go first, because they only add to the profile, so when their copy fails the settings of the game are still the old ones
+        await hudLayouts.CopyMissingAsync(paths.GetInstanceHudLayoutsFolder(instanceId), paths.GetSharedProfileHudLayoutsFolder(), cancellationToken).ConfigureAwait(false);
 
         var targetPath = SettingsPath(paths);
         var backupPath = File.Exists(targetPath) ? Backup(targetPath) : null;

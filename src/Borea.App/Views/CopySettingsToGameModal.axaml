@@ -4,7 +4,7 @@
              xmlns:vm="using:Borea.App.ViewModels"
              x:Class="Borea.App.Views.CopySettingsToGameModal"
              x:DataType="vm:MainViewModel">
-    <!-- modal: copy the settings.toml of an instance to the game without mods -->
+    <!-- modal: copy the settings.toml and the HUD layouts of an instance to the game without mods -->
     <ui:Dialog Title="{Binding Localization.CopySettingsToGameTitle}" CloseCommand="{Binding CancelCopySettingsToGameCommand}" CloseText="{Binding Localization.ModalClose}">
         <StackPanel Spacing="16">
             <TextBlock Classes="body-md" Text="{Binding CopySettingsToGameText}" TextWrapping="Wrap" />
