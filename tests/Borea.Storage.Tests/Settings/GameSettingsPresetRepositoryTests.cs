@@ -52,6 +52,19 @@ public sealed class GameSettingsPresetRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveAsync_AHudLayoutThatCannotBeRead_LeavesNothingBehind()
+    {
+        var instanceId = WriteSettings();
+        var layout = Directory.CreateDirectory(Path.Combine(_paths.GetInstanceHudLayoutsFolder(instanceId), "Flight")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(layout, "meta.toml"), "name = \"Flight\"\n");
+        using var locked = new FileStream(Path.Combine(layout, "layout.xml"), FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+
+        await Assert.ThrowsAsync<IOException>(() => _repository.SaveAsync("Full screen", _version, instanceId));
+
+        Assert.Empty(Directory.EnumerateDirectories(_paths.GetGameSettingsPresetsRoot()));
+    }
+
+    [Fact]
     public async Task ListAsync_WithoutAnyPreset_IsEmpty()
     {
         Assert.Empty(await _repository.ListAsync());

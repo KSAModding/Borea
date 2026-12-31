@@ -3,6 +3,7 @@ using Borea.Core.Instances;
 using Borea.Core.Paths;
 using Borea.Core.Settings;
 using Borea.Storage.Files;
+using Borea.Storage.Instances;
 using Borea.Storage.Toml;
 using Tomlyn;
 using Tomlyn.Parsing;
@@ -103,13 +104,21 @@ public sealed class GameSettingsPresetRepository : IGameSettingsPresetRepository
         var presetDir = Path.Combine(_pathProvider.GetGameSettingsPresetsRoot(), preset.Id.ToString());
         var tempDir = presetDir + TempSuffix;
 
-        Directory.CreateDirectory(tempDir);
-        await File.WriteAllTextAsync(Path.Combine(tempDir, SettingsFileName), sourceText, cancellationToken).ConfigureAwait(false);
-        await _hudLayouts.CopyMissingAsync(_pathProvider.GetInstanceHudLayoutsFolder(sourceInstanceId), Path.Combine(tempDir, HudLayoutsFolderName), keepDefault: true, cancellationToken).ConfigureAwait(false);
-        await TomlFileStore.WriteAsync(Path.Combine(tempDir, MetadataFileName), GameSettingsPresetMapper.ToDto(preset), cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            await File.WriteAllTextAsync(Path.Combine(tempDir, SettingsFileName), sourceText, cancellationToken).ConfigureAwait(false);
+            await _hudLayouts.CopyMissingAsync(_pathProvider.GetInstanceHudLayoutsFolder(sourceInstanceId), Path.Combine(tempDir, HudLayoutsFolderName), keepDefault: true, cancellationToken).ConfigureAwait(false);
+            await TomlFileStore.WriteAsync(Path.Combine(tempDir, MetadataFileName), GameSettingsPresetMapper.ToDto(preset), cancellationToken).ConfigureAwait(false);
 
-        Directory.Move(tempDir, presetDir);
-        return preset;
+            Directory.Move(tempDir, presetDir);
+            return preset;
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                FileGameSaveStore.TryDelete(() => Directory.Delete(tempDir, recursive: true));
+        }
     }
 
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
