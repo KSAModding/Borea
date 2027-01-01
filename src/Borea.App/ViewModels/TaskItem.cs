@@ -161,8 +161,7 @@ public sealed partial class TaskItem : ObservableObject
 
     public bool IsFailed => State == TaskState.Failed;
 
-    /// <summary>The dialog that starts a mod list import has no Cancel.</summary>
-    public bool CanStop => Run is not null && Kind != TaskKind.ModListImport;
+    public bool CanStop => Run is not null;
 
     /// <summary>A build copy downloads nothing, so it has no Pause.</summary>
     public bool CanPause => CanStop && Kind is not TaskKind.GameBuildKeep;

@@ -14,6 +14,8 @@ internal sealed record InstallTarget(string Key, InstallTarget? Whole = null)
 
     public static InstallTarget Release(string modId, string version) => new($"release {modId.ToUpperInvariant()} {version}", Mod(modId));
 
+    public static InstallTarget Pack(string packId) => new($"pack {packId.ToUpperInvariant()}");
+
     public static InstallTarget PackMember(string packId, string modId) => new($"member of {packId.ToUpperInvariant()} {modId.ToUpperInvariant()}");
 
     public static InstallTarget ModOf(Guid instanceId, string modId) => new($"mod of {instanceId} {modId.ToUpperInvariant()}");
@@ -21,6 +23,12 @@ internal sealed record InstallTarget(string Key, InstallTarget? Whole = null)
     public static InstallTarget FolderOf(Guid instanceId, GameSaveKind kind, string folderName) => new($"{kind} of {instanceId} {folderName.ToUpperInvariant()}");
 
     public static InstallTarget MissingOf(Guid instanceId) => new($"missing of {instanceId}");
+
+    /// <summary>The update of the pack that the instance was created from.</summary>
+    public static InstallTarget PackOf(Guid instanceId) => new($"pack of {instanceId}");
+
+    /// <summary>An instance that a mod list creates or updates.</summary>
+    public static InstallTarget ModListOf(Guid instanceId) => new($"mod list of {instanceId}");
 
     public static InstallTarget AllOf(Guid instanceId) => new($"all of {instanceId}");
 }

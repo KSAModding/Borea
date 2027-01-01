@@ -137,7 +137,24 @@ public sealed class ModListViewModelTests
     }
 
     [Fact]
-    public async Task Duplicate_DownloadFails_KeepsTheModalAndRemovesTheNewInstance()
+    public async Task Duplicate_NameIsTaken_SaysSoInTheModal()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: ServeArchive);
+        await SeedMainAsync(harness);
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        await viewModel.Instances.Single().DuplicateCommand.ExecuteAsync(null);
+        var review = viewModel.ModListImport!;
+        review.Name = "Main";
+
+        await review.ConfirmCommand.ExecuteAsync(null);
+
+        Assert.Same(review, viewModel.ModListImport);
+        Assert.Equal(harness.Localization.ModalNameTaken, review.InstallError);
+    }
+
+    [Fact]
+    public async Task Duplicate_DownloadFails_SaysSoInAToastAndRemovesTheNewInstance()
     {
         using var harness = await ViewModelHarness.CreateAsync(respond: FailArchive);
         await SeedMainAsync(harness);
@@ -148,8 +165,8 @@ public sealed class ModListViewModelTests
 
         await review.ConfirmCommand.ExecuteAsync(null);
 
-        Assert.NotNull(review.InstallError);
-        Assert.Same(review, viewModel.ModListImport);
+        Assert.Null(viewModel.ModListImport);
+        Assert.True(Assert.Single(viewModel.Toasts.Items).IsFailed);
         Assert.Equal("Main", Assert.Single(await harness.Services.Instances.GetAllAsync()).Name);
         Assert.False(Directory.Exists(harness.Services.Paths.GetInstanceRoot(review.Plan!.InstanceId)));
     }

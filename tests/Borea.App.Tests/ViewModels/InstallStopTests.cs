@@ -282,16 +282,39 @@ public sealed class InstallStopTests
 
         var install = pack.ConfirmInstallCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        pack.Run!.StopCommand.Execute(null);
+        pack.Install.Run!.StopCommand.Execute(null);
         await install;
 
-        Assert.False(pack.IsInstalling);
+        Assert.False(pack.Install.IsInstalling);
         Assert.Null(pack.InstallError);
         Assert.Equal(harness.Localization.FormatInstallStoppedAfter(1, 2), pack.ProgressStatus);
         Assert.Equal("AdvancedFlightComputer", Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods).ModId);
         var toast = Assert.Single(viewModel.Toasts.Items);
         Assert.Equal(harness.Localization.FormatToastInstallStopped(pack.Name), toast.Message);
         Assert.Equal(harness.Localization.FormatToastStoppedInstalled(1, 2), toast.Detail);
+    }
+
+    [Fact]
+    public async Task StopImport_DuringTheSecondMod_LeavesNoInstanceAndCountsNoModAsInstalled()
+    {
+        using var harness = await CreateWithStarterPackAsync();
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        var list = new ModList("Shared", [Entry("AdvancedFlightComputer", "0.7.5"), Entry("MeasureTools", "1.1.10")]);
+        await viewModel.BeginImportAsync("shared.toml", harness.Services.ModListFormat.Write(list));
+
+        var import = viewModel.ModListImport!.ConfirmCommand.ExecuteAsync(null);
+        await _downloading.Task.WaitAsync(Timeout);
+        viewModel.InstallCard.Current!.StopCommand.Execute(null);
+        await import;
+
+        Assert.Empty(await harness.Services.Instances.GetAllAsync());
+        Assert.Contains(harness.Requests, uri => uri.AbsolutePath.EndsWith("/AdvancedFlightComputer.zip", StringComparison.Ordinal));
+        var toast = Assert.Single(viewModel.Toasts.Items);
+        Assert.Equal(harness.Localization.FormatToastCreateInstanceStopped("Shared"), toast.Message);
+        Assert.Null(toast.Detail);
+
+        static ModListEntry Entry(string modId, string version) => new(modId, ModVersion.Parse(version), enabled: true);
     }
 
     [Fact]
@@ -309,7 +332,7 @@ public sealed class InstallStopTests
 
         var install = pack.ConfirmInstallCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        pack.Run!.StopCommand.Execute(null);
+        pack.Install.Run!.StopCommand.Execute(null);
         await install;
 
         Assert.Null(pack.InstallError);

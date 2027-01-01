@@ -455,7 +455,7 @@ public partial class MainViewModel
     {
         if ((targetInstanceId ?? ActiveInstance?.InstanceId) is { } instanceId)
         {
-            if (!pack.IsInstalling)
+            if (!pack.Install.IsInstalling)
                 pack.ContentNames.Clear();
             return PlanPackInstallAsync(pack, instanceId, newInstanceName: null, version, confirm);
         }
@@ -521,27 +521,14 @@ public partial class MainViewModel
     /// <param name="confirm">Waits for the confirmation even without a warning.</param>
     private async Task PlanPackInstallAsync(PackItem pack, Guid? instanceId, string? newInstanceName, ModVersion? version = null, bool confirm = false)
     {
-        if (_services is null || pack.IsInstalling)
+        if (pack.Install.IsInstalling)
             return;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            pack.InstallError = Localization.LibraryFolderBusy;
-            return;
-        }
-
-        var services = _services;
-        pack.ClearOutcome();
-        pack.IsInstalling = true;
         pack.RequestedVersion = version;
-        var run = pack.Run = StartInstallRun(StartPackInstallTask(pack, instanceId));
-        run.IsUnderWay = true;
-        var executed = false;
-        var completed = false;
-        string? stopped = null;
-        try
+        var run = await RunInstallAsync(pack, () => StartPackInstallTask(pack, instanceId), async (services, run) =>
         {
+            pack.ClearOutcome();
+
             // RFC 0110: Borea offers a pack whose forums thread is gone for no new install
             if (pack.ForumsGoneText is { } forumsGone)
                 throw new InvalidOperationException(forumsGone);
@@ -602,11 +589,8 @@ public partial class MainViewModel
             await LearnContentNamesAsync(services, content);
             reasons.AddRange(ContentQuestions(content, contentPlan?.Warnings ?? []));
 
-            if (run.InstallStop.IsRequested)
-            {
-                stopped = StoppedText(run.TaskItem);
-            }
-            else if (confirm || reasons.Count > 0 || choices is not null || (plan is { IsReady: true } && (PackPlanWarnings(plan).Count > 0 || InstallStepsOf(plan).Count > 0)))
+            run.InstallStop.Token.ThrowIfCancellationRequested();
+            if (confirm || reasons.Count > 0 || choices is not null || (plan is { IsReady: true } && (PackPlanWarnings(plan).Count > 0 || InstallStepsOf(plan).Count > 0)))
             {
                 pack.PendingInstall = request;
                 pack.PendingInstanceName = newInstanceName;
@@ -615,29 +599,24 @@ public partial class MainViewModel
                 pack.Choices = choices;
                 HoldPack(pack, plan);
                 if (choices is not null)
-                    ReplanOnChange(pack, choices, replanned => HoldPack(pack, replanned));
+                {
+                    ReplanOnChange(pack, choices, current => PlanChoicesAsync(current, choices), replanned =>
+                    {
+                        choices.Apply(replanned);
+                        HoldPack(pack, replanned);
+                    });
+                }
+
                 pack.ReopenContentName = AskContentName(content, pack.ContentNames, () => PlanPackInstallAsync(pack, instanceId, newInstanceName, version, confirm: true));
                 if (plan is not null)
                     await ShowConflictsAsync(plan, () => PlanPackInstallAsync(pack, instanceId, newInstanceName, version, confirm));
+                return InstallEnd.NotStarted;
             }
-            else
-            {
-                executed = true;
-                stopped = await ExecutePackInstallAsync(services, pack, request, run, newInstanceName);
-                completed = true;
-            }
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            pack.InstallError = exception.Message;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, pack.InstallError);
-            EndRowInstall(pack, stopped);
-        }
 
-        if (executed)
+            return await InstallPackPlanAsync(services, pack, request, plan, run, newInstanceName);
+        });
+
+        if (run is not null)
             await ReloadAfterPackInstallAsync(run, newInstanceName);
     }
 
@@ -742,100 +721,53 @@ public partial class MainViewModel
         pack.PendingPlan = plan;
         pack.InstallWarning = reasons.Count > 0 ? string.Join(" ", reasons.Distinct()) : null;
         if (pack.Choices is { } choices && plan is not null)
-            choices.BlockedText = BlockedText(plan);
+            choices.Hold(plan.IsReady, BlockedText(plan));
     }
 
     /// <summary>The pack names its yanked members itself.</summary>
     private static List<PlanningMessage> PackPlanWarnings(InstallPlan plan)
         => plan.Warnings.Where(warning => warning.Kind != PlanningMessageKind.Yanked).ToList();
 
-    /// <summary>Installs the pack the row holds, unless the plan with its choices asks something new, cannot run, or has a new warning.</summary>
+    /// <summary>Installs the pack the row holds.</summary>
     internal async Task ConfirmPackInstallAsync(PackItem pack)
     {
-        if (_services is null || pack.PendingInstall is not { } request || pack.IsInstalling)
+        if (pack.PendingInstall is not { } request || pack.Choices is { CanRun: false })
             return;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            if (pack.Choices is { } shown)
-                shown.BlockedText = Localization.LibraryFolderBusy;
-            else
-                pack.InstallError = Localization.LibraryFolderBusy;
-            return;
-        }
-
-        var services = _services;
         var newInstanceName = pack.PendingInstanceName;
-        pack.IsInstalling = true;
-        var run = pack.Run = StartInstallRun(StartPackInstallTask(pack, newInstanceName is null ? request.InstanceId : null));
-        run.IsUnderWay = true;
-        var executed = false;
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
-        int? revision = null;
-        try
+        var run = await RunInstallAsync(pack, () => StartPackInstallTask(pack, newInstanceName is null ? request.InstanceId : null), async (services, run) =>
         {
             if (newInstanceName is not null && !await services.Instances.IsNameAvailableAsync(newInstanceName))
                 throw new InvalidOperationException(Localization.ModalNameTaken);
 
+            var planned = pack.PendingPlan;
             if (pack.Choices is { } choices)
-            {
-                await WhenPlanningEndedAsync(choices);
-                revision = choices.Revision;
-                var shown = (pack.PendingPlan ?? choices.ShownPlan)?.Warnings ?? [];
-                var instance = newInstanceName is null
-                    ? await services.Instances.GetByIdAsync(choices.InstanceId) ?? throw new InvalidOperationException(Localization.InstallInstanceMissing)
-                    : choices.NewInstance ?? NewPackInstance(newInstanceName, request.Pack.Metadata!);
-                var plan = await PlanWithChoicesAsync(services, PlanningRequest(services, instance, choices.Requested), choices);
-                if (revision != choices.Revision)
-                    return;
-
-                if (choices.Apply(plan) || !plan.IsReady || !WereShown(plan.Warnings, shown))
-                {
-                    HoldPack(pack, plan);
-                    return;
-                }
-
                 request = request with { Recommended = choices.SelectedRecommendations, Alternatives = choices.SelectedAlternatives };
-            }
 
             // the confirmation named the changed files of these items, so going on replaces them
             request = request with { DiscardChangesOf = ChangedContent(pack.PendingContent) };
             pack.CancelInstall();
-            executed = true;
-            stopped = await ExecutePackInstallAsync(services, pack, request, run, newInstanceName);
-            error = pack.InstallError;
-            completed = true;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = exception.Message;
-            if (pack.Choices is { } choices)
-                choices.BlockedText = error;
-            else
-                pack.InstallError = error;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, error);
-            EndRowInstall(pack, stopped);
-            if (error is null)
-                ReplanIfChanged(pack, revision);
-        }
+            return await InstallPackPlanAsync(services, pack, request, planned, run, newInstanceName);
+        });
 
-        if (executed)
+        if (run is not null)
             await ReloadAfterPackInstallAsync(run, newInstanceName);
     }
 
-    /// <summary>Returns what the row shows after a stop, or null when nothing stopped the pack.</summary>
-    private async Task<string?> ExecutePackInstallAsync(BoreaServices services, PackItem pack, ModPackInstallRequest request, InstallRun run, string? newInstanceName)
+    /// <param name="planned">The plan of the mods that the player saw, or null for a pack without mods.</param>
+    private async Task<InstallEnd> InstallPackPlanAsync(BoreaServices services, PackItem pack, ModPackInstallRequest request, InstallPlan? planned, InstallRun run, string? newInstanceName)
     {
-        run.TaskItem.MarkRunning();
+        if (newInstanceName is null && planned is not null)
+            await TakeTurnAsync(services, run, planned);
+        else
+            await _installQueue.EnterAsync(run);
+
         var result = newInstanceName is null
-            ? await services.ModPackInstaller.InstallAsync(request, ProgressOf(pack), run.InstallStop)
-            : await services.ModPackInstaller.CreateAndInstallAsync(newInstanceName, request, ProgressOf(pack), run.InstallStop);
+            ? await services.ModPackInstaller.InstallAsync(request, run.Follow(), run.InstallStop)
+            : await services.ModPackInstaller.CreateAndInstallAsync(newInstanceName, request, run.Follow(), run.InstallStop);
+
+        // the installer changes nothing when the pack is blocked, so the pack says why and no toast does
+        run.TaskItem.NeverStarted = result.Plan is not { IsReady: true };
         if (newInstanceName is not null && result.InstanceId != Guid.Empty)
             run.TaskItem.SetInstance(result.InstanceId, newInstanceName);
         if (newInstanceName is not null)
@@ -845,24 +777,20 @@ public partial class MainViewModel
         if (result.IsStopped)
         {
             var installed = result.Members.Count(member => member.Status is ModPackMemberStatus.Installed or ModPackMemberStatus.Replaced);
-            var total = result.Plan?.Operations.Count ?? 0;
-            run.TaskItem.StoppedAfter = (installed, total);
-            return StoppedText(run.TaskItem, installed, total);
+            throw new InstallStoppedException(installed, result.Plan?.Operations.Count ?? 0);
         }
 
         // the mods of a pack are complete without its vehicles and saves, so an item that did not install is named on its own
         if (result.IsComplete)
         {
-            pack.InstallError = ContentProblems(result.Content);
             pack.InstallNote = SkippedContent(result.Content);
-            return null;
+            return ContentProblems(result.Content) is { } problems ? InstallEnd.Failed(problems) : InstallEnd.Done;
         }
 
-        pack.InstallError = IncompleteText(result);
         if (result.Plan is { } plan)
             await ShowConflictsAsync(plan, () => PlanPackInstallAsync(pack, newInstanceName is null ? request.InstanceId : null, newInstanceName, pack.RequestedVersion));
 
-        return null;
+        return InstallEnd.Failed(IncompleteText(result));
     }
 
     /// <summary>Names each member that kept the pack from installing and why.</summary>
@@ -903,7 +831,7 @@ public enum PackPageTab
 /// <summary>
 /// One row of the Modpacks tab, and the pack the pack page shows.
 /// </summary>
-public sealed partial class PackItem : ObservableObject, IInstallProgressRow
+public sealed partial class PackItem : ObservableObject, IInstallRow
 {
     private readonly MainViewModel _owner;
 
@@ -1010,25 +938,13 @@ public sealed partial class PackItem : ObservableObject, IInstallProgressRow
     /// <summary>True when an instance other than the active one holds every mod the pack pins.</summary>
     internal bool IsInOtherInstance { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanInstall))]
-    [NotifyPropertyChangedFor(nameof(CanStartInstance))]
-    private bool _isInstalling;
-
-    /// <summary>Whether the page offers a new instance from the pack, which a pack whose forums thread is gone does not get (RFC 0110).</summary>
-    public bool CanStartInstance => !IsInstalling && ForumsUnavailableSince is null;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.Pack(PackId));
 
     [ObservableProperty]
     private string? _progressStatus;
 
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
+    /// <summary>Whether the page offers a new instance from the pack, which a pack whose forums thread is gone does not get (RFC 0110).</summary>
+    public bool CanStartInstance => ForumsUnavailableSince is null;
 
     [ObservableProperty]
     private string? _installError;
@@ -1105,7 +1021,7 @@ public sealed partial class PackItem : ObservableObject, IInstallProgressRow
     public bool HasResults => Results.Count > 0;
 
     /// <summary>A pack whose forums thread is gone gets no new install (RFC 0110).</summary>
-    public bool CanInstall => !IsInstalled && !IsInstalling && ForumsUnavailableSince is null;
+    public bool CanInstall => !IsInstalled && ForumsUnavailableSince is null;
 
     public string InstalledAutomationName => _owner.Localization.FormatDiscoverInstalledMod(Name);
 

@@ -40,7 +40,7 @@ public partial class MainViewModel
     private Instance? _selectedInstanceEntity;
     private IReadOnlyList<ContentItem> _content = [];
     private ModPackMetadata? _contentPack;
-    private readonly Dictionary<Guid, IPlanRow> _runningUpdates = [];
+    private readonly Dictionary<Guid, IInstallRow> _runningUpdates = [];
 
     /// <summary>A plan of "Update all" that came to wait while another instance was shown, until the page of its instance opens again.</summary>
     private readonly Dictionary<Guid, UpdateAllItem> _heldUpdates = [];
@@ -686,7 +686,7 @@ public partial class MainViewModel
     /// an error or a stop is shown again afterwards, on the row of the same mod.
     /// </summary>
     /// <returns>Whether the update ran.</returns>
-    private async Task<bool> RunUpdateAsync(IPlanRow row, Guid instanceId, Func<Task<bool>> run)
+    private async Task<bool> RunUpdateAsync(IInstallRow row, Guid instanceId, Func<Task<bool>> run)
     {
         if (!_runningUpdates.TryAdd(instanceId, row))
             return false;
@@ -722,7 +722,7 @@ public partial class MainViewModel
     }
 
     /// <summary>The row of the instance page that shows the same change after a reload built new rows.</summary>
-    private IPlanRow? ShownRow(IPlanRow row) => row switch
+    private IInstallRow? ShownRow(IInstallRow row) => row switch
     {
         ContentItem item => _content.FirstOrDefault(content => ModIds.Equals(content.ModId, item.ModId)),
         PackUpdateItem => PackUpdate,
@@ -733,7 +733,7 @@ public partial class MainViewModel
 
     /// <summary>The row that plans a change again after the conflict modal. While the page shows another instance, the old row still plans for its own instance, and the row of the page would change the wrong one.</summary>
     private TRow? RetryRow<TRow>(TRow row, Guid instanceId)
-        where TRow : class, IPlanRow
+        where TRow : class, IInstallRow
         => SelectedInstance?.InstanceId == instanceId ? ShownRow(row) as TRow : row;
 
     /// <summary>What the Home launch button starts, which is the option last chosen in its menu.</summary>

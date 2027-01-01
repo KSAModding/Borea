@@ -78,13 +78,10 @@
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedPack.LinkRequestText}" IsVisible="{Binding SelectedPack.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm warning" Text="{Binding SelectedPack.InstallWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <Button Classes="tertiary" Content="{Binding Localization.PackContentChooseName}" Command="{Binding SelectedPack.ChooseContentNameCommand}" IsVisible="{Binding SelectedPack.CanChooseContentName, FallbackValue={x:False}}" VerticalAlignment="Center" />
-                                <Button Classes="primary" Content="{Binding SelectedPack.ConfirmInstallText}" Command="{Binding SelectedPack.ConfirmInstallCommand}" IsEnabled="{Binding SelectedPack.Choices.IsComplete, FallbackValue={x:True}}" />
+                                <Button Classes="primary" Content="{Binding SelectedPack.ConfirmInstallText}" Command="{Binding SelectedPack.ConfirmInstallCommand}" IsEnabled="{Binding SelectedPack.Choices.CanRun, FallbackValue={x:True}}" />
                                 <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedPack.CancelInstallCommand}" />
                             </WrapPanel>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="mono-md secondary" Text="{Binding SelectedPack.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            </WrapPanel>
+                            <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.ProgressStatus}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding SelectedPack.InstallError}" IsVisible="{Binding SelectedPack.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="body-sm secondary" Text="{Binding SelectedPack.InstallNote}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedPack.InstallNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <!-- what the authors of the members still ask for after an install, until the player dismisses it -->
@@ -94,13 +91,27 @@
                             </Grid>
                         </StackPanel>
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
-                            <Button Classes="primary large" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
-                                <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
-                            </Button>
-                            <!-- as high as Add, whose place it takes -->
-                            <views:InstallProgressView Classes="long" DataContext="{Binding SelectedPack}" MinHeight="38" IsVisible="{Binding IsInstalling, FallbackValue={x:False}}" />
+                            <views:InstallSlot State="{Binding SelectedPack.Install}" Look="Word">
+                                <!-- a slot with nothing in it would still take the gap to the next button -->
+                                <views:InstallSlot.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="SelectedPack.CanInstall" />
+                                        <Binding Path="SelectedPack.Install.IsInstalling" />
+                                    </MultiBinding>
+                                </views:InstallSlot.IsVisible>
+                                <Button Classes="primary large" Command="{Binding SelectedPack.InstallCommand}" IsVisible="{Binding SelectedPack.CanInstall}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                                    <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
+                                </Button>
+                            </views:InstallSlot>
                             <ui:Chip Classes="positive" VerticalAlignment="Center" IsVisible="{Binding SelectedPack.IsInstalled}" ToolTip.Tip="{Binding InstalledInText}" Text="{Binding Localization.DiscoverInstalled}" />
-                            <Button Classes="secondary large" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" IsVisible="{Binding SelectedPack.CanStartInstance, FallbackValue={x:False}}" VerticalAlignment="Center" />
+                            <Button Classes="secondary large" Content="{Binding Localization.PackNewInstance}" Command="{Binding SelectedPack.NewInstanceCommand}" VerticalAlignment="Center">
+                                <Button.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="SelectedPack.CanStartInstance" />
+                                        <Binding Path="!SelectedPack.Install.IsInstalling" />
+                                    </MultiBinding>
+                                </Button.IsVisible>
+                            </Button>
                             <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -334,7 +345,7 @@
                                         <ui:Chip HorizontalAlignment="Left" Text="{Binding GameVersionText}" />
                                         <TextBlock Classes="body-md secondary" Text="{Binding PublishedText}" ToolTip.Tip="{Binding PublishedDateText}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Classes="body-md secondary" Text="{Binding ModCount}" />
-                                        <Grid ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right" IsVisible="{Binding !Pack.IsInstalling}">
+                                        <Grid ColumnDefinitions="32,32" ColumnSpacing="8" HorizontalAlignment="Right" IsVisible="{Binding !Pack.Install.IsInstalling}">
                                             <Button Classes="icon" Command="{Binding NewInstanceCommand}" IsVisible="{Binding Pack.CanStartInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.PackNewInstance}">
                                                 <ui:Icon Kind="HardDrives" Size="16" />
                                             </Button>

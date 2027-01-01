@@ -185,6 +185,9 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatToastInstallStopped(string content)
         => string.Format(CultureInfo.CurrentCulture, Resources.ToastInstallStoppedFormat, content);
 
+    public string FormatToastCreateInstanceStopped(string name)
+        => string.Format(CultureInfo.CurrentCulture, Resources.ToastCreateInstanceStoppedFormat, name);
+
     public string ToastLibraryFolderStopped => Resources.ToastLibraryFolderStopped;
 
     public string FormatToastGameBuildKeepStopped(string build)

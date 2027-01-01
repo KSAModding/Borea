@@ -80,7 +80,6 @@ public sealed class ContentHeaderTests
     {
         Add,
         Installing,
-        Stopping,
         Installed,
     }
 
@@ -89,26 +88,25 @@ public sealed class ContentHeaderTests
     {
         var viewModel = harness.ViewModel;
         InstallRun? run = null;
-        if (state is HeaderState.Installing or HeaderState.Stopping)
+        if (state == HeaderState.Installing)
         {
             var task = new TaskRegistry(harness.Localization, () => null, () => null, _ => Task.CompletedTask).Start(TaskKind.ModInstall, null, null, null, null, null, TaskState.Running);
-            run = new InstallRun(harness.Localization, task) { IsFinishingMod = state == HeaderState.Stopping, IsStopping = state == HeaderState.Stopping };
+            run = new InstallRun(harness.Localization, task);
         }
+
+        var install = pack ? viewModel.SelectedPack!.Install : viewModel.SelectedContent!.Install;
+        if (install.Mark is { } before)
+            install.Hide([before]);
+        if (run is not null)
+            install.Show(run, run.Mark);
 
         if (pack)
         {
-            viewModel.SelectedPack!.Run = run;
-            viewModel.SelectedPack.IsInstalling = run is not null;
-            viewModel.SelectedPack.IsInstalled = state == HeaderState.Installed;
+            viewModel.SelectedPack!.IsInstalled = state == HeaderState.Installed;
         }
         else
         {
-            var install = viewModel.SelectedContent!.Install;
-            if (install.Mark is { } before)
-                install.Hide([before]);
-            if (run is not null)
-                install.Show(run, run.Mark);
-            viewModel.SelectedContent.IsInstalled = state == HeaderState.Installed;
+            viewModel.SelectedContent!.IsInstalled = state == HeaderState.Installed;
         }
     }
 
@@ -263,8 +261,8 @@ public sealed class ContentHeaderTests
     [InlineData(true, "de", 1920, HeaderState.Add)]
     [InlineData(false, "en", 860, HeaderState.Installed)]
     [InlineData(false, "de", 1280, HeaderState.Installed)]
-    [InlineData(true, "en", 860, HeaderState.Stopping)]
-    [InlineData(true, "de", 860, HeaderState.Stopping)]
+    [InlineData(true, "en", 860, HeaderState.Installing)]
+    [InlineData(true, "de", 860, HeaderState.Installing)]
     [InlineData(false, "en", 860, HeaderState.Installing)]
     [InlineData(false, "de", 860, HeaderState.Installing)]
     public async Task Header_ShowsEveryButtonWholeAndKeepsTheWordsOfTheTitleWhole(bool pack, string culture, double width, HeaderState state)
@@ -283,12 +281,12 @@ public sealed class ContentHeaderTests
             var header = page.GetVisualDescendants().OfType<ContentHeaderPanel>().Single();
             var problems = new List<string>();
             var buttons = header.Children[2].GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-            // while it installs, the ring and its word take the place of the button, and only the menu stays, as it does beside a pack that stops
-            if (buttons.Count < (state is HeaderState.Installing or HeaderState.Stopping ? 1 : pack ? 3 : 2))
+            // while it installs, the ring and its word take the place of the button, and only the menu stays
+            if (buttons.Count < (state == HeaderState.Installing ? 1 : pack ? 3 : 2))
                 problems.Add($"only {buttons.Count} buttons show in the header");
-            if (state is HeaderState.Installing or HeaderState.Stopping)
+            if (state == HeaderState.Installing)
             {
-                var word = Shown(page, pack ? harness.Localization.InstallStoppingAfterMod : harness.Localization.InstallWordDownloading)!;
+                var word = Shown(page, harness.Localization.InstallWordDownloading)!;
                 if (BoundsIn(body, word).Right > body.Bounds.Width + 0.5 || NaturalWidth(word, word.Text) > word.Bounds.Width + 0.5)
                     problems.Add($"{word.Text} does not show whole in the header");
             }

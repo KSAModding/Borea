@@ -94,13 +94,12 @@ public sealed partial class InstallChoices : ViewModelBase
         BlockedText = blockedText;
     }
 
-    /// <summary>Shows the choices of a new plan, keeps what the user selected before, and returns whether the plan asks something new.</summary>
-    internal bool Apply(InstallPlan plan)
+    /// <summary>Shows the choices of a new plan and keeps what the user selected before.</summary>
+    internal void Apply(InstallPlan plan)
     {
         var shown = plan.Choices
             .Where(choice => _keys.Contains(choice.Key) || choice.Kind != PlanningChoiceKind.Alternative || choice.Selected is null)
             .ToList();
-        var added = shown.Any(choice => !_keys.Contains(choice.Key));
 
         var recommended = shown
             .Where(choice => choice.Kind == PlanningChoiceKind.Recommendation)
@@ -128,7 +127,6 @@ public sealed partial class InstallChoices : ViewModelBase
         OnPropertyChanged(nameof(HasRecommended));
         OnPropertyChanged(nameof(HasSuggested));
         Refresh();
-        return added;
     }
 
     internal void Refresh()

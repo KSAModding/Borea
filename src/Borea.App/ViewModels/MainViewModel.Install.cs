@@ -25,9 +25,11 @@ internal interface IInstallProgress
     InstallRun? Run { get; }
 }
 
-/// <summary>A row that holds a plan until the user confirms it, and says what the install came to.</summary>
-internal interface IPlanRow
+/// <summary>A row, notice or dialog that starts an install. It holds what the install asks and says, and <see cref="Install"/> what it does.</summary>
+internal interface IInstallRow
 {
+    InstallState Install { get; }
+
     /// <summary>The plan that waits until the user confirms it.</summary>
     InstallPlan? PendingPlan { get; set; }
 
@@ -40,25 +42,6 @@ internal interface IPlanRow
 
     /// <summary>What the player reads on the row besides the ring: that an update still looks for releases, and after a stop how far the install got.</summary>
     string? ProgressStatus { get; set; }
-}
-
-/// <summary>A row, notice or dialog that starts an install. It holds what the install asks and says, and <see cref="Install"/> what it does.</summary>
-internal interface IInstallRow : IPlanRow
-{
-    InstallState Install { get; }
-}
-
-/// <summary>A pack or a mod list, which shows its own progress beside Pause and Cancel.</summary>
-internal interface IInstallProgressRow : IPlanRow, IInstallProgress
-{
-    bool IsInstalling { get; set; }
-
-    new double Progress { get; set; }
-
-    /// <summary>Size and time left while downloading, otherwise null.</summary>
-    string? ProgressDetail { get; set; }
-
-    new InstallRun? Run { get; set; }
 }
 
 /// <summary>How an install ended.</summary>
@@ -215,16 +198,6 @@ public partial class MainViewModel
             choices.BlockedText = error;
         else
             row.InstallError = error;
-    }
-
-    /// <param name="stopped">What the row or the pack update notice shows after a stop, or null.</param>
-    private static void EndRowInstall(IInstallProgressRow row, string? stopped)
-    {
-        row.IsInstalling = false;
-        row.Run = null;
-        row.Progress = 0;
-        row.ProgressStatus = stopped;
-        row.ProgressDetail = null;
     }
 
     /// <summary>What a stopped install shows where its progress was.</summary>
@@ -608,76 +581,6 @@ public partial class MainViewModel
         return await PlanWithChoicesAsync(services, request, choices);
     }
 
-    /// <summary>Plans again after each change of the choices, so that the confirm button shows the size of the plan that Confirm runs.</summary>
-    private void ReplanOnChange(IInstallProgressRow row, InstallChoices choices, Action<InstallPlan> hold)
-    {
-        choices.Replan = () =>
-        {
-            choices.ShownPlan = row.PendingPlan ?? choices.ShownPlan;
-            row.PendingPlan = null;
-            choices.BlockedText = null;
-            if (choices.Planning.IsCompleted)
-                choices.Planning = ReplanChoicesAsync(row, choices, hold);
-        };
-    }
-
-    /// <summary>Plans one change at a time and drops a plan that a later change made outdated. A plan that fails or cannot run is left to Confirm.</summary>
-    private async Task ReplanChoicesAsync(IInstallProgressRow row, InstallChoices choices, Action<InstallPlan> hold)
-    {
-        try
-        {
-            while (IsShown())
-            {
-                var revision = choices.Revision;
-                var plan = await TryPlanAsync(choices);
-                if (revision != choices.Revision)
-                    continue;
-
-                if (plan is { IsReady: true } && IsShown())
-                    hold(plan);
-                return;
-            }
-        }
-        catch (Exception exception)
-        {
-            _services?.Log.Write("The plan after a change of the install choices failed.", exception);
-        }
-
-        bool IsShown() => ReferenceEquals(row.Choices, choices) && !row.IsInstalling;
-    }
-
-    /// <summary>Lets the plan of an earlier change end before Confirm plans, so that no plan outlives the install.</summary>
-    private static async Task WhenPlanningEndedAsync(InstallChoices choices)
-        => await choices.Planning.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-
-    /// <summary>Plans again after Confirm when the user changed a choice while Confirm planned.</summary>
-    private static void ReplanIfChanged(IInstallProgressRow row, int? revision)
-    {
-        if (row.Choices is { } choices && choices.Revision != revision)
-            choices.Replan?.Invoke();
-    }
-
-    /// <summary>Plans from the index that Borea holds, or returns null when that fails.</summary>
-    private async Task<InstallPlan?> TryPlanAsync(InstallChoices choices)
-    {
-        if (_services is not { } services)
-            return null;
-
-        try
-        {
-            var instance = choices.NewInstance ?? await services.Instances.GetByIdAsync(choices.InstanceId);
-            if (instance is null)
-                return null;
-
-            var request = PlanningRequest(services, instance, choices.Requested);
-            return await PlanWithChoicesAsync(services, request with { Repository = ChoicePlanMods(services) }, choices);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            return null;
-        }
-    }
-
     /// <summary>
     /// Runs the plan the row holds after the user confirmed it.
     /// </summary>
@@ -717,38 +620,6 @@ public partial class MainViewModel
         row.InstallWarning = null;
         row.InstallError = null;
         row.Choices = null;
-    }
-
-    /// <summary>
-    /// Reports land on the UI thread through <see cref="Progress{T}"/>, and
-    /// each install gets its own text so its download rate starts fresh.
-    /// </summary>
-    private IProgress<InstallProgress> ProgressOf(IInstallProgressRow row)
-    {
-        var text = new InstallProgressText(Localization);
-        InstallProgress? paused = null;
-        void Show(InstallProgress value)
-        {
-            if (!row.IsInstalling)
-                return;
-
-            text.Report(value);
-            paused = text.IsPaused ? value : null;
-            row.Progress = text.Percent;
-            row.ProgressStatus = text.Status;
-            row.ProgressDetail = text.Detail;
-            if (row.Run is { } run)
-            {
-                run.Report(value, text.HasPercent ? text.Percent : null);
-                run.TaskItem.Report(text);
-            }
-        }
-
-        if (row.Run is not { } started)
-            return new Progress<InstallProgress>(Show);
-
-        started.RepeatPausedReport = () => { if (paused is { } value) started.ShowReport(() => Show(value)); };
-        return new Progress<InstallProgress>(value => started.ShowReport(() => Show(value)));
     }
 
     /// <summary>

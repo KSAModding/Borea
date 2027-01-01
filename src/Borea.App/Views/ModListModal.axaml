@@ -6,10 +6,10 @@
              x:Class="Borea.App.Views.ModListModal"
              x:DataType="vm:MainViewModel">
     <!-- the plan of a duplicate, an import or a modlist link, before the new instance exists or the update of an instance runs -->
-    <ui:Dialog DataContext="{Binding ModListImport}" x:DataType="vm:ModListImportItem" Title="{Binding Title}" CloseCommand="{Binding CancelCommand}" CloseText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ModalClose}" IsCloseEnabled="{Binding !IsInstalling}">
+    <ui:Dialog DataContext="{Binding ModListImport}" x:DataType="vm:ModListImportItem" Title="{Binding Title}" CloseCommand="{Binding CancelCommand}" CloseText="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ModalClose}">
         <StackPanel Spacing="16">
             <!-- a link with an id offers to update the instances an earlier link with the same id created, or a new instance; the view model keeps one selected -->
-            <ItemsControl ItemsSource="{Binding Targets}" IsVisible="{Binding HasTargets}" IsEnabled="{Binding !IsInstalling}">
+            <ItemsControl ItemsSource="{Binding Targets}" IsVisible="{Binding HasTargets}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="8" />
@@ -24,7 +24,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             <ui:Field Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ModalNameLabel}" IsVisible="{Binding !IsUpdate}">
-                <TextBox Text="{Binding Name}" IsEnabled="{Binding !IsInstalling}" HorizontalAlignment="Stretch">
+                <TextBox Text="{Binding Name}" HorizontalAlignment="Stretch">
                     <TextBox.KeyBindings>
                         <KeyBinding Gesture="Enter" Command="{Binding ConfirmCommand}" />
                         <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
@@ -98,10 +98,6 @@
             <ui:Banner Classes="compact danger" Message="{Binding BlockedText}" IsVisible="{Binding BlockedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <ui:Banner Classes="compact danger" Message="{Binding PlanError}" IsVisible="{Binding PlanError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <ui:Banner Classes="compact danger" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <StackPanel Spacing="4" IsVisible="{Binding IsInstalling}">
-                <ProgressBar Value="{Binding Progress}" Maximum="100" />
-                <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
         </StackPanel>
         <ui:Dialog.Footer>
             <!-- the call to action comes after the list, as in the modal of a new instance -->

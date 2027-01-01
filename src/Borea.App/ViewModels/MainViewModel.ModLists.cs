@@ -169,50 +169,41 @@ public partial class MainViewModel
             return;
         }
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        if (!await services.Instances.IsNameAvailableAsync(item.Name.Trim()))
         {
-            item.InstallError = Localization.LibraryFolderBusy;
+            item.InstallError = Localization.ModalNameTaken;
             return;
         }
 
-        item.InstallError = null;
-        item.IsInstalling = true;
-        var run = item.Run = StartInstallRun(StartTask(TaskKind.ModListImport, item.Name.Trim(), plan.InstanceId));
-        run.IsUnderWay = true;
-        var completed = false;
-        var stopped = false;
-        try
-        {
-            var created = await InstallerFor(services).InstallAsync(plan, item.Name.Trim(), ProgressOf(item), run.InstallStop);
-            completed = true;
-            if (ReferenceEquals(ModListImport, item))
-                ModListImport = null;
-            if (created.Activated)
-                ShowSuccessToast(() => Localization.FormatLibraryNowActive(created.Instance.Name));
-            ShowSettingsNotCopied(created.Instance.Name, created.SettingsError);
-        }
-        catch (InstallStoppedException)
-        {
-            // only a closing window stops an import, and the installer removed the new instance again
-            stopped = true;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            item.InstallError = exception.Message;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped, item.InstallError);
-            EndRowInstall(item, null);
-        }
+        // the player can close the modal during the check
+        if (ModListImport != item)
+            return;
 
-        await ReloadInstancesAsync();
+        var run = await RunInstallAsync(item, () => StartTask(TaskKind.ModListImport, item.Name.Trim(), plan.InstanceId), async (services, run) =>
+        {
+            ModListImport = null;
+            await _installQueue.EnterAsync(run);
+            try
+            {
+                var created = await InstallerFor(services).InstallAsync(plan, item.Name.Trim(), run.Follow(), run.InstallStop);
+                if (created.Activated)
+                    ShowSuccessToast(() => Localization.FormatLibraryNowActive(created.Instance.Name));
+                ShowSettingsNotCopied(created.Instance.Name, created.SettingsError);
+                return InstallEnd.Done;
+            }
+            catch (InstallStoppedException)
+            {
+                // the installer removed the new instance again, so no mod of it counts as installed
+                return InstallEnd.Stopped(StoppedText(run.TaskItem));
+            }
+        });
+        if (run is not null)
+            await ReloadInstancesAsync();
     }
 
     /// <summary>
     /// Runs the update like the other changes of an instance, one at a time per instance, so the instance page cannot change
-    /// it meanwhile. The modal stays open after an error or a stop and names the mods that the update would remove and are still there.
+    /// it meanwhile. An error names the mods that the update would remove and are still there.
     /// </summary>
     private async Task ConfirmModListUpdateAsync(BoreaServices services, ModListImportItem item, ModListUpdatePlan update)
     {
@@ -230,50 +221,36 @@ public partial class MainViewModel
             return;
         }
 
-        await RunUpdateAsync(item, instanceId, () => RunModListUpdateAsync(services, item, update));
+        // the player can close the modal during the check
+        if (ModListImport != item)
+            return;
+
+        await RunUpdateAsync(item, instanceId, () => RunModListUpdateAsync(item, update));
     }
 
-    private async Task<bool> RunModListUpdateAsync(BoreaServices services, ModListImportItem item, ModListUpdatePlan update)
-    {
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+    private async Task<bool> RunModListUpdateAsync(ModListImportItem item, ModListUpdatePlan update)
+        => await RunInstallAsync(item, () => StartTask(TaskKind.PackUpdate, update.Instance.Name, update.Instance.InstanceId), async (services, run) =>
         {
-            item.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
+            ModListImport = null;
+            try
+            {
+                await TakeTurnAsync(services, run, update.Plan.Plan, planAgain: async () =>
+                {
+                    var current = await InstallerFor(services).PlanUpdateAsync(update.Plan.Request, update.Instance.InstanceId);
+                    if (!WereShown(current.Changes, update.Changes))
+                        return null;
 
-        item.InstallError = null;
-        item.IsInstalling = true;
-        var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, update.Instance.Name, update.Instance.InstanceId));
-        run.IsUnderWay = true;
-        run.TaskItem.MarkRunning(update.Plan.Plan);
-        var completed = false;
-        var stopped = false;
-        string? error = null;
-        try
-        {
-            await InstallerFor(services).UpdateAsync(update, ProgressOf(item), run.InstallStop);
-            completed = true;
-            if (ReferenceEquals(ModListImport, item))
-                ModListImport = null;
-        }
-        catch (InstallStoppedException)
-        {
-            stopped = true;
-            item.InstallError = Sentences(Localization.UpdateStopped, await StillInstalledTextAsync(services, update));
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = item.InstallError = Sentences(exception.Message, await StillInstalledTextAsync(services, update));
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped, error);
-            EndRowInstall(item, null);
-        }
-
-        return true;
-    }
+                    update = current;
+                    return current.Plan.Plan;
+                });
+                await InstallerFor(services).UpdateAsync(update, run.Follow(), run.InstallStop);
+                return InstallEnd.Done;
+            }
+            catch (Exception exception) when (!run.InstallStop.IsRequested && IsInstallFailure(exception))
+            {
+                return InstallEnd.Failed(Sentences(InstallFailureText(exception), await StillInstalledTextAsync(services, update)));
+            }
+        }) is not null;
 
     /// <summary>Names the mods that the update would remove and the instance still has, or null when it has none of them.</summary>
     private async Task<string?> StillInstalledTextAsync(BoreaServices services, ModListUpdatePlan update)
@@ -288,7 +265,7 @@ public partial class MainViewModel
 
     internal void CancelModList(ModListImportItem item)
     {
-        if (!item.IsInstalling && ReferenceEquals(ModListImport, item))
+        if (ReferenceEquals(ModListImport, item))
             ModListImport = null;
     }
 
@@ -412,7 +389,7 @@ public partial class MainViewModel
 /// The modal of a duplicate, an import or a modlist link: the plan, and the name the new instance gets. A link with an id
 /// can instead update an instance that an earlier link with the same id created.
 /// </summary>
-public sealed partial class ModListImportItem : ObservableObject, IInstallProgressRow
+public sealed partial class ModListImportItem : ObservableObject, IInstallRow
 {
     private readonly MainViewModel _owner;
     private bool _choosing;
@@ -440,13 +417,13 @@ public sealed partial class ModListImportItem : ObservableObject, IInstallProgre
 
     public string ConfirmText => IsUpdate ? _owner.Localization.ContentUpdate : _owner.Localization.LibraryCreate;
 
-    InstallPlan? IPlanRow.PendingPlan
+    InstallPlan? IInstallRow.PendingPlan
     {
         get => SelectedUpdate?.Plan.Plan;
         set { }
     }
 
-    InstallChoices? IPlanRow.Choices
+    InstallChoices? IInstallRow.Choices
     {
         get => null;
         set { }
@@ -525,21 +502,10 @@ public sealed partial class ModListImportItem : ObservableObject, IInstallProgre
     [NotifyPropertyChangedFor(nameof(CanConfirm))]
     private string _name;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanConfirm))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.ModListOf(ShownPlan!.InstanceId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -552,7 +518,7 @@ public sealed partial class ModListImportItem : ObservableObject, IInstallProgre
     [ObservableProperty]
     private string? _planError;
 
-    public bool CanConfirm => ShownPlan is { Plan.IsReady: true } && !IsInstalling && (IsUpdate || !string.IsNullOrWhiteSpace(Name));
+    public bool CanConfirm => ShownPlan is { Plan.IsReady: true } && (IsUpdate || !string.IsNullOrWhiteSpace(Name));
 
     public ModListImportItem(MainViewModel owner, ModListPlan? plan, string name, bool isDuplicate, IReadOnlyList<string> notCopied)
     {

@@ -129,6 +129,31 @@ public sealed class InstallQueueTests
         Assert.Contains(harness.ViewModel.Tasks.History, task => task.FailureReason == harness.Localization.ManualInstallsInstanceChanged);
     }
 
+    [Fact]
+    public async Task PackThatWaits_InstallsAfterTheInstallBeforeIt()
+    {
+        using var harness = await CreateAsync(PackViewModelTests.WithPacks(PackViewModelTests.Pack("tools", "Tools", PackViewModelTests.Version("1.0.0", PackViewModelTests.Pin(Second, "1.1.10")))));
+        var pack = await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+            harness.ViewModel.ShowDiscoverModpacksCommand.Execute(null);
+            var pack = Assert.Single(harness.ViewModel.DiscoverPacks);
+            await pack.InstallCommand.ExecuteAsync(null);
+            var packInstall = pack.ConfirmInstallCommand.ExecuteAsync(null);
+            await WaitUntilAsync(() => pack.Install.Run is { IsWaiting: true });
+
+            _first.Go.SetResult();
+            _second.Go.SetResult();
+            await firstInstall.WaitAsync(Timeout);
+            await packInstall.WaitAsync(Timeout);
+            return pack;
+        });
+
+        Assert.Null(pack.InstallError);
+        Assert.Equal([First, Second], await InstalledAsync(harness));
+    }
+
     /// <summary>The question leaves with its confirmation, so a stopped wait leaves no question without a plan.</summary>
     [Fact]
     public async Task UpdateAllThatWaits_AsksNothingAnymore_AlsoAfterAStop()

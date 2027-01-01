@@ -1998,6 +1998,9 @@
   <data name="ToastGameBuildAddedFormat" xml:space="preserve">
     <value>KSA {0} kept in Game Builds</value>
   </data>
+  <data name="ToastCreateInstanceStoppedFormat" xml:space="preserve">
+    <value>Instance {0} was not created</value>
+  </data>
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
     <value>Install of {0} cancelled</value>
   </data>

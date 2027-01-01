@@ -152,6 +152,50 @@ public sealed class PackContentViewModelTests
     }
 
     [Fact]
+    public async Task PackUpdate_SaveThatDoesNotInstall_FailsTheTaskAndNamesTheSave()
+    {
+        var packs = Pack("tools-pack", "Tools Pack", Version("1.0.0", Pin("KSArmory", "0.8.44")), Version("1.1.0", Pin("KSArmory", "0.8.44")));
+        packs = packs.Insert(packs.LastIndexOf("\"mods\": [", StringComparison.Ordinal), "\"saves\": [{ \"id\": \"CampaignSave\", \"version\": \"1.0.0\" }], ");
+        using var harness = await ViewModelHarness.CreateAsync(
+            respond: request => request.RequestUri?.AbsoluteUri == SaveUrl ? ArchiveResponse(SaveArchive("<Another />")) : null,
+            editSnapshot: WithPacks(packs),
+            typeFiles: TypeFiles(ContentIndexTypeFiles.Saves, SaveEntry(("1.0.0", SaveArchive("<Universe />")))));
+        await OpenPackInstanceAsync(harness);
+        var viewModel = harness.ViewModel;
+
+        await viewModel.PackUpdate!.UpdateCommand.ExecuteAsync(null);
+        await viewModel.PackUpdate!.ConfirmUpdateCommand.ExecuteAsync(null);
+
+        var toast = Assert.Single(viewModel.Toasts.Items);
+        Assert.True(toast.IsFailed);
+        Assert.StartsWith("Campaign 1.0.0 was not installed", toast.Detail);
+    }
+
+    [Fact]
+    public async Task PackUpdate_SaveChangedBeforeAChoice_NamesTheFilesBeforeTheGo()
+    {
+        var first = SaveArchive("<Universe />");
+        var packs = Pack("tools-pack", "Tools Pack", Version("1.0.0", Pin("KSArmory", "0.8.44")), Version("1.1.0", Pin("KSArmory", "0.8.44"), Pin("MeasureTools", "1.1.10")));
+        packs = packs.Insert(packs.LastIndexOf("\"mods\": [", StringComparison.Ordinal), "\"saves\": [{ \"id\": \"CampaignSave\", \"version\": \"2.0.0\" }], ");
+        using var harness = await ViewModelHarness.CreateAsync(
+            respond: request => request.RequestUri?.AbsoluteUri == SaveUrl ? ArchiveResponse(first) : null,
+            editSnapshot: snapshot => PackViewModelTests.Recommend(WithPacks(packs)(snapshot), "MeasureTools", "1.1.10", "AdvancedFlightComputer"),
+            typeFiles: TypeFiles(ContentIndexTypeFiles.Saves, SaveEntry(("1.0.0", first), ("2.0.0", SaveArchive("<Universe version=\"2\" />")))));
+        var instance = await OpenPackInstanceAsync(harness);
+        var release = (await harness.Services.UserContent.GetReleaseAsync("CampaignSave", ModVersion.Parse("1.0.0")))!;
+        await harness.Services.UserContentInstaller.InstallAsync(instance.InstanceId, release, name: null);
+        var update = harness.ViewModel.PackUpdate!;
+        await update.UpdateCommand.ExecuteAsync(null);
+        Assert.Empty(update.PendingQuestions);
+
+        File.WriteAllText(Path.Combine(harness.Services.Paths.GetInstanceSavesFolder(instance.InstanceId), "Campaign", "universe.xml"), "<Universe played=\"yes\" />");
+        Assert.Single(update.Choices!.Recommended).IsSelected = false;
+        await update.Choices.Planning;
+
+        Assert.Equal([harness.Localization.FormatPackContentChanged("Campaign", "universe.xml")], update.PendingQuestions);
+    }
+
+    [Fact]
     public async Task UpdateCount_CountsARecordedVehicleWithANewerReleaseAndLeavesItAlone()
     {
         var rover = Archive(("Example Rover/meta.toml", "name = \"Example Rover\"\n"), ("Example Rover/vehicle.xml", "<Vehicle />"));

@@ -59,23 +59,9 @@ public partial class MainViewModel
     /// <summary>Returns false, because a planned update always waits for its confirmation.</summary>
     private async Task<bool> PlanPackUpdateAsync(PackUpdateItem item)
     {
-        if (_services is not { } services || item.IsInstalling)
-            return false;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        await RunInstallAsync(item, () => StartPackUpdateTask(item), async (services, run) =>
         {
-            item.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
-
-        item.ClearOutcome();
-        item.IsInstalling = true;
-        var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, item.PackName, item.InstanceId, item.PackId, state: TaskState.Waiting));
-        run.IsUnderWay = true;
-        string? stopped = null;
-        try
-        {
+            item.CancelUpdate();
             var metadata = item.Pack.Metadata!;
             var instance = await services.Instances.GetByIdAsync(item.InstanceId)
                 ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
@@ -92,7 +78,7 @@ public partial class MainViewModel
             var (pending, result) = await PlanPackUpdateWithChoicesAsync(services, request, null);
             var reasons = PackWarnings(item.Pack, metadata, compatibility);
             await LearnContentNamesAsync(services, result.Content);
-            item.PendingQuestions = ContentQuestions(result.Content, result.Warnings);
+            run.InstallStop.Token.ThrowIfCancellationRequested();
             foreach (var change in result.Changes.Where(change => change.Kind is ModPackChangeKind.Add or ModPackChangeKind.Change))
             {
                 if (yanked.TryGetValue(change.ModId, out var release))
@@ -101,33 +87,34 @@ public partial class MainViewModel
 
             var choices = result.Plan is { } plan && InstallChoices.AreNeeded(plan) ? new InstallChoices(item.InstanceId, [], ContentName) : null;
             choices?.Apply(result.Plan!);
-            if (run.InstallStop.IsRequested)
-                stopped = StoppedText(run.TaskItem);
-            else if (!result.CanRun && choices is null)
-                item.InstallError = BlockedText(result);
-            else
+            var isHeld = result.CanRun || choices is not null;
+            if (isHeld)
             {
                 item.PendingReasons = reasons;
                 item.Choices = choices;
                 HoldPackUpdate(item, pending, result);
+                if (choices is not null)
+                {
+                    ReplanOnChange(item, choices, current => PlanPackUpdateWithChoicesAsync(current, request, choices), replanned =>
+                    {
+                        if (replanned.Result.Plan is { } plan)
+                            choices.Apply(plan);
+                        HoldPackUpdate(item, replanned.Request, replanned.Result);
+                    });
+                }
+
                 item.ReopenContentName = AskContentName(result.Content, item.ContentNames, () => UpdatePackAsync(item));
             }
 
-            if (stopped is null && result.Plan is { } planned)
+            if (result.Plan is { } planned)
                 await ShowConflictsAsync(planned, () => RetryRow(item, item.InstanceId) is { } shown ? UpdatePackAsync(shown) : Task.CompletedTask);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            item.InstallError = exception.Message;
-        }
-        finally
-        {
-            EndInstallRun(run, completed: false, stopped is not null, item.InstallError);
-            EndRowInstall(item, stopped);
-        }
-
+            return isHeld ? InstallEnd.NotStarted : InstallEnd.Failed(BlockedText(result));
+        });
         return false;
     }
+
+    private TaskItem StartPackUpdateTask(PackUpdateItem item)
+        => StartTask(TaskKind.PackUpdate, item.PackName, item.InstanceId, item.PackId, state: TaskState.Waiting);
 
     /// <summary>Plans with the user's choices and selects every recommendation the user has not deselected.</summary>
     private static async Task<(ModPackUpdateRequest Request, ModPackUpdateResult Result)> PlanPackUpdateWithChoicesAsync(BoreaServices services, ModPackUpdateRequest request, InstallChoices? choices)
@@ -148,6 +135,12 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>Whether the player saw that each of <paramref name="changes"/> adds, changes or removes its mod.</summary>
+    private static bool WereShown(IEnumerable<ModPackChange> changes, IReadOnlyList<ModPackChange> shown)
+        => changes
+            .Where(change => change.Kind is ModPackChangeKind.Add or ModPackChangeKind.Change or ModPackChangeKind.Remove)
+            .All(change => shown.Any(other => other.Kind == change.Kind && ModIds.Equals(other.ModId, change.ModId)));
+
     private void HoldPackUpdate(PackUpdateItem item, ModPackUpdateRequest request, ModPackUpdateResult result)
     {
         var reasons = item.PendingReasons.ToList();
@@ -156,97 +149,58 @@ public partial class MainViewModel
 
         item.PendingRequest = request;
         item.PendingResult = result;
+        item.PendingQuestions = ContentQuestions(result.Content, result.Warnings);
         item.PendingPlan = result.Plan;
         item.InstallWarning = reasons.Count > 0 ? string.Join(" ", reasons.Distinct()) : null;
         if (item.Choices is { } choices)
-            choices.BlockedText = result.CanRun ? null : BlockedText(result);
+            choices.Hold(result.CanRun, result.CanRun ? null : BlockedText(result));
     }
 
     private string BlockedText(ModPackUpdateResult result)
         => result.Plan is { } plan ? Describe(plan.Conflicts.Concat(plan.UnresolvedChoices)) : Describe(result.Warnings);
 
-    /// <summary>Runs the update the notice holds, unless the plan with its choices asks something new, cannot run, or has a new warning.</summary>
+    /// <summary>Runs the update the notice holds.</summary>
     private async Task<bool> ExecutePackUpdateAsync(PackUpdateItem item)
     {
-        if (_services is not { } services || item.PendingRequest is not { } request || item.IsInstalling)
+        if (item.PendingRequest is not { } request || item.PendingResult is not { } planned || item.Choices is { CanRun: false })
             return false;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        return await RunInstallAsync(item, () => StartPackUpdateTask(item), async (services, run) =>
         {
-            if (item.Choices is { } shown)
-                shown.BlockedText = Localization.LibraryFolderBusy;
-            else
-                item.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
-
-        item.IsInstalling = true;
-        var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, item.PackName, item.InstanceId, item.PackId, state: TaskState.Waiting));
-        run.IsUnderWay = true;
-        var executed = false;
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
-        try
-        {
-            var planned = item.PendingResult;
-
             // the confirmation named the changed files of these items, so going on replaces them
-            request = request with { DiscardChangesOf = ChangedContent(planned?.Content ?? []) };
-            if (item.Choices is { } choices)
-            {
-                var shown = planned?.Warnings ?? [];
-                (request, planned) = await PlanPackUpdateWithChoicesAsync(services, request, choices);
-                if ((planned.Plan is { } plan && choices.Apply(plan)) || !planned.CanRun || !WereShown(planned.Warnings, shown))
-                {
-                    HoldPackUpdate(item, request, planned);
-                    return false;
-                }
-            }
-
+            request = request with { DiscardChangesOf = ChangedContent(planned.Content) };
             item.CancelUpdate();
-            executed = true;
+            await TakeTurnAsync(services, run, planned.Plan!, planAgain: async () =>
+            {
+                var current = await services.ModPackUpdater.PlanAsync(request);
+                return current.CanRun && WereShown(current.Warnings, planned.Warnings) && WereShown(current.Changes, planned.Changes) ? current.Plan : null;
+            });
             run.TaskItem.NewVersion = item.Version;
-            if (planned?.Plan is { } running)
-                run.TaskItem.MarkRunning(running);
-            var result = await services.ModPackUpdater.UpdateAsync(request, ProgressOf(item), run.InstallStop);
+            var result = await services.ModPackUpdater.UpdateAsync(request, run.Follow(), run.InstallStop);
             var steps = result.Members.Where(member => member.Status != ModPackMemberStatus.AlreadyInstalled).ToList();
             var done = steps.Count(member => member.Status is ModPackMemberStatus.Installed or ModPackMemberStatus.Replaced or ModPackMemberStatus.Removed);
             var kept = StillInstalledText(result);
             if (result.IsStopped)
             {
                 run.TaskItem.StoppedAfter = (done, steps.Count);
-                stopped = Sentences(StoppedText(run.TaskItem, done, steps.Count), kept);
+                return InstallEnd.Stopped(Sentences(StoppedText(run.TaskItem, done, steps.Count), kept));
             }
-            else if (!result.IsComplete)
+
+            if (!result.IsComplete)
             {
                 var summary = Localization.FormatPackIncomplete(steps.Count - done, steps.Count);
                 var details = result.Plan is null ? null : Describe(result.Plan.Conflicts.Concat(result.Plan.UnresolvedChoices));
-                error = item.InstallError = Sentences(summary, details, kept);
-            }
-            else if (ContentProblems(result.Content) is { } notInstalled)
-            {
-                item.InstallError = notInstalled;
+                return InstallEnd.Failed(Sentences(summary, details, kept));
             }
 
-            completed = true;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = exception.Message;
-            if (item.Choices is { } choices)
-                choices.BlockedText = error;
-            else
-                item.InstallError = error;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, error);
-            EndRowInstall(item, stopped);
-        }
+            if (ContentProblems(result.Content) is { } notInstalled)
+                return InstallEnd.Failed(notInstalled);
 
-        return executed;
+            // a notice whose work is done does not come back until the reload finds what is left
+            if (ReferenceEquals(PackUpdate, item))
+                PackUpdate = null;
+            return InstallEnd.Done;
+        }) is not null;
     }
 
     /// <summary>Names the mods an update that did not finish would have removed and still has, or null when it removed them.</summary>
@@ -275,7 +229,7 @@ public partial class MainViewModel
 }
 
 /// <summary>The newer version of the instance's pack, with its plan and outcome the way an update row holds them.</summary>
-public sealed partial class PackUpdateItem : ObservableObject, IInstallProgressRow
+public sealed partial class PackUpdateItem : ObservableObject, IInstallRow
 {
     private readonly MainViewModel _owner;
 
@@ -291,20 +245,10 @@ public sealed partial class PackUpdateItem : ObservableObject, IInstallProgressR
 
     public string NoticeText => _owner.Localization.FormatPackUpdateAvailable(PackName, Version);
 
-    [ObservableProperty]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.PackOf(InstanceId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -391,13 +335,6 @@ public sealed partial class PackUpdateItem : ObservableObject, IInstallProgressR
         _owner = owner;
         InstanceId = instanceId;
         Pack = pack;
-    }
-
-    internal void ClearOutcome()
-    {
-        InstallError = null;
-        ProgressStatus = null;
-        CancelUpdate();
     }
 
     internal void RefreshText()

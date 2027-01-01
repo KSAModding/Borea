@@ -381,7 +381,7 @@ public sealed class PackViewModelTests
 
         Assert.Contains(harness.Localization.FormatPackMemberYanked("KSArmory", "0.8.44", "Broken build."), pack.InstallWarning);
         Assert.Null(pack.InstallError);
-        Assert.False(pack.IsInstalling);
+        Assert.False(pack.Install.IsInstalling);
         Assert.Empty(pack.Results);
         Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
 
@@ -520,6 +520,7 @@ public sealed class PackViewModelTests
 
         var expected = $"{harness.Localization.FormatPackMemberUnlisted("NotListedMod", "1.0.0")} {harness.Localization.PackNothingInstalled}";
         Assert.Equal(expected, pack.InstallError);
+        Assert.DoesNotContain(harness.ViewModel.Toasts.Items, toast => toast.IsFailed);
         var task = viewModel.Tasks.History[0];
         Assert.Equal(TaskState.Failed, task.State);
         Assert.Equal(expected, task.FailureReason);
@@ -760,6 +761,7 @@ public sealed class PackViewModelTests
         Assert.Empty(pack.Results);
 
         recommendation.IsSelected = false;
+        await pack.Choices.Planning;
         await pack.ConfirmInstallCommand.ExecuteAsync(null);
 
         // tests have no network, so the pinned mod gets as far as its download
@@ -787,36 +789,6 @@ public sealed class PackViewModelTests
         await ViewModelHarness.WaitUntilAsync(() => pack.PendingPlan is not null);
 
         Assert.Equal(measureToolsOnly, pack.ConfirmInstallText);
-    }
-
-    [Fact]
-    public async Task Install_ChoiceChangedWhileConfirmPlans_RunsNothingAndShowsTheNewSize()
-    {
-        using var harness = await ViewModelHarness.CreateAsync(editSnapshot: snapshot =>
-            Recommend(WithPacks(Pack("tools-pack", "Tools Pack", Version("1.0.0", Pin("MeasureTools", "1.1.10"))))(snapshot), "MeasureTools", "1.1.10", "AdvancedFlightComputer"));
-        var viewModel = harness.ViewModel;
-        await ActivateInstanceAsync(harness);
-        viewModel.ShowDiscoverModpacksCommand.Execute(null);
-        var pack = Assert.Single(viewModel.DiscoverPacks);
-        await pack.InstallCommand.ExecuteAsync(null);
-        var planning = new TaskCompletionSource();
-        var lookingUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        harness.SpaceDock.VersionLookup = _ =>
-        {
-            lookingUp.TrySetResult();
-            return planning.Task;
-        };
-
-        var confirm = pack.ConfirmInstallCommand.ExecuteAsync(null);
-        await lookingUp.Task.WaitAsync(TimeSpan.FromSeconds(30));
-        pack.Choices!.Recommended.Single().IsSelected = false;
-        planning.SetResult();
-        await confirm;
-        await ViewModelHarness.WaitUntilAsync(() => pack.PendingPlan is not null);
-
-        Assert.NotNull(pack.Choices);
-        Assert.Equal($"{harness.Localization.InstallAnyway} ({MainViewModel.SizeText(41_782)})", pack.ConfirmInstallText);
-        Assert.DoesNotContain(harness.Requests, uri => uri.AbsoluteUri.EndsWith(".zip", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1119,7 +1091,11 @@ public sealed class PackViewModelTests
             update.ChangeTexts);
         Assert.Equal("KSArmory", Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods).ModId);
 
+        // the notice left for the update and is not back in the moment before the page loads again
+        PackUpdateItem? atTheEnd = update;
+        update.Install.PropertyChanged += (_, _) => atTheEnd = update.Install.IsInstalling ? atTheEnd : viewModel.PackUpdate;
         await update.ConfirmUpdateCommand.ExecuteAsync(null);
+        Assert.Null(atTheEnd);
 
         var updated = (await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!;
         Assert.Equal(new InstanceSource.FromModPack("tools-pack", ModVersion.Parse("1.1.0")), updated.Source);
@@ -1130,6 +1106,27 @@ public sealed class PackViewModelTests
         var task = viewModel.Tasks.History[0];
         Assert.Equal(TaskKind.PackUpdate, task.Kind);
         Assert.Equal(TaskState.Finished, task.State);
+    }
+
+    [Fact]
+    public async Task PackUpdate_DeselectedRecommendation_UpdatesWithoutIt()
+    {
+        var archive = Archive(("MeasureTools/mod.toml", "name = \"MeasureTools\""));
+        using var harness = await CreateWithMeasureToolsArchiveAsync(archive, ToolsPackVersions(), editSnapshot: snapshot => Recommend(snapshot, "MeasureTools", "1.1.10", "AdvancedFlightComputer"));
+        var viewModel = harness.ViewModel;
+        var instance = await OpenToolsPackInstanceAsync(harness);
+        var update = viewModel.PackUpdate!;
+        await update.UpdateCommand.ExecuteAsync(null);
+        var choices = update.Choices!;
+
+        Assert.Single(choices.Recommended).IsSelected = false;
+        Assert.False(choices.CanRun);
+        await choices.Planning;
+
+        Assert.True(choices.CanRun);
+        await update.ConfirmUpdateCommand.ExecuteAsync(null);
+
+        Assert.Equal("MeasureTools", Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods).ModId);
     }
 
     [Fact]
@@ -1928,6 +1925,35 @@ public sealed class PackViewModelTests
     }
 
     [Fact]
+    public async Task PackUpdate_StoppedDuringTheDownload_KeepsTheOldSourceAndNamesTheModItWouldHaveRemoved()
+    {
+        var downloading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var harness = await ViewModelHarness.CreateAsync(
+            respond: request => request.RequestUri?.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal) == true
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new InstallStopTests.StalledBody(downloading)) }
+                : null,
+            editSnapshot: WithPacks(ToolsPackVersions()));
+        var viewModel = harness.ViewModel;
+        var instance = await OpenToolsPackInstanceAsync(harness);
+        var notice = viewModel.PackUpdate!;
+        await notice.UpdateCommand.ExecuteAsync(null);
+
+        var update = notice.ConfirmUpdateCommand.ExecuteAsync(null);
+        await downloading.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        notice.Install.Run!.StopCommand.Execute(null);
+        await update;
+
+        var afterStop = (await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!;
+        Assert.Equal(new InstanceSource.FromModPack("tools-pack", ModVersion.Parse("1.0.0")), afterStop.Source);
+        Assert.Equal("KSArmory", Assert.Single(afterStop.Mods).ModId);
+        Assert.Equal(
+            $"{harness.Localization.UpdateStopped} {harness.Localization.FormatPackUpdateStillInstalled(viewModel.ContentName("KSArmory"))}",
+            viewModel.PackUpdate!.ProgressStatus);
+        Assert.Null(viewModel.PackUpdate.InstallError);
+        Assert.Equal(TaskState.Stopped, viewModel.Tasks.History[0].State);
+    }
+
+    [Fact]
     public async Task PackUpdate_RetractedNewerVersion_ShowsNoNotice()
     {
         var retracted = Version("1.1.0", Pin("MeasureTools", "1.1.10"));
@@ -1998,12 +2024,12 @@ public sealed class PackViewModelTests
         => Pack("tools-pack", "Tools Pack", Version("1.0.0", Pin("MeasureTools", "1.1.9")));
 
     /// <summary>A harness that serves the archive of MeasureTools 1.1.10, answers other requests with <paramref name="respond"/> and has the pack.</summary>
-    private static Task<ViewModelHarness> CreateWithMeasureToolsArchiveAsync(byte[] archive, string pack, Func<HttpRequestMessage, HttpResponseMessage?>? respond = null) =>
+    private static Task<ViewModelHarness> CreateWithMeasureToolsArchiveAsync(byte[] archive, string pack, Func<HttpRequestMessage, HttpResponseMessage?>? respond = null, Func<string, string>? editSnapshot = null) =>
         ViewModelHarness.CreateAsync(
             respond: request => request.RequestUri?.AbsoluteUri == MeasureToolsUrl ? ArchiveResponse(archive) : respond?.Invoke(request),
-            editSnapshot: snapshot => WithPacks(pack)(
+            editSnapshot: snapshot => (editSnapshot ?? (json => json))(WithPacks(pack)(
                 snapshot.Replace(MeasureToolsSha256, Convert.ToHexString(SHA256.HashData(archive)), StringComparison.Ordinal)
-                    .Replace("\"size\": 41782", $"\"size\": {archive.Length}", StringComparison.Ordinal)));
+                    .Replace("\"size\": 41782", $"\"size\": {archive.Length}", StringComparison.Ordinal))));
 
     /// <summary>A harness that serves the archive of MeasureTools 1.1.9 and has the pack.</summary>
     private static Task<ViewModelHarness> CreateWithMeasureTools119ArchiveAsync(byte[] archive, string pack) =>
@@ -2143,7 +2169,7 @@ public sealed class PackViewModelTests
         static int Revision(string bound) => GameVersion.TryParse(bound, out var parsed) ? parsed.Revision : throw new ArgumentException($"{bound} is not a full game version.", nameof(bound));
     }
 
-    private static string Recommend(string snapshot, string modId, string version, string recommended)
+    internal static string Recommend(string snapshot, string modId, string version, string recommended)
     {
         var root = JsonNode.Parse(snapshot)!;
         var listing = root["listings"]!.AsArray().Single(node => (string?)node!["id"] == modId)!;

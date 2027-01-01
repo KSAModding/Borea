@@ -104,13 +104,6 @@ public sealed class RowClickTests
         return window.GetVisualDescendants().OfType<MenuItem>().Single(entry => ReferenceEquals(entry.Command, command));
     }
 
-    /// <summary>A run that reports no install, so that a click on Pause or on Stop is the only thing that moves it.</summary>
-    private static InstallRun NewRun(ViewModelHarness harness)
-    {
-        var registry = new TaskRegistry(harness.Localization, () => null, () => null, _ => Task.CompletedTask);
-        return new InstallRun(harness.Localization, registry.Start(TaskKind.ModInstall, null, null, null, null, null, TaskState.Running));
-    }
-
     /// <summary>
     /// One recommendation to tick and one group of alternatives with nothing
     /// picked, so the choices carry a check box and radio buttons and the
@@ -955,33 +948,6 @@ public sealed class RowClickTests
         Assert.Null(pack.ConfirmInstallCommand.ExecutionTask);
         Assert.True(choices.Recommended.Single().IsSelected);
         Assert.Equal("KSArmory", choices.Alternatives.Single().Selected!.ModId);
-        Assert.Null(opened);
-        Assert.Null(selected);
-    }
-
-    [Fact]
-    public async Task PackRow_PauseAndCancel_ReachTheRunAndLeaveThePackPageClosed()
-    {
-        using var harness = await PacksAsync();
-        var viewModel = harness.ViewModel;
-        var pack = viewModel.DiscoverPacks.Single();
-        var run = NewRun(harness);
-        run.IsPaused = true;
-        pack.Run = run;
-        pack.IsInstalling = true;
-
-        var (resumed, stopped, opened, selected) = await OnPageAsync(harness, () => new DiscoverPage(), (window, page) =>
-        {
-            var row = Row(page, pack.OpenCommand);
-            ClickCenter(window, Inside(row, run.TogglePauseCommand));
-            var resumed = !run.IsPaused;
-            page.UpdateLayout();
-            ClickCenter(window, Inside(row, run.StopCommand));
-            return Task.FromResult((resumed, run.IsStopping, pack.OpenCommand.ExecutionTask, viewModel.SelectedPack));
-        });
-
-        Assert.True(resumed);
-        Assert.True(stopped);
         Assert.Null(opened);
         Assert.Null(selected);
     }

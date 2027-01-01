@@ -94,7 +94,8 @@ public sealed partial class InstallRun : ObservableObject
     public bool IsPlanning => !IsDownloading && !IsFinishingMod;
 
     /// <summary>What the player started. It stays the same for the whole run, so the lines around it do not move.</summary>
-    public string Name => TaskItem.Subject ?? TaskItem.Title;
+    public string Name => TaskItem.Kind == TaskKind.ModListImport ? TaskItem.Title
+        : TaskItem.Subject ?? TaskItem.Title;
 
     /// <summary>What happens now: the size and the time left of a download, or the state. An install of several mods names the mod instead of the time.</summary>
     public string Detail => (Mark.State, _lastReport) switch

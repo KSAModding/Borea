@@ -79,7 +79,6 @@ public sealed class ToastViewModelTests
     }
 
     [Theory]
-    [InlineData(TaskKind.ModListImport, TaskState.Stopped)]
     [InlineData(TaskKind.Update, TaskState.Finished)]
     [InlineData(TaskKind.UpdateAll, TaskState.Finished)]
     public void TaskWithNothingToSay_ShowsNoToast(TaskKind kind, TaskState state)
