@@ -272,39 +272,13 @@ public partial class MainViewModel
     /// Drops the records of mods whose folder is gone. Nothing on disk changes,
     /// because the files are already gone.
     /// </summary>
-    internal async Task DropMissingContentAsync(Guid instanceId, IReadOnlyList<string> modIds)
-    {
-        if (_services is not { } services || modIds.Count == 0 || _runningUpdates.ContainsKey(instanceId))
-            return;
-
-        var subject = MissingSubject(modIds);
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            ShowErrorToast(() => Localization.FormatToastRemoveFailed(subject), Localization.LibraryFolderBusy);
-            return;
-        }
-
-        var task = StartTask(TaskKind.ModRemoval, subject, instanceId, modIds.Count == 1 ? modIds[0] : null);
-        var completed = false;
-        string? error = null;
-        try
+    internal Task DropMissingContentAsync(InstallState state, Guid instanceId, IReadOnlyList<string> modIds)
+        => RunRemovalAsync(state, MissingSubject(modIds), instanceId, modIds, async services =>
         {
             foreach (var modId in modIds)
                 await services.MissingMods.DropAsync(instanceId, modId);
-            completed = true;
-        }
-        catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
-        {
-            error = exception.Message;
-        }
-        finally
-        {
-            EndTask(task, completed, stopped: false, error);
-        }
-
-        await ReloadInstancesAsync();
-    }
+            return null;
+        });
 
     /// <summary>What the task of an install or a drop is named after.</summary>
     private string MissingSubject(IReadOnlyList<string> modIds) => string.Join(", ", modIds.Select(ContentName));
@@ -388,5 +362,5 @@ public sealed partial class MissingContentItem : ObservableObject, IInstallRow
     }
 
     [RelayCommand]
-    private Task DropAsync() => _owner.DropMissingContentAsync(InstanceId, MissingIds);
+    private Task DropAsync() => _owner.DropMissingContentAsync(Install, InstanceId, MissingIds);
 }

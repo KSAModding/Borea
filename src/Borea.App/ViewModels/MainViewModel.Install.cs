@@ -114,9 +114,9 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// The one way to run an install. It takes the library, starts the task, shows the install on <paramref name="state"/>
-    /// and turns a cancel or a failure into the end. The work asks for its turn with <see cref="TakeTurnAsync"/> or the
-    /// <see cref="InstallQueue"/>, which shows the card.
+    /// The one way to run an install or the removal of a mod. It takes the library, starts the task, shows the run on
+    /// <paramref name="state"/> and turns a cancel or a failure into the end. The work asks for its turn with
+    /// <see cref="TakeTurnAsync"/> or the <see cref="InstallQueue"/>, which shows the card.
     /// </summary>
     /// <param name="work">Plans and installs.</param>
     /// <returns>The run, or null when none started.</returns>
@@ -312,10 +312,15 @@ public partial class MainViewModel
         {
             // the same request would bring back a mod that the player removed meanwhile
             var request = plan.Request!;
-            var hasRemoved = request.Instance.Mods.Any(before => !instance.Mods.Any(mod => ModIds.Equals(mod.ModId, before.ModId)));
+            var removed = request.Instance.Mods.Select(mod => mod.ModId).Except(instance.Mods.Select(mod => mod.ModId), ModIds.Comparer).ToHashSet(ModIds.Comparer);
             var current = planAgain is not null ? await planAgain()
-                : hasRemoved ? null
-                : await services.InstallPlanner.PlanAsync(request with { Instance = instance, Repository = services.Mods });
+                : plan.Operations.Any(operation => removed.Contains(operation.Release.ModId)) ? null
+                : await services.InstallPlanner.PlanAsync(request with
+                {
+                    Instance = instance,
+                    Requested = [.. request.Requested.Where(requested => !removed.Contains(requested.Release.ModId))],
+                    Repository = services.Mods,
+                });
             if (current is null || !WasShown(current, plan))
                 throw new InvalidOperationException(Localization.ManualInstallsInstanceChanged);
 

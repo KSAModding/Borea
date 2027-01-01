@@ -2001,6 +2001,9 @@
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
     <value>Install of {0} cancelled</value>
   </data>
+  <data name="ToastRemoveStoppedFormat" xml:space="preserve">
+    <value>Removal of {0} cancelled</value>
+  </data>
   <data name="ToastLibraryFolderStopped" xml:space="preserve">
     <value>Library move cancelled</value>
   </data>
@@ -2576,9 +2579,6 @@
   </data>
   <data name="ContentRemoveRequiredFormat" xml:space="preserve">
     <value>{0} stays because {1} requires it.</value>
-  </data>
-  <data name="ContentRemoveUpdateRunning" xml:space="preserve">
-    <value>An update of this instance is running. Try again when it has finished.</value>
   </data>
   <data name="ConflictTitle" xml:space="preserve">
     <value>These mods do not work together</value>
@@ -6119,6 +6119,9 @@
   </data>
   <data name="InstallWordInstalling" xml:space="preserve">
     <value>Installing</value>
+  </data>
+  <data name="InstallWordRemoving" xml:space="preserve">
+    <value>Removing</value>
   </data>
   <data name="InstallPreparing" xml:space="preserve">
     <value>Preparing</value>

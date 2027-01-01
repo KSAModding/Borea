@@ -979,7 +979,7 @@ public sealed class DiscoverViewModelTests
         Assert.True(canRemoveChanged > 0);
         Assert.False(afc.BeginRemoveCommand.CanExecute(null));
         Assert.False(afc.IsConfirmingRemove);
-        Assert.False(afc.IsRemoving);
+        Assert.False(afc.Install.IsInstalling);
         Assert.Null(afc.InstallError);
         Assert.False(afc.IsInstalled);
         Assert.True(afc.CanInstall);

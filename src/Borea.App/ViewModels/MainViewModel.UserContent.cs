@@ -242,6 +242,13 @@ public partial class MainViewModel
         if (_services is not { } services)
             return;
 
+        using var libraryUse = TryUseLibrary();
+        if (libraryUse is null)
+        {
+            item.InstallError = Localization.LibraryFolderBusy;
+            return;
+        }
+
         if (instance.Content.FirstOrDefault(record => ModIds.Equals(record.ListingId, item.ModId)) is not { } record)
         {
             item.IsConfirmingRemove = false;

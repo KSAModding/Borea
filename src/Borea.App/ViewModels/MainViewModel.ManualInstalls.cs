@@ -125,7 +125,7 @@ public partial class MainViewModel
         return instance.ForeignMods;
     }
 
-    /// <summary>Whether an update, an install or a replace changes the content of the instance now.</summary>
+    /// <summary>Whether an update, an install, a removal or a replace changes the content of the instance now.</summary>
     private bool IsChangingContentOf(Guid instanceId)
         => _runningUpdates.ContainsKey(instanceId) || _installRuns.Any(run => run.TaskItem.InstanceId == instanceId && run.TaskItem.Kind != TaskKind.GameBuildKeep);
 

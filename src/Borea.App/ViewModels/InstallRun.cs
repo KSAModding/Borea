@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Borea.App.ViewModels;
 
 /// <summary>
-/// One running install. Its Cancel button and a closing window request the same
+/// One install or removal of a mod, from its start to its end. Its Cancel button and a closing window request the same
 /// <see cref="InstallStop"/>, and its Pause button pauses the download there.
 /// </summary>
 public sealed partial class InstallRun : ObservableObject
@@ -62,6 +62,7 @@ public sealed partial class InstallRun : ObservableObject
         _nameOf = nameOf ?? (modId => modId);
         TaskItem = taskItem;
         Mark = new InstallMark(localization);
+        RefreshState();
     }
 
     internal InstallStop InstallStop { get; } = new();
@@ -187,6 +188,7 @@ public sealed partial class InstallRun : ObservableObject
     private void RefreshState()
     {
         Mark.State = IsWaiting ? InstallMarkState.Waiting
+            : TaskItem.Kind == TaskKind.ModRemoval ? InstallMarkState.Removing
             : IsPaused ? InstallMarkState.Paused
             : IsInstallingLastMod ? InstallMarkState.Installing
             : InstallMarkState.Downloading;

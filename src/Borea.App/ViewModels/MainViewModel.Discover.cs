@@ -1051,17 +1051,8 @@ public partial class MainViewModel
     /// </summary>
     internal async Task RemoveAsync(DiscoverItem item)
     {
-        var services = _services;
-        var instance = ActiveInstance;
-        if (services is null || instance is null || item.IsRemoving)
+        if (ActiveInstance is not { } instance || item.IsRemoving)
             return;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            item.InstallError = Localization.LibraryFolderBusy;
-            return;
-        }
 
         if (item.Type.IsVehicleOrSave())
         {
@@ -1069,29 +1060,10 @@ public partial class MainViewModel
             return;
         }
 
-        item.IsRemoving = true;
+        item.IsConfirmingRemove = false;
         item.InstallError = null;
-        var task = StartTask(TaskKind.ModRemoval, item.Name, instance.InstanceId, item.ModId);
-        var completed = false;
-        string? error = null;
-        try
-        {
-            error = await TryRemoveContentAsync(services, instance.InstanceId, item.ModId);
-            completed = true;
-        }
-        catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
-        {
-            error = exception.Message;
-        }
-        finally
-        {
-            item.IsRemoving = false;
-            item.IsConfirmingRemove = false;
-            EndTask(task, completed, stopped: false, error);
-        }
-
-        await ReloadInstancesAsync();
-        item.InstallError = error;
+        var end = await RunRemovalAsync(item.Install, item.Name, instance.InstanceId, [item.ModId], services => TryRemoveContentAsync(services, instance.InstanceId, item.ModId));
+        item.InstallError = end.Error;
     }
 }
 

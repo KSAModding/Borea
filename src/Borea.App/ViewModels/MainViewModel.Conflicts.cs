@@ -122,7 +122,7 @@ public partial class MainViewModel
         return needing.Count == 0 ? null : Localization.FormatContentRemoveRequired(name, string.Join(", ", needing));
     }
 
-    /// <summary>A removal that fails or does not run says so in its own toast, so the plan does not run again.</summary>
+    /// <summary>A removal that fails says so in its own toast, so the plan does not run again.</summary>
     private async Task RemoveConflictingModAsync(Guid instanceId, string modId, Func<Task> again)
     {
         ConflictDialog = null;

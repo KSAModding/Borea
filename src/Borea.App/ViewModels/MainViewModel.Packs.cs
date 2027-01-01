@@ -757,8 +757,9 @@ public partial class MainViewModel
     /// <param name="planned">The plan of the mods that the player saw, or null for a pack without mods.</param>
     private async Task<InstallEnd> InstallPackPlanAsync(BoreaServices services, PackItem pack, ModPackInstallRequest request, InstallPlan? planned, InstallRun run, string? newInstanceName)
     {
+        // the installer plans the whole pack again, so the check needs the plan of the whole pack too
         if (newInstanceName is null && planned is not null)
-            await TakeTurnAsync(services, run, planned);
+            await TakeTurnAsync(services, run, planned, planAgain: async () => (await services.ModPackInstaller.PlanAsync(request)).Plan);
         else
             await _installQueue.EnterAsync(run);
 

@@ -185,6 +185,9 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatToastInstallStopped(string content)
         => string.Format(CultureInfo.CurrentCulture, Resources.ToastInstallStoppedFormat, content);
 
+    public string FormatToastRemoveStopped(string content)
+        => string.Format(CultureInfo.CurrentCulture, Resources.ToastRemoveStoppedFormat, content);
+
     public string FormatToastCreateInstanceStopped(string name)
         => string.Format(CultureInfo.CurrentCulture, Resources.ToastCreateInstanceStoppedFormat, name);
 
@@ -4941,6 +4944,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string InstallWordInstalling => Resources.InstallWordInstalling;
 
+    public string InstallWordRemoving => Resources.InstallWordRemoving;
+
     public string InstallPreparing => Resources.InstallPreparing;
 
     public string FormatInstallCount(int position, int count)
@@ -5211,8 +5216,6 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string FormatContentRemoveRequired(string modId, string dependents)
         => string.Format(CultureInfo.CurrentCulture, Resources.ContentRemoveRequiredFormat, modId, dependents);
-
-    public string ContentRemoveUpdateRunning => Resources.ContentRemoveUpdateRunning;
 
     public string ConflictTitle => Resources.ConflictTitle;
 

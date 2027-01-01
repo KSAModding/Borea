@@ -2556,9 +2556,6 @@
   <data name="ContentRemoveRequiredFormat" xml:space="preserve">
     <value>{1} 需要 {0}，因此将其保留。</value>
   </data>
-  <data name="ContentRemoveUpdateRunning" xml:space="preserve">
-    <value>此实例正在更新。请等待更新完成后重试。</value>
-  </data>
   <data name="ConflictTitle" xml:space="preserve">
     <value>这些模组无法共用</value>
   </data>

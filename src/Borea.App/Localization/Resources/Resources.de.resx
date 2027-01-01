@@ -2001,6 +2001,9 @@
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
     <value>Installation von {0} abgebrochen</value>
   </data>
+  <data name="ToastRemoveStoppedFormat" xml:space="preserve">
+    <value>Entfernen von {0} abgebrochen</value>
+  </data>
   <data name="ToastLibraryFolderStopped" xml:space="preserve">
     <value>Verschieben der Bibliothek abgebrochen</value>
   </data>
@@ -2576,9 +2579,6 @@
   </data>
   <data name="ContentRemoveRequiredFormat" xml:space="preserve">
     <value>{0} bleibt, weil {1} es braucht.</value>
-  </data>
-  <data name="ContentRemoveUpdateRunning" xml:space="preserve">
-    <value>Gerade läuft ein Update dieser Instanz. Versuche es noch einmal, wenn es fertig ist.</value>
   </data>
   <data name="ConflictTitle" xml:space="preserve">
     <value>Diese Mods funktionieren nicht zusammen</value>
@@ -6110,6 +6110,9 @@
   </data>
   <data name="InstallWordInstalling" xml:space="preserve">
     <value>Wird installiert</value>
+  </data>
+  <data name="InstallWordRemoving" xml:space="preserve">
+    <value>Wird entfernt</value>
   </data>
   <data name="InstallPreparing" xml:space="preserve">
     <value>Wird vorbereitet</value>

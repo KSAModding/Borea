@@ -163,8 +163,8 @@ public sealed partial class TaskItem : ObservableObject
 
     public bool CanStop => Run is not null;
 
-    /// <summary>A build copy downloads nothing, so it has no Pause.</summary>
-    public bool CanPause => CanStop && Kind is not TaskKind.GameBuildKeep;
+    /// <summary>A build copy and a removal download nothing, so they have no Pause.</summary>
+    public bool CanPause => CanStop && Kind is not (TaskKind.GameBuildKeep or TaskKind.ModRemoval);
 
     public bool HasRetry => State == TaskState.Failed && Kind switch
     {

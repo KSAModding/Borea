@@ -14,6 +14,9 @@ public enum InstallMarkState
 
     /// <summary>The download is done, and the files go into place.</summary>
     Installing,
+
+    /// <summary>The run takes the mod out of the instance.</summary>
+    Removing,
 }
 
 /// <summary>What the ring on a mod or a pack shows of the install that changes it, and the word beside it on its page.</summary>
@@ -51,6 +54,7 @@ public sealed partial class InstallMark : ObservableObject
         InstallMarkState.Waiting => _localization.TaskWaiting,
         InstallMarkState.Paused => _localization.TaskPaused,
         InstallMarkState.Installing => _localization.InstallWordInstalling,
+        InstallMarkState.Removing => _localization.InstallWordRemoving,
         _ => _localization.InstallWordDownloading,
     };
 

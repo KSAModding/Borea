@@ -192,6 +192,7 @@ public sealed partial class ToastItem : ObservableObject
         TaskKind.Update or TaskKind.PackUpdate => Localization.FormatToastUpdateStopped(Subject),
         TaskKind.UpdateAll => Localization.FormatToastUpdateAllStopped(InstanceName),
         TaskKind.ModListImport => Localization.FormatToastCreateInstanceStopped(Subject),
+        TaskKind.ModRemoval => Localization.FormatToastRemoveStopped(Subject),
         TaskKind.LibraryFolderChange => Localization.ToastLibraryFolderStopped,
         TaskKind.GameBuildKeep => Localization.FormatToastGameBuildKeepStopped(Subject),
         _ => Localization.FormatToastInstallStopped(Subject),

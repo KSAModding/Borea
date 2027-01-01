@@ -18,6 +18,7 @@ public sealed class InstallQueueTests
 {
     private const string First = "AdvancedFlightComputer";
     private const string Second = "MeasureTools";
+    private const string Third = "KSArmory";
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
@@ -131,6 +132,114 @@ public sealed class InstallQueueTests
     }
 
     [Fact]
+    public async Task RemovalDuringAnInstall_GoesNext_AndBothInstallsStillInstall()
+    {
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, Third, activate: true, ownership: ModInstallOwnership.Borea);
+        await viewModel.LoadAsync();
+        await viewModel.EnsureDiscoverLoadedAsync();
+        var third = viewModel.DiscoverItems.Single(row => row.ModId == Third);
+        await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+            var (_, secondInstall) = await StartAsync(harness, Second);
+            await WaitUntilAsync(() => viewModel.InstallCard.Count == 2);
+
+            var removal = third.ConfirmRemoveCommand.ExecuteAsync(null);
+            Assert.Equal(InstallMarkState.Waiting, third.Install.Mark!.State);
+            Assert.True(viewModel.Installs.Of(InstallTarget.ModOf(instance.InstanceId, Third)).IsInstalling);
+            Assert.Equal(2, viewModel.InstallCard.Count);
+            Assert.Contains(Third, await InstalledAsync(harness));
+
+            _first.Go.SetResult();
+            await firstInstall.WaitAsync(Timeout);
+            await removal.WaitAsync(Timeout);
+            await _second.Started.Task.WaitAsync(Timeout);
+            Assert.Equal([First], await InstalledAsync(harness));
+
+            _second.Go.SetResult();
+            await secondInstall.WaitAsync(Timeout);
+            return true;
+        });
+
+        Assert.Equal([First, Second], await InstalledAsync(harness));
+        Assert.False(third.Install.IsInstalling);
+        Assert.False(viewModel.InstallCard.IsShown);
+    }
+
+    [Fact]
+    public async Task UpdateAllThatWaits_StillUpdates_WhenThePlayerRemovesAModWithoutAnUpdate()
+    {
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, Second, activate: true, ownership: ModInstallOwnership.Borea, version: "1.1.9");
+        await InstalledContent.AddAsync(harness, Third, activate: true, ownership: ModInstallOwnership.Borea);
+        await viewModel.LoadAsync();
+        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        var updateAll = viewModel.UpdateAll!;
+        await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+            await updateAll.UpdateCommand.ExecuteAsync(null);
+            var update = updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
+            await WaitUntilAsync(() => updateAll.Install.Run is { IsWaiting: true });
+
+            var removal = viewModel.RemoveContentAsync(instance.InstanceId, Third);
+            _first.Go.SetResult();
+            _second.Go.SetResult();
+            await firstInstall.WaitAsync(Timeout);
+            Assert.True(await removal.WaitAsync(Timeout));
+            await update.WaitAsync(Timeout);
+            return true;
+        });
+
+        Assert.Equal([First, Second], await InstalledAsync(harness));
+        Assert.DoesNotContain(viewModel.Tasks.History, task => task.State == TaskState.Failed);
+    }
+
+    [Fact]
+    public async Task RemovalThatIsCancelledWhileItWaits_KeepsTheMod()
+    {
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, Third, activate: true, ownership: ModInstallOwnership.Borea);
+        await viewModel.LoadAsync();
+        await viewModel.EnsureDiscoverLoadedAsync();
+        await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+
+            var removal = viewModel.RemoveContentAsync(instance.InstanceId, Third);
+            var task = viewModel.Tasks.Running.Single(task => task.Kind == TaskKind.ModRemoval);
+            Assert.False(task.CanPause);
+            task.Run!.StopCommand.Execute(null);
+
+            Assert.False(await removal.WaitAsync(Timeout));
+            Assert.Contains(viewModel.Toasts.Items, toast => toast.Message == harness.Localization.FormatToastRemoveStopped(Third));
+            _first.Go.SetResult();
+            await firstInstall.WaitAsync(Timeout);
+            return true;
+        });
+
+        Assert.Equal([First, Third], await InstalledAsync(harness));
+    }
+
+    [Fact]
+    public async Task Removal_SaysSoFromTheStart()
+    {
+        using var harness = await CreateAsync();
+        var registry = new TaskRegistry(harness.Localization, () => null, () => null, _ => Task.CompletedTask);
+
+        var run = new InstallRun(harness.Localization, registry.Start(TaskKind.ModRemoval, null, null, null, null, null, TaskState.Running));
+
+        Assert.Equal(harness.Localization.InstallWordRemoving, run.Mark.Word);
+    }
+
+    [Fact]
     public async Task ModLoader_GoesBeforeTheInstallsThatWait()
     {
         using var harness = await CreateAsync();
@@ -173,6 +282,36 @@ public sealed class InstallQueueTests
 
         Assert.Null(pack.InstallError);
         Assert.Equal([First, Second], await InstalledAsync(harness));
+    }
+
+    [Fact]
+    public async Task PackThatWaits_DoesNotBringBackAModThatThePlayerRemoved()
+    {
+        using var harness = await CreateAsync(PackViewModelTests.WithPacks(PackViewModelTests.Pack("tools", "Tools", PackViewModelTests.Version("1.0.0", PackViewModelTests.Pin(Second, "1.1.10"), PackViewModelTests.Pin(Third, "0.8.44")))));
+        var viewModel = harness.ViewModel;
+        var instance = await InstalledContent.AddAsync(harness, Third, activate: true, ownership: ModInstallOwnership.Borea, version: "0.8.44");
+        await viewModel.LoadAsync();
+        var pack = await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+            viewModel.ShowDiscoverModpacksCommand.Execute(null);
+            var pack = Assert.Single(viewModel.DiscoverPacks);
+            await pack.InstallCommand.ExecuteAsync(null);
+            var packInstall = pack.ConfirmInstallCommand.ExecuteAsync(null);
+            await WaitUntilAsync(() => pack.Install.Run is { IsWaiting: true });
+
+            var removal = viewModel.RemoveContentAsync(instance.InstanceId, Third);
+            _first.Go.SetResult();
+            _second.Go.SetResult();
+            await firstInstall.WaitAsync(Timeout);
+            Assert.True(await removal.WaitAsync(Timeout));
+            await packInstall.WaitAsync(Timeout);
+            return pack;
+        });
+
+        Assert.Equal(harness.Localization.ManualInstallsInstanceChanged, pack.InstallError);
+        Assert.Equal([First], await InstalledAsync(harness));
     }
 
     /// <summary>The question leaves with its confirmation, so a stopped wait leaves no question without a plan.</summary>

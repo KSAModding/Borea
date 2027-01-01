@@ -401,38 +401,6 @@ public sealed class ContentUpdateTests
     }
 
     [Fact]
-    public async Task Remove_WhileAnUpdateOfTheInstanceRuns_SaysWhyItDoesNotRun()
-    {
-        using var download = new ManualResetEventSlim();
-        var requested = new TaskCompletionSource();
-        var hold = HoldArchive(download);
-        using var harness = await ViewModelHarness.CreateAsync(respond: request =>
-        {
-            if (request.RequestUri?.Host == ArchiveHost)
-                requested.TrySetResult();
-            return hold(request);
-        });
-        harness.SpaceDock.Releases.AddRange([Release("1.0.0"), Release("1.1.0")]);
-        var viewModel = harness.ViewModel;
-        var instance = await InstalledContent.AddAsync(harness, OwnId, activate: true, ownership: ModInstallOwnership.Borea, version: "1.0.0");
-        await viewModel.LoadAsync();
-        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
-        var row = viewModel.ContentGroups.Single().Items.Single();
-        await row.UpdateCommand.ExecuteAsync(null);
-
-        var update = row.ConfirmUpdateCommand.ExecuteAsync(null);
-        await requested.Task.WaitAsync(TimeSpan.FromSeconds(30));
-
-        Assert.False(await viewModel.RemoveContentAsync(instance.InstanceId, OwnId));
-        Assert.Equal(harness.Localization.ContentRemoveUpdateRunning, viewModel.Toasts.Items[^1].Detail);
-
-        download.Set();
-        await update;
-
-        Assert.Equal(OwnId, Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods).ModId);
-    }
-
-    [Fact]
     public async Task Update_AFolderAddedByHandWhileItRuns_AReopenDoesNotStopTheUpdate()
     {
         using var download = new ManualResetEventSlim();

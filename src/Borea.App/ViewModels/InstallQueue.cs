@@ -8,10 +8,10 @@ using Borea.Core.Planning;
 namespace Borea.App.ViewModels;
 
 /// <summary>
-/// One install changes the library at a time, and the others wait in the order they came. A mod loader goes before the
-/// installs that wait. An install that only plans is not in the queue, so its question comes at once.
+/// One install changes the library at a time, and the others wait in the order they came. A mod loader and a removal
+/// go before the installs that wait. An install that only plans is not in the queue, so its question comes at once.
 /// </summary>
-/// <param name="card">Shows the install that has its turn.</param>
+/// <param name="card">Shows the install that has its turn. A removal downloads nothing, so it is not on the card.</param>
 /// <param name="states">Show it on the rows.</param>
 internal sealed class InstallQueue(InstallCard card, InstallStates states)
 {
@@ -27,7 +27,8 @@ internal sealed class InstallQueue(InstallCard card, InstallStates states)
         lock (_gate)
         {
             _runs.Insert(GoesNext(run) ? Math.Min(1, _runs.Count) : _runs.Count, run);
-            card.Add();
+            if (!IsRemoval(run))
+                card.Add();
             if (_runs.Count == 1)
                 StartTurn(run);
             else
@@ -63,21 +64,24 @@ internal sealed class InstallQueue(InstallCard card, InstallStates states)
                 return;
 
             _runs.RemoveAt(place);
-            if (place > 0)
-                card.Remove();
-            else if (_runs.Count > 0)
-                StartTurn(_runs[0]);
-            else
+            if (_runs.Count == 0)
                 card.Clear();
+            else if (place == 0)
+                StartTurn(_runs[0]);
+            else if (!IsRemoval(run))
+                card.Remove();
         }
     }
 
     private void StartTurn(InstallRun run)
     {
-        card.Start(run);
+        if (!IsRemoval(run))
+            card.Start(run);
         run.StartTurn();
         states.StartTurn(run);
     }
 
-    private static bool GoesNext(InstallRun run) => run.TaskItem.Kind == TaskKind.LoaderInstall;
+    private static bool GoesNext(InstallRun run) => run.TaskItem.Kind == TaskKind.LoaderInstall || IsRemoval(run);
+
+    private static bool IsRemoval(InstallRun run) => run.TaskItem.Kind == TaskKind.ModRemoval;
 }

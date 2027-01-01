@@ -1464,42 +1464,28 @@ public partial class MainViewModel
     /// </summary>
     internal async Task<bool> RemoveContentAsync(Guid instanceId, string modId)
     {
-        if (_services is null)
-            return false;
-
         var name = _content.FirstOrDefault(content => content.InstanceId == instanceId && ModIds.Equals(content.ModId, modId))?.Name ?? modId;
-        if (_runningUpdates.ContainsKey(instanceId))
-        {
-            ShowErrorToast(() => Localization.FormatToastRemoveFailed(name), Localization.ContentRemoveUpdateRunning);
-            return false;
-        }
+        var end = await RunRemovalAsync(Installs.Of(InstallTarget.ModOf(instanceId, modId)), name, instanceId, [modId], services => TryRemoveContentAsync(services, instanceId, modId));
+        return end.IsDone;
+    }
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+    /// <summary>Takes mods out of the instance once the install that runs has ended, because an install stops when the mods of its instance change.</summary>
+    /// <param name="state">The state of the row or the message that asked for it. The rows of the mods show it too.</param>
+    /// <param name="remove">Removes them, or returns why they stay.</param>
+    private async Task<InstallEnd> RunRemovalAsync(InstallState state, string name, Guid instanceId, IReadOnlyList<string> modIds, Func<BoreaServices, Task<string?>> remove)
+    {
+        var (run, end) = await RunInstallAsync(state, () => StartTask(TaskKind.ModRemoval, name, instanceId, modIds.Count == 1 ? modIds[0] : null), async (services, run) =>
         {
-            ShowErrorToast(() => Localization.FormatToastRemoveFailed(name), Localization.LibraryFolderBusy);
-            return false;
-        }
-
-        var task = StartTask(TaskKind.ModRemoval, name, instanceId, modId);
-        var completed = false;
-        string? error = null;
-        try
-        {
-            error = await TryRemoveContentAsync(_services, instanceId, modId);
-            completed = true;
-        }
-        catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
-        {
-            error = exception.Message;
-        }
-        finally
-        {
-            EndTask(task, completed, stopped: false, error);
-        }
-
-        await ReloadInstancesAsync();
-        return completed && error is null;
+            foreach (var modId in modIds)
+                Installs.Of(InstallTarget.ModOf(instanceId, modId)).Show(run, run.Mark);
+            await _installQueue.EnterAsync(run);
+            return await remove(services) is { } error ? InstallEnd.Failed(error) : InstallEnd.Done;
+        });
+        if (run is not null)
+            await ReloadInstancesAsync();
+        else if (end.Error is { } error)
+            ShowErrorToast(() => Localization.FormatToastRemoveFailed(name), error);
+        return end;
     }
 
     /// <summary>
@@ -1993,7 +1979,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
 
     [RelayCommand]
     private Task ConfirmRemoveAsync() => IsMissing
-        ? _owner.DropMissingContentAsync(InstanceId, [ModId])
+        ? _owner.DropMissingContentAsync(Install, InstanceId, [ModId])
         : _owner.RemoveContentAsync(InstanceId, ModId);
 
     [RelayCommand]
