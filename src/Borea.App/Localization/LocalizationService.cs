@@ -1428,20 +1428,14 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string SelfUpdateNow => Resources.SelfUpdateNow;
 
-    public string FormatSelfUpdateDownloading(string version, int percent)
-        => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdateDownloadingFormat, version, percent);
-
-    public string FormatSelfUpdateVerifying(string version)
-        => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdateVerifyingFormat, version);
-
-    public string FormatSelfUpdateUnpacking(string version)
-        => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdateUnpackingFormat, version);
-
-    public string FormatSelfUpdateInstalling(string version)
-        => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdateInstallingFormat, version);
-
     public string FormatSelfUpdateReady(string version)
         => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdateReadyFormat, version);
+
+    public string SelfUpdateRestartText => Resources.SelfUpdateRestartText;
+
+    public string SelfUpdateLater => Resources.SelfUpdateLater;
+
+    public string SelfUpdateRestart => Resources.SelfUpdateRestart;
 
     public string FormatSelfUpdatePackageManaged(string packageManager)
         => string.Format(CultureInfo.CurrentCulture, Resources.SelfUpdatePackageManagedFormat, packageManager);

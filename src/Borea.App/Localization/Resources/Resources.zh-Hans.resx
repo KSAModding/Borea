@@ -1482,20 +1482,8 @@
   <data name="SelfUpdateNow" xml:space="preserve">
     <value>立即更新</value>
   </data>
-  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
-    <value>正在下载 Borea {0}（{1}%）</value>
-  </data>
-  <data name="SelfUpdateVerifyingFormat" xml:space="preserve">
-    <value>正在校验 Borea {0} 的下载文件</value>
-  </data>
-  <data name="SelfUpdateUnpackingFormat" xml:space="preserve">
-    <value>正在解压 Borea {0}</value>
-  </data>
-  <data name="SelfUpdateInstallingFormat" xml:space="preserve">
-    <value>正在安装 Borea {0}</value>
-  </data>
   <data name="SelfUpdateReadyFormat" xml:space="preserve">
-    <value>Borea {0} 已就绪，正在启动新构建。</value>
+    <value>Borea {0} 已就绪</value>
   </data>
   <data name="SelfUpdatePackageManagedFormat" xml:space="preserve">
     <value>Borea 由 {0} 安装，请通过 {0} 更新。</value>

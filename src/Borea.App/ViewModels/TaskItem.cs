@@ -126,8 +126,8 @@ public sealed partial class TaskItem : ObservableObject
     };
 
     /// <summary>
-    /// The loader name with the version it installs. The subject keeps the plain loader
-    /// name because the toast of a finished install formats the version itself, so the
+    /// The name of a loader or of Borea with the version it installs. The subject keeps the
+    /// plain name because the toast of a finished install formats the version itself, so the
     /// title is the one place that joins the two.
     /// </summary>
     internal string NameWithVersion

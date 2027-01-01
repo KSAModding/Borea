@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 using Borea.App.Localization;
 using Borea.Core.History;
 using Borea.Core.Mods;
+using Borea.Core.Planning;
 using Borea.Core.Preferences;
 using Borea.Core.Updates;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -67,14 +67,36 @@ public partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(SelfUpdateActionText))]
     private BoreaRelease? _availableUpdate;
 
-    /// <summary>What the self-update is doing, or why it stopped. Null while none has run.</summary>
+    /// <summary>Why the self-update stopped, or what is left to do after it. Null while there is nothing to say.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReleaseBannerText))]
     private string? _selfUpdateStatus;
 
+    /// <summary>True from "Update now" until the update stopped or the new build is in place, also while the downloaded build waits for the restart.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelfUpdateActionText))]
+    [NotifyPropertyChangedFor(nameof(ShowReleaseBanner))]
     private bool _isSelfUpdating;
+
+    /// <summary>The downloaded build that waits for the restart, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowReleaseBanner))]
+    [NotifyPropertyChangedFor(nameof(ReleaseBannerText))]
+    [NotifyPropertyChangedFor(nameof(HasStagedSelfUpdate))]
+    [NotifyPropertyChangedFor(nameof(SelfUpdateReadyText))]
+    [NotifyPropertyChangedFor(nameof(IsSelfUpdateQuestionOpen))]
+    [NotifyCanExecuteChangedFor(nameof(InstallSelfUpdateCommand))]
+    private StagedSelfUpdate? _stagedSelfUpdate;
+
+    /// <summary>Set when the player answered the question with "Later".</summary>
+    private bool _isSelfUpdateLater;
+
+    public bool HasStagedSelfUpdate => StagedSelfUpdate is not null;
+
+    public string? SelfUpdateReadyText => StagedSelfUpdate is { } staged ? Localization.FormatSelfUpdateReady(staged.Version.ToString()) : null;
+
+    /// <summary>Whether Borea asks to restart into the downloaded build. The question stays while that build takes the place of this one.</summary>
+    public bool IsSelfUpdateQuestionOpen => HasStagedSelfUpdate && (IsInstallingSelfUpdate || (!_isSelfUpdateLater && CanInstallSelfUpdate()));
 
     public bool HasAvailableUpdate => AvailableUpdate is not null;
 
@@ -84,13 +106,16 @@ public partial class MainViewModel
 
     public string? AvailableUpdateUrl => AvailableUpdate?.PageUrl;
 
-    /// <summary>The Home banner names the release, why this build cannot replace itself, and the update work once it runs.</summary>
+    /// <summary>The Home banner names the release, why this build cannot replace itself, and what the update came to.</summary>
     public string? ReleaseBannerText
     {
         get
         {
             if (SelfUpdateStatus is { } status)
                 return status;
+
+            if (SelfUpdateReadyText is { } ready)
+                return ready;
 
             if (AvailableUpdateText is not { } text)
                 return null;
@@ -105,9 +130,9 @@ public partial class MainViewModel
 
     /// <summary>
     /// The Home banner shows until the player closes it, and it is back at the next start,
-    /// because it holds the only "Update now".
+    /// because it holds the only "Update now". While the update downloads, its task takes the place of the banner.
     /// </summary>
-    public bool ShowReleaseBanner => AvailableUpdate is { } release && !(_dismissedBoreaRelease >= release.Version);
+    public bool ShowReleaseBanner => AvailableUpdate is { } release && !(_dismissedBoreaRelease >= release.Version) && (!IsSelfUpdating || HasStagedSelfUpdate);
 
     [ObservableProperty]
     private bool _isReleaseNotesOpen;
@@ -228,16 +253,16 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Replaces this build with the release the banner offers. The download is checked against the
-    /// checksums of the same release, the new build takes the place of this one while the window
-    /// stands, and it starts once that window has closed.
+    /// Downloads the release the banner offers, as one more install of the queue. The download is checked against
+    /// the checksums of the same release and unpacked, and then Borea asks when it may restart.
     /// </summary>
     [RelayCommand]
-    private async Task SelfUpdateAsync(CancellationToken cancellationToken)
+    private async Task SelfUpdateAsync()
     {
         if (_services is null || IsSelfUpdating || AvailableUpdate is not { } release)
             return;
 
+        SelfUpdateStatus = null;
         var readiness = Readiness();
         if (!readiness.CanUpdate)
         {
@@ -246,33 +271,62 @@ public partial class MainViewModel
         }
 
         IsSelfUpdating = true;
+        _isSelfUpdateLater = false;
         _selfUpdateRestoreFailed = false;
-        var task = StartTask(TaskKind.BoreaUpdate, version: release.Version.ToString());
-        var downloadText = new InstallProgressText(Localization);
-        ReportSelfUpdate(task, downloadText, release.Version, new SelfUpdateProgress(SelfUpdatePhase.Downloading));
-        StagedSelfUpdate? staged = null;
+        var (_, end) = await RunInstallAsync(Installs.Of(InstallTarget.Borea), () => StartTask(TaskKind.BoreaUpdate, "Borea", version: release.Version.ToString()), async (services, run) =>
+        {
+            await _installQueue.EnterAsync(run);
+            try
+            {
+                var staged = await run.InstallStop.RunAsync(
+                    (reports, token) => services.SelfUpdater.StageAsync(release, new SelfUpdateReport(release.Version, reports), token),
+                    run.Follow());
+
+                // a stop that came after the download, from a window that closes
+                run.InstallStop.Token.ThrowIfCancellationRequested();
+                StagedSelfUpdate = staged;
+                return InstallEnd.Done;
+            }
+            catch (SelfUpdateFailedException exception)
+            {
+                services.Log.Write("The self-update stopped.", exception);
+                return InstallEnd.Failed(FailureText(exception, null));
+            }
+        });
+        SelfUpdateStatus = end.Error;
+
+        // after a cancel the banner offers the update again
+        if (!HasStagedSelfUpdate)
+            EndSelfUpdate();
+    }
+
+    /// <summary>The restart does not wait for other work, so it is offered once no task runs.</summary>
+    private bool CanInstallSelfUpdate() => StagedSelfUpdate is not null && !Tasks.IsBusy;
+
+    /// <summary>
+    /// Replaces this build with the downloaded one. The new build takes the place of this one while the window
+    /// stands, so the player reads what a failed step did, and it starts once that window has closed.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanInstallSelfUpdate))]
+    private async Task InstallSelfUpdateAsync()
+    {
+        if (_services is not { } services || StagedSelfUpdate is not { } staged)
+            return;
+
+        // From here a close waits, because the folder holds no program file for a moment.
+        _selfUpdateInstall = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        RefreshSelfUpdateInstall();
         try
         {
-            var progress = new Progress<SelfUpdateProgress>(value => ReportSelfUpdate(task, downloadText, release.Version, value));
-            staged = await _services.SelfUpdater.StageAsync(release, progress, cancellationToken);
-
-            // From here a close waits, because the folder holds no program file for a moment.
-            _selfUpdateInstall = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            CloseNowCommand.NotifyCanExecuteChanged();
-            SelfUpdateStatus = Localization.FormatSelfUpdateInstalling(staged.Version.ToString());
-            task.Report(SelfUpdateStatus, null);
-
-            // The new build takes its place while the window stands, so the player reads what a failed step did.
             await Task.Run(staged.Install);
-            Tasks.End(task, TaskState.Finished);
             if (PendingHandover is null)
             {
                 SelfUpdateStatus = Localization.FormatSelfUpdateStartAgain(staged.Version.ToString());
                 IsSelfUpdating = false;
+                StagedSelfUpdate = null;
                 return;
             }
 
-            SelfUpdateStatus = Localization.FormatSelfUpdateReady(staged.Version.ToString());
             PendingHandover.Run = staged.HandOver;
             PendingHandover.Describe = failure => FailureText(failure, staged);
 
@@ -283,25 +337,42 @@ public partial class MainViewModel
         }
         catch (SelfUpdateFailedException exception)
         {
-            _services.Log.Write("The self-update stopped.", exception);
+            services.Log.Write("The self-update stopped.", exception);
             SelfUpdateStatus = FailureText(exception, staged);
-            Tasks.End(task, TaskState.Failed, SelfUpdateStatus);
             _selfUpdateRestoreFailed = exception.Reason == SelfUpdateFailure.Restore;
-            IsSelfUpdating = false;
-            CheckForUpdateAfterSelfUpdate();
-        }
-        catch (OperationCanceledException)
-        {
-            SelfUpdateStatus = null;
-            Tasks.End(task, TaskState.Stopped);
-            IsSelfUpdating = false;
-            CheckForUpdateAfterSelfUpdate();
+            StagedSelfUpdate = null;
+            Tasks.End(StartTask(TaskKind.BoreaUpdate, "Borea", version: staged.Version.ToString()), TaskState.Failed, SelfUpdateStatus);
+            EndSelfUpdate();
         }
         finally
         {
-            Tasks.Discard(task);
             EndSelfUpdateInstall();
         }
+    }
+
+    private bool CanPostponeSelfUpdate() => !IsInstallingSelfUpdate;
+
+    /// <summary>Closes the question. The Home banner keeps the restart.</summary>
+    [RelayCommand(CanExecute = nameof(CanPostponeSelfUpdate))]
+    private void PostponeSelfUpdate()
+    {
+        _isSelfUpdateLater = true;
+        RefreshSelfUpdateQuestion();
+    }
+
+    /// <summary>Shows the banner of a self-update that stopped or failed again, and the release that a check found meanwhile.</summary>
+    private void EndSelfUpdate()
+    {
+        // a banner that was closed while the build waited comes back, because it says what happened
+        _dismissedBoreaRelease = null;
+        IsSelfUpdating = false;
+        CheckForUpdateAfterSelfUpdate();
+    }
+
+    private void RefreshSelfUpdateQuestion()
+    {
+        OnPropertyChanged(nameof(IsSelfUpdateQuestionOpen));
+        InstallSelfUpdateCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -317,20 +388,6 @@ public partial class MainViewModel
         CheckForUpdateAgain();
     }
 
-    /// <summary>Shows a step in the banner and in the task. The download shows in the task like the download of an install.</summary>
-    private void ReportSelfUpdate(TaskItem task, InstallProgressText downloadText, ModVersion version, SelfUpdateProgress progress)
-    {
-        SelfUpdateStatus = ProgressText(version, progress);
-        if (progress.Phase != SelfUpdatePhase.Downloading)
-        {
-            task.Report(SelfUpdateStatus, null);
-            return;
-        }
-
-        downloadText.Report(new InstallProgress("Borea", version, InstallPhase.Downloading, new DownloadProgress(progress.BytesDownloaded, progress.TotalBytes)));
-        task.Report(downloadText);
-    }
-
     /// <summary>Whether the new build is taking the place of this one right now.</summary>
     internal bool IsInstallingSelfUpdate => _selfUpdateInstall is not null;
 
@@ -343,7 +400,14 @@ public partial class MainViewModel
         var install = _selfUpdateInstall;
         _selfUpdateInstall = null;
         install?.TrySetResult();
+        RefreshSelfUpdateInstall();
+    }
+
+    private void RefreshSelfUpdateInstall()
+    {
         CloseNowCommand.NotifyCanExecuteChanged();
+        PostponeSelfUpdateCommand.NotifyCanExecuteChanged();
+        RefreshSelfUpdateQuestion();
     }
 
     /// <summary>
@@ -352,13 +416,6 @@ public partial class MainViewModel
     /// </summary>
     private SelfUpdateReadiness Readiness()
         => _selfUpdateReadiness ??= _services?.SelfUpdater.GetReadiness() ?? new SelfUpdateReadiness(SelfUpdateBlock.NotAReleaseBuild);
-
-    private string ProgressText(ModVersion version, SelfUpdateProgress progress) => progress.Phase switch
-    {
-        SelfUpdatePhase.Verifying => Localization.FormatSelfUpdateVerifying(version.ToString()),
-        SelfUpdatePhase.Unpacking => Localization.FormatSelfUpdateUnpacking(version.ToString()),
-        _ => Localization.FormatSelfUpdateDownloading(version.ToString(), (int)progress.PercentComplete),
-    };
 
     private string BlockText(SelfUpdateReadiness readiness) => readiness.Block switch
     {
@@ -502,6 +559,21 @@ public partial class MainViewModel
         _dismissedBoreaRelease = release.Version;
         OnPropertyChanged(nameof(ShowReleaseBanner));
     }
+}
+
+/// <summary>Reports the steps of a self-update as those of an install, so that its task pauses, stops and shows like one.</summary>
+internal sealed class SelfUpdateReport(ModVersion version, IProgress<InstallProgress>? progress) : IProgress<SelfUpdateProgress>
+{
+    public void Report(SelfUpdateProgress value) => progress?.Report(new InstallProgress(
+        "Borea",
+        version,
+        value.Phase switch
+        {
+            SelfUpdatePhase.Downloading => InstallPhase.Downloading,
+            SelfUpdatePhase.Unpacking => InstallPhase.Extracting,
+            _ => InstallPhase.Finishing,
+        },
+        value.Phase == SelfUpdatePhase.Downloading ? new DownloadProgress(value.BytesDownloaded, value.TotalBytes, value.IsPaused) : null));
 }
 
 /// <summary>One Borea update channel, as the General settings name it.</summary>

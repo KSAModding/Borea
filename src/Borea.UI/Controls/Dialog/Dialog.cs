@@ -27,7 +27,7 @@ public sealed partial class Dialog : ContentControl
     [GeneratedStyledProperty]
     public partial object? Footer { get; set; }
 
-    /// <summary>What the close button, a press on the backdrop and <see cref="TryClose"/> run.</summary>
+    /// <summary>What the close button, a press on the backdrop and <see cref="TryClose"/> run. Null leaves no close button, for a question that only its own buttons answer.</summary>
     [GeneratedStyledProperty]
     public partial ICommand? CloseCommand { get; set; }
 

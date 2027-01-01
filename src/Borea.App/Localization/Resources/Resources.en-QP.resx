@@ -696,17 +696,8 @@
   <data name="SelfUpdateNow" xml:space="preserve">
     <value>Hoist the new colors</value>
   </data>
-  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
-    <value>Haulin' aboard Borea {0} ({1}%)</value>
-  </data>
-  <data name="SelfUpdateVerifyingFormat" xml:space="preserve">
-    <value>Inspectin' the haul of Borea {0}</value>
-  </data>
-  <data name="SelfUpdateUnpackingFormat" xml:space="preserve">
-    <value>Crackin' open Borea {0}</value>
-  </data>
   <data name="SelfUpdateReadyFormat" xml:space="preserve">
-    <value>Borea {0} be ready. She sets sail anew.</value>
+    <value>Borea {0} be ready</value>
   </data>
   <data name="SelfUpdatePackageManagedFormat" xml:space="preserve">
     <value>{0} brought Borea aboard, so let {0} bring the new one.</value>

@@ -30,6 +30,7 @@
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SharedProfileBanner}" IsVisible="{Binding ShowSharedProfileBanner}" />
                 <ui:Banner Margin="0,16,0,0" Message="{Binding ReleaseBannerText}" CloseCommand="{Binding DismissReleaseBannerCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowReleaseBanner}">
                     <Button Classes="tertiary" Content="{Binding SelfUpdateActionText}" Command="{Binding SelfUpdateCommand}" IsVisible="{Binding SelfUpdateActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Classes="tertiary" Content="{Binding Localization.SelfUpdateRestart}" Command="{Binding InstallSelfUpdateCommand}" IsVisible="{Binding HasStagedSelfUpdate}" />
                     <Button Classes="tertiary" Content="{Binding Localization.UpdateSeeMore}" Command="{Binding OpenReleaseNotesCommand}" />
                 </ui:Banner>
                 <ui:Banner Margin="0,16,0,0" Title="{Binding GameBuildBannerText}" Message="{Binding GameBuildKeepHintText}" CloseCommand="{Binding DismissGameBuildBannerCommand}" CloseText="{Binding Localization.UpdateDismiss}" IsVisible="{Binding ShowGameBuildBanner}">

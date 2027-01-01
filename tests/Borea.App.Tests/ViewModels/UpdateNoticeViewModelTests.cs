@@ -308,7 +308,6 @@ public sealed class UpdateNoticeViewModelTests
         var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
         var task = Assert.Single(viewModel.Tasks.Running);
         await ViewModelHarness.WaitUntilAsync(() => task.Progress == 40);
-        var status = viewModel.SelfUpdateStatus;
 
         viewModel.SelectedUpdateChannel = Channel(viewModel, BoreaUpdateChannel.Dev);
         check.Answer(1, ReleaseOf("999.0.0-dev.1"));
@@ -316,18 +315,12 @@ public sealed class UpdateNoticeViewModelTests
 
         Assert.True(viewModel.IsSelfUpdating);
         Assert.Equal("999.0.0", viewModel.AvailableUpdateVersion);
-        Assert.True(viewModel.ShowReleaseBanner);
-        Assert.Equal(status, viewModel.ReleaseBannerText);
-        // a step reaches the view model through Progress<T>, so each one is shown before the next one starts,
-        // or a late report of the last step would write over the text of the finished update
-        updater.Next();
-        await ViewModelHarness.WaitUntilAsync(() => task.Step == harness.Localization.FormatSelfUpdateVerifying("999.0.0"));
-        updater.Next();
-        await ViewModelHarness.WaitUntilAsync(() => task.Step == harness.Localization.FormatSelfUpdateUnpacking("999.0.0"));
-        updater.Next();
+        Assert.False(viewModel.ShowReleaseBanner);
+        updater.Next(3);
         await update;
         Assert.Equal(TaskState.Finished, task.State);
-        Assert.Equal(harness.Localization.FormatSelfUpdateStartAgain("999.0.0"), viewModel.ReleaseBannerText);
+        Assert.Equal("999.0.0", viewModel.AvailableUpdateVersion);
+        Assert.Equal(harness.Localization.FormatSelfUpdateReady("999.0.0"), viewModel.ReleaseBannerText);
     }
 
     [Fact]
@@ -419,6 +412,7 @@ public sealed class UpdateNoticeViewModelTests
         check.Answer(0, ReleaseOf("999.0.0"));
         await viewModel.WhenUpdateCheckedAsync();
         await viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        await viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
         var repair = harness.Localization.FormatSelfUpdateRestoreFailed("borea.exe.old", "borea.exe");
         Assert.Equal(repair, viewModel.ReleaseBannerText);
 
@@ -551,7 +545,10 @@ public sealed class UpdateNoticeViewModelTests
         // nothing holds the window before the update starts
         Assert.True(viewModel.RequestClose(() => closed = true));
 
-        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        await viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        await viewModel.Tasks.WhenSavedAsync();
+        Assert.True(viewModel.RequestClose(() => closed = true));
+        var update = viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
         await ViewModelHarness.WaitUntilAsync(() => viewModel.IsInstallingSelfUpdate);
 
         Assert.False(viewModel.RequestClose(() => closed = true));
@@ -569,12 +566,15 @@ public sealed class UpdateNoticeViewModelTests
         using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: new WaitingSelfUpdater(install.Task));
         var viewModel = harness.ViewModel;
         await viewModel.WhenUpdateCheckedAsync();
+        await viewModel.SelfUpdateCommand.ExecuteAsync(null);
         var closeNowChanges = 0;
         viewModel.CloseNowCommand.CanExecuteChanged += (_, _) => closeNowChanges++;
         Assert.True(viewModel.CloseNowCommand.CanExecute(null));
 
-        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        var update = viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
         await ViewModelHarness.WaitUntilAsync(() => viewModel.IsInstallingSelfUpdate);
+        Assert.True(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.False(viewModel.PostponeSelfUpdateCommand.CanExecute(null));
         Assert.False(viewModel.RequestClose(() => { }));
         Assert.False(viewModel.RequestClose(() => { }));
 
@@ -609,18 +609,140 @@ public sealed class UpdateNoticeViewModelTests
         Assert.True(viewModel.Tasks.HasProgress);
         updater.Next();
 
-        await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatSelfUpdateVerifying("999.0.0") && !task.HasProgress);
+        await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatInstallFinishing("Borea 999.0.0") && !task.HasProgress);
         updater.Next();
 
-        await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatSelfUpdateUnpacking("999.0.0"));
+        await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatInstallExtracting("Borea 999.0.0"));
         updater.Next();
         await update;
 
         Assert.Empty(viewModel.Tasks.Running);
         Assert.Same(task, viewModel.Tasks.History[0]);
         Assert.Equal(TaskState.Finished, task.State);
-        Assert.Equal(localization.FormatSelfUpdateStartAgain("999.0.0"), viewModel.ReleaseBannerText);
         Assert.Empty(viewModel.Toasts.Items);
+
+        await viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.Equal(localization.FormatSelfUpdateStartAgain("999.0.0"), viewModel.ReleaseBannerText);
+    }
+
+    [Fact]
+    public async Task SelfUpdate_ItsBannerLeavesForTheCard_AndAStopBringsItBack()
+    {
+        var updater = new SteppingSelfUpdater();
+        using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: updater);
+        var viewModel = harness.ViewModel;
+        await viewModel.WhenUpdateCheckedAsync();
+        Assert.True(viewModel.ShowReleaseBanner);
+
+        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        await ViewModelHarness.WaitUntilAsync(() => viewModel.InstallCard.Current is { IsDownloading: true });
+        var run = viewModel.InstallCard.Current!;
+        Assert.False(viewModel.ShowReleaseBanner);
+        Assert.Equal("Borea 999.0.0", run.Name);
+        Assert.True(run.TogglePauseCommand.CanExecute(null));
+
+        run.StopCommand.Execute(null);
+        await update;
+
+        Assert.True(viewModel.ShowReleaseBanner);
+        Assert.Equal(viewModel.AvailableUpdateText, viewModel.ReleaseBannerText);
+        Assert.Equal(harness.Localization.SelfUpdateNow, viewModel.SelfUpdateActionText);
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.Equal(TaskState.Stopped, viewModel.Tasks.History[0].State);
+        Assert.Empty(viewModel.Toasts.Items);
+    }
+
+    [Fact]
+    public async Task SelfUpdate_Downloaded_AsksForTheRestart_AndLaterLeavesItOnTheBanner()
+    {
+        var installed = 0;
+        using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: new WaitingSelfUpdater(Task.CompletedTask, () => installed++));
+        var viewModel = harness.ViewModel;
+        await viewModel.WhenUpdateCheckedAsync();
+
+        await viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        Assert.True(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.Equal(0, installed);
+
+        viewModel.PostponeSelfUpdateCommand.Execute(null);
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.True(viewModel.ShowReleaseBanner);
+        Assert.Equal(harness.Localization.FormatSelfUpdateReady("999.0.0"), viewModel.ReleaseBannerText);
+        Assert.Null(viewModel.SelfUpdateActionText);
+
+        await viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
+        Assert.Equal(1, installed);
+    }
+
+    [Fact]
+    public async Task SelfUpdate_DownloadedWhileAnotherTaskRuns_AsksOnceThatEnded()
+    {
+        var updater = new SteppingSelfUpdater();
+        using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: updater);
+        var viewModel = harness.ViewModel;
+        await viewModel.WhenUpdateCheckedAsync();
+        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        var question = new List<bool>();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(viewModel.IsSelfUpdateQuestionOpen))
+                question.Add(viewModel.IsSelfUpdateQuestionOpen);
+        };
+
+        var other = viewModel.Tasks.Start(TaskKind.LibraryFolderChange, null, null, null, null, null, TaskState.Running);
+        updater.Next(3);
+        await update;
+        Assert.True(viewModel.HasStagedSelfUpdate);
+        Assert.DoesNotContain(true, question);
+        Assert.False(viewModel.InstallSelfUpdateCommand.CanExecute(null));
+
+        viewModel.Tasks.End(other, TaskState.Finished);
+        Assert.True(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.True(question[^1]);
+    }
+
+    [Fact]
+    public async Task SelfUpdate_AStopAfterTheDownload_DropsTheNewBuild()
+    {
+        var updater = new SteppingSelfUpdater();
+        using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: updater);
+        var viewModel = harness.ViewModel;
+        await viewModel.WhenUpdateCheckedAsync();
+        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        updater.Next(2);
+        await ViewModelHarness.WaitUntilAsync(() => viewModel.InstallCard.Current is { IsFinishingMod: true });
+
+        // a window that closes stops the install, which cannot stop past its download
+        var stop = viewModel.StopInstallsAsync();
+        updater.Next();
+        await update;
+        await stop;
+
+        Assert.False(viewModel.HasStagedSelfUpdate);
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.Equal(TaskState.Stopped, viewModel.Tasks.History[0].State);
+    }
+
+    [Fact]
+    public async Task SelfUpdate_TheNewBuildCannotTakeItsPlace_SaysWhyAndOffersTheUpdateAgain()
+    {
+        var updater = new WaitingSelfUpdater(Task.FromException(new SelfUpdateFailedException(SelfUpdateFailure.Install, "The test fails the install.")));
+        using var harness = await ViewModelHarness.CreateAsync(respond: ReleaseAt("v999.0.0"), selfUpdater: updater);
+        var viewModel = harness.ViewModel;
+        await viewModel.WhenUpdateCheckedAsync();
+        await viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        viewModel.DismissReleaseBannerCommand.Execute(null);
+        Assert.False(viewModel.ShowReleaseBanner);
+
+        await viewModel.InstallSelfUpdateCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.True(viewModel.ShowReleaseBanner);
+        Assert.Equal(harness.Localization.SelfUpdateInstallFailed, viewModel.ReleaseBannerText);
+        Assert.Equal(harness.Localization.SelfUpdateNow, viewModel.SelfUpdateActionText);
+        Assert.Equal((TaskState.Failed, harness.Localization.SelfUpdateInstallFailed), (viewModel.Tasks.History[0].State, viewModel.Tasks.History[0].FailureReason));
+        Assert.Equal(harness.Localization.FormatToastSelfUpdateFailed("999.0.0"), Assert.Single(viewModel.Toasts.Items).Message);
     }
 
     [Theory]
@@ -640,7 +762,7 @@ public sealed class UpdateNoticeViewModelTests
         updater.Next();
         if (failure == SelfUpdateFailure.Checksum)
         {
-            await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatSelfUpdateVerifying("999.0.0"));
+            await ViewModelHarness.WaitUntilAsync(() => task.Step == localization.FormatInstallFinishing("Borea 999.0.0"));
             updater.Next();
         }
 
@@ -815,12 +937,16 @@ public sealed class UpdateNoticeViewModelTests
     }
 
     /// <summary>Holds the update in the step where the new build takes the place of the running one.</summary>
-    private sealed class WaitingSelfUpdater(Task install) : ISelfUpdater
+    private sealed class WaitingSelfUpdater(Task install, Action? installed = null) : ISelfUpdater
     {
         public SelfUpdateReadiness GetReadiness() => SelfUpdateReadiness.Ready;
 
         public Task<StagedSelfUpdate> StageAsync(BoreaRelease release, IProgress<SelfUpdateProgress>? progress = null, CancellationToken cancellationToken = default)
-            => Task.FromResult(Staged(release, install.GetAwaiter().GetResult));
+            => Task.FromResult(Staged(release, () =>
+            {
+                install.GetAwaiter().GetResult();
+                installed?.Invoke();
+            }));
     }
 
     /// <summary>Reports the download, the check and the unpacking, each held until <see cref="Next"/>, and fails after the step of its failure.</summary>
@@ -828,7 +954,7 @@ public sealed class UpdateNoticeViewModelTests
     {
         private readonly SemaphoreSlim _next = new(0);
 
-        public void Next() => _next.Release();
+        public void Next(int steps = 1) => _next.Release(steps);
 
         public SelfUpdateReadiness GetReadiness() => SelfUpdateReadiness.Ready;
 

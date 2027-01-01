@@ -32,6 +32,8 @@ internal sealed record InstallTarget(string Key, InstallTarget? Whole = null)
 
     public static InstallTarget Loader(string loaderId) => new($"loader {loaderId.ToUpperInvariant()}");
 
+    public static InstallTarget Borea { get; } = new("borea");
+
     public static InstallTarget AllOf(Guid instanceId) => new($"all of {instanceId}");
 }
 

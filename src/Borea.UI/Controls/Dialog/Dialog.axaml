@@ -26,6 +26,7 @@
                                                       IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     <Button Name="PART_CloseButton" Grid.Column="1" Classes="icon" VerticalAlignment="Top"
                                             Command="{TemplateBinding CloseCommand}" IsEnabled="{TemplateBinding IsCloseEnabled}"
+                                            IsVisible="{TemplateBinding CloseCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
                                             AutomationProperties.Name="{TemplateBinding CloseText}">
                                         <ui:Icon Kind="X" />
                                     </Button>

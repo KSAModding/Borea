@@ -32,8 +32,8 @@ public partial class MainViewModel
 
     public bool IsCloseWaitingForHistory => CloseWaitsFor.Count == 0;
 
-    // a build copy leaves no mod half installed, so it has its own warning
-    public bool CloseStopsInstall => CloseWaitsFor.Any(task => task.Run is not null && task.Kind != TaskKind.GameBuildKeep);
+    // a build copy leaves no mod half installed, so it has its own warning, and the download of a Borea update changes nothing yet
+    public bool CloseStopsInstall => CloseWaitsFor.Any(task => task.Run is not null && task.Kind is not (TaskKind.GameBuildKeep or TaskKind.BoreaUpdate));
 
     /// <summary>
     /// The warning for a stopped build copy of an instance, with the build of the first one. Null when no such copy runs,

@@ -381,6 +381,11 @@ public partial class MainViewModel : ViewModelBase
         _services = services;
         Tasks = new TaskRegistry(Localization, () => _services?.TaskHistory, () => _services?.Log, RetryTaskAsync);
         Toasts = new ToastService(this);
+        Tasks.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TaskRegistry.IsBusy))
+                RefreshSelfUpdateQuestion();
+        };
         InstallCard = new InstallCard(Localization);
         _installQueue = new InstallQueue(InstallCard, Installs);
         _instances = services?.Instances;
@@ -1165,6 +1170,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AvailableUpdateText));
         OnPropertyChanged(nameof(ReleaseBannerText));
         OnPropertyChanged(nameof(SelfUpdateActionText));
+        OnPropertyChanged(nameof(SelfUpdateReadyText));
         OnPropertyChanged(nameof(GameBuildBannerText));
         OnPropertyChanged(nameof(GameBuildDownloadActionText));
         OnPropertyChanged(nameof(GameBuildOpenInAhwooText));

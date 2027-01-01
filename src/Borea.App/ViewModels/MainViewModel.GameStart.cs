@@ -130,7 +130,7 @@ public partial class MainViewModel
             || HasRunningInstalls
             || IsChangingLibraryFolder
             || IsSetupBusy
-            || IsSelfUpdating
+            || IsInstallingSelfUpdate
             || Volatile.Read(ref _libraryUses) > 0
             || _listingEditor is { IsPublishing: true } or { IsSharing: true }
             || window.IsModalOpen;

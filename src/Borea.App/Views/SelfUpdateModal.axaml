@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
+             xmlns:vm="using:Borea.App.ViewModels"
+             x:Class="Borea.App.Views.SelfUpdateModal"
+             x:DataType="vm:MainViewModel">
+    <!-- no close button, because the question needs an answer -->
+    <ui:Dialog x:Name="Dialog" Title="{Binding SelfUpdateReadyText}" KeyboardNavigation.TabNavigation="Cycle">
+        <TextBlock Classes="body-md" Text="{Binding Localization.SelfUpdateRestartText}" TextWrapping="Wrap" />
+        <ui:Dialog.Footer>
+            <ui:ButtonGroup>
+                <Button Classes="secondary large" Content="{Binding Localization.SelfUpdateLater}" Command="{Binding PostponeSelfUpdateCommand}" />
+                <Button Classes="primary large" Content="{Binding Localization.SelfUpdateRestart}" Command="{Binding InstallSelfUpdateCommand}" />
+            </ui:ButtonGroup>
+        </ui:Dialog.Footer>
+    </ui:Dialog>
+</UserControl>

@@ -7,6 +7,7 @@ using Borea.App.ViewModels;
 using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
+using Borea.Core.Updates;
 
 namespace Borea.App.Tests.ViewModels;
 
@@ -331,6 +332,33 @@ public sealed class InstallQueueTests
         Assert.False(card.IsClosed);
     }
 
+    [Fact]
+    public async Task UpdateOfBorea_WaitsForItsTurn_AndAsksForTheRestartAfterTheLastInstall()
+    {
+        using var harness = await CreateAsync(selfUpdater: new ReadySelfUpdater());
+        var viewModel = harness.ViewModel;
+        viewModel.AvailableUpdate = new BoreaRelease(ModVersion.Parse("999.0.0"), "v999.0.0", "https://github.com/KSAModding/Borea/releases/tag/v999.0.0", null);
+        var (_, firstInstall) = await StartAsync(harness, First);
+        await _first.Started.Task.WaitAsync(Timeout);
+
+        var update = viewModel.SelfUpdateCommand.ExecuteAsync(null);
+        var (_, secondInstall) = await StartAsync(harness, Second);
+        await WaitUntilAsync(() => viewModel.InstallCard.Count == 3);
+        Assert.False(viewModel.HasStagedSelfUpdate);
+
+        _first.Go.SetResult();
+        await firstInstall.WaitAsync(Timeout);
+        await update.WaitAsync(Timeout);
+        await _second.Started.Task.WaitAsync(Timeout);
+        Assert.True(viewModel.HasStagedSelfUpdate);
+        Assert.False(viewModel.IsSelfUpdateQuestionOpen);
+        Assert.False(viewModel.InstallSelfUpdateCommand.CanExecute(null));
+
+        _second.Go.SetResult();
+        await secondInstall.WaitAsync(Timeout);
+        Assert.True(viewModel.IsSelfUpdateQuestionOpen);
+    }
+
     /// <summary>Lets the first install finish while the second one waits, and returns the row of the second once it ended too.</summary>
     private Task<DiscoverItem> InstallBothAsync(ViewModelHarness harness)
         => HeadlessApp.RunAsync(harness, async () =>
@@ -346,10 +374,11 @@ public sealed class InstallQueueTests
             return second;
         });
 
-    private async Task<ViewModelHarness> CreateAsync(Func<string, string>? editSnapshot = null)
+    private async Task<ViewModelHarness> CreateAsync(Func<string, string>? editSnapshot = null, ISelfUpdater? selfUpdater = null)
     {
         var harness = await ViewModelHarness.CreateAsync(
             respond: request => _first.Answer(request) ?? _second.Answer(request),
+            selfUpdater: selfUpdater,
             editSnapshot: json => (editSnapshot ?? (text => text))(json)
                 .Replace("AD14E4FE8111F4DAE8406D50459B7E5C42D58F1E01F549636946922CF72AE9E6", _first.Hash, StringComparison.Ordinal)
                 .Replace("\"size\": 129696", $"\"size\": {_first.Archive.Length}", StringComparison.Ordinal)
@@ -382,6 +411,14 @@ public sealed class InstallQueueTests
         using var timeout = new CancellationTokenSource(Timeout);
         while (!condition())
             await Task.Delay(10, timeout.Token);
+    }
+
+    private sealed class ReadySelfUpdater : ISelfUpdater
+    {
+        public SelfUpdateReadiness GetReadiness() => SelfUpdateReadiness.Ready;
+
+        public Task<StagedSelfUpdate> StageAsync(BoreaRelease release, IProgress<SelfUpdateProgress>? progress = null, CancellationToken cancellationToken = default)
+            => Task.FromResult(new StagedSelfUpdate(release.Version, "folder", "borea", "borea.old", () => { }, () => { }));
     }
 
     /// <summary>Shows a running install on the row, as <see cref="MainViewModel"/> does.</summary>

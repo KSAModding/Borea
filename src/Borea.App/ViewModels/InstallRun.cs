@@ -89,7 +89,7 @@ public sealed partial class InstallRun : ObservableObject
     public string PauseText => IsPaused ? _localization.InstallResume : _localization.InstallPause;
 
     /// <summary>What the player started. It stays the same for the whole run, so the lines around it do not move.</summary>
-    public string Name => TaskItem.Kind == TaskKind.LoaderInstall ? TaskItem.NameWithVersion
+    public string Name => TaskItem.Kind is TaskKind.LoaderInstall or TaskKind.BoreaUpdate ? TaskItem.NameWithVersion
         : TaskItem.Kind == TaskKind.ModListImport ? TaskItem.Title
         : TaskItem.Subject ?? TaskItem.Title;
 

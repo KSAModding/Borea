@@ -21,7 +21,7 @@
                 <gallery:GalleryRow Name="Header" Type="object?" About="What stands in the title's place when it is more than words, such as a title with a date under it." />
                 <gallery:GalleryRow Name="Content" Type="object?" About="The body. The dialog gives it its room and scrolls it when the window is too low." />
                 <gallery:GalleryRow Name="Footer" Type="object?" About="The buttons under the body, in a ui:ButtonGroup, with what belongs to them. They are large in every dialog. A line stands over them while the body scrolls." />
-                <gallery:GalleryRow Name="CloseCommand" Type="ICommand?" About="What the close button and a press on the backdrop run. For the Escape key the window calls TryClose(), which runs it too, unless the dialog may not close." />
+                <gallery:GalleryRow Name="CloseCommand" Type="ICommand?" About="What the close button and a press on the backdrop run. For the Escape key the window calls TryClose(), which runs it too, unless the dialog may not close. Without it the dialog has no close button." />
                 <gallery:GalleryRow Name="CloseText" Type="string?" About="The name of the close button, for a screen reader." />
                 <gallery:GalleryRow Name="IsCloseEnabled" Type="bool" Default="True" About="False while the dialog is at work and may not close: the close button is off, and a press on the backdrop does nothing." />
                 <gallery:GalleryRow Name="IsLightDismissEnabled" Type="bool" Default="True" About="False for a dialog that a press on the backdrop or the Escape key must not close. Its buttons still close it." />
@@ -34,7 +34,7 @@
         <StackPanel Spacing="40">
             <gallery:GalleryExample About="A question: the title, the body and the buttons, Cancel first.">
                 <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
-                    <ui:Dialog Title="{Binding ModalDeleteInstanceTitle}" CloseText="{Binding ModalClose}">
+                    <ui:Dialog Title="{Binding ModalDeleteInstanceTitle}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding ModalClose}">
                         <TextBlock Classes="body-md" Text="Delete Main, its folder and its backups? You cannot undo this." TextWrapping="Wrap" />
                         <ui:Dialog.Footer>
                             <ui:ButtonGroup>
@@ -48,7 +48,7 @@
 
             <gallery:GalleryExample About="In a window too low for it the body scrolls. The title and the buttons stay, and a line stands over the buttons.">
                 <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
-                    <ui:Dialog Title="{Binding ModalCreateInstanceTitle}" CloseText="{Binding ModalClose}">
+                    <ui:Dialog Title="{Binding ModalCreateInstanceTitle}" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding ModalClose}">
                         <StackPanel Spacing="16">
                             <TextBlock Classes="body-md secondary" Text="{Binding ModalInstanceExplanation}" TextWrapping="Wrap" />
                             <TextBlock Classes="body-md secondary" Text="{Binding SharedProfileModalCopies}" TextWrapping="Wrap" />
@@ -67,7 +67,7 @@
 
             <gallery:GalleryExample About="large, for reading. A header of the screen's own stands in the title's place: here a title with a date under it.">
                 <Border Height="320" ClipToBounds="True" CornerRadius="{StaticResource Radius.Medium}">
-                    <ui:Dialog Classes="large" CloseText="{Binding ModalClose}">
+                    <ui:Dialog Classes="large" CloseCommand="{x:Static gallery:BannerSection.Nothing}" CloseText="{Binding ModalClose}">
                         <ui:Dialog.Header>
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="heading-lg" Text="{Binding WhatsNewTitle}" TextWrapping="Wrap" />

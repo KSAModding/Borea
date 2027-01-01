@@ -69,7 +69,7 @@ public sealed class DialogTests
         var look = await HeadlessApp.RunAsync(() =>
         {
             var body = new Border { Height = 80 };
-            return InWindow(new Dialog { Title = "Delete instance", CloseText = "Close", Content = body }, 1000, 700, (dialog, _) =>
+            return InWindow(new Dialog { Title = "Delete instance", CloseCommand = new Counter(), CloseText = "Close", Content = body }, 1000, 700, (dialog, _) =>
             {
                 var card = Card(dialog);
                 var title = Part<TextBlock>(dialog, "PART_Title");
@@ -183,7 +183,7 @@ public sealed class DialogTests
         var lines = await HeadlessApp.RunAsync(() =>
         {
             var body = new Border { Height = 100 };
-            return InWindow(new Dialog { Title = "Delete instance", Content = body, Footer = new Border { Height = 40 } }, 1000, 500, (dialog, window) =>
+            return InWindow(new Dialog { Title = "Delete instance", CloseCommand = new Counter(), Content = body, Footer = new Border { Height = 40 } }, 1000, 500, (dialog, window) =>
             {
                 var footer = Part<Border>(dialog, "PART_Footer");
                 bool LineAt(double height)
@@ -262,20 +262,21 @@ public sealed class DialogTests
     }
 
     [Fact]
-    public async Task TryClose_RunsTheCloseCommand_ForTheScreensEscapeKey_AndADialogWithoutOneStays()
+    public async Task TryClose_RunsTheCloseCommand_ForTheScreensEscapeKey_AndADialogWithoutOneStays_WithNoCloseButton()
     {
         var closed = await HeadlessApp.RunAsync(() =>
         {
             var command = new Counter();
             return InWindow(new Dialog { Title = "Delete instance", CloseCommand = command }, 1000, 700, (dialog, _) =>
             {
-                var ran = (dialog.TryClose(), command.Runs);
+                var button = Part<Button>(dialog, "PART_CloseButton");
+                var ran = (dialog.TryClose(), command.Runs, button.IsVisible);
                 dialog.CloseCommand = null;
-                return (ran, None: dialog.TryClose());
+                return (ran, None: (dialog.TryClose(), button.IsVisible));
             });
         });
 
-        Assert.Equal(((true, 1), false), closed);
+        Assert.Equal(((true, 1, true), (false, false)), closed);
     }
 
     [Fact]

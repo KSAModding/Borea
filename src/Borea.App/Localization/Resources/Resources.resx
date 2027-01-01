@@ -1491,20 +1491,17 @@
   <data name="SelfUpdateNow" xml:space="preserve">
     <value>Update now</value>
   </data>
-  <data name="SelfUpdateDownloadingFormat" xml:space="preserve">
-    <value>Downloading Borea {0} ({1}%)</value>
-  </data>
-  <data name="SelfUpdateVerifyingFormat" xml:space="preserve">
-    <value>Checking the download of Borea {0}</value>
-  </data>
-  <data name="SelfUpdateUnpackingFormat" xml:space="preserve">
-    <value>Unpacking Borea {0}</value>
-  </data>
-  <data name="SelfUpdateInstallingFormat" xml:space="preserve">
-    <value>Putting Borea {0} in place</value>
-  </data>
   <data name="SelfUpdateReadyFormat" xml:space="preserve">
-    <value>Borea {0} is ready. Borea starts the new build now.</value>
+    <value>Borea {0} is ready</value>
+  </data>
+  <data name="SelfUpdateRestartText" xml:space="preserve">
+    <value>Borea closes, updates and opens again. This takes a moment.</value>
+  </data>
+  <data name="SelfUpdateLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="SelfUpdateRestart" xml:space="preserve">
+    <value>Restart and update</value>
   </data>
   <data name="SelfUpdatePackageManagedFormat" xml:space="preserve">
     <value>{0} installed Borea, so update Borea with {0}.</value>
