@@ -206,13 +206,14 @@
                 <ui:Icon Kind="PushPin" Size="16" IsVisible="{Binding IsPinned}" ToolTip.Tip="{Binding PinnedText}" AutomationProperties.Name="{Binding PinnedText}" />
             </StackPanel>
             <!-- one slot after the version: the lock of a dependency, or the update of any other row -->
-            <Panel>
-                <ui:Icon Kind="Lock" IsVisible="{Binding IsDependency}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceGroupDependencies}" />
-                <Button Classes="icon" Command="{Binding UpdateCommand}" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" ToolTip.Tip="{Binding UpdateText}" AutomationProperties.Name="{Binding UpdateText}">
-                    <ui:Icon Kind="ArrowsLeftRight" Size="16" />
-                </Button>
-                <views:InstallProgressView IsVisible="{Binding IsInstalling}" />
-            </Panel>
+            <views:InstallSlot State="{Binding Install}">
+                <Panel>
+                    <ui:Icon Kind="Lock" IsVisible="{Binding IsDependency}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceGroupDependencies}" />
+                    <Button Classes="icon" Command="{Binding UpdateCommand}" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" ToolTip.Tip="{Binding UpdateText}" AutomationProperties.Name="{Binding UpdateText}">
+                        <ui:Icon Kind="ArrowsLeftRight" Size="16" />
+                    </Button>
+                </Panel>
+            </views:InstallSlot>
             <!-- the actions end at the right edge of the row, as in the Versions table of a mod -->
             <Panel HorizontalAlignment="Right" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}">
                 <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !IsConfirmingUpdate}" IsEnabled="{Binding !ConfirmRemoveCommand.IsRunning}">
@@ -300,7 +301,7 @@
                 <ContentControl Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <!-- the confirmation of an update opens below the row, as on the Versions tab of a mod, so it does not make the actions column of every row wider -->
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanChangeContent}" IsVisible="{Binding IsConfirmingUpdate}">
-                    <Button Classes="primary" Content="{Binding ConfirmUpdateText}" Command="{Binding ConfirmUpdateCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                    <Button Classes="primary" Content="{Binding ConfirmUpdateText}" Command="{Binding ConfirmUpdateCommand}" IsEnabled="{Binding Choices.CanRun, FallbackValue={x:True}}" />
                     <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelUpdateCommand}" />
                 </StackPanel>
             </ui:TableRow.Details>
@@ -370,63 +371,54 @@
                             <TextBlock Classes="body-md secondary" Text="{Binding Abstract}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
                         </StackPanel>
                         <!-- c/button-icon-add -->
-                        <Panel Grid.Column="2" VerticalAlignment="Top">
-                            <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
-                                <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
-                            </Button>
-                            <!-- the list styles every control of a row again each time it shows the row, so a part that only some rows show waits in a template, which a hidden content control does not build -->
-                            <ContentControl Content="{Binding}" IsVisible="{Binding IsInstalling}">
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <views:InstallProgressView />
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
-                            <ProgressBar Width="38" VerticalAlignment="Center" IsVisible="{Binding IsRemoving}" IsIndeterminate="True" />
-                            <ContentControl Content="{Binding}">
-                                <ContentControl.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="IsInstalled" />
-                                        <Binding Path="!IsRemoving" />
-                                    </MultiBinding>
-                                </ContentControl.IsVisible>
-                                <ContentControl.ContentTemplate>
-                                    <DataTemplate x:DataType="vm:DiscoverItem">
-                                        <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" ui:ConfirmationFlyout.IsAsked="{Binding IsConfirmingRemove}">
-                                            <Button.Flyout>
-                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                    <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
-                                                    <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangeVersion}" Command="{Binding ChangeVersionCommand}" IsVisible="{Binding CanChangeVersion}" />
-                                                    <Separator />
-                                                    <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" ToolTip.Tip="{Binding RemoveBlockedText}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
-                                                </MenuFlyout>
-                                            </Button.Flyout>
-                                            <FlyoutBase.AttachedFlyout>
-                                                <ui:ConfirmationFlyout Text="{Binding RemoveConfirmText}" Placement="BottomEdgeAlignedRight">
-                                                    <ui:ConfirmationFlyout.Details>
-                                                        <ContentControl Content="{Binding RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                    </ui:ConfirmationFlyout.Details>
-                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" />
-                                                    <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding ConfirmRemoveCommand}" />
-                                                </ui:ConfirmationFlyout>
-                                            </FlyoutBase.AttachedFlyout>
-                                            <ui:Icon Kind="Check" Size="16" Weight="Bold" />
-                                        </Button>
-                                    </DataTemplate>
-                                </ContentControl.ContentTemplate>
-                            </ContentControl>
-                        </Panel>
+                        <views:InstallSlot Grid.Column="2" VerticalAlignment="Top" State="{Binding Install}" Look="LargeRing">
+                            <Panel>
+                                <Button Classes="add" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).AddToText}">
+                                    <ui:Icon Kind="Plus" Size="16" Weight="Bold" />
+                                </Button>
+                                <ProgressBar Width="38" VerticalAlignment="Center" IsVisible="{Binding IsRemoving}" IsIndeterminate="True" />
+                                <ContentControl Content="{Binding}">
+                                    <ContentControl.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="IsInstalled" />
+                                            <Binding Path="!IsRemoving" />
+                                        </MultiBinding>
+                                    </ContentControl.IsVisible>
+                                    <ContentControl.ContentTemplate>
+                                        <DataTemplate x:DataType="vm:DiscoverItem">
+                                            <Button Classes="add installed" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" AutomationProperties.Name="{Binding InstalledAutomationName}" AutomationProperties.HelpText="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstalledInText}" ui:ConfirmationFlyout.IsAsked="{Binding IsConfirmingRemove}">
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="{Binding FavoriteText}" Command="{Binding ToggleFavoriteCommand}" />
+                                                        <MenuItem Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangeVersion}" Command="{Binding ChangeVersionCommand}" IsVisible="{Binding CanChangeVersion}" />
+                                                        <Separator />
+                                                        <MenuItem Classes="danger" Header="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding BeginRemoveCommand}" ToolTip.Tip="{Binding RemoveBlockedText}" AutomationProperties.HelpText="{Binding RemoveBlockedText}" />
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                                <FlyoutBase.AttachedFlyout>
+                                                    <ui:ConfirmationFlyout Text="{Binding RemoveConfirmText}" Placement="BottomEdgeAlignedRight">
+                                                        <ui:ConfirmationFlyout.Details>
+                                                            <ContentControl Content="{Binding RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                        </ui:ConfirmationFlyout.Details>
+                                                        <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelRemoveCommand}" />
+                                                        <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentRemove}" Command="{Binding ConfirmRemoveCommand}" />
+                                                    </ui:ConfirmationFlyout>
+                                                </FlyoutBase.AttachedFlyout>
+                                                <ui:Icon Kind="Check" Size="16" Weight="Bold" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                </ContentControl>
+                            </Panel>
+                        </views:InstallSlot>
                     </Grid>
                     <ContentControl Grid.Row="1" Margin="0,8" Content="{Binding Choices}" IsVisible="{Binding Choices, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <!-- the row's actions and status, on a line of their own so that they never reach past the card, each in a template like the install progress above -->
+                    <!-- the row's actions and status, on a line of their own so that they never reach past the card, each in a template because a hidden content control builds none -->
                     <StackPanel Grid.Row="2">
                         <ContentControl Content="{Binding}" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <ContentControl.ContentTemplate>
                                 <DataTemplate x:DataType="vm:DiscoverItem">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,4,8">
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </Grid>
+                                    <TextBlock Classes="body-sm secondary" Margin="0,0,4,8" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
                                 </DataTemplate>
                             </ContentControl.ContentTemplate>
                         </ContentControl>
@@ -439,7 +431,7 @@
                                         <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
                                         <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
-                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.CanRun, FallbackValue={x:True}}" />
                                             <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                                         </WrapPanel>
                                     </StackPanel>

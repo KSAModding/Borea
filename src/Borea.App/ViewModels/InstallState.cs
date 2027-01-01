@@ -25,7 +25,7 @@ internal sealed record InstallTarget(string Key, InstallTarget? Whole = null)
     public static InstallTarget AllOf(Guid instanceId) => new($"all of {instanceId}");
 }
 
-/// <summary>The one list of what installs right now, for any row or button to read.</summary>
+/// <summary>The one list of what installs right now. <see cref="MainViewModel"/> fills it, and any row or button reads it.</summary>
 internal sealed class InstallStates
 {
     private readonly Dictionary<InstallTarget, InstallState> _states = [];

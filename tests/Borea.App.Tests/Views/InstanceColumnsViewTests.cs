@@ -68,8 +68,7 @@ public sealed class InstanceColumnsViewTests
         {
             case RowState.Installing:
                 var installing = items.Single(item => item.ModId == "AdvancedFlightComputer");
-                installing.IsInstalling = true;
-                installing.Progress = 40;
+                InstallQueueTests.ShowInstall(harness, installing);
                 break;
             case RowState.ConfirmingUpdate:
                 items.Single(item => item.ModId == "AdvancedFlightComputer").PackVersionText = harness.Localization.FormatContentAttachVersion("0.7.3", "Starter Pack", "1.0.0");
@@ -111,7 +110,7 @@ public sealed class InstanceColumnsViewTests
                     new("size", Text(row, item.SizeText!)),
                     new("version", Text(row, item.Version)),
                     // the slot after the version holds the update, the progress or the lock, so its cell is what lines up
-                    new("slot", slot?.GetVisualAncestors().OfType<Panel>().First(panel => panel.GetVisualParent() is Grid)),
+                    new("slot", slot?.FindAncestorOfType<InstallSlot>()),
                     new("actions", Menu(row), AtEnd: true),
                 ];
             }),

@@ -288,6 +288,7 @@ public partial class MainViewModel
         }
 
         var run = StartInstallRun(StartTask(TaskKind.GameBuildKeep, build, item?.InstanceId));
+        run.IsUnderWay = true;
         var task = run.TaskItem;
         ShowTaskDetails(task);
 

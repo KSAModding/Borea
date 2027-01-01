@@ -673,6 +673,7 @@ public partial class MainViewModel
         var version = release.Version.ToString();
         var run = LoaderInstallRun = StartInstallRun(StartTask(TaskKind.LoaderInstall, listing.Name, version: version));
         run.TaskItem.NewVersion = version;
+        run.IsUnderWay = true;
         var text = new InstallProgressText(Localization);
         InstallProgress? paused = null;
         void Show(InstallProgress value)
@@ -761,6 +762,26 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>Disposes a replaced graph. The installs that run or wait hold it, so it stays until they ended.</summary>
+    private async Task DisposeAfterInstallsAsync(BoreaServices services)
+    {
+        if (_installRuns.Count > 0)
+        {
+            _ = DisposeLaterAsync(Task.WhenAll(_installRuns.Select(run => run.Ended)));
+            return;
+        }
+
+        await services.WaitForInstallReportsAsync();
+        services.Dispose();
+
+        async Task DisposeLaterAsync(Task installsEnded)
+        {
+            await installsEnded;
+            await services.WaitForInstallReportsAsync();
+            services.Dispose();
+        }
+    }
+
     /// <summary>
     /// Builds a fresh graph from the saved settings and reloads every page
     /// that shows something path-dependent.
@@ -779,8 +800,7 @@ public partial class MainViewModel
         ClearVehiclePreview();
         _ = PreviewStills.Stop();
         _stillAttempts.Clear();
-        await previous.WaitForInstallReportsAsync();
-        previous.Dispose();
+        await DisposeAfterInstallsAsync(previous);
         OnPropertyChanged(nameof(SelectedReleaseChannel));
         OnPropertyChanged(nameof(UseSharedModStore));
         await LoadAsync();

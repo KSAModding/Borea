@@ -132,7 +132,7 @@ public sealed class LibraryFolderViewModelTests : IDisposable
         await item.InstallCommand.ExecuteAsync(null);
 
         Assert.Equal(harness.Localization.LibraryFolderBusy, item.InstallError);
-        Assert.False(item.IsInstalling);
+        Assert.False(item.Install.IsInstalling);
         Assert.Null(item.PendingPlan);
     }
 

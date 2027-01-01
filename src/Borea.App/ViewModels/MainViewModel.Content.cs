@@ -729,7 +729,7 @@ public partial class MainViewModel
         try
         {
             var history = item.Type.IsVehicleOrSave() ? await _services.UserContent.GetReleaseHistoryAsync(item.ModId) : await _services.Mods.GetReleaseHistoryAsync(item.ModId);
-            var releases = history.Select(release => new VersionItem(this, release, item.DownloadCounts?.FindRelease(release.Version))).ToList();
+            var releases = history.Select(release => RowOf(new VersionItem(this, release, item.DownloadCounts?.FindRelease(release.Version)))).ToList();
 
             if (ReferenceEquals(SelectedContent, item))
             {
@@ -971,23 +971,13 @@ public sealed partial class VersionItem : ObservableObject, IContentPlanRow
         ? string.Join(", ", counts.Hosts.Select(host => $"{_owner.DownloadHostText(host.Key)} {host.Value.ToString("N0", CultureInfo.CurrentCulture)}"))
         : null;
 
-    [ObservableProperty]
-    private bool _isInstalling;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.Release(ModId, Version));
 
     [ObservableProperty]
     private string? _installError;
 
     [ObservableProperty]
-    private double _progress;
-
-    [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     /// <summary>
     /// The planner's warnings while <see cref="PendingPlan"/> waits for a confirmation.

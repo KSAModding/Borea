@@ -77,7 +77,7 @@ public sealed class UserContentInstallation
                 (reports, token) => plan.Installed is { } installed
                     ? _installer.UpdateAsync(instanceId, installed, plan.Release, plan.Check.FolderName, plan.DiscardChanges, InstallModsAsync, reports, token)
                     : _installer.InstallAsync(instanceId, plan.Release, plan.Check.FolderName, InstallModsAsync, reports, token),
-                progress.ForStep(1, stepCount),
+                Numbered(progress, () => modsDone ? stepCount : 1, stepCount),
                 cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (modsDone && exception is not OperationCanceledException)
@@ -106,7 +106,11 @@ public sealed class UserContentInstallation
         return new UserContentPlan(request.Release, installed, mods, needed, UserContentMods.Enables(request.Instance, needed, entries), check, discardChanges);
     }
 
-    /// <summary>The mods are steps 2 and on, after the folder of the item.</summary>
+    /// <summary>The download of the item is step 1, and its folder goes into place in the last step, after the mods.</summary>
+    private static IProgress<InstallProgress>? Numbered(IProgress<InstallProgress>? progress, Func<int> step, int stepCount) =>
+        progress is null ? null : new SynchronousProgress<InstallProgress>(value => progress.Report(value with { Step = step(), StepCount = stepCount }));
+
+    /// <summary>The mods are steps 2 and on, after the download of the item.</summary>
     private static IProgress<InstallProgress>? Renumbered(IProgress<InstallProgress>? progress, int stepCount) =>
         progress is null ? null : new SynchronousProgress<InstallProgress>(value => progress.Report(value with { Step = value.Step + 1, StepCount = stepCount }));
 

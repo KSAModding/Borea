@@ -1071,7 +1071,7 @@ public sealed partial class GameSaveItem : ObservableObject
 
     public string? ReplaceText => CopyTarget is null ? null : _owner.Localization.FormatGameSaveReplace(Name, CopyTarget.Name);
 
-    public bool IsIdle => !IsChoosingTarget && !IsConfirmingInstall && !IsInstalling;
+    public bool IsIdle => !IsChoosingTarget && !IsConfirmingInstall;
 
     /// <summary>An item of an instance, of a type that the index accepts.</summary>
     public bool CanShare => InstanceId != Guid.Empty && Section.CanShare;

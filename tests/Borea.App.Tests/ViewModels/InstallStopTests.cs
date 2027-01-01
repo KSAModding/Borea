@@ -21,7 +21,7 @@ public sealed class InstallStopTests
     private readonly TaskCompletionSource _hang = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     [Fact]
-    public void StopText_AfterTheDownload_SaysThatTheModFinishesFirst()
+    public void CancelText_AfterTheDownload_SaysThatTheModFinishesFirst()
     {
         var (localization, run) = NewRun();
         Assert.Equal(localization.LibraryCancel, run.CancelText);
@@ -107,10 +107,10 @@ public sealed class InstallStopTests
 
         var install = item.InstallCommand.ExecuteAsync(null);
         await planning.Task.WaitAsync(Timeout);
-        item.Run!.StopCommand.Execute(null);
+        item.Install.Run!.StopCommand.Execute(null);
         await install.WaitAsync(Timeout);
 
-        Assert.False(item.IsInstalling);
+        Assert.False(item.Install.IsInstalling);
         Assert.Null(item.InstallError);
         Assert.Equal(harness.Localization.InstallStopped, item.ProgressStatus);
         Assert.Equal(TaskState.Stopped, harness.ViewModel.Tasks.History[0].State);
@@ -129,7 +129,7 @@ public sealed class InstallStopTests
     }
 
     [Fact]
-    public void PauseButton_WorksOnlyWhileTheModDownloads()
+    public void PauseButton_WorksWhileAModDownloads()
     {
         var (localization, run) = NewRun();
         Assert.False(run.TogglePauseCommand.CanExecute(null));
@@ -165,7 +165,7 @@ public sealed class InstallStopTests
 
         var install = item.ConfirmInstallCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        var run = item.Run!;
+        var run = item.Install.Run!;
         var task = Assert.Single(viewModel.Tasks.Running);
         await WaitUntilAsync(() => run.IsDownloading && task.Progress > 0);
         run.TogglePauseCommand.Execute(null);
@@ -174,16 +174,17 @@ public sealed class InstallStopTests
         Assert.Equal(harness.Localization.InstallResume, run.PauseText);
         await WaitUntilAsync(() => task.State == TaskState.Paused);
         Assert.Equal(harness.Localization.TaskPaused, task.StateText);
-        Assert.Equal(harness.Localization.FormatInstallPaused("AdvancedFlightComputer 0.7.5"), item.ProgressStatus);
-        Assert.Equal(item.ProgressStatus, task.Step);
-        Assert.Equal(harness.Localization.FormatInstallSize(InstallProgressText.Number(half), InstallProgressText.Number(archive.Length) + " MB"), item.ProgressDetail);
+        Assert.Equal(harness.Localization.FormatInstallPaused("Advanced Flight Computer 0.7.5"), task.Step);
+        var size = harness.Localization.FormatInstallSize(InstallProgressText.Number(half), InstallProgressText.Number(archive.Length) + " MB");
+        Assert.Equal($"{harness.Localization.TaskPaused}, {size}", run.Detail);
+        Assert.Equal((InstallMarkState.Paused, true), (run.Mark.State, run.Mark.IsMuted));
+        Assert.Null(item.ProgressStatus);
         Assert.True(viewModel.Tasks.HasProgress);
         Assert.Equal(100.0 * half / archive.Length, viewModel.Tasks.Progress, 3);
         Assert.Empty(viewModel.Toasts.Items);
 
         harness.Localization.TrySetCulture("de");
-        Assert.Equal(harness.Localization.FormatInstallPaused("AdvancedFlightComputer 0.7.5"), item.ProgressStatus);
-        Assert.Equal(item.ProgressStatus, task.Step);
+        Assert.Equal(harness.Localization.FormatInstallPaused("Advanced Flight Computer 0.7.5"), task.Step);
 
         run.TogglePauseCommand.Execute(null);
         await install;
@@ -206,7 +207,7 @@ public sealed class InstallStopTests
 
         var install = item.ConfirmInstallCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        var run = item.Run!;
+        var run = item.Install.Run!;
         await WaitUntilAsync(() => run.IsDownloading);
         run.TogglePauseCommand.Execute(null);
         Assert.True(run.IsPaused);
@@ -227,11 +228,11 @@ public sealed class InstallStopTests
 
         var install = item.ConfirmInstallCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        item.Run!.StopCommand.Execute(null);
+        item.Install.Run!.StopCommand.Execute(null);
         await install;
 
-        Assert.False(item.IsInstalling);
-        Assert.Null(item.Run);
+        Assert.False(item.Install.IsInstalling);
+        Assert.Null(item.Install.Run);
         Assert.Null(item.InstallError);
         Assert.Equal(harness.Localization.InstallStopped, item.ProgressStatus);
         Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
@@ -255,7 +256,7 @@ public sealed class InstallStopTests
 
         var update = row.ConfirmUpdateCommand.ExecuteAsync(null);
         await _downloading.Task.WaitAsync(Timeout);
-        row.Run!.StopCommand.Execute(null);
+        row.Install.Run!.StopCommand.Execute(null);
         await update;
 
         var shown = viewModel.ContentGroups.Single().Items.Single();

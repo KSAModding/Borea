@@ -197,8 +197,8 @@ public partial class MainViewModel
     private GameSaveItem? RunningRecordedRow(Guid instanceId)
         => _runningUpdates.GetValueOrDefault(instanceId) switch
         {
-            GameSaveItem { IsInstalling: true } row => row,
-            UpdateAllItem { RecordedRow: { IsInstalling: true } row } => row,
+            GameSaveItem { Install.IsInstalling: true } row => row,
+            UpdateAllItem { RecordedRow: { Install.IsInstalling: true } row } => row,
             _ => null,
         };
 
@@ -377,7 +377,7 @@ public sealed partial class GameSaveItem : IContentPlanRow
 
     public string? UpdateText => NewerRelease is { } newer ? _owner.Localization.FormatContentUpdateTo(newer.Version.ToString()) : null;
 
-    public bool CanUpdate => NewerRelease is not null && !IsInstalling && !IsConfirmingInstall;
+    public bool CanUpdate => NewerRelease is not null && !IsConfirmingInstall;
 
     /// <summary>The files the player changed since the install, or null when nothing changed or the compare did not end yet.</summary>
     [ObservableProperty]
@@ -395,23 +395,10 @@ public sealed partial class GameSaveItem : IContentPlanRow
 
     public UserContentPlan? PendingContentPlan { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyPropertyChangedFor(nameof(ShowsShareButton))]
-    [NotifyPropertyChangedFor(nameof(CanUpdate))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.FolderOf(InstanceId, Entry.Kind, FolderName));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;

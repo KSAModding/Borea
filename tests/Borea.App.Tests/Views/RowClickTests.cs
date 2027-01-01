@@ -339,35 +339,6 @@ public sealed class RowClickTests
     }
 
     [Fact]
-    public async Task ContentRow_PauseAndCancel_ReachTheRunAndLeaveTheModPageClosed()
-    {
-        using var harness = await InstanceAsync();
-        var viewModel = harness.ViewModel;
-        var item = viewModel.ContentGroups.Single().Items.Single();
-        var run = NewRun(harness);
-        run.IsPaused = true;
-        item.Run = run;
-        item.IsInstalling = true;
-
-        var (resumed, stopped, opened, selected) = await OnPageAsync(harness, () => new InstancePage(), (window, page) =>
-        {
-            var row = Row(page, item.OpenCommand);
-            ClickCenter(window, Inside(row, run.TogglePauseCommand));
-            var resumed = !run.IsPaused;
-            page.UpdateLayout();
-            ClickCenter(window, Inside(row, run.StopCommand));
-            return Task.FromResult((resumed, run.IsStopping, item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
-        });
-
-        // the run took the resume and then the stop, so both clicks reached their button
-        Assert.True(resumed);
-        Assert.True(stopped);
-        Assert.True(run.InstallStop.IsRequested);
-        Assert.Null(opened);
-        Assert.Null(selected);
-    }
-
-    [Fact]
     public async Task ContentRow_TheSwitch_TurnsTheModOffAndLeavesTheModPageClosed()
     {
         using var harness = await InstanceAsync();
@@ -824,55 +795,6 @@ public sealed class RowClickTests
         Assert.Null(item.ConfirmInstallCommand.ExecutionTask);
         Assert.True(choices.Recommended.Single().IsSelected);
         Assert.Equal("KSArmory", choices.Alternatives.Single().Selected!.ModId);
-        Assert.Null(opened);
-        Assert.Null(selected);
-    }
-
-    [Fact]
-    public async Task DiscoverRow_PauseAndCancel_ReachTheRunAndLeaveTheModPageClosed()
-    {
-        using var harness = await DiscoverAsync();
-        var viewModel = harness.ViewModel;
-        var item = viewModel.DiscoverItems.Single(row => row.ModId == ModId);
-        var run = NewRun(harness);
-        run.IsPaused = true;
-        item.Run = run;
-        item.IsInstalling = true;
-
-        var (resumed, stopped, opened, selected) = await OnPageAsync(harness, () => new DiscoverPage(), (window, page) =>
-        {
-            var row = Row(page, item.OpenCommand);
-            ClickCenter(window, Inside(row, run.TogglePauseCommand));
-            var resumed = !run.IsPaused;
-            page.UpdateLayout();
-            ClickCenter(window, Inside(row, run.StopCommand));
-            return Task.FromResult((resumed, run.IsStopping, item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
-        });
-
-        Assert.True(resumed);
-        Assert.True(stopped);
-        Assert.Null(opened);
-        Assert.Null(selected);
-    }
-
-    /// <summary>The plan of a vehicle or save has no run, so Pause and Cancel have no command and are off, although their IsEnabled stays true.</summary>
-    [Fact]
-    public async Task DiscoverRow_PauseAndCancelWhileTheyAreOff_LeaveTheModPageClosed()
-    {
-        using var harness = await DiscoverAsync();
-        var viewModel = harness.ViewModel;
-        var item = viewModel.DiscoverItems.Single(row => row.ModId == ModId);
-        item.IsInstalling = true;
-
-        var (off, opened, selected) = await OnPageAsync(harness, () => new DiscoverPage(), (window, page) =>
-        {
-            var buttons = Row(page, item.OpenCommand).GetVisualDescendants().OfType<Borea.App.Views.InstallProgressView>().Single().GetVisualDescendants().OfType<Button>().ToList();
-            foreach (var button in buttons)
-                ClickCenter(window, button);
-            return Task.FromResult((buttons.Select(button => (button.IsEnabled, button.IsEffectivelyEnabled)).ToArray(), item.OpenCommand.ExecutionTask, viewModel.SelectedContent));
-        });
-
-        Assert.Equal([(true, false), (true, false)], off);
         Assert.Null(opened);
         Assert.Null(selected);
     }

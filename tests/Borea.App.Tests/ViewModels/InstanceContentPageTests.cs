@@ -169,7 +169,7 @@ public sealed class InstanceContentPageTests
 
         var toast = Assert.Single(viewModel.Toasts.Items);
         Assert.Equal(harness.Localization.FormatToastManageFailed(row.Name), toast.Message);
-        Assert.False(row.IsInstalling);
+        Assert.False(row.Install.IsInstalling);
         var saved = Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
         Assert.Equal(ModInstallOwnership.Foreign, saved.Ownership);
         Assert.True(File.Exists(Path.Combine(harness.Services.Paths.GetInstanceModsFolder(instance.InstanceId), "AdvancedFlightComputer", "mod.toml")));

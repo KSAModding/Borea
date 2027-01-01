@@ -381,6 +381,8 @@ public partial class MainViewModel : ViewModelBase
         _services = services;
         Tasks = new TaskRegistry(Localization, () => _services?.TaskHistory, () => _services?.Log, RetryTaskAsync);
         Toasts = new ToastService(this);
+        InstallCard = new InstallCard(Localization);
+        _installQueue = new InstallQueue(InstallCard, Installs);
         _instances = services?.Instances;
         AttachGitHubSession(previous: null, services);
         _currentTheme = appPreferences.ResolveSelectedThemeName(BundledThemeNames, DefaultThemeName);
@@ -1142,6 +1144,7 @@ public partial class MainViewModel : ViewModelBase
         foreach (var run in _installRuns)
             run.RefreshText();
         Toasts.RefreshText();
+        InstallCard.RefreshText();
         ToastInDetails?.RefreshText();
         RefreshGameDataItems();
         RefreshGameSaveText();

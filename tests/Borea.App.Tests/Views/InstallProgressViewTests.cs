@@ -6,15 +6,23 @@ using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.Core.History;
-using Borea.Core.Instances;
-using Borea.Core.Mods;
 using Borea.UI;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Borea.App.Tests.Views;
 
 [Collection(HeadlessCollection.Name)]
-public sealed class InstallProgressViewTests
+public sealed partial class InstallProgressViewTests
 {
+    private sealed partial class InstallingRow : ObservableObject, IInstallProgress
+    {
+        [ObservableProperty]
+        private double _progress;
+
+        [ObservableProperty]
+        private InstallRun? _run;
+    }
+
     private sealed record Shown(double Value, bool Moves, double Line, bool[] Enabled, IconKind?[] Icons, object?[] Commands, object?[] Tips, object?[] Words);
 
     [Fact]
@@ -22,11 +30,8 @@ public sealed class InstallProgressViewTests
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var text = harness.Localization;
-        await InstalledContent.AddAsync(harness, "KSArmory", activate: true, ownership: ModInstallOwnership.Borea);
-        await harness.ViewModel.LoadAsync();
-        await harness.ViewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
-        var row = harness.ViewModel.ContentGroups.Single().Items.Single();
-        var task = harness.ViewModel.Tasks.Start(TaskKind.ModInstall, "KSArmory", null, null, null, null, TaskState.Running);
+        var row = new InstallingRow();
+        var task = harness.ViewModel.Tasks.Start(TaskKind.LoaderInstall, "StarMap", null, null, null, null, TaskState.Running);
         var run = new InstallRun(text, task);
 
         var (withoutRun, planning, downloading, paused, stopping) = await HeadlessApp.RunAsync(harness, () =>

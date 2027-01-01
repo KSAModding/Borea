@@ -75,7 +75,6 @@ public sealed class TasksViewModelTests
         Assert.Equal(TaskState.Running, task.State);
         Assert.True(task.Progress > 0);
         Assert.NotNull(task.Step);
-        Assert.Equal(item.ProgressStatus, task.Step);
 
         _gate.SetResult();
         await install;
@@ -268,7 +267,7 @@ public sealed class TasksViewModelTests
         await _halfway.Task.WaitAsync(Timeout);
         var task = Assert.Single(tasks.Running);
         Assert.True(task.CanStop);
-        Assert.Same(item.Run, task.Run);
+        Assert.Same(item.Install.Run, task.Run);
         task.Run!.StopCommand.Execute(null);
         await install;
 

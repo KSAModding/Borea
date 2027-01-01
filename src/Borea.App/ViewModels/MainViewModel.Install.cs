@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -8,6 +9,7 @@ using System.Threading.Tasks;
 using Borea.App.Localization;
 using Borea.Composition;
 using Borea.Core.Game;
+using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.Core.Planning;
@@ -23,17 +25,35 @@ internal interface IInstallProgress
     InstallRun? Run { get; }
 }
 
-internal interface IInstallProgressRow : IInstallProgress
+/// <summary>A row that holds a plan until the user confirms it, and says what the install came to.</summary>
+internal interface IPlanRow
+{
+    /// <summary>The plan that waits until the user confirms it.</summary>
+    InstallPlan? PendingPlan { get; set; }
+
+    /// <summary>What <see cref="PendingPlan"/> asks the user before it runs, or null.</summary>
+    InstallChoices? Choices { get; set; }
+
+    string? InstallError { get; set; }
+
+    string? InstallWarning { get; set; }
+
+    /// <summary>What the player reads on the row besides the ring: that an update still looks for releases, and after a stop how far the install got.</summary>
+    string? ProgressStatus { get; set; }
+}
+
+/// <summary>A row, notice or dialog that starts an install. It holds what the install asks and says, and <see cref="Install"/> what it does.</summary>
+internal interface IInstallRow : IPlanRow
+{
+    InstallState Install { get; }
+}
+
+/// <summary>A pack or a mod list, which shows its own progress beside Pause and Cancel.</summary>
+internal interface IInstallProgressRow : IPlanRow, IInstallProgress
 {
     bool IsInstalling { get; set; }
 
     new double Progress { get; set; }
-
-    /// <summary>
-    /// What the install is doing, for example "Downloading MeasureTools 1.1.10 (2 of 3)",
-    /// and after a stop how far it got.
-    /// </summary>
-    string? ProgressStatus { get; set; }
 
     /// <summary>Size and time left while downloading, otherwise null.</summary>
     string? ProgressDetail { get; set; }
@@ -41,36 +61,37 @@ internal interface IInstallProgressRow : IInstallProgress
     new InstallRun? Run { get; set; }
 }
 
-/// <summary>A row that holds a plan until the user confirms it.</summary>
-internal interface IPlanRow : IInstallProgressRow
+/// <summary>How an install ended.</summary>
+/// <param name="StoppedText">What the player reads after a cancel.</param>
+internal sealed record InstallEnd(bool IsDone, string? Error, string? StoppedText)
 {
-    InstallPlan? PendingPlan { get; set; }
+    public static InstallEnd Done { get; } = new(true, null, null);
 
-    /// <summary>What <see cref="PendingPlan"/> asks the user before it runs, or null.</summary>
-    InstallChoices? Choices { get; set; }
-}
+    /// <summary>Nothing was installed, because a question waits on the row or there was nothing to do. It leaves no history.</summary>
+    public static InstallEnd NotStarted { get; } = new(false, null, null);
 
-/// <summary>
-/// A row that installs a release: a Discover row, a row of the versions table,
-/// or an update on the instance page.
-/// </summary>
-internal interface IInstallRow : IPlanRow
-{
-    string? InstallError { get; set; }
+    public static InstallEnd Failed(string error) => new(false, error, null);
 
-    string? InstallWarning { get; set; }
+    public static InstallEnd Stopped(string text) => new(false, null, text);
 }
 
 /// <summary>
 /// Installs go through the planner and the executor the CLI uses. The planner
 /// adds required dependencies and blocks an incompatible release, and the
-/// executor writes only while the instance still matches the plan.
+/// executor writes only while the instance still matches the plan. One install
+/// writes at a time, and the next one plans again when the instance changed.
 /// </summary>
 public partial class MainViewModel
 {
     private const int AddedModsShown = 3;
 
     private readonly List<InstallRun> _installRuns = [];
+
+    private readonly InstallQueue _installQueue;
+
+    internal InstallStates Installs { get; } = new();
+
+    public InstallCard InstallCard { get; }
 
     /// <summary>True once the window asked the running installs to stop so that it can close.</summary>
     [ObservableProperty]
@@ -96,7 +117,7 @@ public partial class MainViewModel
 
     private InstallRun StartInstallRun(TaskItem task)
     {
-        var run = task.Run = new InstallRun(Localization, task);
+        var run = task.Run = new InstallRun(Localization, task, ContentName);
         _installRuns.Add(run);
         if (IsClosing)
         {
@@ -111,7 +132,89 @@ public partial class MainViewModel
     {
         _installRuns.Remove(run);
         run.End();
+        Installs.Hide([run.Mark, .. run.ModMarks]);
+        run.TaskItem.NeverStarted |= !run.IsUnderWay;
         EndTask(run.TaskItem, completed, stopped, error);
+        _installQueue.Leave(run);
+    }
+
+    /// <summary>
+    /// The one way to run an install. It takes the library, starts the task, shows the install on <paramref name="state"/>
+    /// and turns a cancel or a failure into the end. The work asks for its turn with <see cref="TakeTurnAsync"/> or the
+    /// <see cref="InstallQueue"/>, which shows the card.
+    /// </summary>
+    /// <param name="work">Plans and installs.</param>
+    /// <returns>The run, or null when none started.</returns>
+    private async Task<(InstallRun? Run, InstallEnd End)> RunInstallAsync(InstallState state, Func<TaskItem> startTask, Func<BoreaServices, InstallRun, Task<InstallEnd>> work)
+    {
+        if (_services is not { } services || state.HasOwnRun)
+            return (null, InstallEnd.NotStarted);
+
+        using var libraryUse = TryUseLibrary();
+        if (libraryUse is null)
+            return (null, InstallEnd.Failed(Localization.LibraryFolderBusy));
+
+        var run = StartInstallRun(startTask());
+        state.Show(run, run.Mark);
+        var end = InstallEnd.NotStarted;
+        try
+        {
+            end = await work(services, run);
+            Debug.Assert(!end.IsDone || run.Turn.IsCompleted, "The install did not wait for its turn.");
+        }
+        catch (InstallStoppedException exception)
+        {
+            run.TaskItem.StoppedAfter = (exception.Completed, exception.Total);
+            end = InstallEnd.Stopped(StoppedText(run.TaskItem, exception.Completed, exception.Total));
+        }
+        catch (OperationCanceledException) when (run.InstallStop.IsRequested)
+        {
+            end = InstallEnd.Stopped(StoppedText(run.TaskItem));
+        }
+        catch (Exception exception) when (IsInstallFailure(exception))
+        {
+            end = InstallEnd.Failed(InstallFailureText(exception));
+        }
+        finally
+        {
+            EndInstallRun(run, end.IsDone, end.StoppedText is not null, end.Error);
+        }
+
+        return (run, end);
+    }
+
+    /// <summary>Runs an install of a row, which says a cancel or a failure itself.</summary>
+    /// <returns>The run when it had its turn, so that the caller reloads what it changed, or null.</returns>
+    private async Task<InstallRun?> RunInstallAsync(IInstallRow row, Func<TaskItem> startTask, Func<BoreaServices, InstallRun, Task<InstallEnd>> work)
+    {
+        if (row.Install.HasOwnRun)
+            return null;
+
+        row.InstallError = null;
+        row.ProgressStatus = null;
+        var (run, end) = await RunInstallAsync(row.Install, startTask, (services, run) =>
+        {
+            run.Row = row;
+            return work(services, run);
+        });
+        if (end.Error is { } error)
+            ShowInstallError(row, error);
+        row.ProgressStatus = end.StoppedText;
+        return run is { Turn.IsCompleted: true } ? run : null;
+    }
+
+    /// <summary>The row for a page that is built again: the one that installs, or else <paramref name="built"/>.</summary>
+    private static TRow RowOf<TRow>(TRow built)
+        where TRow : class, IInstallRow
+        => built.Install.Row as TRow ?? built;
+
+    /// <summary>A question that is still open shows the error itself.</summary>
+    private static void ShowInstallError(IInstallRow row, string error)
+    {
+        if (row.Choices is { } choices)
+            choices.BlockedText = error;
+        else
+            row.InstallError = error;
     }
 
     /// <param name="stopped">What the row or the pack update notice shows after a stop, or null.</param>
@@ -125,7 +228,7 @@ public partial class MainViewModel
     }
 
     /// <summary>What a stopped install shows where its progress was.</summary>
-    private string StoppedText(IInstallProgressRow row, int completed = 0, int total = 0) => row is IUpdateRow or PackUpdateItem
+    private string StoppedText(TaskItem task, int completed = 0, int total = 0) => task.Kind is TaskKind.Update or TaskKind.UpdateAll or TaskKind.PackUpdate
         ? completed == 0 ? Localization.UpdateStopped : Localization.FormatUpdateStoppedAfter(completed, total)
         : completed == 0 ? Localization.InstallStopped : Localization.FormatInstallStoppedAfter(completed, total);
 
@@ -140,7 +243,7 @@ public partial class MainViewModel
     /// <param name="confirm">Holds even a plan without warnings or choices, for an install that a borea:// link asked for.</param>
     internal async Task PlanInstallAsync(IInstallRow row, Func<Task<ModVersionMetadata?>> findRelease, ModVersion? exactVersion, Guid? instanceId = null, bool confirm = false)
     {
-        if (_services is null || row.IsInstalling)
+        if (_services is null || row.Install.HasOwnRun)
             return;
 
         if ((instanceId ?? ActiveInstance?.InstanceId) is not { } target)
@@ -172,30 +275,9 @@ public partial class MainViewModel
     /// </summary>
     /// <param name="again">Plans the same change again, for the conflict modal.</param>
     private async Task<bool> PlanAndExecuteAsync(IInstallRow row, Guid instanceId, Func<Instance, Task<IReadOnlyList<RequestedMod>>> requestMods, Func<Instance, InstallPlan, Task<bool>>? waitForConfirmation = null, Func<Task>? again = null)
-    {
-        if (_services is null || row.IsInstalling)
-            return false;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        => await RunInstallAsync(row, () => StartInstallTask(row, instanceId), async (services, run) =>
         {
-            row.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
-
-        var services = _services;
-        row.InstallError = null;
-        row.InstallWarning = null;
-        row.PendingPlan = null;
-        row.Choices = null;
-        row.ProgressStatus = null;
-        row.IsInstalling = true;
-        var run = row.Run = StartInstallRun(StartInstallTask(row, instanceId));
-        var executed = false;
-        var completed = false;
-        string? stopped = null;
-        try
-        {
+            CancelInstall(row);
             var instance = await services.Instances.GetByIdAsync(instanceId)
                 ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
             var requested = await requestMods(instance);
@@ -207,58 +289,93 @@ public partial class MainViewModel
             {
                 if (row is IUpdateRow update)
                     update.Changelogs = [];
-                stopped = StoppedText(row);
+                throw new InstallStoppedException(0, plan.Operations.Count);
             }
-            else if (choices is not null)
+
+            if (choices is not null)
             {
                 row.Choices = choices;
                 HoldPlan(row, plan);
-                if (row is not ContentItem)
-                    ReplanOnChange(row, choices, replanned => HoldPlan(row, replanned));
+                ReplanOnChange(row, choices, current => PlanChoicesAsync(current, choices), replanned =>
+                {
+                    choices.Apply(replanned);
+                    HoldPlan(row, replanned);
+                });
                 await ShowConflictsAsync(plan, again);
+                return InstallEnd.NotStarted;
             }
-            else if (!plan.IsReady)
+
+            if (!plan.IsReady)
             {
-                row.InstallError = Describe(plan.Conflicts.Concat(plan.UnresolvedChoices));
                 await ShowConflictsAsync(plan, again);
+                return InstallEnd.Failed(Describe(plan.Conflicts.Concat(plan.UnresolvedChoices)));
             }
-            else if ((plan.Warnings.Count > 0 && !IsEmptyUpdateAll(row, plan)) || wait)
+
+            if ((plan.Warnings.Count > 0 && !IsEmptyUpdateAll(row, plan)) || wait)
             {
                 HoldPlan(row, plan);
+                return InstallEnd.NotStarted;
             }
-            else
-            {
-                executed = true;
-                run.TaskItem.MarkRunning(plan);
-                await services.PlanExecutor.ExecuteAsync(plan, enable: true, ProgressOf(row), run.InstallStop);
-                completed = true;
-                LeaveInstallStepsNotice(row, plan);
-            }
-        }
-        catch (InstallStoppedException exception)
+
+            row.ProgressStatus = null;
+            return await InstallPlanAsync(services, run, row, plan);
+        }) is not null;
+
+    private async Task<InstallEnd> InstallPlanAsync(BoreaServices services, InstallRun run, IInstallRow row, InstallPlan plan)
+    {
+        plan = await TakeTurnAsync(services, run, plan);
+        await services.PlanExecutor.ExecuteAsync(plan, enable: true, run.Follow(), run.InstallStop);
+        LeaveInstallStepsNotice(row, plan);
+        return InstallEnd.Done;
+    }
+
+    /// <summary>
+    /// Waits for the turn of the run and returns the plan to execute. When the instance changed since the plan, for
+    /// example through the install before it, the same request is planned again. A plan with something that the player
+    /// did not see ends the run.
+    /// </summary>
+    /// <param name="before">The instance as the plan needs it, for a plan that leaves out what the run replaces.</param>
+    /// <param name="planAgain">Plans work that is more than the plan of its mods, or returns null when the rest of it is new to the player.</param>
+    private async Task<InstallPlan> TakeTurnAsync(BoreaServices services, InstallRun run, InstallPlan plan, Func<Instance, Instance>? before = null, Func<Task<InstallPlan?>>? planAgain = null)
+    {
+        MarkContent(run, plan);
+        await _installQueue.EnterAsync(run);
+        var instance = await services.Instances.GetByIdAsync(plan.InstanceId)
+            ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
+        instance = before?.Invoke(instance) ?? instance;
+        if (!plan.InstanceState.Matches(instance))
         {
-            run.TaskItem.StoppedAfter = (exception.Completed, exception.Total);
-            stopped = StoppedText(row, exception.Completed, exception.Total);
-        }
-        catch (OperationCanceledException) when (!executed && run.InstallStop.IsRequested)
-        {
-            // the plan writes nothing, so a stop during it ends the run the way a stop before the first mod does
-            if (row is IUpdateRow update)
-                update.Changelogs = [];
-            stopped = StoppedText(row);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            row.InstallError = InstallFailureText(exception);
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, row.InstallError);
-            EndRowInstall(row, stopped);
+            // the same request would bring back a mod that the player removed meanwhile
+            var request = plan.Request!;
+            var hasRemoved = request.Instance.Mods.Any(before => !instance.Mods.Any(mod => ModIds.Equals(mod.ModId, before.ModId)));
+            var current = planAgain is not null ? await planAgain()
+                : hasRemoved ? null
+                : await services.InstallPlanner.PlanAsync(request with { Instance = instance, Repository = services.Mods });
+            if (current is null || !WasShown(current, plan))
+                throw new InvalidOperationException(Localization.ManualInstallsInstanceChanged);
+
+            plan = current;
+            MarkContent(run, plan);
         }
 
-        return executed;
+        run.TaskItem.MarkRunning(plan);
+        return plan;
     }
+
+    /// <summary>Shows the ring of the run on each mod of the instance that the plan changes.</summary>
+    private void MarkContent(InstallRun run, InstallPlan plan)
+    {
+        Installs.Hide(run.ModMarks);
+        run.MarkMods(plan.Operations.Select(operation => operation.Release.ModId));
+        foreach (var operation in plan.Operations)
+            Installs.Of(InstallTarget.ModOf(plan.InstanceId, operation.Release.ModId)).Show(run, run.MarkOf(operation.Release.ModId)!);
+    }
+
+    /// <summary>Whether a plan can run without another question, because it warns about and installs nothing that <paramref name="shown"/> did not.</summary>
+    internal static bool WasShown(InstallPlan plan, InstallPlan shown)
+        => plan.IsReady
+            && WereShown(plan.Warnings, shown.Warnings)
+            && plan.Operations.All(operation => shown.Operations.Any(other => ModIds.Equals(other.Release.ModId, operation.Release.ModId) && other.Release.Version == operation.Release.Version));
 
     /// <summary>"Update all" that changes no mod has nothing to confirm, also when the planner warns about a release that the instance keeps.</summary>
     private static bool IsEmptyUpdateAll(IInstallRow row, InstallPlan plan) => row is UpdateAllItem && plan.Operations.Count == 0;
@@ -417,7 +534,7 @@ public partial class MainViewModel
         row.PendingPlan = plan;
         row.InstallWarning = plan.Warnings.Count > 0 ? Describe(plan.Warnings) : null;
         if (row.Choices is { } choices)
-            choices.BlockedText = BlockedText(plan);
+            choices.Hold(plan.IsReady, BlockedText(plan));
     }
 
     /// <summary>What stops a plan whose choices are shown, without the open alternatives that the choices already show.</summary>
@@ -430,8 +547,69 @@ public partial class MainViewModel
     /// <summary>Where a plan after a change of the choices finds its releases.</summary>
     internal Func<BoreaServices, IModRepository> ChoicePlanMods { get; set; } = services => services.OfflineMods;
 
+    /// <summary>Plans again after each change of the choices, so that Confirm runs the plan that the button shows.</summary>
+    /// <param name="hold">Shows the plan and its choices on the row.</param>
+    private void ReplanOnChange<TPlan>(IInstallRow row, InstallChoices choices, Func<BoreaServices, Task<TPlan>> plan, Action<TPlan> hold)
+    {
+        choices.Replan = () =>
+        {
+            choices.ShownPlan = row.PendingPlan ?? choices.ShownPlan;
+            row.PendingPlan = null;
+            choices.Hold(canRun: false, blockedText: null);
+            if (choices.Planning.IsCompleted)
+                choices.Planning = ReplanChoicesAsync(row, choices, plan, hold);
+        };
+    }
+
+    /// <summary>Plans one change at a time and drops a plan that a later change made outdated.</summary>
+    private async Task ReplanChoicesAsync<TPlan>(IInstallRow row, InstallChoices choices, Func<BoreaServices, Task<TPlan>> plan, Action<TPlan> hold)
+    {
+        while (ReferenceEquals(row.Choices, choices) && _services is { } services)
+        {
+            var revision = choices.Revision;
+            try
+            {
+                var planned = await plan(services);
+                if (revision != choices.Revision)
+                    continue;
+
+                if (ReferenceEquals(row.Choices, choices))
+                    hold(planned);
+                return;
+            }
+            catch (Exception exception)
+            {
+                services.Log.Write("The plan after a change of the install choices failed.", exception);
+                if (revision != choices.Revision)
+                    continue;
+
+                choices.Hold(canRun: false, InstallFailureText(exception));
+                return;
+            }
+        }
+    }
+
+    /// <summary>Plans from the index that Borea holds, and with a request only when that gives no plan that can run, for example for a mod from SpaceDock.</summary>
+    private async Task<InstallPlan> PlanChoicesAsync(BoreaServices services, InstallChoices choices)
+    {
+        var instance = choices.NewInstance ?? await services.Instances.GetByIdAsync(choices.InstanceId)
+            ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
+        var request = PlanningRequest(services, instance, choices.Requested);
+        try
+        {
+            var plan = await PlanWithChoicesAsync(services, request with { Repository = ChoicePlanMods(services) }, choices);
+            if (plan.IsReady)
+                return plan;
+        }
+        catch (NotSupportedException)
+        {
+        }
+
+        return await PlanWithChoicesAsync(services, request, choices);
+    }
+
     /// <summary>Plans again after each change of the choices, so that the confirm button shows the size of the plan that Confirm runs.</summary>
-    private void ReplanOnChange(IPlanRow row, InstallChoices choices, Action<InstallPlan> hold)
+    private void ReplanOnChange(IInstallProgressRow row, InstallChoices choices, Action<InstallPlan> hold)
     {
         choices.Replan = () =>
         {
@@ -444,14 +622,14 @@ public partial class MainViewModel
     }
 
     /// <summary>Plans one change at a time and drops a plan that a later change made outdated. A plan that fails or cannot run is left to Confirm.</summary>
-    private async Task ReplanChoicesAsync(IPlanRow row, InstallChoices choices, Action<InstallPlan> hold)
+    private async Task ReplanChoicesAsync(IInstallProgressRow row, InstallChoices choices, Action<InstallPlan> hold)
     {
         try
         {
             while (IsShown())
             {
                 var revision = choices.Revision;
-                var plan = await TryPlanAsync(row, choices);
+                var plan = await TryPlanAsync(choices);
                 if (revision != choices.Revision)
                     continue;
 
@@ -469,18 +647,18 @@ public partial class MainViewModel
     }
 
     /// <summary>Lets the plan of an earlier change end before Confirm plans, so that no plan outlives the install.</summary>
-    private static async Task WhenPlanningEndedAsync(InstallChoices choices, CancellationToken cancellationToken = default)
-        => await choices.Planning.WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+    private static async Task WhenPlanningEndedAsync(InstallChoices choices)
+        => await choices.Planning.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 
     /// <summary>Plans again after Confirm when the user changed a choice while Confirm planned.</summary>
-    private static void ReplanIfChanged(IPlanRow row, int? revision)
+    private static void ReplanIfChanged(IInstallProgressRow row, int? revision)
     {
         if (row.Choices is { } choices && choices.Revision != revision)
             choices.Replan?.Invoke();
     }
 
     /// <summary>Plans from the index that Borea holds, or returns null when that fails.</summary>
-    private async Task<InstallPlan?> TryPlanAsync(IPlanRow row, InstallChoices choices)
+    private async Task<InstallPlan?> TryPlanAsync(InstallChoices choices)
     {
         if (_services is not { } services)
             return null;
@@ -492,15 +670,7 @@ public partial class MainViewModel
                 return null;
 
             var request = PlanningRequest(services, instance, choices.Requested);
-            try
-            {
-                return await PlanWithChoicesAsync(services, request with { Repository = ChoicePlanMods(services) }, choices);
-            }
-            catch (NotSupportedException) when (row is UpdateAllItem)
-            {
-                // the list and the count of this row state the plan, and a mod from SpaceDock can only be read with a request
-                return await PlanWithChoicesAsync(services, request, choices);
-            }
+            return await PlanWithChoicesAsync(services, request with { Repository = ChoicePlanMods(services) }, choices);
         }
         catch (Exception exception) when (IsInstallFailure(exception))
         {
@@ -509,8 +679,7 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Runs the plan the row holds after the user confirmed it. The executor
-    /// refuses it when the instance changed since it was planned.
+    /// Runs the plan the row holds after the user confirmed it.
     /// </summary>
     internal async Task ConfirmInstallAsync(IInstallRow row)
     {
@@ -524,110 +693,17 @@ public partial class MainViewModel
             await ReloadInstancesAsync();
     }
 
-    /// <param name="starting">Runs right before the executor starts.</param>
-    private async Task<bool> ExecutePendingPlanAsync(IInstallRow row, Action? starting = null)
-    {
-        if (_services is null || row.IsInstalling || (row.PendingPlan is null && row.Choices is null))
-            return false;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+    private async Task<bool> ExecutePendingPlanAsync(IInstallRow row)
+        => row.PendingPlan is { IsReady: true } plan && await RunInstallAsync(row, () => StartInstallTask(row, plan.InstanceId), (services, run) =>
         {
-            if (row.Choices is { } shown)
-                shown.BlockedText = Localization.LibraryFolderBusy;
-            else
-                row.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
-
-        var services = _services;
-        var plan = row.PendingPlan;
-        row.InstallError = null;
-        row.IsInstalling = true;
-        var run = row.Run = StartInstallRun(StartInstallTask(row, plan?.InstanceId ?? row.Choices?.InstanceId));
-        var executed = false;
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
-        int? revision = null;
-        try
-        {
-            if (row.Choices is { } choices)
-            {
-                await WhenPlanningEndedAsync(choices, run.InstallStop.Token);
-                revision = choices.Revision;
-                plan = await ReplanAsync(services, row, choices, revision.Value, run.InstallStop.Token);
-                if (plan is null)
-                    return false;
-            }
-
-            row.PendingPlan = null;
-            row.InstallWarning = null;
-            row.Choices = null;
-            starting?.Invoke();
-            executed = true;
-            run.TaskItem.MarkRunning(plan!);
-            await services.PlanExecutor.ExecuteAsync(plan!, enable: true, ProgressOf(row), run.InstallStop);
-            completed = true;
-            LeaveInstallStepsNotice(row, plan!);
-        }
-        catch (InstallStoppedException exception)
-        {
-            run.TaskItem.StoppedAfter = (exception.Completed, exception.Total);
-            stopped = StoppedText(row, exception.Completed, exception.Total);
-        }
-        catch (OperationCanceledException) when (!executed && run.InstallStop.IsRequested)
-        {
-            // the plan writes nothing, so a stop during it ends the run the way a stop before the first mod does
+            // the question leaves with the confirmation, also while the install waits for its turn
             CancelInstall(row);
-            if (row is IUpdateRow update)
-                update.Changelogs = [];
-            stopped = StoppedText(row);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = InstallFailureText(exception);
-            if (row.Choices is { } choices)
-                choices.BlockedText = error;
-            else
-                row.InstallError = error;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, error);
-            EndRowInstall(row, stopped);
-            if (error is null)
-                ReplanIfChanged(row, revision);
-        }
-
-        return executed;
-    }
-
-    /// <summary>
-    /// Plans again with the user's choices, or returns null and keeps the row waiting when a choice changed meanwhile,
-    /// or when that plan asks something new, cannot run, has a new warning, or installs a mod that neither the row nor the choices named.
-    /// </summary>
-    private async Task<InstallPlan?> ReplanAsync(BoreaServices services, IInstallRow row, InstallChoices choices, int revision, CancellationToken cancellationToken)
-    {
-        var seen = row.PendingPlan ?? choices.ShownPlan;
-        var shown = seen?.Warnings ?? [];
-        var named = (seen?.Operations.Select(operation => operation.Release.ModId) ?? [])
-            .Concat(choices.Requested.Select(mod => mod.Release.ModId))
-            .Concat(choices.NamedModIds)
-            .ToHashSet(ModIds.Comparer);
-        var instance = await services.Instances.GetByIdAsync(choices.InstanceId)
-            ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
-        var plan = await PlanWithChoicesAsync(services, PlanningRequest(services, instance, choices.Requested), choices, cancellationToken);
-        if (revision != choices.Revision)
-            return null;
-
-        if (!choices.Apply(plan) && plan.IsReady && WereShown(plan.Warnings, shown)
-            && (row is IUpdateRow || plan.Operations.All(operation => named.Contains(operation.Release.ModId))))
-            return plan;
-
-        HoldPlan(row, plan);
-        return null;
-    }
+            if (row is IUpdateRow confirmed)
+                confirmed.Changelogs = [];
+            if (row is ContentItem changed)
+                changed.PackVersionText = null;
+            return InstallPlanAsync(services, run, row, plan);
+        }) is not null;
 
     /// <summary>Whether the player saw each of <paramref name="warnings"/> in <paramref name="shown"/>.</summary>
     internal static bool WereShown(IEnumerable<PlanningMessage> warnings, IReadOnlyList<PlanningMessage> shown)

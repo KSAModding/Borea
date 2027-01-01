@@ -1261,21 +1261,10 @@ public sealed partial class DiscoverItem : ObservableObject, IContentPlanRow
     /// <summary>True when an instance other than the active one holds the mod.</summary>
     internal bool IsInOtherInstance { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanInstall))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.Mod(ModId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -1356,7 +1345,7 @@ public sealed partial class DiscoverItem : ObservableObject, IContentPlanRow
     /// <summary>
     /// Mods, vehicles and saves install into an instance; a loader is set up from the settings. A listing whose forums thread is gone gets no new install (RFC 0110).
     /// </summary>
-    public bool CanInstall => !IsInstalled && !IsInstalling && (Type == ContentType.Mod || Type.IsVehicleOrSave()) && ForumsUnavailableSince is null;
+    public bool CanInstall => !IsInstalled && (Type == ContentType.Mod || Type.IsVehicleOrSave()) && ForumsUnavailableSince is null;
 
     /// <summary>
     /// A loader has no version to pick, because its Versions table offers no install button.

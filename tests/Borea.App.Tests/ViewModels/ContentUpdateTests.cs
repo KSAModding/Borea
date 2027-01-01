@@ -314,7 +314,7 @@ public sealed class ContentUpdateTests
 
         Assert.Contains("MissingMod", row.InstallError);
         Assert.Null(row.PendingPlan);
-        Assert.False(row.IsInstalling);
+        Assert.False(row.Install.IsInstalling);
         Assert.Equal(ModVersion.Parse("1.0.0"), Assert.Single((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods).Version);
         Assert.DoesNotContain(harness.Requests, uri => uri.Host == ArchiveHost);
     }
@@ -388,8 +388,7 @@ public sealed class ContentUpdateTests
         await viewModel.WhenContentUpdatesCheckedAsync();
 
         Assert.Same(row, viewModel.ContentGroups.Single().Items.Single());
-        Assert.True(row.IsInstalling);
-        Assert.False(row.HasUpdate);
+        Assert.True(row.Install.IsInstalling);
         Assert.False(viewModel.CanChangeContent);
         await viewModel.UpdateAll!.UpdateCommand.ExecuteAsync(null);
         Assert.Null(viewModel.UpdateAll.InstallWarning);
@@ -500,11 +499,11 @@ public sealed class ContentUpdateTests
         await waiting.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Equal(ManualInstallCheck.NotChecked, replaced.Check);
-        Assert.False(replaced.IsInstalling);
+        Assert.False(replaced.Install.IsInstalling);
         Assert.Null(replaced.PendingPlan);
         Assert.Null(replaced.InstallWarning);
         Assert.Null(replaced.InstallError);
-        Assert.False(waiting.IsInstalling);
+        Assert.False(waiting.Install.IsInstalling);
         Assert.NotNull(waiting.PendingPlan);
         Assert.DoesNotContain(viewModel.Toasts.Items, toast => toast.IsFailed);
 
@@ -535,8 +534,7 @@ public sealed class ContentUpdateTests
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
 
         Assert.Same(row, viewModel.ContentGroups.SelectMany(group => group.Items).Single());
-        Assert.True(row.IsInstalling);
-        Assert.False(row.CanManage);
+        Assert.True(row.Install.IsInstalling);
         Assert.False(viewModel.CanChangeContent);
 
         download.Set();

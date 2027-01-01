@@ -91,13 +91,10 @@
                                 <TextBlock Classes="body-sm" Text="{Binding SelectedContent.LinkRequestText}" IsVisible="{Binding SelectedContent.LinkRequestText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.AddedModsText}" ToolTip.Tip="{Binding SelectedContent.AddedModsToolTip}" IsVisible="{Binding SelectedContent.AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 <TextBlock Classes="body-sm warning" Text="{Binding SelectedContent.InstallWarning}" IsVisible="{Binding SelectedContent.InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Classes="primary" Content="{Binding SelectedContent.ConfirmInstallText}" Command="{Binding SelectedContent.ConfirmInstallCommand}" IsEnabled="{Binding SelectedContent.Choices.IsComplete, FallbackValue={x:True}}" />
+                                <Button Classes="primary" Content="{Binding SelectedContent.ConfirmInstallText}" Command="{Binding SelectedContent.ConfirmInstallCommand}" IsEnabled="{Binding SelectedContent.Choices.CanRun, FallbackValue={x:True}}" />
                                 <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelInstallCommand}" />
                             </WrapPanel>
-                            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <TextBlock Classes="mono-md secondary" Text="{Binding SelectedContent.ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            </WrapPanel>
+                            <TextBlock Classes="body-sm secondary" Text="{Binding SelectedContent.ProgressStatus}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding SelectedContent.InstallError}" IsVisible="{Binding SelectedContent.InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <!-- what the author still asks for after an install and where a new vehicle or save is in the game, until the player dismisses it -->
                             <StackPanel Spacing="8" Margin="0,8,0,0" IsVisible="{Binding SelectedContent.HasInstallStepsNotice, FallbackValue={x:False}}">
@@ -110,43 +107,43 @@
                         </StackPanel>
                         <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
                             <!-- Add and Remove act on the active instance, so a page from another instance does not offer them -->
-                            <Panel VerticalAlignment="Center" IsVisible="{Binding CanActOnSelectedContent}">
-                                <Button Classes="primary large" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
-                                    <!-- the confirmation holds the action while it is open, so the page does not show Add twice -->
-                                    <Button.IsVisible>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="SelectedContent.CanInstall" />
-                                            <Binding Path="!SelectedContent.IsConfirmingInstall" />
-                                        </MultiBinding>
-                                    </Button.IsVisible>
-                                    <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
-                                </Button>
-                                <!-- as high as Add, whose place it takes -->
-                                <views:InstallProgressView Classes="long" DataContext="{Binding SelectedContent}" MinHeight="38" IsVisible="{Binding IsInstalling, FallbackValue={x:False}}" />
-                                <ProgressBar Width="96" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" />
-                                <!-- an installed mod: the chip names the instance, Remove sits where Add was and is disabled with the reason when the mod has to stay. Opened from an instance, the chip leads the meta row instead. -->
-                                <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
-                                    <WrapPanel.IsVisible>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="SelectedContent.IsInstalled" />
-                                            <Binding Path="!SelectedContent.IsRemoving" />
-                                        </MultiBinding>
-                                    </WrapPanel.IsVisible>
-                                    <ui:Chip Classes="positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" IsVisible="{Binding !IsContentFromInstance}" Text="{Binding Localization.DiscoverInstalled}" />
-                                    <Button Classes="danger large" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}" ui:ConfirmationFlyout.IsAsked="{Binding SelectedContent.IsConfirmingRemove}">
-                                        <FlyoutBase.AttachedFlyout>
-                                            <ui:ConfirmationFlyout Text="{Binding SelectedContent.RemoveConfirmText}">
-                                                <ui:ConfirmationFlyout.Details>
-                                                    <ContentControl Content="{Binding SelectedContent.RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding SelectedContent.RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                </ui:ConfirmationFlyout.Details>
-                                                <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
-                                                <Button Classes="danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
-                                            </ui:ConfirmationFlyout>
-                                        </FlyoutBase.AttachedFlyout>
-                                        <ui:IconText Icon="Trash" Text="{Binding Localization.ContentRemove}" />
+                            <views:InstallSlot VerticalAlignment="Center" IsVisible="{Binding CanActOnSelectedContent}" State="{Binding SelectedContent.Install}" Look="Word">
+                                <Panel>
+                                    <Button Classes="primary large" Command="{Binding SelectedContent.InstallCommand}" IsEnabled="{Binding CanAddToActiveInstance}" ToolTip.Tip="{Binding AddToText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding AddToText}">
+                                        <!-- the confirmation holds the action while it is open, so the page does not show Add twice -->
+                                        <Button.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="SelectedContent.CanInstall" />
+                                                <Binding Path="!SelectedContent.IsConfirmingInstall" />
+                                            </MultiBinding>
+                                        </Button.IsVisible>
+                                        <ui:IconText Icon="Plus" IconWeight="Bold" Text="{Binding Localization.ContentAdd}" />
                                     </Button>
-                                </WrapPanel>
-                            </Panel>
+                                    <ProgressBar Width="96" VerticalAlignment="Center" IsVisible="{Binding SelectedContent.IsRemoving}" IsIndeterminate="True" />
+                                    <!-- an installed mod: the chip names the instance, Remove sits where Add was and is disabled with the reason when the mod has to stay. Opened from an instance, the chip leads the meta row instead. -->
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+                                        <WrapPanel.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="SelectedContent.IsInstalled" />
+                                                <Binding Path="!SelectedContent.IsRemoving" />
+                                            </MultiBinding>
+                                        </WrapPanel.IsVisible>
+                                        <ui:Chip Classes="positive" VerticalAlignment="Center" ToolTip.Tip="{Binding InstalledInText}" IsVisible="{Binding !IsContentFromInstance}" Text="{Binding Localization.DiscoverInstalled}" />
+                                        <Button Classes="danger large" Command="{Binding SelectedContent.BeginRemoveCommand}" IsEnabled="{Binding SelectedContent.CanRemove}" ToolTip.Tip="{Binding SelectedContent.RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding SelectedContent.RemoveToolTip}" ui:ConfirmationFlyout.IsAsked="{Binding SelectedContent.IsConfirmingRemove}">
+                                            <FlyoutBase.AttachedFlyout>
+                                                <ui:ConfirmationFlyout Text="{Binding SelectedContent.RemoveConfirmText}">
+                                                    <ui:ConfirmationFlyout.Details>
+                                                        <ContentControl Content="{Binding SelectedContent.RemoveSteps}" ContentTemplate="{StaticResource StepList}" IsVisible="{Binding SelectedContent.RemoveSteps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    </ui:ConfirmationFlyout.Details>
+                                                    <Button Classes="secondary" Content="{Binding Localization.LibraryCancel}" Command="{Binding SelectedContent.CancelRemoveCommand}" />
+                                                    <Button Classes="danger" Content="{Binding Localization.ContentRemove}" Command="{Binding SelectedContent.ConfirmRemoveCommand}" />
+                                                </ui:ConfirmationFlyout>
+                                            </FlyoutBase.AttachedFlyout>
+                                            <ui:IconText Icon="Trash" Text="{Binding Localization.ContentRemove}" />
+                                        </Button>
+                                    </WrapPanel>
+                                </Panel>
+                            </views:InstallSlot>
                             <Button Classes="icon" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization.LibraryMoreActions}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -526,21 +523,17 @@
                                                     <Button Classes="icon" Command="{Binding ToggleChangelogCommand}" IsVisible="{Binding Changelog, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.ContentChangelog}">
                                                         <ui:Icon Classes.open="{Binding IsChangelogExpanded}" Kind="CaretDown" Size="16" />
                                                     </Button>
-                                                    <Button Grid.Column="1" Classes="icon" Command="{Binding InstallCommand}" ToolTip.Tip="{Binding InstallToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding InstallToolTip}">
-                                                        <Button.IsEnabled>
-                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                                <Binding Path="!IsInstalling" />
-                                                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance" />
-                                                            </MultiBinding>
-                                                        </Button.IsEnabled>
-                                                        <Button.IsVisible>
-                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                                <Binding Path="CanInstall" />
-                                                                <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanActOnSelectedContent" />
-                                                            </MultiBinding>
-                                                        </Button.IsVisible>
-                                                        <ui:Icon Kind="Plus" Size="16" Weight="Bold" Foreground="{StaticResource Brush.Accent}" />
-                                                    </Button>
+                                                    <views:InstallSlot Grid.Column="1" State="{Binding Install}">
+                                                        <Button Classes="icon" Command="{Binding InstallCommand}" IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).CanAddToActiveInstance}" ToolTip.Tip="{Binding InstallToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding InstallToolTip}">
+                                                            <Button.IsVisible>
+                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                    <Binding Path="CanInstall" />
+                                                                    <Binding Path="$parent[Window].((vm:MainViewModel)DataContext).CanActOnSelectedContent" />
+                                                                </MultiBinding>
+                                                            </Button.IsVisible>
+                                                            <ui:Icon Kind="Plus" Size="16" Weight="Bold" Foreground="{StaticResource Brush.Accent}" />
+                                                        </Button>
+                                                    </views:InstallSlot>
                                                 </Grid>
                                                 <ui:TableRow.Details>
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding GoneText}" TextWrapping="Wrap" IsVisible="{Binding GoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -550,22 +543,11 @@
                                                         <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                             <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                             <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                                            <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmInstallCommand}" IsEnabled="{Binding Choices.CanRun, FallbackValue={x:True}}" />
                                                             <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelInstallCommand}" />
                                                         </WrapPanel>
                                                     </StackPanel>
-                                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                                        <WrapPanel.IsVisible>
-                                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                                <Binding Path="IsInstalling" />
-                                                                <Binding Path="ProgressStatus" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                                                            </MultiBinding>
-                                                        </WrapPanel.IsVisible>
-                                                        <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                        <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
-                                                        <Button Classes="secondary" Content="{Binding Run.CancelText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
-                                                    </WrapPanel>
+                                                    <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     <ui:Banner Classes="compact danger" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     <!-- the Markdown view of a long changelog holds about a thousand controls, so a closed row leaves it unbuilt -->
                                                     <ContentControl Content="{Binding}" IsVisible="{Binding IsChangelogExpanded}">

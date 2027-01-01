@@ -362,6 +362,47 @@ public sealed class UserContentViewModelTests
     }
 
     [Fact]
+    public async Task Install_ChangedChoice_PlansAgain_AndTheGoInstallsWhatIsLeft()
+    {
+        using var harness = await VehicleHarnessAsync(dependencies: """{ "id": "MeasureTools", "kind": "recommends", "source": "authored" }""");
+        var viewModel = harness.ViewModel;
+        var instance = await ActiveInstanceAsync(harness);
+        viewModel.ShowDiscoverVehiclesCommand.Execute(null);
+        var row = Assert.Single(viewModel.DiscoverItems);
+        await row.InstallCommand.ExecuteAsync(null);
+        var choices = row.Choices!;
+        Assert.True(choices.CanRun);
+
+        Assert.Single(choices.Recommended).IsSelected = false;
+        await choices.Planning;
+
+        Assert.True(choices.CanRun);
+        await row.ConfirmInstallCommand.ExecuteAsync(null);
+
+        Assert.Null(row.InstallError);
+        Assert.Single(await harness.Services.InstalledContent.ListAsync(instance.InstanceId));
+        Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
+    }
+
+    [Fact]
+    public async Task Install_RequiredAlternative_CanRunOnceAModIsChosen()
+    {
+        using var harness = await VehicleHarnessAsync(dependencies: """{ "kind": "required", "any_of": [{ "id": "KSArmory" }, { "id": "MeasureTools" }], "source": "authored" }""");
+        var viewModel = harness.ViewModel;
+        await ActiveInstanceAsync(harness);
+        viewModel.ShowDiscoverVehiclesCommand.Execute(null);
+        var row = Assert.Single(viewModel.DiscoverItems);
+        await row.InstallCommand.ExecuteAsync(null);
+        var choices = row.Choices!;
+        Assert.False(choices.CanRun);
+
+        Assert.Single(choices.Alternatives).Options[1].IsSelected = true;
+        await choices.Planning;
+
+        Assert.True(choices.CanRun);
+    }
+
+    [Fact]
     public async Task Install_RequiredModThatIsNotListed_NamesWhatTheGameDoes_AndTheGoInstallsWithoutIt()
     {
         using var harness = await VehicleHarnessAsync(dependencies: Required("NotListedParts"));
@@ -870,7 +911,7 @@ public sealed class UserContentViewModelTests
 
         var update = updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
         await reading.Task.WaitAsync(GateTimeout);
-        updateAll.Run!.StopCommand.Execute(null);
+        updateAll.Install.Run!.StopCommand.Execute(null);
         await update.WaitAsync(GateTimeout);
 
         Assert.NotNull(viewModel.UpdateAll!.ProgressStatus);
@@ -941,8 +982,7 @@ public sealed class UserContentViewModelTests
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
 
         Assert.Same(alpha, RoverRow(viewModel, "Alpha Rover"));
-        Assert.False(alpha.CanUpdate);
-        alpha.Run!.StopCommand.Execute(null);
+        alpha.Install.Run!.StopCommand.Execute(null);
         await update.WaitAsync(GateTimeout);
 
         Assert.True(viewModel.CanChangeContent);
@@ -968,7 +1008,7 @@ public sealed class UserContentViewModelTests
         var waiting = RoverRow(viewModel, "Alpha Rover");
         Assert.True(waiting.IsConfirmingInstall);
         await waiting.ConfirmInstallCommand.ExecuteAsync(null).WaitAsync(GateTimeout);
-        RoverRow(viewModel, "Example Rover").Run!.StopCommand.Execute(null);
+        RoverRow(viewModel, "Example Rover").Install.Run!.StopCommand.Execute(null);
         await all.WaitAsync(GateTimeout);
 
         Assert.Equal("<Vehicle edited=\"yes\" />", File.ReadAllText(file));
@@ -991,7 +1031,7 @@ public sealed class UserContentViewModelTests
         var running = RoverRow(viewModel, "Alpha Rover");
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
         Assert.Same(running, RoverRow(viewModel, "Alpha Rover"));
-        running.Run!.StopCommand.Execute(null);
+        running.Install.Run!.StopCommand.Execute(null);
         await all.WaitAsync(GateTimeout);
 
         Assert.Equal(["1.0.0", "1.0.0"], (await harness.Services.InstalledContent.ListAsync(instance.InstanceId)).Select(record => record.Version.ToString()));

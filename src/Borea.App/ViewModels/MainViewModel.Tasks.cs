@@ -114,6 +114,20 @@ public partial class MainViewModel
 
     private async Task RetryInstallAsync(BoreaServices services, TaskItem task, InstanceItem instance)
     {
+        // a mod that the instance records without a folder comes back at its recorded version, as its own page would install the newest one
+        var missing = await MissingModIdsAsync(services, await services.Instances.GetByIdAsync(instance.InstanceId));
+        if (task.Version is null && missing.Contains(task.ContentId, ModIds.Comparer))
+        {
+            await OpenInstanceAsync(instance);
+            if (_content.FirstOrDefault(content => ModIds.Equals(content.ModId, task.ContentId)) is not { } gone)
+                FailRetry(task, Localization.TaskRetryModMissing);
+            else if (_runningUpdates.ContainsKey(instance.InstanceId))
+                FailRetry(task, Localization.LibraryFolderInstanceBusy);
+            else
+                await InstallMissingAgainAsync(gone, instance.InstanceId, [gone.ModId]);
+            return;
+        }
+
         await EnsureDiscoverLoadedAsync();
         ModVersion? version = ModVersion.TryParse(task.Version, out var exact) ? exact : null;
         if (task.ContentId is not { } modId

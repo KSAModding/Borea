@@ -15,7 +15,7 @@ namespace Borea.App.ViewModels;
 /// <summary>A row that installs or updates one vehicle or save, and holds its plan until the player confirms it.</summary>
 internal interface IContentPlanRow : IInstallRow
 {
-    /// <summary>The install or update that waits for a confirmation. Its mods are <see cref="IPlanRow.PendingPlan"/>.</summary>
+    /// <summary>The install or update that waits for a confirmation. Its mods are <see cref="IInstallRow.PendingPlan"/>.</summary>
     UserContentPlan? PendingContentPlan { get; set; }
 }
 
@@ -32,67 +32,52 @@ public partial class MainViewModel
     /// <param name="whenHeld">Runs once the plan waits on the row. With it every plan waits, for an install that a borea:// link asked for.</param>
     internal async Task PlanContentAsync(IContentPlanRow row, Guid instanceId, ModVersionMetadata release, string? name = null, bool discardChanges = false, Action? whenHeld = null)
     {
-        if (_services is not { } services || row.IsInstalling)
-            return;
+        await RunContentAsync(row, instanceId, release, async (services, run) =>
+        {
+            CancelInstall(row);
+            var plan = await PlanContentWithRecommendationsAsync(services, instanceId, release, name, discardChanges, choices: null);
+            run.InstallStop.Token.ThrowIfCancellationRequested();
+            switch (plan.Check.Outcome)
+            {
+                case UserContentOutcome.NameTaken:
+                    AskContentName(row, instanceId, plan, discardChanges, whenHeld);
+                    return InstallEnd.NotStarted;
+                case UserContentOutcome.Ready or UserContentOutcome.Changed:
+                    break;
+                default:
+                    return InstallEnd.Failed(ContentOutcomeText(plan.Check, release, instanceId));
+            }
 
-        UserContentPlan plan;
-        row.InstallError = null;
-        row.InstallWarning = null;
-        row.PendingPlan = null;
-        row.PendingContentPlan = null;
-        row.Choices = null;
-        row.ProgressStatus = null;
-        row.IsInstalling = true;
-        StartContentInstall(release);
-        try
-        {
-            plan = await PlanContentWithRecommendationsAsync(services, instanceId, release, name, discardChanges, choices: null);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            row.InstallError = InstallFailureText(exception);
-            return;
-        }
-        finally
-        {
-            EndContentInstall(release);
-            row.IsInstalling = false;
-        }
+            if (InstallChoices.AreNeeded(plan.Mods))
+            {
+                var choices = row.Choices = NewChoices(instanceId, [new RequestedMod(release, InstallReason.Manual)], plan.Mods);
+                HoldContentPlan(row, plan);
+                ReplanOnChange(row, choices, current => PlanContentWithRecommendationsAsync(current, instanceId, release, plan.Check.FolderName, discardChanges, choices, plan.Installed), replanned =>
+                {
+                    choices.Apply(replanned.Mods);
+                    HoldContentPlan(row, replanned);
+                });
+                whenHeld?.Invoke();
+                await ShowConflictsAsync(plan.Mods, Again);
+                return InstallEnd.NotStarted;
+            }
 
-        switch (plan.Check.Outcome)
-        {
-            case UserContentOutcome.NameTaken:
-                AskContentName(row, instanceId, plan, discardChanges, whenHeld);
-                return;
-            case UserContentOutcome.Ready or UserContentOutcome.Changed:
-                break;
-            default:
-                row.InstallError = ContentOutcomeText(plan.Check, release, instanceId);
-                return;
-        }
+            if (!plan.Mods.IsReady)
+            {
+                await ShowConflictsAsync(plan.Mods, Again);
+                return InstallEnd.Failed(Describe(plan.Mods.Conflicts.Concat(plan.Mods.UnresolvedChoices)));
+            }
 
-        if (InstallChoices.AreNeeded(plan.Mods))
-        {
-            row.Choices = NewChoices(instanceId, [new RequestedMod(release, InstallReason.Manual)], plan.Mods);
-            HoldContentPlan(row, plan);
-            whenHeld?.Invoke();
-            await ShowConflictsAsync(plan.Mods, Again);
-        }
-        else if (!plan.Mods.IsReady)
-        {
-            row.InstallError = Describe(plan.Mods.Conflicts.Concat(plan.Mods.UnresolvedChoices));
-            await ShowConflictsAsync(plan.Mods, Again);
-        }
-        else if (whenHeld is not null || plan.Check.Outcome == UserContentOutcome.Changed || plan.Mods.Warnings.Count > 0 || plan.Enables.Count > 0
-            || AddedMods(plan.Mods, null).Any() || InstallStepsOf(plan.Mods).Count > 0)
-        {
-            HoldContentPlan(row, plan);
-            whenHeld?.Invoke();
-        }
-        else
-        {
-            await ExecuteContentPlanAsync(row, plan);
-        }
+            if (whenHeld is not null || plan.Check.Outcome == UserContentOutcome.Changed || plan.Mods.Warnings.Count > 0 || plan.Enables.Count > 0
+                || AddedMods(plan.Mods, null).Any() || InstallStepsOf(plan.Mods).Count > 0)
+            {
+                HoldContentPlan(row, plan);
+                whenHeld?.Invoke();
+                return InstallEnd.NotStarted;
+            }
+
+            return await InstallContentPlanAsync(services, run, plan, answered: null);
+        });
 
         Task Again() => RetryContentRow(row) is { } shown ? PlanContentAsync(shown, instanceId, release, name, discardChanges, whenHeld) : Task.CompletedTask;
     }
@@ -104,104 +89,80 @@ public partial class MainViewModel
             : row;
 
     /// <summary>
-    /// Runs the plan the row holds. A plan that found changed files, or whose choices the player answered, plans again
-    /// first, and waits once more when that plan differs from what the row showed.
+    /// Runs the plan the row holds. A plan that found changed files plans again first, now to replace them, and waits
+    /// once more when that plan differs from what the row showed.
     /// </summary>
     internal async Task ConfirmContentAsync(IContentPlanRow row)
     {
-        if (_services is not { } services || row.PendingContentPlan is not { } shown || row.IsInstalling)
+        if (row.PendingContentPlan is not { } shown || row.Choices is { CanRun: false })
             return;
 
-        var plan = shown;
-        if (row.Choices is not null || shown.Check.Outcome == UserContentOutcome.Changed)
+        var instanceId = shown.Mods.InstanceId;
+        await RunContentAsync(row, instanceId, shown.Release, async (services, run) =>
         {
-            var instanceId = shown.Mods.InstanceId;
-            try
+            var plan = shown;
+            var answered = row.Choices;
+            if (shown.Check.Outcome == UserContentOutcome.Changed)
             {
-                row.IsInstalling = true;
-                plan = await PlanContentWithRecommendationsAsync(services, instanceId, shown.Release, shown.Check.FolderName, shown.DiscardChanges || shown.Check.Outcome == UserContentOutcome.Changed, row.Choices, shown.Installed);
-            }
-            catch (Exception exception) when (IsInstallFailure(exception))
-            {
-                row.InstallError = InstallFailureText(exception);
-                return;
-            }
-            finally
-            {
-                row.IsInstalling = false;
-            }
+                plan = await PlanContentWithRecommendationsAsync(services, instanceId, shown.Release, shown.Check.FolderName, discardChanges: true, answered, shown.Installed);
+                run.InstallStop.Token.ThrowIfCancellationRequested();
+                if (plan.Check.Outcome is not (UserContentOutcome.Ready or UserContentOutcome.Changed))
+                    return InstallEnd.Failed(ContentOutcomeText(plan.Check, plan.Release, instanceId));
 
-            var asksMore = row.Choices?.Apply(plan.Mods) == true;
-            if (plan.Check.Outcome != UserContentOutcome.Ready || !plan.Mods.IsReady || asksMore || !WereShown(plan.Mods.Warnings, shown.Mods.Warnings))
-            {
-                if (plan.Check.Outcome is UserContentOutcome.Ready or UserContentOutcome.Changed)
+                if (plan.Check.Outcome != UserContentOutcome.Ready || !WasShown(plan.Mods, shown.Mods))
+                {
+                    answered?.Apply(plan.Mods);
                     HoldContentPlan(row, plan);
-                else
-                    row.InstallError = ContentOutcomeText(plan.Check, plan.Release, instanceId);
-                return;
+                    return InstallEnd.NotStarted;
+                }
             }
-        }
 
-        await ExecuteContentPlanAsync(row, plan);
+            CancelInstall(row);
+            return await InstallContentPlanAsync(services, run, plan, answered);
+        });
     }
 
-    private async Task ExecuteContentPlanAsync(IContentPlanRow row, UserContentPlan plan)
+    /// <summary>Runs an install of a vehicle or save, and says where a new one is once the reload knows it.</summary>
+    private async Task RunContentAsync(IContentPlanRow row, Guid instanceId, ModVersionMetadata release, Func<BoreaServices, InstallRun, Task<InstallEnd>> work)
     {
-        if (_services is not { } services || row.IsInstalling)
-            return;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            row.InstallError = Localization.LibraryFolderBusy;
-            return;
-        }
-
-        var instanceId = plan.Mods.InstanceId;
-        row.PendingPlan = null;
-        row.PendingContentPlan = null;
-        row.InstallWarning = null;
-        row.Choices = null;
-        row.IsInstalling = true;
-        StartContentInstall(plan.Release);
-        var run = row.Run = StartInstallRun(StartInstallTask(row, instanceId));
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
+        StartContentInstall(release);
+        InstallRun? run;
         try
         {
-            run.TaskItem.MarkRunning(plan.Mods);
-            run.TaskItem.NewVersion = plan.Release.Version.ToString();
-
-            // the player saw the mods it misses before the go, so the install goes on without them
-            var result = await services.UserContentInstallation.ExecuteAsync(plan, allowMissing: true, ProgressOf(row), run.InstallStop);
-            completed = result.IsDone;
-            error = completed ? null : ContentOutcomeText(result, plan.Release, instanceId);
-        }
-        catch (InstallStoppedException exception)
-        {
-            run.TaskItem.StoppedAfter = (exception.Completed, exception.Total);
-            stopped = StoppedText(row, exception.Completed, exception.Total);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = InstallFailureText(exception);
+            run = await RunInstallAsync(row, () => StartInstallTask(row, instanceId), work);
         }
         finally
         {
-            EndContentInstall(plan.Release);
-            EndInstallRun(run, completed, stopped is not null, error);
-            row.IsInstalling = false;
-            row.Run = null;
-            row.Progress = 0;
-            row.ProgressStatus = stopped;
-            row.ProgressDetail = null;
+            EndContentInstall(release);
         }
 
+        if (run is null)
+            return;
+
         await ReloadInstancesAsync();
-        row.InstallError = error;
-        if (completed && plan.Installed is null)
-            LeaveInstalledWhereNotice(plan.Release.ModId, instanceId);
+        if (run.TaskItem is { State: TaskState.Finished, IsNewContent: true })
+            LeaveInstalledWhereNotice(release.ModId, instanceId);
+    }
+
+    /// <param name="answered">What the player chose for <paramref name="plan"/>, or null.</param>
+    private async Task<InstallEnd> InstallContentPlanAsync(BoreaServices services, InstallRun run, UserContentPlan plan, InstallChoices? answered)
+    {
+        var instanceId = plan.Mods.InstanceId;
+        await TakeTurnAsync(services, run, plan.Mods, planAgain: async () =>
+        {
+            var current = await PlanContentWithRecommendationsAsync(services, instanceId, plan.Release, plan.Check.FolderName, plan.DiscardChanges, answered, plan.Installed);
+            if (current.Check.Outcome != UserContentOutcome.Ready || current.Enables.Except(plan.Enables, ModIds.Comparer).Any())
+                return null;
+
+            plan = current;
+            return current.Mods;
+        });
+        run.TaskItem.NewVersion = plan.Release.Version.ToString();
+        run.TaskItem.IsNewContent = plan.Installed is null;
+
+        // the player saw the mods it misses before the go, so the install goes on without them
+        var result = await services.UserContentInstallation.ExecuteAsync(plan, allowMissing: true, run.Follow(), run.InstallStop);
+        return result.IsDone ? InstallEnd.Done : InstallEnd.Failed(ContentOutcomeText(result, plan.Release, instanceId));
     }
 
     /// <summary>Repeats the plan until it names no recommendation that is neither selected nor deselected, as a mod install does.</summary>

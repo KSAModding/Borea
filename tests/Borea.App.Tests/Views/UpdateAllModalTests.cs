@@ -129,36 +129,29 @@ public sealed class UpdateAllModalTests
     }
 
     [Fact]
-    public async Task WhileChecking_PauseOnThePageIsOffAndTheBarHasNoPercent_UntilTheFirstReport()
+    public async Task WhileChecking_ThePageSaysSoAndTheButtonIsGone()
     {
         var gate = new PlanGate();
         using var harness = await HoldingAsync(gate: gate);
         var updateAll = harness.ViewModel.UpdateAll!;
         var localization = harness.Localization;
 
-        var seen = await InWindowAsync(harness, 1000, 832, async (window, _) =>
+        var (says, button) = await InWindowAsync(harness, 1000, 832, async (window, _) =>
         {
             gate.Close();
             var update = updateAll.UpdateCommand.ExecuteAsync(null);
             await gate.Reached;
             await SettleAsync(window);
-            var progress = window.GetVisualDescendants().OfType<InstallProgressView>().Single(view => view.IsEffectivelyVisible && view.DataContext == updateAll);
-            var bar = progress.GetVisualDescendants().OfType<ProgressBar>().Single();
-            var pause = progress.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.TogglePauseCommand);
-            var stop = progress.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand);
-            var checking = (bar.IsIndeterminate, pause.IsEffectivelyEnabled, stop.IsEffectivelyEnabled, VisibleTexts(window).Contains(localization.UpdateChecking));
-
-            updateAll.Run!.Report(new InstallProgress("alpha", ModVersion.Parse("1.0.0"), InstallPhase.Downloading, null), null);
-            await SettleAsync(window);
-            var reported = (bar.IsIndeterminate, pause.IsEffectivelyEnabled);
+            var checking = (VisibleTexts(window).Contains(localization.UpdateChecking),
+                window.GetVisualDescendants().OfType<Button>().Any(shown => shown.Command == updateAll.UpdateCommand && shown.IsEffectivelyVisible));
 
             gate.Open();
             await update;
-            return (checking, reported);
+            return checking;
         });
 
-        Assert.Equal((true, false, true, true), seen.checking);
-        Assert.Equal((false, true), seen.reported);
+        Assert.True(says);
+        Assert.False(button);
     }
 
     [Fact]
@@ -240,78 +233,38 @@ public sealed class UpdateAllModalTests
     }
 
     [Fact]
-    public async Task DuringTheSecondPlan_NothingCancels_AndEveryButtonIsOff()
+    public async Task WhileAChoiceIsPlanned_ConfirmIsOff_AndAConfirmationClosesTheModal()
     {
         var gate = new PlanGate();
         using var harness = await HoldingAsync(gate: gate, more: [Release("alpha", "1.2.0", dependencies: [new ModDependency("library", ModDependencyKind.Recommends)]), Release("library", "1.0.0")]);
         var updateAll = harness.ViewModel.UpdateAll!;
-        var localization = harness.Localization;
 
         var seen = await InWindowAsync(harness, 1000, 832, async (window, modal) =>
         {
             await updateAll.UpdateCommand.ExecuteAsync(null);
             await SettleAsync(window);
-            var confirmText = updateAll.ConfirmUpdateText;
+            var choices = updateAll.Choices!;
             gate.Close();
-            var confirming = updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
-            await gate.Reached;
+            choices.Recommended.Single().IsSelected = false;
             await SettleAsync(window);
-
-            // both say Cancel: this one is for the dialog and the other for the plan that runs
-            var cancel = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.CancelUpdateCommand && button.Name != "PART_CloseButton");
-            var close = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "PART_CloseButton");
-            var confirm = VisibleButton(modal, confirmText);
-            var stop = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand);
-            var offAndBusy = (cancel.IsEffectivelyEnabled, close.IsEffectivelyEnabled, confirm.IsEffectivelyEnabled, Stop: stop.IsEffectivelyEnabled, Busy: VisibleTexts(modal).Contains(localization.UpdateChecking));
-
-            Press(window, new Point(100, 100));
-            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            var stillOpen = modal.IsVisible;
+            var whilePlanning = VisibleButton(modal, updateAll.ConfirmUpdateText).IsEffectivelyEnabled;
 
             gate.Open();
-            await confirming;
+            await choices.Planning;
             await SettleAsync(window);
-            return (offAndBusy, stillOpen, Closed: modal.IsVisible);
-        });
+            var planned = VisibleButton(modal, updateAll.ConfirmUpdateText).IsEffectivelyEnabled;
 
-        Assert.Equal((false, false, false, true, true), seen.offAndBusy);
-        Assert.True(seen.stillOpen);
-        Assert.False(seen.Closed);
-    }
-
-    [Fact]
-    public async Task AStopDuringTheSecondPlan_ClosesTheModal_SaysSo_AndInstallsNothing()
-    {
-        var gate = new PlanGate();
-        using var harness = await HoldingAsync(gate: gate, more: [Release("alpha", "1.2.0", dependencies: [new ModDependency("library", ModDependencyKind.Recommends)]), Release("library", "1.0.0")]);
-        var updateAll = harness.ViewModel.UpdateAll!;
-        var localization = harness.Localization;
-
-        var seen = await InWindowAsync(harness, 1000, 832, async (window, modal) =>
-        {
-            await updateAll.UpdateCommand.ExecuteAsync(null);
-            await SettleAsync(window);
-            gate.Close();
             var confirming = updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
-            await gate.Reached;
-            await SettleAsync(window);
-
-            Press(window, CenterOf(modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand), window));
-
-            // the gate stays closed, so only the stop can end this plan
-            await confirming.WaitAsync(TimeSpan.FromSeconds(30));
-            await SettleAsync(window);
-            return (modal.IsVisible, updateAll.ProgressStatus, updateAll.IsInstalling);
+            var openAfterConfirm = updateAll.IsConfirmingUpdate;
+            await confirming;
+            return (whilePlanning, planned, openAfterConfirm);
         });
 
-        gate.Open();
-        Assert.Equal((false, localization.UpdateStopped, false), seen);
-        Assert.Equal(["alpha"], (await harness.Services.Instances.GetAllAsync()).Single().Mods.Where(mod => mod.Version == ModVersion.Parse("1.0.0")).Select(mod => mod.ModId));
+        Assert.Equal((false, true, false), seen);
     }
 
     [Fact]
-    public async Task ANewWarningFromTheSecondPlan_KeepsTheModalWithEnabledButtons_AndShowsTheTop()
+    public async Task ANewWarningFromAChangedChoice_KeepsTheButtonsEnabled_AndShowsTheTop()
     {
         var gate = new PlanGate();
         using var harness = await HoldingAsync(gate: gate, more: [Release("alpha", "1.2.0", dependencies: [new ModDependency("library", ModDependencyKind.Recommends)]), Release("library", "1.0.0")]);
@@ -327,7 +280,8 @@ public sealed class UpdateAllModalTests
             var scrolled = ScrollerOf(modal).Offset.Y;
             gate.Edit = plan => plan.WithWarnings([new PlanningMessage("alpha", PlanningMessageKind.Compatibility)]);
 
-            await updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
+            updateAll.Choices!.Recommended.Single().IsSelected = false;
+            await updateAll.Choices.Planning;
             await SettleAsync(window);
             return (scrolled, modal.IsVisible, Top: ScrollerOf(modal).Offset.Y, updateAll.ConfirmUpdateText, Enabled: VisibleButton(modal, updateAll.ConfirmUpdateText).IsEffectivelyEnabled, Cancel: VisibleButton(modal, harness.Localization.LibraryCancel).IsEffectivelyEnabled);
         });

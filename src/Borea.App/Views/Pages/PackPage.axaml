@@ -241,12 +241,16 @@
                                         <!-- the newer release and the changes the row offers in the active instance made from this pack, each as a chip that opens its confirmation below the row -->
                                         <WrapPanel Classes="chips" ItemSpacing="4" LineSpacing="4" HorizontalAlignment="Left">
                                             <ui:Chip IsVisible="{Binding ShowsNewerAvailable}" Text="{Binding NewerText}" />
-                                            <Button Classes="chip action" Command="{Binding UseNewerCommand}" IsVisible="{Binding OffersUseNewer}" IsEnabled="{Binding CanUseNewer}" ToolTip.Tip="{Binding UseNewerText}" AutomationProperties.Name="{Binding UseNewerText}">
-                                                <ui:IconText Icon="ArrowUp" Text="{Binding UseNewerChipText}" />
-                                            </Button>
-                                            <Button Classes="chip action" Command="{Binding BackToPinCommand}" IsVisible="{Binding OffersBackToPin}" IsEnabled="{Binding CanBackToPin}" ToolTip.Tip="{Binding BackToPinText}" AutomationProperties.Name="{Binding BackToPinText}">
-                                                <ui:IconText Icon="ArrowCounterClockwise" Text="{Binding BackToPinChipText}" />
-                                            </Button>
+                                            <views:InstallSlot State="{Binding Install}">
+                                                <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                                    <Button Classes="chip action" Command="{Binding UseNewerCommand}" IsVisible="{Binding OffersUseNewer}" IsEnabled="{Binding CanUseNewer}" ToolTip.Tip="{Binding UseNewerText}" AutomationProperties.Name="{Binding UseNewerText}">
+                                                        <ui:IconText Icon="ArrowUp" Text="{Binding UseNewerChipText}" />
+                                                    </Button>
+                                                    <Button Classes="chip action" Command="{Binding BackToPinCommand}" IsVisible="{Binding OffersBackToPin}" IsEnabled="{Binding CanBackToPin}" ToolTip.Tip="{Binding BackToPinText}" AutomationProperties.Name="{Binding BackToPinText}">
+                                                        <ui:IconText Icon="ArrowCounterClockwise" Text="{Binding BackToPinChipText}" />
+                                                    </Button>
+                                                </WrapPanel>
+                                            </views:InstallSlot>
                                         </WrapPanel>
                                         <!-- the confirmation of a change, which opens after a click on its chip as on the Versions tab of a mod, its progress and its error -->
                                         <ui:TableRow.Details>
@@ -257,22 +261,11 @@
                                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                     <TextBlock Classes="body-sm secondary" Text="{Binding AddedModsText}" ToolTip.Tip="{Binding AddedModsToolTip}" IsVisible="{Binding AddedModsText, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                     <TextBlock Classes="body-sm warning" Text="{Binding InstallWarning}" IsVisible="{Binding InstallWarning, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                                    <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.IsComplete, FallbackValue={x:True}}" />
+                                                    <Button Classes="primary" Content="{Binding ConfirmInstallText}" Command="{Binding ConfirmChangeCommand}" IsEnabled="{Binding Choices.CanRun, FallbackValue={x:True}}" />
                                                     <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" Command="{Binding CancelChangeCommand}" />
                                                 </WrapPanel>
                                             </StackPanel>
-                                            <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                                <WrapPanel.IsVisible>
-                                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                        <Binding Path="IsInstalling" />
-                                                        <Binding Path="ProgressStatus" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                                                    </MultiBinding>
-                                                </WrapPanel.IsVisible>
-                                                <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                                <Button Classes="secondary" Content="{Binding Run.PauseText}" Command="{Binding Run.TogglePauseCommand}" IsVisible="{Binding IsInstalling}" />
-                                                <Button Classes="secondary" Content="{Binding Run.CancelText}" Command="{Binding Run.StopCommand}" IsVisible="{Binding IsInstalling}" />
-                                            </WrapPanel>
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextWrapping="Wrap" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                             <ui:Banner Classes="compact danger" Message="{Binding InstallError}" IsVisible="{Binding InstallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </ui:TableRow.Details>
                                     </ui:TableRow>

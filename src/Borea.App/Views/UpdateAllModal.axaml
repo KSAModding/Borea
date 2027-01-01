@@ -56,8 +56,8 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <!-- modal: what "Update all" changes, while its plan waits. The progress of the update stays on the page -->
-    <ui:Dialog Classes="large" Title="{Binding UpdateAll.TitleText}" CloseCommand="{Binding UpdateAll.CancelUpdateCommand}" CloseText="{Binding Localization.ModalClose}" IsCloseEnabled="{Binding !UpdateAll.IsInstalling, FallbackValue={x:True}}" KeyboardNavigation.TabNavigation="Cycle" x:Name="Dialog">
+    <!-- modal: what "Update all" changes, while its plan waits -->
+    <ui:Dialog Classes="large" Title="{Binding UpdateAll.TitleText}" CloseCommand="{Binding UpdateAll.CancelUpdateCommand}" CloseText="{Binding Localization.ModalClose}" KeyboardNavigation.TabNavigation="Cycle" x:Name="Dialog">
         <StackPanel Spacing="16">
             <!-- first, so that the player reads it before the button -->
             <ItemsControl x:Name="WarningList" ItemsSource="{Binding UpdateAll.WarningLines}" IsVisible="{Binding !!UpdateAll.WarningLines.Count, FallbackValue={x:False}}">
@@ -100,11 +100,6 @@
         <ui:Dialog.Footer>
             <!-- outside the scroll, because a modal that stays open after a press must say why in view. A long reason scrolls in the room of three lines -->
             <StackPanel Spacing="12">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding UpdateAll.IsInstalling, FallbackValue={x:False}}">
-                    <ui:BusyIndicator Text="{Binding Localization.UpdateChecking}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-                    <!-- the only way out while the plan waits for a slow network -->
-                    <Button Grid.Column="1" Classes="secondary" Content="{Binding UpdateAll.Run.CancelText}" Command="{Binding UpdateAll.Run.StopCommand}" VerticalAlignment="Center" />
-                </Grid>
                 <ScrollViewer MaxHeight="80" IsVisible="{Binding UpdateAll.Choices.BlockedText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue={x:False}}">
                     <ui:Banner Classes="compact danger" Message="{Binding UpdateAll.Choices.BlockedText}" />
                 </ScrollViewer>
@@ -114,10 +109,10 @@
                 <TextBlock Classes="body-md secondary" Text="{Binding Localization.UpdateAllChooseFirst}" TextWrapping="Wrap" IsVisible="{Binding !UpdateAll.Choices.IsComplete, FallbackValue={x:False}}" />
                 <!-- a long German button takes the next line -->
                 <ui:ButtonGroup>
-                    <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding UpdateAll.CancelUpdateCommand}" IsEnabled="{Binding !UpdateAll.IsInstalling, FallbackValue={x:True}}" VerticalAlignment="Center" />
+                    <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding UpdateAll.CancelUpdateCommand}" VerticalAlignment="Center" />
                     <Panel IsEnabled="{Binding CanChangeContent}">
-                        <Button Classes="primary large" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding !UpdateAll.HasBreakingWarning, FallbackValue={x:True}}" />
-                        <Button Classes="danger large" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.IsComplete, FallbackValue={x:True}}" IsVisible="{Binding UpdateAll.HasBreakingWarning, FallbackValue={x:False}}" VerticalAlignment="Center" />
+                        <Button Classes="primary large" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.CanRun, FallbackValue={x:True}}" IsVisible="{Binding !UpdateAll.HasBreakingWarning, FallbackValue={x:True}}" />
+                        <Button Classes="danger large" Content="{Binding UpdateAll.ConfirmUpdateText}" Command="{Binding UpdateAll.ConfirmUpdateCommand}" IsEnabled="{Binding UpdateAll.Choices.CanRun, FallbackValue={x:True}}" IsVisible="{Binding UpdateAll.HasBreakingWarning, FallbackValue={x:False}}" VerticalAlignment="Center" />
                     </Panel>
                 </ui:ButtonGroup>
             </StackPanel>

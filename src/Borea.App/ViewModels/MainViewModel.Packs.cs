@@ -223,7 +223,7 @@ public partial class MainViewModel
     /// </summary>
     internal async Task UseNewerMemberAsync(PackMemberItem member)
     {
-        if (member.IsInstalling || member.NewerRelease is not { } newer || member.UseNewerInstance is not { } target)
+        if (member.Install.IsInstalling || member.NewerRelease is not { } newer || member.UseNewerInstance is not { } target)
             return;
 
         var unpin = member.IsPinnedInInstance;
@@ -247,7 +247,7 @@ public partial class MainViewModel
     /// </summary>
     internal async Task BackToPackPinAsync(PackMemberItem member)
     {
-        if (member.IsInstalling || member.PinRelease is not { } pinned || member.BackToPinInstance is not { } target || member.HeldVersion is not { } held)
+        if (member.Install.IsInstalling || member.PinRelease is not { } pinned || member.BackToPinInstance is not { } target || member.HeldVersion is not { } held)
             return;
 
         var unpin = member.IsPinnedInInstance;
@@ -263,12 +263,12 @@ public partial class MainViewModel
     /// </summary>
     internal async Task ConfirmPackMemberChangeAsync(PackMemberItem member)
     {
-        if (_services is not { } services || member.IsInstalling || member.PendingChange is not { } change
+        if (_services is not { } services || member.Install.IsInstalling || member.PendingChange is not { } change
             || (member.PendingPlan?.InstanceId ?? member.Choices?.InstanceId) is not { } instanceId)
             return;
 
-        // the waiting plan stays, so the player can confirm again when the update of the instance has finished
-        if (_runningUpdates.ContainsKey(instanceId))
+        // the waiting plan stays, so the player can confirm again when the change of the instance has finished
+        if (IsChangingContentOf(instanceId))
         {
             member.InstallError = Localization.LibraryFolderInstanceBusy;
             return;
@@ -356,10 +356,10 @@ public partial class MainViewModel
             {
                 var release = await _services.Mods.GetReleaseAsync(pin.ContentId, pin.Version);
                 var listing = _listings.FirstOrDefault(item => ModIds.Equals(item.ModId, pin.ContentId) && item.Source == "index");
-                members.Add(new PackMemberItem(this, pin, release, listing, _compatibilityGame)
+                members.Add(RowOf(new PackMemberItem(this, pack.PackId, pin, release, listing, _compatibilityGame)
                 {
                     History = await _services.Mods.GetReleaseHistoryAsync(pin.ContentId),
-                });
+                }));
             }
 
             var versions = await _services.ModPacks.GetAvailableVersionsAsync(pack.PackId);
@@ -536,6 +536,7 @@ public partial class MainViewModel
         pack.IsInstalling = true;
         pack.RequestedVersion = version;
         var run = pack.Run = StartInstallRun(StartPackInstallTask(pack, instanceId));
+        run.IsUnderWay = true;
         var executed = false;
         var completed = false;
         string? stopped = null;
@@ -603,7 +604,7 @@ public partial class MainViewModel
 
             if (run.InstallStop.IsRequested)
             {
-                stopped = StoppedText(pack);
+                stopped = StoppedText(run.TaskItem);
             }
             else if (confirm || reasons.Count > 0 || choices is not null || (plan is { IsReady: true } && (PackPlanWarnings(plan).Count > 0 || InstallStepsOf(plan).Count > 0)))
             {
@@ -768,6 +769,7 @@ public partial class MainViewModel
         var newInstanceName = pack.PendingInstanceName;
         pack.IsInstalling = true;
         var run = pack.Run = StartInstallRun(StartPackInstallTask(pack, newInstanceName is null ? request.InstanceId : null));
+        run.IsUnderWay = true;
         var executed = false;
         var completed = false;
         string? stopped = null;
@@ -845,7 +847,7 @@ public partial class MainViewModel
             var installed = result.Members.Count(member => member.Status is ModPackMemberStatus.Installed or ModPackMemberStatus.Replaced);
             var total = result.Plan?.Operations.Count ?? 0;
             run.TaskItem.StoppedAfter = (installed, total);
-            return StoppedText(pack, installed, total);
+            return StoppedText(run.TaskItem, installed, total);
         }
 
         // the mods of a pack are complete without its vehicles and saves, so an item that did not install is named on its own
@@ -901,7 +903,7 @@ public enum PackPageTab
 /// <summary>
 /// One row of the Modpacks tab, and the pack the pack page shows.
 /// </summary>
-public sealed partial class PackItem : ObservableObject, IPlanRow
+public sealed partial class PackItem : ObservableObject, IInstallProgressRow
 {
     private readonly MainViewModel _owner;
 
@@ -1267,6 +1269,7 @@ internal enum PackMemberChange
 public sealed partial class PackMemberItem : ObservableObject, IInstallRow
 {
     private readonly MainViewModel _owner;
+    private readonly string _packId;
     private readonly DiscoverItem? _listing;
 
     internal ModPackEntry Pin { get; }
@@ -1350,7 +1353,7 @@ public sealed partial class PackMemberItem : ObservableObject, IInstallRow
     public string? UseNewerChipText => OffersUseNewer ? _owner.Localization.FormatPackMemberUseNewerChip(NewerVersion!) : null;
 
     /// <summary>True while the chip that offers the newer release can start the change, which is not while a change waits or runs.</summary>
-    public bool CanUseNewer => OffersUseNewer && !IsInstalling && !IsConfirmingInstall;
+    public bool CanUseNewer => OffersUseNewer && !IsConfirmingInstall;
 
     /// <summary>
     /// What the confirmation of <see cref="UseNewerText"/> does to the pin and the pack, or null while the row offers no
@@ -1375,7 +1378,7 @@ public sealed partial class PackMemberItem : ObservableObject, IInstallRow
     /// <summary>"Back to 1.1.9", the text of the chip that offers the pinned version again, or null.</summary>
     public string? BackToPinChipText => OffersBackToPin ? _owner.Localization.FormatPackMemberBackToChip(Version) : null;
 
-    public bool CanBackToPin => OffersBackToPin && !IsInstalling && !IsConfirmingInstall;
+    public bool CanBackToPin => OffersBackToPin && !IsConfirmingInstall;
 
     /// <summary>
     /// What the confirmation of <see cref="BackToPinText"/> does to the pin and the pack, or null while the row offers
@@ -1449,22 +1452,10 @@ public sealed partial class PackMemberItem : ObservableObject, IInstallRow
 
     public bool IsHeldIncompatible => HeldCompatibility == GameCompatibility.Incompatible;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanUseNewer))]
-    [NotifyPropertyChangedFor(nameof(CanBackToPin))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.PackMember(_packId, ModId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -1527,9 +1518,10 @@ public sealed partial class PackMemberItem : ObservableObject, IInstallRow
 
     public bool IsIncompatible => Compatibility == GameCompatibility.Incompatible;
 
-    public PackMemberItem(MainViewModel owner, ModPackEntry pin, ModVersionMetadata? release, DiscoverItem? listing, GameVersion? installed)
+    public PackMemberItem(MainViewModel owner, string packId, ModPackEntry pin, ModVersionMetadata? release, DiscoverItem? listing, GameVersion? installed)
     {
         _owner = owner;
+        _packId = packId;
         _listing = listing;
         _release = release;
         Pin = pin;

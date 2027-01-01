@@ -39,6 +39,7 @@ public sealed class InstallChoicesTests
         Assert.Empty(await ModIdsAsync(harness, instance));
 
         choices.Recommended.Single(choice => choice.Text.StartsWith("dropped", StringComparison.Ordinal)).IsSelected = false;
+        await choices.Planning;
         await row.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Null(row.Choices);
@@ -171,7 +172,7 @@ public sealed class InstallChoicesTests
     }
 
     [Fact]
-    public async Task Install_ConfirmedWhilePlanning_WaitsForThePlanAndRunsWhatTheButtonShowed()
+    public async Task Install_WhileAChoiceIsPlanned_ConfirmRunsNothing()
     {
         using var harness = await CreateWithGameAsync(MeasureToolsDepends("""[{ "id": "AdvancedFlightComputer", "kind": "required", "source": "authored" }, { "id": "KSArmory", "kind": "recommends", "source": "authored" }]"""));
         var item = await InstallMeasureToolsAsync(harness);
@@ -179,46 +180,20 @@ public sealed class InstallChoicesTests
         harness.ViewModel.ChoicePlanMods = services => new ViewModelHarness.HeldModRepository(services.OfflineMods, _ => planning.Task);
         item.Choices!.Recommended.Single().IsSelected = false;
 
-        var confirm = item.ConfirmInstallCommand.ExecuteAsync(null);
-        await Task.WhenAny(confirm, Task.Delay(TimeSpan.FromSeconds(1)));
-
-        Assert.False(confirm.IsCompleted);
-
-        planning.SetResult();
-        await confirm;
-
-        Assert.Null(item.Choices);
-        Assert.Null(item.PendingPlan);
-        Assert.Contains(harness.Requests, uri => uri.AbsoluteUri.EndsWith("/AdvancedFlightComputer.zip", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task Install_ChoiceChangedWhileConfirmPlans_RunsNothingAndShowsTheNewSize()
-    {
-        using var harness = await CreateWithGameAsync(MeasureToolsDepends("""[{ "id": "AdvancedFlightComputer", "kind": "required", "source": "authored" }, { "id": "KSArmory", "kind": "recommends", "source": "authored" }]"""));
-        var item = await InstallMeasureToolsAsync(harness);
-        var planning = new TaskCompletionSource();
-        var lookingUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        harness.SpaceDock.VersionLookup = _ =>
-        {
-            lookingUp.TrySetResult();
-            return planning.Task;
-        };
-
-        var confirm = item.ConfirmInstallCommand.ExecuteAsync(null);
-        await lookingUp.Task.WaitAsync(TimeSpan.FromSeconds(30));
-        item.Choices!.Recommended.Single().IsSelected = false;
-        planning.SetResult();
-        await confirm;
-        await ViewModelHarness.WaitUntilAsync(() => item.PendingPlan is not null);
+        Assert.False(item.Choices.CanRun);
+        await item.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.NotNull(item.Choices);
-        Assert.Equal(SizedText(harness, MeasureToolsSize + FlightComputerSize), item.ConfirmInstallText);
         Assert.DoesNotContain(harness.Requests, uri => uri.AbsoluteUri.EndsWith(".zip", StringComparison.Ordinal));
+
+        planning.SetResult();
+        await item.Choices.Planning;
+
+        Assert.True(item.Choices.CanRun);
     }
 
     [Fact]
-    public async Task Install_ChangeGivesABlockedPlan_TheButtonShowsNoSizeAndConfirmPlansAgain()
+    public async Task Install_ChangeGivesABlockedPlan_SaysWhyAndRunsNothing()
     {
         using var harness = await CreateWithGameAsync(json => WithDependencies(
             WithDependencies(json, "AdvancedFlightComputer", """[{ "id": "missing", "kind": "required", "source": "authored" }]"""),
@@ -235,19 +210,17 @@ public sealed class InstallChoicesTests
         recommendation.IsSelected = true;
         await choices.Planning;
 
-        Assert.Null(item.PendingPlan);
-        Assert.Null(choices.BlockedText);
-        Assert.Equal(harness.Localization.ContentAdd, item.ConfirmInstallText);
+        Assert.False(choices.CanRun);
+        Assert.StartsWith("Advanced Flight Computer: ", choices.BlockedText, StringComparison.Ordinal);
 
         await item.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Same(choices, item.Choices);
-        Assert.StartsWith("Advanced Flight Computer: ", choices.BlockedText, StringComparison.Ordinal);
         Assert.Empty(await ModIdsAsync(harness, instance));
     }
 
     [Fact]
-    public async Task Install_ChoiceNeedsSpaceDock_HoldsNoPlanAndConfirmPlansAgain()
+    public async Task Install_ChoiceNeedsSpaceDock_PlansWithARequest()
     {
         const string SpaceDockOnly = "4999";
         using var harness = await CreateWithGameAsync();
@@ -262,7 +235,7 @@ public sealed class InstallChoicesTests
         choices.Recommended.Single().IsSelected = false;
         await choices.Planning;
 
-        Assert.Null(row.PendingPlan);
+        Assert.True(choices.CanRun);
 
         await row.ConfirmInstallCommand.ExecuteAsync(null);
 
@@ -331,6 +304,7 @@ public sealed class InstallChoicesTests
 
         Assert.False(group.Options[0].IsSelected);
         Assert.True(choices.IsComplete);
+        await choices.Planning;
         await row.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Null(row.Choices);
@@ -488,7 +462,7 @@ public sealed class InstallChoicesTests
     }
 
     [Fact]
-    public async Task Install_ChosenAlternativeBringsAnUnnamedMod_AsksAgain()
+    public async Task Install_ChosenAlternativeBringsAnUnnamedMod_NamesItBeforeTheConfirmation()
     {
         using var harness = await CreateWithGameAsync();
         var release = Release(OwnId, dependencies: [ModDependency.OfAlternatives(ModDependencyKind.Required, [new ModDependencyAlternative("first"), new ModDependencyAlternative("second")])]);
@@ -498,7 +472,7 @@ public sealed class InstallChoicesTests
         await row.InstallCommand.ExecuteAsync(null);
 
         row.Choices!.Alternatives[0].Options[1].IsSelected = true;
-        await row.ConfirmInstallCommand.ExecuteAsync(null);
+        await row.Choices.Planning;
 
         Assert.True(row.IsConfirmingInstall);
         Assert.Contains("library", row.AddedModsText);
@@ -524,6 +498,7 @@ public sealed class InstallChoicesTests
         Assert.Equal(harness.Localization.FormatInstallAlsoAdds("library 1.0.0"), row.AddedModsText);
 
         row.Choices!.Recommended.Single().IsSelected = false;
+        await row.Choices.Planning;
         await row.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Null(row.Choices);

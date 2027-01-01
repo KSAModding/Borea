@@ -5,6 +5,7 @@ using System.Text;
 using Borea.App.Localization;
 using Borea.App.ViewModels;
 using Borea.Core.Dependencies;
+using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 
@@ -169,6 +170,51 @@ public sealed class MissingContentTests
     }
 
     [Fact]
+    public async Task InstallAgain_FromTheNotice_TheNoticeIsGoneBeforeThePageLoadsAgain()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: ServeArchive);
+        var instance = await SeedAsync(harness);
+        DeleteFolder(harness, instance.InstanceId, "HudCore");
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        var notice = viewModel.MissingContent!;
+        MissingContentItem? atTheEnd = notice;
+        notice.Install.PropertyChanged += (_, e) => atTheEnd = e.PropertyName == nameof(notice.Install.Run) && notice.Install.Run is null ? viewModel.MissingContent : atTheEnd;
+
+        await notice.InstallAgainCommand.ExecuteAsync(null);
+        await notice.ConfirmInstallCommand.ExecuteAsync(null);
+
+        Assert.Null(notice.InstallError);
+        Assert.Null(atTheEnd);
+        Assert.Null(viewModel.MissingContent);
+    }
+
+    [Fact]
+    public async Task InstallAgain_Fails_TryAgainPlansTheRecordedVersionOnTheInstancePage()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: request => request.RequestUri?.Host == ArchiveHost ? new HttpResponseMessage(HttpStatusCode.NotFound) : null);
+        var instance = await SeedAsync(harness);
+        harness.SpaceDock.Releases.Add(Release("HudCore", "1.1.0"));
+        DeleteFolder(harness, instance.InstanceId, "HudCore");
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        await Row(viewModel, "HudCore").InstallAgainCommand.ExecuteAsync(null);
+        await Row(viewModel, "HudCore").ConfirmUpdateCommand.ExecuteAsync(null);
+        var failed = viewModel.Tasks.History[0];
+        Assert.Equal(TaskState.Failed, failed.State);
+        viewModel.SetMainWindowHome();
+
+        await failed.RetryCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.CurrentWindowInstance);
+        var row = Row(viewModel, "HudCore");
+        Assert.True(row.IsConfirmingUpdate);
+        Assert.Equal("1.0.0", Assert.Single(row.PendingPlan!.Operations).Release.Version.ToString());
+    }
+
+    [Fact]
     public async Task InstallAgain_OneFolderCameBack_KeepsEveryRecord()
     {
         using var harness = await ViewModelHarness.CreateAsync(respond: ServeArchive);
@@ -188,6 +234,31 @@ public sealed class MissingContentTests
         Assert.Equal(harness.Localization.FormatContentBackOnDisk("HudExtras"), notice.InstallError);
         var saved = await harness.Services.Instances.GetByIdAsync(instance.InstanceId);
         Assert.Equal(new[] { "HudCore", "HudExtras" }, saved!.Mods.Select(mod => mod.ModId).Order());
+    }
+
+    [Fact]
+    public async Task InstallAgain_TheSecondDownloadFails_KeepsItsRecordAndItsPin()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: request => request.RequestUri?.AbsolutePath.StartsWith("/HudExtras/", StringComparison.Ordinal) == true
+            ? new HttpResponseMessage(HttpStatusCode.NotFound)
+            : ServeArchive(request));
+        var instance = await SeedAsync(harness);
+        await harness.Services.Instances.UpdateAsync(instance.InstanceId, saved => saved.SetPinned("HudExtras", pinned: true));
+        DeleteFolder(harness, instance.InstanceId, "HudCore");
+        DeleteFolder(harness, instance.InstanceId, "HudExtras");
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+        var notice = viewModel.MissingContent!;
+
+        await notice.InstallAgainCommand.ExecuteAsync(null);
+        await notice.ConfirmInstallCommand.ExecuteAsync(null);
+
+        Assert.NotNull(notice.InstallError);
+        var saved = await harness.Services.Instances.GetByIdAsync(instance.InstanceId);
+        Assert.Equal(new[] { "HudCore", "HudExtras" }, saved!.Mods.Select(mod => mod.ModId).Order());
+        Assert.True(saved.Mods.Single(mod => mod.ModId == "HudExtras").IsPinned);
+        Assert.Equal(new[] { "HudExtras" }, viewModel.MissingContent!.MissingIds);
     }
 
     [Fact]
@@ -256,6 +327,21 @@ public sealed class MissingContentTests
         harness.IsGameProcessRunning = () => true;
         var viewModel = harness.ViewModel;
         await viewModel.LoadAsync();
+
+        await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
+
+        Assert.Equal("Gone Rover", Assert.Single(await harness.Services.InstalledContent.ListAsync(instance.InstanceId)).FolderName);
+    }
+
+    [Fact]
+    public async Task OpenInstance_WhileTheLibraryFolderMoves_KeepsRecordOfAVehicleWhoseFolderIsGone()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: ServeArchive);
+        var instance = await SeedAsync(harness);
+        await harness.Services.InstalledContent.AddAsync(instance.InstanceId, VehicleRecord("Gone Rover"));
+        var viewModel = harness.ViewModel;
+        await viewModel.LoadAsync();
+        viewModel.IsChangingLibraryFolder = true;
 
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
 

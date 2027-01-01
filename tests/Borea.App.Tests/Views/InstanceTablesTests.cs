@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Windows.Input;
 using Avalonia;
@@ -8,6 +9,7 @@ using Borea.App.Tests.ViewModels;
 using Borea.App.ViewModels;
 using Borea.App.Views;
 using Borea.App.Views.Pages;
+using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Mods;
 using Borea.UI;
@@ -134,8 +136,40 @@ public sealed class InstanceTablesTests
         Assert.True(fits);
     }
 
+    /// <summary>The adopter installs on another thread, and a report from there would crash the window at the Pause button.</summary>
     [Fact]
-    public async Task RecordedVehicle_TheUpdateButtonStandsInTheListingLine_AndAPlanMovesTheBarWithItsButtonsOff()
+    public async Task AManualInstallIsReplaced_TheProgressReportsOnTheUiThread()
+    {
+        using var harness = await ViewModelHarness.CreateAsync(respond: ContentUpdateTests.ServeArchive);
+        harness.SpaceDock.Releases.Add(ContentUpdateTests.Release("1.0.0"));
+        var viewModel = harness.ViewModel;
+        var instance = (await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value)).Instance;
+        ManualInstallsViewModelTests.WriteForeignMod(harness, instance, ViewModelHarness.FakeSpaceDock.OwnId);
+        await viewModel.LoadAsync();
+        await viewModel.Instances.Single().OpenCommand.ExecuteAsync(null);
+        var reports = new ConcurrentQueue<bool>();
+
+        await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var row = viewModel.ManualInstallItems.Single();
+            row.Install.PropertyChanged += (_, _) =>
+            {
+                if (row.Install.Run is { } run)
+                    run.PropertyChanged += (_, _) => reports.Enqueue(Dispatcher.UIThread.CheckAccess());
+            };
+            await row.BeginReplaceCommand.ExecuteAsync(null);
+            await row.ConfirmReplaceCommand.ExecuteAsync(null);
+            await row.ConfirmInstallCommand.ExecuteAsync(null);
+            return true;
+        });
+
+        Assert.Equal(TaskState.Finished, viewModel.Tasks.History[0].State);
+        Assert.Contains(true, reports);
+        Assert.DoesNotContain(false, reports);
+    }
+
+    [Fact]
+    public async Task RecordedVehicle_TheUpdateButtonStandsInTheListingLine_AndAPlanShowsATurningRing()
     {
         using var harness = await UserContentViewModelTests.VehicleHarnessAsync();
         await UserContentViewModelTests.ActiveInstanceWithRoverAsync(harness);
@@ -143,20 +177,20 @@ public sealed class InstanceTablesTests
         await viewModel.ActiveInstance!.OpenCommand.ExecuteAsync(null);
         var row = Assert.Single(viewModel.VehiclesSection.Items);
 
-        var (inListingLine, buttonsOn, indeterminate) = await OnInstancePageAsync(harness, 860, page =>
+        var (inListingLine, buttons, indeterminate) = await OnInstancePageAsync(harness, 860, page =>
         {
             var button = page.GetVisualDescendants().OfType<Button>().Single(candidate => candidate.Command == row.UpdateCommand);
             var inLine = button.IsEffectivelyVisible && button.Classes.Contains("icon") && button.GetVisualAncestors().OfType<WrapPanel>().Any();
             var newer = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.DataContext == row && text.Text == row.NewerText);
             var saidNewerBefore = newer.IsEffectivelyVisible;
-            row.IsInstalling = true;
+            InstallQueueTests.ShowInstall(harness, row);
             page.UpdateLayout();
-            var buttons = page.GetVisualDescendants().OfType<Button>().Where(candidate => candidate.IsEffectivelyVisible && candidate.DataContext == row && candidate.Classes.Contains("icon")).Select(candidate => candidate.IsEffectivelyEnabled).ToArray();
-            return (inLine && saidNewerBefore && !newer.IsEffectivelyVisible, buttons, page.GetVisualDescendants().OfType<ProgressBar>().Single(bar => bar.IsEffectivelyVisible && bar.DataContext == row).IsIndeterminate);
+            var buttons = page.GetVisualDescendants().OfType<Button>().Where(candidate => candidate.IsEffectivelyVisible && candidate.DataContext == row && candidate.Classes.Contains("icon")).ToArray();
+            return (inLine && saidNewerBefore && !newer.IsEffectivelyVisible, buttons, page.GetVisualDescendants().OfType<ProgressRing>().Single(ring => ring.IsEffectivelyVisible && ring.FindAncestorOfType<InstallSlot>()?.DataContext == row).IsIndeterminate);
         });
 
         Assert.True(inListingLine);
-        Assert.Equal([false, false], buttonsOn);
+        Assert.Empty(buttons);
         Assert.True(indeterminate);
     }
 

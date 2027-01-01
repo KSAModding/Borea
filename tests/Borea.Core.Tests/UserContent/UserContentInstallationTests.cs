@@ -83,6 +83,18 @@ public sealed class UserContentInstallationTests
     }
 
     [Fact]
+    public async Task Execute_WithMods_ReportsTheFolderAsTheLastStep()
+    {
+        var installation = Installation(Plan(Install("first"), Install("second")));
+        var plan = await installation.PlanInstallAsync(Request(Vehicle([Required("first"), Required("second")])));
+        var reports = new List<(InstallPhase Phase, int Step, int StepCount)>();
+
+        await installation.ExecuteAsync(plan, allowMissing: false, new SynchronousProgress<InstallProgress>(report => reports.Add((report.Phase, report.Step, report.StepCount))));
+
+        Assert.Equal([(InstallPhase.Downloading, 1, 3), (InstallPhase.Finishing, 3, 3)], reports);
+    }
+
+    [Fact]
     public async Task Execute_IncompatibleRelease_IsRefusedBeforeAnythingInstalls()
     {
         var incompatible = new PlanningMessage("rover", PlanningMessageKind.Incompatible) { Value = "2026.12.1.6000" };
@@ -181,7 +193,9 @@ public sealed class UserContentInstallationTests
 
         public async Task<UserContentResult> InstallAsync(Guid instanceId, ModVersionMetadata release, string? name, UserContentStep? beforeMove = null, IProgress<InstallProgress>? progress = null, CancellationToken cancellationToken = default)
         {
+            progress?.Report(new InstallProgress(release.ModId, release.Version, InstallPhase.Downloading));
             await StepAsync(beforeMove, cancellationToken);
+            progress?.Report(new InstallProgress(release.ModId, release.Version, InstallPhase.Finishing));
             log.Add("folder");
             return new UserContentResult(UserContentOutcome.Installed, name);
         }

@@ -69,10 +69,14 @@ public partial class MainViewModel
     /// A record of a vehicle or save whose folder is gone would claim a folder that the player
     /// makes later under that name. Nothing shows these records yet, so a failure is only logged.
     /// </summary>
-    private static async Task DropMissingRecordsAsync(BoreaServices services, Guid instanceId)
+    private async Task DropMissingRecordsAsync(BoreaServices services, Guid instanceId)
     {
         // the game deletes a folder before it writes it again, so a running game can make a folder look gone
         if (services.Launcher.IsRunning(instanceId) || services.IsGameProcessRunning())
+            return;
+
+        using var libraryUse = TryUseLibrary();
+        if (libraryUse is null)
             return;
 
         try
@@ -104,35 +108,21 @@ public partial class MainViewModel
     /// </summary>
     private async Task<bool> PlanMissingInstallAsync(IInstallRow row, Guid instanceId, IReadOnlyList<string> modIds)
     {
-        if (_services is not { } services || row.IsInstalling || modIds.Count == 0)
+        if (modIds.Count == 0)
             return false;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        return await RunInstallAsync(row, () => StartMissingInstallTask(instanceId, modIds), async (services, run) =>
         {
-            row.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
+            CancelInstall(row);
 
-        row.InstallError = null;
-        row.InstallWarning = null;
-        row.PendingPlan = null;
-        row.ProgressStatus = null;
+            // a folder without a mod.toml counts as missing but still holds the name
+            // the install needs, and it is not Borea's to delete, so it is named
+            if (await FindFolderInTheWayAsync(services, instanceId, modIds) is { } inTheWay)
+                return InstallEnd.Failed(Localization.FormatContentFolderInTheWay(inTheWay));
 
-        // a folder without a mod.toml counts as missing but still holds the name
-        // the install needs, and it is not Borea's to delete, so it is named
-        if (await FindFolderInTheWayAsync(services, instanceId, modIds) is { } inTheWay)
-        {
-            row.InstallError = Localization.FormatContentFolderInTheWay(inTheWay);
-            return false;
-        }
-
-        row.IsInstalling = true;
-        InstallPlan? ready = null;
-        try
-        {
             var instance = await services.Instances.GetByIdAsync(instanceId)
                 ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
+
             // the record does not keep the mark of a download that is gone, so the release is read
             // from the source again, which lets the planner warn and the download ask the mirrors first
             var requested = new List<RequestedMod>();
@@ -144,81 +134,53 @@ public partial class MainViewModel
             }
 
             if (requested.Count == 0)
-                return false;
+                return InstallEnd.NotStarted;
 
-            var plan = await services.InstallPlanner.PlanAsync(PlanningRequest(services, WithoutMods(instance, modIds), requested));
+            var plan = await services.InstallPlanner.PlanAsync(PlanningRequest(services, WithoutMods(instance, modIds), requested), run.InstallStop.Token);
+            run.InstallStop.Token.ThrowIfCancellationRequested();
             if (!plan.IsReady)
             {
-                row.InstallError = Describe(plan.Conflicts.Concat(plan.UnresolvedChoices));
                 await ShowConflictsAsync(plan, () => RetryRow(row, instanceId) is { } shown ? InstallMissingAgainAsync(shown, instanceId, modIds) : Task.CompletedTask);
+                return InstallEnd.Failed(Describe(plan.Conflicts.Concat(plan.UnresolvedChoices)));
             }
-            else if (plan.Warnings.Count > 0)
-            {
-                row.PendingPlan = plan;
-                row.InstallWarning = Describe(plan.Warnings);
-            }
-            else
-            {
-                ready = plan;
-            }
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            row.InstallError = exception.Message;
-        }
-        finally
-        {
-            if (ready is null)
-                row.IsInstalling = false;
-        }
 
-        return ready is not null && await ExecuteMissingInstallAsync(services, row, instanceId, modIds, ready);
+            if (plan.Warnings.Count > 0)
+            {
+                HoldPlan(row, plan);
+                return InstallEnd.NotStarted;
+            }
+
+            return await InstallMissingPlanAsync(services, run, row, instanceId, modIds, plan);
+        }) is not null;
     }
 
     private async Task<bool> ConfirmedMissingInstallAsync(IInstallRow row, Guid instanceId, IReadOnlyList<string> modIds)
-    {
-        if (_services is not { } services || row.PendingPlan is not { } plan || row.IsInstalling)
-            return false;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        => row.PendingPlan is { } plan && await RunInstallAsync(row, () => StartMissingInstallTask(instanceId, modIds), async (services, run) =>
         {
-            row.InstallError = Localization.LibraryFolderBusy;
-            return false;
-        }
+            CancelInstall(row);
 
-        row.PendingPlan = null;
-        row.InstallWarning = null;
-        row.IsInstalling = true;
-        return await ExecuteMissingInstallAsync(services, row, instanceId, modIds, plan);
-    }
+            // read again, because a folder can appear while a warning waits for the user
+            return await FindFolderInTheWayAsync(services, instanceId, modIds) is { } inTheWay
+                ? InstallEnd.Failed(Localization.FormatContentFolderInTheWay(inTheWay))
+                : await InstallMissingPlanAsync(services, run, row, instanceId, modIds, plan);
+        }) is not null;
+
+    private TaskItem StartMissingInstallTask(Guid instanceId, IReadOnlyList<string> modIds)
+        => StartTask(TaskKind.ModInstall, MissingSubject(modIds), instanceId, modIds.Count == 1 ? modIds[0] : null, state: TaskState.Waiting);
 
     /// <summary>
     /// Drops the records and runs the plan. A run that does not install a mod
     /// puts its record back, so the page keeps offering the mod instead of
-    /// losing it. Returns whether the plan ran.
+    /// losing it.
     /// </summary>
-    private async Task<bool> ExecuteMissingInstallAsync(BoreaServices services, IInstallRow row, Guid instanceId, IReadOnlyList<string> modIds, InstallPlan plan)
+    private async Task<InstallEnd> InstallMissingPlanAsync(BoreaServices services, InstallRun run, IInstallRow row, Guid instanceId, IReadOnlyList<string> modIds, InstallPlan plan)
     {
-        // read again, because a folder can appear while a warning waits for the user
-        if (await FindFolderInTheWayAsync(services, instanceId, modIds) is { } inTheWay)
-        {
-            row.InstallError = Localization.FormatContentFolderInTheWay(inTheWay);
-            row.IsInstalling = false;
-            return false;
-        }
-
-        var run = row.Run = StartInstallRun(StartTask(TaskKind.ModInstall, MissingSubject(modIds), instanceId, modIds.Count == 1 ? modIds[0] : null));
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
+        plan = await TakeTurnAsync(services, run, plan, instance => WithoutMods(instance, modIds));
         var dropped = new List<InstalledMod>();
         try
         {
             var instance = await services.Instances.GetByIdAsync(instanceId)
                 ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
-            if (!plan.InstanceState.Matches(WithoutMods(instance, modIds)))
-                throw new InvalidOperationException(Localization.ManualInstallsInstanceChanged);
 
             // the records go first, because Borea replaces a mod through the
             // folder it owns and there is none left to replace
@@ -232,27 +194,16 @@ public partial class MainViewModel
                 dropped.Add(record);
             }
 
-            run.TaskItem.MarkRunning(plan);
-            await services.PlanExecutor.ExecuteAsync(plan, enable: true, ProgressOf(row), run.InstallStop);
-            completed = true;
-        }
-        catch (InstallStoppedException exception)
-        {
-            run.TaskItem.StoppedAfter = (exception.Completed, exception.Total);
-            stopped = StoppedText(row, exception.Completed, exception.Total);
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = row.InstallError = exception.Message;
+            await services.PlanExecutor.ExecuteAsync(plan, enable: true, run.Follow(), run.InstallStop);
         }
         finally
         {
             await RestoreMissingRecordsAsync(services, instanceId, dropped);
-            EndInstallRun(run, completed, stopped is not null, error);
-            EndRowInstall(row, stopped);
         }
 
-        return true;
+        if (ReferenceEquals(MissingContent, row))
+            MissingContent = null;
+        return InstallEnd.Done;
     }
 
     /// <summary>
@@ -399,20 +350,10 @@ public sealed partial class MissingContentItem : ObservableObject, IInstallRow
 
     public bool IsConfirmingInstall => PendingPlan is not null;
 
-    [ObservableProperty]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.MissingOf(InstanceId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;

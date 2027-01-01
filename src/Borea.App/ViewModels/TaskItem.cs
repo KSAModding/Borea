@@ -37,11 +37,17 @@ public sealed partial class TaskItem : ObservableObject
     /// <summary>The version an update or a loader install puts in. It is not saved.</summary>
     internal string? NewVersion { get; set; }
 
+    /// <summary>True for a vehicle or save that the instance did not hold before. It is not saved.</summary>
+    internal bool IsNewContent { get; set; }
+
     /// <summary>The name of the mod whose version an install changes in the instance, so its toast does not say "added". It is not saved.</summary>
     internal string? ChangedModName { get; set; }
 
     /// <summary>How many of its mods a stopped install or update changed. It is not saved.</summary>
     internal (int Completed, int Total) StoppedAfter { get; set; }
+
+    /// <summary>True for an install that ended before its work began. The row or dialog that asked for it says why.</summary>
+    internal bool NeverStarted { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StateText))]
@@ -155,8 +161,8 @@ public sealed partial class TaskItem : ObservableObject
 
     public bool IsFailed => State == TaskState.Failed;
 
-    /// <summary>The rows that start a mod list import or a replace of a manual install have no Cancel.</summary>
-    public bool CanStop => Run is not null && Kind is not (TaskKind.ModListImport or TaskKind.ManualReplace);
+    /// <summary>The dialog that starts a mod list import has no Cancel.</summary>
+    public bool CanStop => Run is not null && Kind != TaskKind.ModListImport;
 
     /// <summary>A build copy downloads nothing, so it has no Pause.</summary>
     public bool CanPause => CanStop && Kind is not TaskKind.GameBuildKeep;

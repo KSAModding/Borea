@@ -72,6 +72,7 @@ public partial class MainViewModel
         item.ClearOutcome();
         item.IsInstalling = true;
         var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, item.PackName, item.InstanceId, item.PackId, state: TaskState.Waiting));
+        run.IsUnderWay = true;
         string? stopped = null;
         try
         {
@@ -101,7 +102,7 @@ public partial class MainViewModel
             var choices = result.Plan is { } plan && InstallChoices.AreNeeded(plan) ? new InstallChoices(item.InstanceId, [], ContentName) : null;
             choices?.Apply(result.Plan!);
             if (run.InstallStop.IsRequested)
-                stopped = StoppedText(item);
+                stopped = StoppedText(run.TaskItem);
             else if (!result.CanRun && choices is null)
                 item.InstallError = BlockedText(result);
             else
@@ -182,6 +183,7 @@ public partial class MainViewModel
 
         item.IsInstalling = true;
         var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, item.PackName, item.InstanceId, item.PackId, state: TaskState.Waiting));
+        run.IsUnderWay = true;
         var executed = false;
         var completed = false;
         string? stopped = null;
@@ -215,7 +217,7 @@ public partial class MainViewModel
             if (result.IsStopped)
             {
                 run.TaskItem.StoppedAfter = (done, steps.Count);
-                stopped = Sentences(StoppedText(item, done, steps.Count), kept);
+                stopped = Sentences(StoppedText(run.TaskItem, done, steps.Count), kept);
             }
             else if (!result.IsComplete)
             {
@@ -273,7 +275,7 @@ public partial class MainViewModel
 }
 
 /// <summary>The newer version of the instance's pack, with its plan and outcome the way an update row holds them.</summary>
-public sealed partial class PackUpdateItem : ObservableObject, IInstallRow
+public sealed partial class PackUpdateItem : ObservableObject, IInstallProgressRow
 {
     private readonly MainViewModel _owner;
 

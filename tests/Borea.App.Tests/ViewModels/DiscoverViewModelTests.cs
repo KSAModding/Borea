@@ -883,8 +883,7 @@ public sealed class DiscoverViewModelTests
         Assert.Null(item.InstallWarning);
         Assert.Null(item.PendingPlan);
         Assert.NotNull(item.InstallError);
-        Assert.False(item.IsInstalling);
-        Assert.Equal(0, item.Progress);
+        Assert.False(item.Install.IsInstalling);
         Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
     }
 

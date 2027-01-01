@@ -51,6 +51,10 @@ public sealed partial class InstallChoices : ViewModelBase
     [ObservableProperty]
     private string? _blockedText;
 
+    /// <summary>Whether the plan with these choices is known and can run.</summary>
+    [ObservableProperty]
+    private bool _canRun;
+
     /// <summary>Plans again with the current choices. The row that shows them sets it.</summary>
     internal Action? Replan { get; set; }
 
@@ -82,6 +86,13 @@ public sealed partial class InstallChoices : ViewModelBase
             PlanningChoiceKind.Suggestion => plan.IsReady,
             _ => true,
         });
+
+    /// <summary>Shows whether the plan with the current choices can run, which it cannot while it is not known.</summary>
+    internal void Hold(bool canRun, string? blockedText)
+    {
+        CanRun = canRun;
+        BlockedText = blockedText;
+    }
 
     /// <summary>Shows the choices of a new plan, keeps what the user selected before, and returns whether the plan asks something new.</summary>
     internal bool Apply(InstallPlan plan)

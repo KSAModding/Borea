@@ -103,8 +103,11 @@ public sealed class ContentHeaderTests
         }
         else
         {
-            viewModel.SelectedContent!.Run = run;
-            viewModel.SelectedContent.IsInstalling = run is not null;
+            var install = viewModel.SelectedContent!.Install;
+            if (install.Mark is { } before)
+                install.Hide([before]);
+            if (run is not null)
+                install.Show(run, run.Mark);
             viewModel.SelectedContent.IsInstalled = state == HeaderState.Installed;
         }
     }
@@ -262,8 +265,8 @@ public sealed class ContentHeaderTests
     [InlineData(false, "de", 1280, HeaderState.Installed)]
     [InlineData(true, "en", 860, HeaderState.Stopping)]
     [InlineData(true, "de", 860, HeaderState.Stopping)]
-    [InlineData(false, "en", 860, HeaderState.Stopping)]
-    [InlineData(false, "de", 860, HeaderState.Stopping)]
+    [InlineData(false, "en", 860, HeaderState.Installing)]
+    [InlineData(false, "de", 860, HeaderState.Installing)]
     public async Task Header_ShowsEveryButtonWholeAndKeepsTheWordsOfTheTitleWhole(bool pack, string culture, double width, HeaderState state)
     {
         using var harness = pack ? await FlightPlanningEssentialsAsync() : await WithActiveInstanceAsync();
@@ -280,14 +283,14 @@ public sealed class ContentHeaderTests
             var header = page.GetVisualDescendants().OfType<ContentHeaderPanel>().Single();
             var problems = new List<string>();
             var buttons = header.Children[2].GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-            // while an install stops, words take the place of Pause and Cancel, and only the menu stays
-            if (buttons.Count < (state == HeaderState.Stopping ? 1 : pack ? 3 : 2))
+            // while it installs, the ring and its word take the place of the button, and only the menu stays, as it does beside a pack that stops
+            if (buttons.Count < (state is HeaderState.Installing or HeaderState.Stopping ? 1 : pack ? 3 : 2))
                 problems.Add($"only {buttons.Count} buttons show in the header");
-            if (state == HeaderState.Stopping)
+            if (state is HeaderState.Installing or HeaderState.Stopping)
             {
-                var stopping = Shown(page, harness.Localization.InstallStoppingAfterMod)!;
-                if (BoundsIn(body, stopping).Right > body.Bounds.Width + 0.5 || NaturalWidth(stopping, stopping.Text) > stopping.Bounds.Width + 0.5)
-                    problems.Add($"{stopping.Text} does not show whole in the header");
+                var word = Shown(page, pack ? harness.Localization.InstallStoppingAfterMod : harness.Localization.InstallWordDownloading)!;
+                if (BoundsIn(body, word).Right > body.Bounds.Width + 0.5 || NaturalWidth(word, word.Text) > word.Bounds.Width + 0.5)
+                    problems.Add($"{word.Text} does not show whole in the header");
             }
 
             foreach (var button in buttons)

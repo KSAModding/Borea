@@ -250,7 +250,7 @@ public sealed class UpdateAllChangesTests
     }
 
     [Fact]
-    public async Task Reload_WhileTheConfirmationWaits_KeepsIt_AndConfirmAfterAChangeOfTheInstanceRefuses()
+    public async Task Reload_WhileTheConfirmationWaits_KeepsIt_AndConfirmAfterAChangeThatAsksNothingNewUpdates()
     {
         using var harness = await CreateWithGameAsync();
         harness.SpaceDock.Releases.AddRange([Release("alpha", "1.0.0"), Release("alpha", "1.1.0", changelog: "- Fixes the HUD."), Release("other", "1.0.0")]);
@@ -267,8 +267,8 @@ public sealed class UpdateAllChangesTests
 
         await updateAll.ConfirmUpdateCommand.ExecuteAsync(null);
 
-        Assert.Equal(harness.Localization.ManualInstallsInstanceChanged, viewModel.UpdateAll!.InstallError);
-        Assert.Equal(ModVersion.Parse("1.0.0"), (await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods.Single(mod => mod.ModId == "alpha").Version);
+        Assert.Null(viewModel.UpdateAll!.InstallError);
+        Assert.Equal(ModVersion.Parse("1.1.0"), (await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods.Single(mod => mod.ModId == "alpha").Version);
     }
 
     [Fact]
@@ -361,7 +361,7 @@ public sealed class UpdateAllChangesTests
     }
 
     [Fact]
-    public async Task WhilePlanning_TheRowSaysThatItChecks_AndTheRunIsPlanning()
+    public async Task WhilePlanning_TheRowSaysThatItChecks()
     {
         var gate = new PlanGate();
         using var harness = await CreateWithGameAsync(gate);
@@ -374,7 +374,6 @@ public sealed class UpdateAllChangesTests
         await gate.Reached.WaitAsync(TimeSpan.FromSeconds(30));
 
         Assert.Equal(harness.Localization.UpdateChecking, updateAll.ProgressStatus);
-        Assert.True(updateAll.Run!.IsPlanning);
         Assert.False(updateAll.IsConfirmingUpdate);
 
         gate.Open();
@@ -396,7 +395,7 @@ public sealed class UpdateAllChangesTests
         var update = updateAll.UpdateCommand.ExecuteAsync(null);
         await gate.Reached.WaitAsync(TimeSpan.FromSeconds(30));
 
-        updateAll.Run!.StopCommand.Execute(null);
+        updateAll.Install.Run!.StopCommand.Execute(null);
         gate.Open();
         await update;
 

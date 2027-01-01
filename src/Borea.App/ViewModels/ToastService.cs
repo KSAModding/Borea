@@ -42,15 +42,16 @@ public sealed partial class ToastService : ObservableObject
     private string? _announcement;
 
     /// <summary>
-    /// A finished index refresh or an update that changed nothing has nothing
-    /// to say, and only a closing window stops a mod list import or a replace.
+    /// A finished index refresh or an update that changed nothing has nothing to say.
+    /// The row or dialog that asked for an install says why it could not start.
     /// The Home banner says what a Borea update that did not fail does next.
     /// </summary>
     private static bool HasToast(TaskItem task) => task switch
     {
         { State: TaskState.Finished, Kind: TaskKind.IndexRefresh } => false,
+        { State: TaskState.Failed, NeverStarted: true } => false,
         { State: TaskState.Finished, Kind: TaskKind.Update or TaskKind.UpdateAll, ModCount: 0, NewVersion: null } => false,
-        { State: TaskState.Stopped, Kind: TaskKind.ModListImport or TaskKind.ManualReplace } => false,
+        { State: TaskState.Stopped, Kind: TaskKind.ModListImport } => false,
         { State: not TaskState.Failed, Kind: TaskKind.BoreaUpdate } => false,
         _ => true,
     };

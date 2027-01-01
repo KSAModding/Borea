@@ -179,6 +179,7 @@ public partial class MainViewModel
         item.InstallError = null;
         item.IsInstalling = true;
         var run = item.Run = StartInstallRun(StartTask(TaskKind.ModListImport, item.Name.Trim(), plan.InstanceId));
+        run.IsUnderWay = true;
         var completed = false;
         var stopped = false;
         try
@@ -244,6 +245,7 @@ public partial class MainViewModel
         item.InstallError = null;
         item.IsInstalling = true;
         var run = item.Run = StartInstallRun(StartTask(TaskKind.PackUpdate, update.Instance.Name, update.Instance.InstanceId));
+        run.IsUnderWay = true;
         run.TaskItem.MarkRunning(update.Plan.Plan);
         var completed = false;
         var stopped = false;
@@ -410,7 +412,7 @@ public partial class MainViewModel
 /// The modal of a duplicate, an import or a modlist link: the plan, and the name the new instance gets. A link with an id
 /// can instead update an instance that an earlier link with the same id created.
 /// </summary>
-public sealed partial class ModListImportItem : ObservableObject, IInstallRow
+public sealed partial class ModListImportItem : ObservableObject, IInstallProgressRow
 {
     private readonly MainViewModel _owner;
     private bool _choosing;

@@ -40,7 +40,7 @@ public partial class MainViewModel
     private Instance? _selectedInstanceEntity;
     private IReadOnlyList<ContentItem> _content = [];
     private ModPackMetadata? _contentPack;
-    private readonly Dictionary<Guid, IInstallRow> _runningUpdates = [];
+    private readonly Dictionary<Guid, IPlanRow> _runningUpdates = [];
 
     /// <summary>A plan of "Update all" that came to wait while another instance was shown, until the page of its instance opens again.</summary>
     private readonly Dictionary<Guid, UpdateAllItem> _heldUpdates = [];
@@ -195,7 +195,7 @@ public partial class MainViewModel
         }
 
         _runningUpdates.TryGetValue(item.InstanceId, out var running);
-        // a reload behind the confirmation leaves it open, because the executor refuses its plan when the instance changed
+        // a reload behind the confirmation leaves it open, because its plan is made again when the instance changed
         _heldUpdates.Remove(item.InstanceId, out var heldElsewhere);
         UpdateAll = running as UpdateAllItem ?? heldElsewhere ?? (UpdateAll is { IsConfirmingUpdate: true } held && held.InstanceId == item.InstanceId ? held : new UpdateAllItem(this, item.InstanceId));
         if (running is PackUpdateItem || PackUpdate?.InstanceId != item.InstanceId)
@@ -576,7 +576,7 @@ public partial class MainViewModel
 
     internal async Task ConfirmUpdateAsync(IUpdateRow row, Guid instanceId)
     {
-        var modsRan = await RunUpdateAsync(row, instanceId, () => ExecutePendingPlanAsync(row, () => row.Changelogs = []));
+        var modsRan = await RunUpdateAsync(row, instanceId, () => ExecutePendingPlanAsync(row));
         if (row is UpdateAllItem all)
             await UpdateRecordedContentAfterModsAsync(all, modsRan);
     }
@@ -598,7 +598,9 @@ public partial class MainViewModel
             instanceId,
             instance =>
             {
-                row.ProgressStatus = Localization.UpdateChecking;
+                // the ring of a single mod says it already
+                if (row is UpdateAllItem)
+                    row.ProgressStatus = Localization.UpdateChecking;
                 return Task.FromResult(UpdateRequests(instance.Mods.Where(mod => mod.Ownership == ModInstallOwnership.Borea && select(mod))));
             },
             async (instance, plan) =>
@@ -684,7 +686,7 @@ public partial class MainViewModel
     /// an error or a stop is shown again afterwards, on the row of the same mod.
     /// </summary>
     /// <returns>Whether the update ran.</returns>
-    private async Task<bool> RunUpdateAsync(IInstallRow row, Guid instanceId, Func<Task<bool>> run)
+    private async Task<bool> RunUpdateAsync(IPlanRow row, Guid instanceId, Func<Task<bool>> run)
     {
         if (!_runningUpdates.TryAdd(instanceId, row))
             return false;
@@ -720,7 +722,7 @@ public partial class MainViewModel
     }
 
     /// <summary>The row of the instance page that shows the same change after a reload built new rows.</summary>
-    private IInstallRow? ShownRow(IInstallRow row) => row switch
+    private IPlanRow? ShownRow(IPlanRow row) => row switch
     {
         ContentItem item => _content.FirstOrDefault(content => ModIds.Equals(content.ModId, item.ModId)),
         PackUpdateItem => PackUpdate,
@@ -731,7 +733,7 @@ public partial class MainViewModel
 
     /// <summary>The row that plans a change again after the conflict modal. While the page shows another instance, the old row still plans for its own instance, and the row of the page would change the wrong one.</summary>
     private TRow? RetryRow<TRow>(TRow row, Guid instanceId)
-        where TRow : class, IInstallRow
+        where TRow : class, IPlanRow
         => SelectedInstance?.InstanceId == instanceId ? ShownRow(row) as TRow : row;
 
     /// <summary>What the Home launch button starts, which is the option last chosen in its menu.</summary>
@@ -1534,7 +1536,7 @@ public partial class MainViewModel
     /// </summary>
     internal async Task BeginManageContentAsync(ContentItem item)
     {
-        if (_services is not { } services || item.IsInstalling)
+        if (_services is not { } services || item.Install.HasOwnRun)
             return;
 
         using var libraryUse = TryUseLibrary();
@@ -1612,51 +1614,27 @@ public partial class MainViewModel
     /// </summary>
     private async Task<bool> RunHandoverAsync(ContentItem item)
     {
-        if (_services is not { } services || item.IsInstalling)
-            return false;
-
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
-        {
-            ShowErrorToast(() => Localization.FormatToastManageFailed(item.Name), Localization.LibraryFolderBusy);
-            return false;
-        }
-
         var dependencies = item.InstallManageDependencies && item.ManageDependencies is { CanInstallMissing: true } check ? check.Plan : null;
-        item.IsConfirmingManage = false;
-        item.ManageDependencies = null;
-        item.InstallError = null;
-        item.IsInstalling = true;
-        var run = item.Run = StartInstallRun(StartTask(TaskKind.ModHandover, item.Name, item.InstanceId, item.ModId));
-        var completed = false;
-        string? stopped = null;
-        string? error = null;
-        try
+        return await RunInstallAsync(item, () => StartTask(TaskKind.ModHandover, item.Name, item.InstanceId, item.ModId), async (services, run) =>
         {
-            if (dependencies is not null)
-                await services.PlanExecutor.ExecuteAsync(dependencies, enable: true, ProgressOf(item), run.InstallStop);
+            item.IsConfirmingManage = false;
+            item.ManageDependencies = null;
+            if (dependencies is null)
+            {
+                await _installQueue.EnterAsync(run);
+            }
+            else
+            {
+                dependencies = await TakeTurnAsync(services, run, dependencies);
+                await services.PlanExecutor.ExecuteAsync(dependencies, enable: true, run.Follow(after: 1), run.InstallStop);
+            }
 
             // the stop reaches the download only, so a stopped handover never touched the folder
             await run.InstallStop.RunAsync(
                 (progress, cancellationToken) => services.ForeignModHandover.TakeOwnershipAsync(item.InstanceId, item.ModId, progress, cancellationToken),
-                ProgressOf(item));
-            completed = true;
-        }
-        catch (InstallStoppedException)
-        {
-            stopped = Localization.InstallStopped;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = item.InstallError = InstallFailureText(exception);
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped is not null, error);
-            EndRowInstall(item, stopped);
-        }
-
-        return true;
+                run.Follow(before: dependencies?.Operations.Count ?? 0));
+            return InstallEnd.Done;
+        }) is not null;
     }
 
     /// <summary>
@@ -1807,7 +1785,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
     public string? NoPageText => CanOpen ? null : _owner.Localization.InstanceContentNotInIndex;
 
     /// <summary>Whether the row offers to let Borea install the recorded release over the folder and own it.</summary>
-    public bool CanManage => !IsOwned && !IsInstalling && !IsMissing;
+    public bool CanManage => !IsOwned && !IsMissing;
 
     public string ManageConfirmText => _owner.Localization.FormatContentManageConfirm(Name, Version);
 
@@ -1860,7 +1838,7 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
     private string? _updateVersion;
 
     /// <summary>A dependency shows no update of its own, "Update all" updates it.</summary>
-    public bool HasUpdate => UpdateVersion is not null && !IsInstalling && !IsDependency && !IsMissing;
+    public bool HasUpdate => UpdateVersion is not null && !IsDependency && !IsMissing;
 
     public string? UpdateText => UpdateVersion is null ? null : _owner.Localization.FormatContentUpdateTo(UpdateVersion);
 
@@ -1871,22 +1849,10 @@ public sealed partial class ContentItem : ObservableObject, IUpdateRow
 
     public string? HeldText => HeldUpdate is { } held ? _owner.HeldUpdateText(held) : null;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasUpdate))]
-    [NotifyPropertyChangedFor(nameof(CanManage))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.ModOf(InstanceId, ModId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -2072,20 +2038,10 @@ public sealed partial class UpdateAllItem : ObservableObject, IUpdateRow
 
     internal Guid InstanceId { get; }
 
-    [ObservableProperty]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.AllOf(InstanceId));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;

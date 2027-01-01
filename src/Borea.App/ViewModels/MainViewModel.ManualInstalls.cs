@@ -127,7 +127,7 @@ public partial class MainViewModel
 
     /// <summary>Whether an update, an install or a replace changes the content of the instance now.</summary>
     private bool IsChangingContentOf(Guid instanceId)
-        => _runningUpdates.ContainsKey(instanceId) || _installRuns.Any(run => run.TaskItem.InstanceId == instanceId);
+        => _runningUpdates.ContainsKey(instanceId) || _installRuns.Any(run => run.TaskItem.InstanceId == instanceId && run.TaskItem.Kind != TaskKind.GameBuildKeep);
 
     private void ShowManualInstallRows(IEnumerable<ManualInstallItem> rows, string? error)
     {
@@ -207,127 +207,72 @@ public partial class MainViewModel
     /// </summary>
     private async Task PlanManualReplaceAsync(ManualInstallItem row)
     {
-        if (_services is null || row.IsBusy || _runningUpdates.ContainsKey(row.InstanceId))
+        if (row.IsBusy || _runningUpdates.ContainsKey(row.InstanceId))
             return;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        await RunManualReplaceAsync(row, async (services, run) =>
         {
-            ShowErrorToast(() => Localization.FormatToastReplaceFailed(row.FolderName), Localization.LibraryFolderBusy);
-            return;
-        }
-
-        var services = _services;
-        row.InstallError = null;
-        row.InstallWarning = null;
-        row.PendingPlan = null;
-        row.IsInstalling = true;
-        InstallPlan? plan = null;
-        try
-        {
-            var release = await services.Mods.GetLatestReleaseAsync(row.FolderName)
-                ?? throw new InvalidOperationException(Localization.DiscoverNoRelease);
+            CancelInstall(row);
             var instance = await services.Instances.GetByIdAsync(row.InstanceId)
                 ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
-            var request = new InstallPlanningRequest(
-                WithoutForeignFolder(instance, row.FolderName),
-                [new RequestedMod(release, InstallReason.Manual, false)],
-                services.Mods,
-                PlanningGameVersion(services, instance),
-                services.GamePlatform.Current);
-            var planned = await services.InstallPlanner.PlanAsync(request);
+            var release = await services.Mods.GetLatestReleaseAsync(row.FolderName)
+                ?? throw new InvalidOperationException(Localization.DiscoverNoRelease);
+            var plan = await services.InstallPlanner.PlanAsync(PlanningRequest(services, WithoutForeignFolder(instance, row.FolderName), [new RequestedMod(release, InstallReason.Manual, false)]), run.InstallStop.Token);
+            run.InstallStop.Token.ThrowIfCancellationRequested();
+            if (!plan.IsReady)
+            {
+                await ShowConflictsAsync(plan, () => ManualInstallItems.FirstOrDefault(item => item.InstanceId == row.InstanceId && item.FolderName == row.FolderName) is { } shown ? PlanManualReplaceAsync(shown) : Task.CompletedTask);
+                return InstallEnd.Failed(Describe(plan.Conflicts.Concat(plan.UnresolvedChoices)));
+            }
 
-            if (!planned.IsReady)
+            if (plan.Warnings.Count > 0)
             {
-                row.InstallError = Describe(planned.Conflicts.Concat(planned.UnresolvedChoices));
-                await ShowConflictsAsync(planned, () => ManualInstallItems.FirstOrDefault(item => item.InstanceId == row.InstanceId && item.FolderName == row.FolderName) is { } shown ? PlanManualReplaceAsync(shown) : Task.CompletedTask);
+                HoldPlan(row, plan);
+                return InstallEnd.NotStarted;
             }
-            else if (planned.Warnings.Count > 0)
-            {
-                row.PendingPlan = planned;
-                row.InstallWarning = Describe(planned.Warnings);
-            }
-            else
-            {
-                plan = planned;
-            }
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            row.InstallError = exception.Message;
-        }
-        finally
-        {
-            if (plan is null)
-                row.IsInstalling = false;
-        }
 
-        if (plan is not null)
-            await ExecuteManualReplaceAsync(services, row, plan);
+            return await ReplaceManualInstallAsync(services, run, row, plan);
+        });
     }
 
     internal async Task ConfirmManualReplaceInstallAsync(ManualInstallItem row)
     {
-        if (_services is null || row.PendingPlan is not { } plan || row.IsBusy || _runningUpdates.ContainsKey(row.InstanceId))
+        if (row.PendingPlan is not { } plan || row.IsBusy || _runningUpdates.ContainsKey(row.InstanceId))
             return;
 
-        using var libraryUse = TryUseLibrary();
-        if (libraryUse is null)
+        await RunManualReplaceAsync(row, (services, run) =>
         {
-            ShowErrorToast(() => Localization.FormatToastReplaceFailed(row.FolderName), Localization.LibraryFolderBusy);
-            return;
-        }
-
-        row.PendingPlan = null;
-        row.InstallWarning = null;
-        row.IsInstalling = true;
-        await ExecuteManualReplaceAsync(_services, row, plan);
+            CancelInstall(row);
+            return ReplaceManualInstallAsync(services, run, row, plan);
+        });
     }
 
-    /// <summary>
-    /// The rows are read again after the change, so the toast of the task says why it failed.
-    /// </summary>
-    private async Task ExecuteManualReplaceAsync(BoreaServices services, ManualInstallItem row, InstallPlan plan)
+    /// <summary>The rows are read again after the change, so the toast of the task says why it failed.</summary>
+    private async Task RunManualReplaceAsync(ManualInstallItem row, Func<BoreaServices, InstallRun, Task<InstallEnd>> work)
     {
-        string? error = null;
-        var run = row.Run = StartInstallRun(StartTask(TaskKind.ManualReplace, row.FolderName, row.InstanceId));
-        var completed = false;
-        var stopped = false;
-        try
-        {
-            // the update check, the size walk of the instance page and the vehicle preview read the mod
-            // folders without being awaited, and Windows does not move a folder while a file or folder below
-            // it is open, so the take-over waits for the ones in flight, also for one that starts while it waits
-            while (Task.WhenAll(_contentUpdateCheck, _instanceSizeLoad, WhenVehiclePreviewReadsEndedAsync()) is { IsCompleted: false } reads)
-                await reads.WaitAsync(run.InstallStop.Token);
+        if (await RunInstallAsync(row, () => StartTask(TaskKind.ManualReplace, row.FolderName, row.InstanceId, state: TaskState.Waiting), work) is not null)
+            await ReloadInstancesAsync();
+    }
 
-            var instance = await services.Instances.GetByIdAsync(row.InstanceId)
-                ?? throw new InvalidOperationException(Localization.InstallInstanceMissing);
-            if (!plan.InstanceState.Matches(WithoutForeignFolder(instance, row.FolderName)))
-                throw new InvalidOperationException(Localization.ManualInstallsInstanceChanged);
+    private async Task<InstallEnd> ReplaceManualInstallAsync(BoreaServices services, InstallRun run, ManualInstallItem row, InstallPlan plan)
+    {
+        plan = await TakeTurnAsync(services, run, plan, instance => WithoutForeignFolder(instance, row.FolderName));
 
-            await services.ForeignModAdopter.ReplaceFolderAsync(
-                row.InstanceId,
-                row.FolderName,
-                cancellationToken => services.PlanExecutor.ExecuteAsync(plan, enable: true, ProgressOf(row), run.InstallStop, cancellationToken));
-            completed = true;
-        }
-        catch (OperationCanceledException exception) when (exception is InstallStoppedException || exception.CancellationToken == run.InstallStop.Token)
-        {
-            // only a closing window stops a replace, before the folder moved or after the adopter moved it back
-            stopped = true;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception))
-        {
-            error = InstallFailureText(exception);
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped, error);
-            EndRowInstall(row, null);
-        }
+        // the update check, the size walk of the instance page and the vehicle preview read the mod
+        // folders without being awaited, and Windows does not move a folder while a file or folder below
+        // it is open, so the take-over waits for the ones in flight, also for one that starts while it waits
+        while (Task.WhenAll(_contentUpdateCheck, _instanceSizeLoad, WhenVehiclePreviewReadsEndedAsync()) is { IsCompleted: false } reads)
+            await reads.WaitAsync(run.InstallStop.Token);
 
-        await ReloadInstancesAsync();
+        // the adopter installs on another thread, and the progress reports to the thread that made it
+        var progress = run.Follow();
+
+        // a stop comes before the folder moved, or after the adopter moved it back
+        await services.ForeignModAdopter.ReplaceFolderAsync(
+            row.InstanceId,
+            row.FolderName,
+            cancellationToken => services.PlanExecutor.ExecuteAsync(plan, enable: true, progress, run.InstallStop, cancellationToken));
+        return InstallEnd.Done;
     }
 
     private static Instance WithoutForeignFolder(Instance instance, string folderName)
@@ -362,28 +307,14 @@ public sealed partial class ManualInstallItem : ObservableObject, IInstallRow
     public bool? IsInIndex { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy))]
     [NotifyPropertyChangedFor(nameof(CanAct))]
     [NotifyPropertyChangedFor(nameof(CanManage))]
     private bool _isChecking;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy))]
-    [NotifyPropertyChangedFor(nameof(CanAct))]
-    [NotifyPropertyChangedFor(nameof(CanManage))]
-    private bool _isInstalling;
-
-    [ObservableProperty]
-    private double _progress;
+    public InstallState Install => _owner.Installs.Of(InstallTarget.ModOf(InstanceId, FolderName));
 
     [ObservableProperty]
     private string? _progressStatus;
-
-    [ObservableProperty]
-    private string? _progressDetail;
-
-    [ObservableProperty]
-    private InstallRun? _run;
 
     [ObservableProperty]
     private string? _installError;
@@ -414,9 +345,9 @@ public sealed partial class ManualInstallItem : ObservableObject, IInstallRow
         IsInIndex = isInIndex;
     }
 
-    public bool IsBusy => IsChecking || IsInstalling;
+    internal bool IsBusy => IsChecking || Install.IsInstalling;
 
-    public bool CanAct => IsInIndex == true && !IsBusy && InstallWarning is null;
+    public bool CanAct => IsInIndex == true && !IsChecking && InstallWarning is null;
 
     public bool CanManage => CanAct && Check == ManualInstallCheck.NotChecked;
 

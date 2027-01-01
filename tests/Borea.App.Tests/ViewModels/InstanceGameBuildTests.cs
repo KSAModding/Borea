@@ -711,6 +711,21 @@ public sealed class InstanceGameBuildTests
     }
 
     [Fact]
+    public async Task KeepGameBuild_OfAnInstanceThatIsGone_ShowsTheFailureAsAToast()
+    {
+        using var harness = await CreateWithKeptBuildAsync();
+        var viewModel = harness.ViewModel;
+        var instance = await CreateInstanceAsync(harness, "First", null);
+        await viewModel.LoadAsync();
+        await viewModel.BeginKeepGameBuildAsync(viewModel.Instances.Single());
+        await harness.Services.Instances.DeleteAsync(instance.InstanceId);
+
+        await viewModel.ConfirmKeepGameBuildCommand.ExecuteAsync(null);
+
+        Assert.Single(viewModel.Toasts.Items, toast => toast.IsFailed);
+    }
+
+    [Fact]
     public async Task KeepGameBuild_PutsTheCopyInViewAndASecondKeepShowsTheRunningTask()
     {
         using var harness = await CreateWithKeptBuildAsync();

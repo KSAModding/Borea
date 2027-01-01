@@ -13,7 +13,7 @@
                     <TextBlock Classes="heading-sm" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="body-sm secondary" Text="{Binding StepText}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="mono-md secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <ProgressBar Value="{Binding Progress}" Maximum="100" IsIndeterminate="{Binding !HasProgress}" />
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" IsIndeterminate="{Binding !HasProgress}" IsVisible="{Binding !Run.IsWaiting, FallbackValue={x:True}}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <ui:Chip HorizontalAlignment="Left" VerticalAlignment="Center" Text="{Binding InstanceName}" IsVisible="{Binding InstanceName, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">

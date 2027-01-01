@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
+             xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:views="using:Borea.App.Views"
+             x:Class="Borea.App.Views.InstallCardView"
+             x:DataType="vm:MainViewModel"
+             ClipToBounds="False">
+    <!-- 290 ends under the icon of the close button -->
+    <ui:Toast Icon="DownloadSimple" Title="{Binding InstallCard.Current.Name}" Message="{Binding InstallCard.Current.Detail}"
+              CloseCommand="{Binding InstallCard.CloseCommand}" CloseText="{Binding Localization.ModalClose}">
+        <Panel Width="290">
+            <views:InstallTaskControls DataContext="{Binding InstallCard.Current}" />
+            <Button Classes="tertiary neutral" Content="{Binding InstallCard.CountText}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding ToggleTasksCommand}" ToolTip.Tip="{Binding Localization.NavigationTasks}" IsVisible="{Binding InstallCard.HasCount}" />
+        </Panel>
+    </ui:Toast>
+</UserControl>

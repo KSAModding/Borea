@@ -98,7 +98,7 @@ public sealed class InstanceHintTests
         Assert.Equal(harness.Localization.DiscoverOpenLibrary, toast.ActionText);
         Assert.False(toast.CanShowDetails);
         Assert.DoesNotContain(viewModel.Tasks.Running.Concat(viewModel.Tasks.History), task => task.Kind is TaskKind.ModInstall or TaskKind.PackInstall);
-        Assert.False(item.IsInstalling);
+        Assert.False(item.Install.IsInstalling);
         Assert.Null(item.InstallError);
         Assert.Null(item.InstallWarning);
     }

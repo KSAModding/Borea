@@ -336,7 +336,7 @@ public sealed class ContentViewModelTests
         await oldest.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.NotNull(oldest.InstallError);
-        Assert.False(oldest.IsInstalling);
+        Assert.False(oldest.Install.IsInstalling);
         Assert.Empty((await harness.Services.Instances.GetByIdAsync(instance.InstanceId))!.Mods);
     }
 

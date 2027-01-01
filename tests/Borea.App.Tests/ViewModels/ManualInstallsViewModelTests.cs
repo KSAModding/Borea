@@ -92,7 +92,7 @@ public sealed class ManualInstallsViewModelTests
         // the update check and the size walk of the page read in the mods folder, and Windows does not move a folder that is open
         await harness.WhenIdleAsync();
         var busy = viewModel.ManualInstallItems.Single(item => item.FolderName == "KSArmory");
-        busy.IsInstalling = true;
+        InstallQueueTests.ShowInstall(harness, busy);
         // a replace moves the folder aside while it installs
         Directory.Move(replaced, Path.Combine(harness.Services.Paths.GetInstanceRoot(instance.InstanceId), "KSArmory-aside"));
         Directory.Delete(idle, recursive: true);
@@ -122,7 +122,7 @@ public sealed class ManualInstallsViewModelTests
             open = viewModel.Instances.Single().OpenCommand.ExecuteAsync(null);
             await Task.WhenAny(open, Task.Delay(TimeSpan.FromSeconds(1)));
             Assert.False(open.IsCompleted);
-            row.IsInstalling = true;
+            InstallQueueTests.ShowInstall(harness, row);
         }
 
         await open;
@@ -139,7 +139,7 @@ public sealed class ManualInstallsViewModelTests
         await harness.Services.Instances.CreateAsync("Second", InstanceSource.Custom.Value);
         WriteForeignMod(harness, main, "KSArmory");
         await OpenAsync(harness, "Main");
-        viewModel.ManualInstallItems.Single().IsInstalling = true;
+        InstallQueueTests.ShowInstall(harness, viewModel.ManualInstallItems.Single());
 
         await viewModel.Instances.Single(instance => instance.Name == "Second").OpenCommand.ExecuteAsync(null);
 
@@ -280,6 +280,33 @@ public sealed class ManualInstallsViewModelTests
     }
 
     [Fact]
+    public async Task Replace_StoppedDuringTheDownload_RestoresTheFolder()
+    {
+        var downloading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var harness = await ViewModelHarness.CreateAsync(respond: request => request.RequestUri?.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal) == true
+            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StreamContent(new InstallStopTests.StalledBody(downloading)) }
+            : null);
+        var viewModel = harness.ViewModel;
+        var instance = (await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value)).Instance;
+        var folder = WriteForeignMod(harness, instance, "KSArmory");
+        await OpenAsync(harness, "Main");
+        var row = viewModel.ManualInstallItems.Single();
+        await row.BeginReplaceCommand.ExecuteAsync(null);
+        await row.ConfirmReplaceCommand.ExecuteAsync(null);
+
+        var replace = row.ConfirmInstallCommand.ExecuteAsync(null);
+        await downloading.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.False(Directory.Exists(folder));
+        row.Install.Run!.StopCommand.Execute(null);
+        await replace;
+
+        Assert.True(File.Exists(Path.Combine(folder, "mod.toml")));
+        Assert.Empty(RecoveryFolders(harness, instance));
+        Assert.Equal("KSArmory", Assert.Single(viewModel.ManualInstallItems).FolderName);
+        Assert.Equal(TaskState.Stopped, Assert.Single(viewModel.Tasks.History, task => task.Kind == TaskKind.ManualReplace).State);
+    }
+
+    [Fact]
     public async Task Replace_WaitsForTheLoadOfAPreviewThatClosed_BeforeTheFolderMoves()
     {
         using var harness = await UserContentViewModelTests.VehicleHarnessAsync();
@@ -306,14 +333,10 @@ public sealed class ManualInstallsViewModelTests
         Assert.Empty(RecoveryFolders(harness, instance));
     }
 
-    [Fact]
-    public async Task Replace_PlanHasAConflict_KeepsTheFolder()
+    /// <summary>An installed mod that does not go with KSArmory.</summary>
+    private static InstalledMod Rival()
     {
-        using var harness = await ViewModelHarness.CreateAsync();
-        var viewModel = harness.ViewModel;
-        var instance = (await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value)).Instance;
-        var folder = WriteForeignMod(harness, instance, "KSArmory");
-        var rival = new ModVersionMetadata(
+        var release = new ModVersionMetadata(
             specVersion: 1,
             modId: "Rival",
             version: ModVersion.Parse("1.0.0"),
@@ -324,7 +347,17 @@ public sealed class ManualInstallsViewModelTests
             download: new DownloadInfo("https://example.invalid/rival.zip", new string('A', 64), null, "application/zip"),
             installSizeBytes: null,
             dependencies: [new ModDependency("KSArmory", ModDependencyKind.Conflict)]);
-        instance.AddMod(new InstalledMod("Rival", rival.Version, InstallReason.Manual, DateTimeOffset.UtcNow, rival, ownership: ModInstallOwnership.Foreign));
+        return new InstalledMod("Rival", release.Version, InstallReason.Manual, DateTimeOffset.UtcNow, release, ownership: ModInstallOwnership.Foreign);
+    }
+
+    [Fact]
+    public async Task Replace_PlanHasAConflict_KeepsTheFolder()
+    {
+        using var harness = await ViewModelHarness.CreateAsync();
+        var viewModel = harness.ViewModel;
+        var instance = (await harness.Services.Instances.CreateAsync("Main", InstanceSource.Custom.Value)).Instance;
+        var folder = WriteForeignMod(harness, instance, "KSArmory");
+        instance.AddMod(Rival());
         await harness.Services.Instances.SaveAsync(instance);
         await OpenAsync(harness, "Main");
         var row = viewModel.ManualInstallItems.Single();
@@ -334,12 +367,12 @@ public sealed class ManualInstallsViewModelTests
 
         Assert.NotNull(row.InstallError);
         Assert.Null(row.PendingPlan);
-        Assert.False(row.IsInstalling);
+        Assert.False(row.Install.IsInstalling);
         Assert.True(File.Exists(Path.Combine(folder, "mod.toml")));
     }
 
     [Fact]
-    public async Task Replace_InstanceChangesBeforeTheInstall_KeepsTheFolder()
+    public async Task Replace_InstanceChangesSoThatTheModNoLongerFits_KeepsTheFolder()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var viewModel = harness.ViewModel;
@@ -351,7 +384,11 @@ public sealed class ManualInstallsViewModelTests
         await row.ConfirmReplaceCommand.ExecuteAsync(null);
         Assert.NotNull(row.PendingPlan);
 
-        await InstalledContent.AddAsync(harness, "MeasureTools", activate: false);
+        await harness.Services.Instances.UpdateAsync(instance.InstanceId, changed =>
+        {
+            changed.AddMod(Rival());
+            return true;
+        });
         await row.ConfirmInstallCommand.ExecuteAsync(null);
 
         Assert.Equal(harness.Localization.ManualInstallsInstanceChanged, viewModel.Toasts.Items[^1].Detail);
