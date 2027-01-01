@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Text;
 using Borea.Composition;
+using Borea.Core.History;
 using Borea.Core.Instances;
 using Borea.Core.Launch;
 using Borea.Core.ModLoaders;
@@ -73,6 +74,7 @@ public sealed class SharedModStoreViewModelTests
         Assert.Null(new DirectoryInfo(ModFolder(harness, instanceId)).LinkTarget);
         Assert.True(File.Exists(Path.Combine(ModFolder(harness, instanceId), "mod.toml")));
         Assert.Empty(Directory.EnumerateDirectories(harness.Services.Paths.GetStaticModFilesRoot()));
+        Assert.Equal(TaskState.Finished, Assert.Single(viewModel.Tasks.History, task => task.Kind == TaskKind.SharedModCopy).State);
     }
 
     [WindowsFact("Only Windows refuses to copy a file that is open.")]

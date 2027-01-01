@@ -177,6 +177,15 @@
   <data name="SettingsSharedModStoreHint" xml:space="preserve">
     <value>Borea speichert jede Version einer Mod einmal, und jede Instanz, die sie nutzt, verweist darauf. Aus gibt jeder Instanz eine eigene Kopie.</value>
   </data>
+  <data name="TaskSharedModCopy" xml:space="preserve">
+    <value>Geteilte Mods in jede Instanz kopieren</value>
+  </data>
+  <data name="ToastSharedModsCopied" xml:space="preserve">
+    <value>Jede Instanz hat eine eigene Kopie ihrer Mods</value>
+  </data>
+  <data name="ToastSharedModCopyFailed" xml:space="preserve">
+    <value>Die geteilten Mods konnten nicht in jede Instanz kopiert werden</value>
+  </data>
   <data name="SharedModStoreTurningOff" xml:space="preserve">
     <value>Borea gibt jeder Instanz eine eigene Kopie ihrer Mods.</value>
   </data>

@@ -441,6 +441,12 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public string SettingsSharedModStoreHint => Resources.SettingsSharedModStoreHint;
 
+    public string TaskSharedModCopy => Resources.TaskSharedModCopy;
+
+    public string ToastSharedModsCopied => Resources.ToastSharedModsCopied;
+
+    public string ToastSharedModCopyFailed => Resources.ToastSharedModCopyFailed;
+
     public string SharedModStoreTurningOff => Resources.SharedModStoreTurningOff;
 
     public string SharedModStoreWaitForTask => Resources.SharedModStoreWaitForTask;

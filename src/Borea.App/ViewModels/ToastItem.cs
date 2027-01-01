@@ -183,6 +183,7 @@ public sealed partial class ToastItem : ObservableObject
         TaskKind.BackupDelete => Localization.FormatToastBackupDeleted(Subject),
         TaskKind.GameBuildKeep when task.InstanceId is null => Localization.FormatToastGameBuildAdded(Subject),
         TaskKind.GameBuildKeep => Localization.FormatToastGameBuildKept(Subject, InstanceName),
+        TaskKind.SharedModCopy => Localization.ToastSharedModsCopied,
         _ => Localization.FormatToastAdded(Subject, InstanceName),
     };
 
@@ -208,6 +209,7 @@ public sealed partial class ToastItem : ObservableObject
         TaskKind.BackupRestore => Localization.FormatToastBackupRestoreFailed(Subject),
         TaskKind.BackupDelete => Localization.FormatToastBackupDeleteFailed(Subject),
         TaskKind.GameBuildKeep => Localization.FormatToastGameBuildKeepFailed(Subject),
+        TaskKind.SharedModCopy => Localization.ToastSharedModCopyFailed,
         TaskKind.BoreaUpdate => Localization.FormatToastSelfUpdateFailed(task.Version ?? string.Empty),
         _ => Localization.FormatToastInstallFailed(Subject),
     };

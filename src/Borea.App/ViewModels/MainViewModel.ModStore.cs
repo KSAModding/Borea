@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Borea.Composition;
+using Borea.Core.History;
 using Borea.Core.Mods;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -69,6 +70,9 @@ public partial class MainViewModel
 
         IsSetupBusy = true;
         IsChangingSharedModStore = !enabled;
+        var task = enabled ? null : StartTask(TaskKind.SharedModCopy);
+        var completed = false;
+        var refused = false;
         try
         {
             SharedModStoreChange change;
@@ -87,9 +91,14 @@ public partial class MainViewModel
             }
 
             if (change == SharedModStoreChange.Saved)
+            {
                 await RebuildServicesAsync();
-            else
-                SharedModStoreError = change == SharedModStoreChange.GameRunning ? Localization.SharedModStoreGameRunning : Localization.SharedModStoreBoreaRunning;
+                completed = true;
+                return;
+            }
+
+            refused = true;
+            SharedModStoreError = change == SharedModStoreChange.GameRunning ? Localization.SharedModStoreGameRunning : Localization.SharedModStoreBoreaRunning;
         }
         catch (Exception exception) when (IsSharedModStoreFailure(exception))
         {
@@ -97,6 +106,8 @@ public partial class MainViewModel
         }
         finally
         {
+            if (task is not null)
+                EndTask(task, completed, stopped: false, refused ? null : SharedModStoreError);
             IsSetupBusy = false;
             IsChangingSharedModStore = false;
             OnPropertyChanged(nameof(UseSharedModStore));

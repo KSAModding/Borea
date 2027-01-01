@@ -22,4 +22,7 @@ public enum TaskKind
 
     /// <summary>The game build of the settings is copied for an instance.</summary>
     GameBuildKeep,
+
+    /// <summary>Every instance gets its own copy of the mods that it shares with others.</summary>
+    SharedModCopy,
 }

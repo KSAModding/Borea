@@ -115,6 +115,7 @@ public sealed partial class TaskItem : ObservableObject
         TaskKind.LoaderInstall => Localization.FormatTaskInstall(LoaderInstallName),
         TaskKind.BoreaUpdate => Localization.FormatTaskSelfUpdate(Version ?? string.Empty),
         TaskKind.GameBuildKeep => Localization.FormatTaskKeepGameBuild(Subject ?? string.Empty),
+        TaskKind.SharedModCopy => Localization.TaskSharedModCopy,
         _ => Localization.FormatTaskInstall(Subject ?? string.Empty),
     };
 

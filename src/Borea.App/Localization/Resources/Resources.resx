@@ -177,6 +177,15 @@
   <data name="SettingsSharedModStoreHint" xml:space="preserve">
     <value>Borea stores each mod release once, and every instance that uses it links to it. Off gives every instance its own copy.</value>
   </data>
+  <data name="TaskSharedModCopy" xml:space="preserve">
+    <value>Copy shared mods into every instance</value>
+  </data>
+  <data name="ToastSharedModsCopied" xml:space="preserve">
+    <value>Every instance has its own copy of its mods</value>
+  </data>
+  <data name="ToastSharedModCopyFailed" xml:space="preserve">
+    <value>Could not copy the shared mods into every instance</value>
+  </data>
   <data name="SharedModStoreTurningOff" xml:space="preserve">
     <value>Borea is giving every instance its own copy of its mods.</value>
   </data>
