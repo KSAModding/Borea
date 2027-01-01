@@ -30,6 +30,8 @@ internal sealed record InstallTarget(string Key, InstallTarget? Whole = null)
     /// <summary>An instance that a mod list creates or updates.</summary>
     public static InstallTarget ModListOf(Guid instanceId) => new($"mod list of {instanceId}");
 
+    public static InstallTarget Loader(string loaderId) => new($"loader {loaderId.ToUpperInvariant()}");
+
     public static InstallTarget AllOf(Guid instanceId) => new($"all of {instanceId}");
 }
 

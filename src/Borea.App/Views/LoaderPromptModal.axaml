@@ -2,31 +2,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.LoaderPromptModal"
              x:DataType="vm:MainViewModel">
     <!-- a launch that needs a mod loader which is not installed, or a newer one for the game -->
     <ui:Dialog Title="{Binding Localization.SetupLoader}" CloseCommand="{Binding CancelLoaderPromptCommand}" CloseText="{Binding Localization.ModalClose}" IsCloseEnabled="{Binding !IsSetupBusy}">
         <StackPanel Spacing="16">
-            <TextBlock Classes="body-md" Text="{Binding LoaderPromptText}" TextWrapping="Wrap" />
-            <StackPanel Spacing="4" IsVisible="{Binding IsSetupBusy}">
-                <Grid ColumnDefinitions="*,Auto">
-                    <ProgressBar Value="{Binding SetupProgress}" Maximum="100" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Button Classes="secondary" Content="{Binding LoaderInstallRun.PauseText}" Command="{Binding LoaderInstallRun.TogglePauseCommand}" />
-                        <Button Classes="secondary" Content="{Binding LoaderInstallRun.CancelText}" Command="{Binding LoaderInstallRun.StopCommand}" />
-                    </StackPanel>
-                </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding SetupProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <TextBlock Classes="body-sm secondary" Text="{Binding SetupProgressStatus}" VerticalAlignment="Center" />
-                    <TextBlock Classes="mono-md secondary" Text="{Binding SetupProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SetupProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </StackPanel>
+            <TextBlock Classes="body-md" Text="{Binding LoaderPromptText}" TextWrapping="Wrap" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNull}}" />
+            <!-- the running install takes the place of the question and its buttons -->
+            <StackPanel Spacing="16" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Classes="body-md" Text="{Binding LoaderPromptStartsAfterText}" TextWrapping="Wrap" />
+                <views:InstallTaskView DataContext="{Binding LoaderInstallRun}" />
             </StackPanel>
             <!-- a stopped install keeps the modal open, so its line shows here -->
             <TextBlock Classes="body-md secondary" Text="{Binding SetupMessage}" TextWrapping="Wrap" IsVisible="{Binding SetupMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <ui:Banner Classes="compact danger" Message="{Binding SetupError}" IsVisible="{Binding SetupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
         <ui:Dialog.Footer>
-            <ui:ButtonGroup>
+            <ui:ButtonGroup IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNull}}">
                 <Button Classes="secondary large" Content="{Binding Localization.LibraryCancel}" Command="{Binding CancelLoaderPromptCommand}" IsEnabled="{Binding !IsSetupBusy}" VerticalAlignment="Center" />
                 <Button Classes="secondary large" Content="{Binding Localization.LaunchPlayAnyway}" Command="{Binding PlayAnywayCommand}" IsEnabled="{Binding !IsSetupBusy}" IsVisible="{Binding IsLoaderUpdatePrompt}" VerticalAlignment="Center" />
                 <!-- a pinned version changes only when the player changes the setting of the instance -->

@@ -1160,6 +1160,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(GameFolderBelowText));
         OnPropertyChanged(nameof(FoundGameText));
         OnPropertyChanged(nameof(LoaderPromptText));
+        OnPropertyChanged(nameof(LoaderPromptStartsAfterText));
         OnPropertyChanged(nameof(SharedProfileBannerText));
         OnPropertyChanged(nameof(AvailableUpdateText));
         OnPropertyChanged(nameof(ReleaseBannerText));

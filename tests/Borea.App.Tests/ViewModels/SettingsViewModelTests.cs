@@ -100,7 +100,6 @@ public sealed class SettingsViewModelTests
 
         Assert.NotNull(viewModel.SetupError);
         Assert.False(viewModel.IsSetupBusy);
-        Assert.Equal(0, viewModel.SetupProgress);
         Assert.Empty(harness.Services.Settings.LoaderInstallations);
     }
 

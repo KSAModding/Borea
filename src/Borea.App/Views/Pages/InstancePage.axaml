@@ -229,7 +229,7 @@
         <DataTemplate x:Key="InstanceLoaderTable" x:DataType="vm:InstanceLoaderSection">
             <ui:Table Header="{Binding Title}" Margin="0,0,0,16">
                 <ui:Table.Actions>
-                    <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceLoaderChange}" Command="{Binding ChangeCommand}" />
+                    <Button Classes="tertiary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceLoaderChange}" Command="{Binding ChangeCommand}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" />
                     <ui:InfoButton Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.InstanceLoaderInfo}" AutomationProperties.Name="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.MoreInformation}" />
                 </ui:Table.Actions>
                 <ui:Table.Columns>
@@ -277,25 +277,21 @@
                                         <TextBlock Classes="body-sm secondary" Text="{Binding RangeText}" TextWrapping="Wrap" IsVisible="{Binding RangeText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding NeededByText}" TextWrapping="Wrap" IsVisible="{Binding NeededByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <TextBlock Classes="body-sm secondary" Text="{Binding NoneText}" TextWrapping="Wrap" IsVisible="{Binding NoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <WrapPanel ItemSpacing="8" IsVisible="{Binding ProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                            <TextBlock Classes="body-sm secondary" Text="{Binding ProgressStatus}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <TextBlock Classes="mono-md secondary" Text="{Binding ProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding ProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        </WrapPanel>
                                     </StackPanel>
                                     <ui:Chip Classes.positive="{Binding IsInstalled}" Classes.warning="{Binding IsWarning}" Classes.danger="{Binding IsDanger}" HorizontalAlignment="Left" ToolTip.Tip="{Binding StatusToolTip}" Text="{Binding StatusText}" />
-                                    <Panel HorizontalAlignment="Left">
-                                        <Panel.IsVisible>
+                                    <views:InstallSlot HorizontalAlignment="Left" State="{Binding Install}">
+                                        <views:InstallSlot.IsVisible>
                                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                                 <Binding Path="CanInstall" />
                                                 <Binding Path="CanUpdate" />
-                                                <Binding Path="IsInstalling" />
+                                                <Binding Path="Install.IsInstalling" />
                                             </MultiBinding>
-                                        </Panel.IsVisible>
-                                        <Button Classes="tertiary" Content="{Binding InstallText}" Command="{Binding InstallMissingCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" />
-                                        <Button Classes="tertiary" Content="{Binding UpdateText}" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" />
-                                        <!-- the progress of a mod row takes the place of the button while this row installs -->
-                                        <views:InstallProgressView IsVisible="{Binding IsInstalling}" />
-                                    </Panel>
+                                        </views:InstallSlot.IsVisible>
+                                        <Panel>
+                                            <Button Classes="tertiary" Content="{Binding InstallText}" Command="{Binding InstallMissingCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" />
+                                            <Button Classes="tertiary" Content="{Binding UpdateText}" Command="{Binding UpdateCommand}" IsVisible="{Binding CanUpdate}" IsEnabled="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsSetupBusy}" />
+                                        </Panel>
+                                    </views:InstallSlot>
                                 </ui:TableRow>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -29,9 +29,6 @@ public partial class MainViewModel
 
     private int _instanceLoaderGeneration;
 
-    /// <summary>The release that a Mod loader row installs, so a row that the page builds again during the install still shows it. Null while no row installs.</summary>
-    private (string LoaderId, ModVersion Version)? _rowLoaderInstall;
-
     /// <summary>
     /// Chooses the loader version of the shown instance the way Play does, then builds the section again.
     /// A later call wins over an earlier one that is still reading.
@@ -101,69 +98,6 @@ public partial class MainViewModel
     internal string LoaderBoundsText(ModVersion min, ModVersion? max) => max is { } upper
         ? Localization.FormatInstanceLoaderBoundsRange(min.ToString(), upper.ToString())
         : Localization.FormatInstanceLoaderBoundsMinimum(min.ToString());
-
-    /// <summary>
-    /// Installs one release of a loader beside the installed versions, as the usual loader install task, and tells the
-    /// player when it fails. False when it did not install.
-    /// </summary>
-    /// <param name="replaced">The version that an update replaces, which Borea removes when no instance starts it, or null for an install.</param>
-    internal async Task<bool> InstallLoaderVersionAsync(string loaderId, ModVersionMetadata release, ModVersion? replaced = null)
-    {
-        if (await UpdateLoaderToAsync(loaderId, release, replaced))
-            return true;
-
-        // the modal shows the error itself, a row has no place for it, and a running game already got its toast from the update
-        if (SetupError is { } error && error != Localization.LoaderUpdateGameRunning && !IsLoaderSettingModalOpen && !IsLoaderPromptOpen)
-            ShowErrorToast(() => Localization.FormatToastInstallFailed($"{loaderId} {release.Version}"), error);
-        return false;
-    }
-
-    partial void OnSetupProgressChanged(double value) => RefreshLoaderRowProgress();
-
-    partial void OnSetupProgressStatusChanged(string? value) => RefreshLoaderRowProgress();
-
-    partial void OnSetupProgressDetailChanged(string? value) => RefreshLoaderRowProgress();
-
-    partial void OnLoaderInstallRunChanged(InstallRun? value) => RefreshLoaderRowProgress();
-
-    private void RefreshLoaderRowProgress()
-    {
-        foreach (var row in InstanceLoader?.Rows ?? [])
-            row.RefreshProgress();
-    }
-
-    /// <summary>True while a Mod loader row installs <paramref name="release"/> of the loader.</summary>
-    internal bool IsRowInstalling(string loaderId, ModVersionMetadata? release) =>
-        _rowLoaderInstall is { } running && release is not null && ModIds.Equals(running.LoaderId, loaderId) && running.Version == release.Version;
-
-    /// <summary>
-    /// Installs <paramref name="release"/> for a Mod loader row, and the rows show the install until it ends. False when
-    /// it did not install.
-    /// </summary>
-    /// <param name="replaced">The version that an update replaces, or null for an install.</param>
-    internal async Task<bool> InstallLoaderFromRowAsync(string loaderId, ModVersionMetadata release, ModVersion? replaced)
-    {
-        _rowLoaderInstall = (loaderId, release.Version);
-        RefreshInstanceLoader();
-        try
-        {
-            return await InstallLoaderVersionAsync(loaderId, release, replaced);
-        }
-        finally
-        {
-            EndRowLoaderInstall();
-        }
-    }
-
-    /// <summary>
-    /// The rows no longer show an install. The end of the run calls it before the pages load again, because without a
-    /// run the progress would look as if the install starts anew.
-    /// </summary>
-    private void EndRowLoaderInstall()
-    {
-        _rowLoaderInstall = null;
-        RefreshInstanceLoader();
-    }
 }
 
 /// <summary>The Mod loader section of one instance.</summary>
@@ -227,7 +161,7 @@ public enum InstanceLoaderState
 /// One loader of the instance. The first row is the loader version that starts it, chosen as Play chooses it.
 /// Further rows are other loaders the mods name, which that launch does not start.
 /// </summary>
-public sealed partial class InstanceLoaderRow : ObservableObject, IInstallProgress
+public sealed partial class InstanceLoaderRow : ObservableObject
 {
     private readonly MainViewModel _owner;
     private readonly string _loaderId;
@@ -406,56 +340,28 @@ public sealed partial class InstanceLoaderRow : ObservableObject, IInstallProgre
             ? _owner.Localization.FormatInstanceLoaderInstall(offer.Version.ToString())
             : _owner.Localization.FormatSetupUpdateLoader(offer.Version.ToString());
 
-    /// <summary>The button hides while the row installs, because the progress takes its place.</summary>
-    public bool CanUpdate => _offer is not null && !IsInstalling;
+    public bool CanUpdate => _offer is not null;
 
     /// <summary>"Install 0.4.8" when the version that would start the instance is not installed and the index offers it, else null.</summary>
     public string? InstallText => _missing is { } missing ? _owner.Localization.FormatInstanceLoaderInstall(missing.Version.ToString()) : null;
 
-    public bool CanInstall => _missing is not null && !IsInstalling;
+    public bool CanInstall => _missing is not null;
 
-    /// <summary>True while a row of this loader installs the release that this row offers, so the row shows the progress of the install.</summary>
-    public bool IsInstalling => _owner.IsRowInstalling(_loaderId, _missing ?? _offer);
-
-    /// <summary>
-    /// "Installing MyLoader 0.4.7..." while this row installs, until the install reports its own progress text. A row
-    /// offers either an update or a missing version, never both, so the text names the release that it installs.
-    /// </summary>
-    public string? InstallingText => IsInstalling && (_missing ?? _offer) is { } release
-        ? _owner.Localization.FormatInstanceLoaderInstalling($"{Name} {release.Version}")
-        : null;
-
-    /// <summary>What the install of this row is doing, in the line under the name as on a mod row. Null while this row does not install.</summary>
-    public string? ProgressStatus => IsInstalling ? _owner.SetupProgressStatus ?? InstallingText : null;
-
-    /// <summary>The size and the time left of the download, beside <see cref="ProgressStatus"/>.</summary>
-    public string? ProgressDetail => IsInstalling ? _owner.SetupProgressDetail : null;
-
-    public double Progress => _owner.SetupProgress;
-
-    public InstallRun? Run => _owner.LoaderInstallRun;
-
-    /// <summary>Reads the install of the owner again.</summary>
-    internal void RefreshProgress()
-    {
-        OnPropertyChanged(nameof(ProgressStatus));
-        OnPropertyChanged(nameof(ProgressDetail));
-        OnPropertyChanged(nameof(Progress));
-        OnPropertyChanged(nameof(Run));
-    }
+    /// <summary>Installs whenever an install changes this loader, whichever version it brings and wherever it started.</summary>
+    public InstallState Install => _owner.Installs.Of(InstallTarget.Loader(_loaderId));
 
     [RelayCommand]
     private async Task UpdateAsync()
     {
         if (_offer is { } offer)
-            await _owner.InstallLoaderFromRowAsync(_loaderId, offer, _version);
+            await _owner.UpdateLoaderToAsync(_loaderId, offer, _version);
     }
 
     [RelayCommand]
     private async Task InstallMissingAsync()
     {
         if (_missing is { } missing)
-            await _owner.InstallLoaderFromRowAsync(_loaderId, missing, replaced: null);
+            await _owner.UpdateLoaderToAsync(_loaderId, missing);
     }
 
     private static InstanceLoaderState StateOf(NeededLoader? loader, bool isInstalled, ModVersion? version, GameCompatibility compatibility, bool keptBuildMissing = false)

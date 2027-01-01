@@ -162,7 +162,10 @@ public partial class MainViewModel
     public ObservableCollection<DiscoverItem> Loaders { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedLoaderInstall))]
     private DiscoverItem? _selectedLoader;
+
+    public InstallState? SelectedLoaderInstall => SelectedLoader is { } loader ? Installs.Of(InstallTarget.Loader(loader.ModId)) : null;
 
     [ObservableProperty]
     private string? _setupMessage;
@@ -173,15 +176,7 @@ public partial class MainViewModel
     [ObservableProperty]
     private bool _isSetupBusy;
 
-    [ObservableProperty]
-    private double _setupProgress;
-
-    [ObservableProperty]
-    private string? _setupProgressStatus;
-
-    [ObservableProperty]
-    private string? _setupProgressDetail;
-
+    /// <summary>The loader install that the dialog of a launch shows, until the pages know the new version.</summary>
     [ObservableProperty]
     private InstallRun? _loaderInstallRun;
 
@@ -649,18 +644,7 @@ public partial class MainViewModel
 
     private async Task<string> InstallLoaderReleaseAsync(BoreaServices services, string loaderId, ModVersionMetadata release)
     {
-        // A new version goes into a new folder. The same version is replaced in place and the flat folder of an older Borea
-        // is moved first, and both fail halfway while their files are in use.
-        if (IsGameRunning(services))
-        {
-            var flatFolder = Path.Combine(services.Paths.GetLoadersRoot(), loaderId);
-            if (InstalledLoaderVersion.Of(await services.LoaderVersions.ListAsync(), loaderId)
-                .Any(installed => installed.Version == release.Version || SameDirectory(installed.DirectoryPath, flatFolder)))
-            {
-                throw new InvalidOperationException(Localization.LoaderUpdateGameRunning);
-            }
-        }
-
+        await ThrowIfLoaderIsInUseAsync(services, loaderId, release);
         var listing = await services.Mods.GetListingAsync(loaderId)
             ?? throw new InvalidOperationException(Localization.DiscoverNoRelease);
 
@@ -671,54 +655,45 @@ public partial class MainViewModel
             release,
             services.InstalledVersion.GetInstalledVersion()?.Version);
         var version = release.Version.ToString();
-        var run = LoaderInstallRun = StartInstallRun(StartTask(TaskKind.LoaderInstall, listing.Name, version: version));
-        run.TaskItem.NewVersion = version;
-        run.IsUnderWay = true;
-        var text = new InstallProgressText(Localization);
-        InstallProgress? paused = null;
-        void Show(InstallProgress value)
+        var message = string.Empty;
+        var (_, end) = await RunInstallAsync(Installs.Of(InstallTarget.Loader(loaderId)), () => StartTask(TaskKind.LoaderInstall, listing.Name, version: version), async (services, run) =>
         {
-            if (!IsSetupBusy)
-                return;
+            LoaderInstallRun = run;
+            run.TaskItem.NewVersion = version;
+            await _installQueue.EnterAsync(run);
+            // the game can start while the install waits for its turn
+            await ThrowIfLoaderIsInUseAsync(services, loaderId, release);
+            try
+            {
+                var result = await run.InstallStop.RunAsync(
+                    (reports, token) => services.LoaderInstaller.InstallAsync(listing, release, directory: null, replacesUnfitRecord, reports, token),
+                    run.Follow());
+                ForgetLoaderUpdate(loaderId);
+                message = Localization.FormatSetupLoaderInstalled(listing.Name, result.Version.ToString(), result.Directory);
+                return InstallEnd.Done;
+            }
+            catch (ArgumentException exception)
+            {
+                return InstallEnd.Failed(exception.Message);
+            }
+        });
+        return end.Error is { } error ? throw new InvalidOperationException(error) : end.StoppedText ?? message;
+    }
 
-            text.Report(value);
-            paused = text.IsPaused ? value : null;
-            SetupProgress = text.Percent;
-            SetupProgressStatus = text.Status;
-            SetupProgressDetail = text.Detail;
-            run.Report(value, text.HasPercent ? text.Percent : null);
-            run.TaskItem.Report(text);
-        }
+    /// <summary>
+    /// A new version goes into a new folder. The same version is replaced in place and the flat folder of an older Borea
+    /// is moved first, and both fail halfway while their files are in use.
+    /// </summary>
+    private async Task ThrowIfLoaderIsInUseAsync(BoreaServices services, string loaderId, ModVersionMetadata release)
+    {
+        if (!IsGameRunning(services))
+            return;
 
-        run.RepeatPausedReport = () => { if (paused is { } value) run.ShowReport(() => Show(value)); };
-        var progress = new Progress<InstallProgress>(value => run.ShowReport(() => Show(value)));
-        var completed = false;
-        var stopped = false;
-        string? error = null;
-        try
+        var flatFolder = Path.Combine(services.Paths.GetLoadersRoot(), loaderId);
+        if (InstalledLoaderVersion.Of(await services.LoaderVersions.ListAsync(), loaderId)
+            .Any(installed => installed.Version == release.Version || SameDirectory(installed.DirectoryPath, flatFolder)))
         {
-            var result = await run.InstallStop.RunAsync(
-                (reports, token) => services.LoaderInstaller.InstallAsync(listing, release, directory: null, replacesUnfitRecord, reports, token),
-                progress);
-            completed = true;
-            ForgetLoaderUpdate(loaderId);
-            return Localization.FormatSetupLoaderInstalled(listing.Name, result.Version.ToString(), result.Directory);
-        }
-        catch (InstallStoppedException)
-        {
-            stopped = true;
-            return Localization.InstallStopped;
-        }
-        catch (Exception exception) when (IsInstallFailure(exception) || exception is ArgumentException)
-        {
-            error = exception.Message;
-            throw;
-        }
-        finally
-        {
-            EndInstallRun(run, completed, stopped, error);
-            EndRowLoaderInstall();
-            LoaderInstallRun = null;
+            throw new InvalidOperationException(Localization.LoaderUpdateGameRunning);
         }
     }
 
@@ -755,10 +730,9 @@ public partial class MainViewModel
         }
         finally
         {
+            // a dialog shows the run until here, so its question does not come back for the moment before it closes
+            LoaderInstallRun = null;
             IsSetupBusy = false;
-            SetupProgress = 0;
-            SetupProgressStatus = null;
-            SetupProgressDetail = null;
         }
     }
 

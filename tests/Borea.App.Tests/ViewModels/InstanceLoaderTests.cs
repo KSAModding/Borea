@@ -196,6 +196,83 @@ public sealed class InstanceLoaderTests
     }
 
     [Fact]
+    public async Task SaveLoaderSetting_FailedInstall_ClosesTheModalFirst_AndKeepsTheSetting()
+    {
+        MainViewModel? shown = null;
+        (bool IsModalOpen, bool RowInstalls)? during = null;
+        using var harness = await CreateWithReleasesAsync(starMap: "0.4.8", download: () =>
+        {
+            during ??= (shown!.IsLoaderSettingModalOpen, shown.InstanceLoader!.Rows.Single().Install.IsInstalling);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
+        });
+        await OpenEmptyAsync(harness);
+        var viewModel = shown = harness.ViewModel;
+        await viewModel.SelectedInstance!.BeginEditLoaderSettingCommand.ExecuteAsync(null);
+        viewModel.IsLoaderSettingPinned = true;
+
+        // a version that the row does not offer, because it is older than the installed one
+        viewModel.SelectedLoaderSettingRelease = viewModel.LoaderSettingReleases.Single(choice => choice.VersionText == "0.4.7");
+
+        await viewModel.SaveLoaderSettingCommand.ExecuteAsync(null);
+
+        Assert.Equal((false, true), during);
+        Assert.False(viewModel.IsLoaderSettingModalOpen);
+        Assert.False(Assert.Single(viewModel.InstanceLoader!.Rows).Install.IsInstalling);
+        Assert.Single(viewModel.Toasts.Items, toast => toast.IsFailed);
+        var saved = await harness.Services.Instances.GetByIdAsync(viewModel.SelectedInstance!.InstanceId);
+        Assert.Equal(LoaderSetting.Automatic, saved!.Loader);
+    }
+
+    [Fact]
+    public async Task SaveLoaderSetting_CancelledInstall_KeepsTheSetting()
+    {
+        var downloading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var harness = await CreateWithReleasesAsync(starMap: "0.4.8", download: () =>
+            new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StreamContent(new InstallStopTests.StalledBody(downloading)) });
+        await OpenEmptyAsync(harness);
+        var viewModel = harness.ViewModel;
+        await viewModel.SelectedInstance!.BeginEditLoaderSettingCommand.ExecuteAsync(null);
+        viewModel.IsLoaderSettingPinned = true;
+        viewModel.SelectedLoaderSettingRelease = viewModel.LoaderSettingReleases.Single(choice => choice.VersionText == "0.4.7");
+
+        var save = viewModel.SaveLoaderSettingCommand.ExecuteAsync(null);
+        await downloading.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        viewModel.LoaderInstallRun!.StopCommand.Execute(null);
+        await save;
+
+        Assert.True(Assert.Single(viewModel.Toasts.Items).IsStopped);
+        var saved = await harness.Services.Instances.GetByIdAsync(viewModel.SelectedInstance!.InstanceId);
+        Assert.Equal(LoaderSetting.Automatic, saved!.Loader);
+    }
+
+    [Fact]
+    public async Task SaveLoaderSetting_WhileTheGameRuns_SaysSoInTheModal()
+    {
+        using var harness = await CreateWithReleasesAsync(starMap: null);
+        await OpenEmptyAsync(harness);
+        var viewModel = harness.ViewModel;
+        await viewModel.SelectedInstance!.BeginEditLoaderSettingCommand.ExecuteAsync(null);
+        harness.IsGameProcessRunning = () => true;
+
+        await viewModel.SaveLoaderSettingCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.IsLoaderSettingModalOpen);
+        Assert.Equal(harness.Localization.LoaderUpdateGameRunning, viewModel.SetupError);
+        Assert.Empty(viewModel.Toasts.Items);
+    }
+
+    [Fact]
+    public async Task InstallFromTheRow_FailedDownload_ShowsOneToast()
+    {
+        using var harness = await CreateWithReleasesAsync(starMap: null, download: () => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound));
+        await OpenEmptyAsync(harness);
+
+        await Assert.Single(harness.ViewModel.InstanceLoader!.Rows).InstallMissingCommand.ExecuteAsync(null);
+
+        Assert.Single(harness.ViewModel.Toasts.Items, toast => toast.IsFailed);
+    }
+
+    [Fact]
     public async Task SaveLoaderSetting_PinnedToAnOlderMissingVersion_InstallsItAndKeepsTheRecord()
     {
         using var harness = await CreateWithReleasesAsync(starMap: "0.4.8");
@@ -281,7 +358,7 @@ public sealed class InstanceLoaderTests
     /// A game folder, StarMap 0.4.6 to 0.4.8 in the index with their downloads, and <paramref name="starMap"/> recorded
     /// with its launch file. The release <paramref name="testing"/>, when given, is a testing release.
     /// </summary>
-    private static Task<ViewModelHarness> CreateWithReleasesAsync(string? starMap, string? testing = null) =>
+    private static Task<ViewModelHarness> CreateWithReleasesAsync(string? starMap, string? testing = null, Func<HttpResponseMessage>? download = null) =>
         ViewModelHarness.CreateAsync(
             async services =>
             {
@@ -297,7 +374,7 @@ public sealed class InstanceLoaderTests
                 await services.SettingsRepository.SaveAsync(settings);
             },
             respond: request => request.RequestUri?.AbsoluteUri is { } uri && (uri == DownloadUrl("0.4.7") || uri == DownloadUrl("0.4.8"))
-                ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(StarMapArchive) }
+                ? download?.Invoke() ?? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(StarMapArchive) }
                 : null,
             editSnapshot: json => WithStarMapReleases(json, testing));
 

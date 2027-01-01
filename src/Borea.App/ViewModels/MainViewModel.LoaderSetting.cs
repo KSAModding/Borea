@@ -281,9 +281,6 @@ public partial class MainViewModel
     [RelayCommand]
     private void CancelLoaderSettingModal()
     {
-        if (IsSetupBusy)
-            return;
-
         EditingLoaderSetting = null;
         _loaderSetting = null;
         InstanceError = null;
@@ -291,13 +288,13 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Installs the chosen version when it is missing, then saves the setting. A failed install keeps the modal open
-    /// with the error and saves nothing, so the instance never names a version that is not there.
+    /// Installs the chosen version when it is missing, then saves the setting. The modal closes once the install starts.
+    /// A failed or cancelled install saves nothing, so the instance never names a version that is not there.
     /// </summary>
     [RelayCommand]
     private async Task SaveLoaderSettingAsync()
     {
-        if (EditingLoaderSetting is not { } item || _loaderSetting is not { } context || LoaderSettingLoader is not { } loader || IsSetupBusy)
+        if (_services is not { } services || EditingLoaderSetting is not { } item || _loaderSetting is not { } context || LoaderSettingLoader is not { } loader || IsSetupBusy)
             return;
 
         LoaderSetting setting;
@@ -317,11 +314,18 @@ public partial class MainViewModel
             install = choice.CanInstall ? choice.Release : null;
         }
 
-        if (install is not null && !await InstallLoaderVersionAsync(loader.ModId, install))
-            return;
+        if (install is not null)
+        {
+            if (LoaderInstallRefusal(services) is { } refusal)
+            {
+                SetupError = refusal;
+                return;
+            }
 
-        if (EditingLoaderSetting != item)
-            return;
+            CancelLoaderSettingModal();
+            if (!await UpdateLoaderToAsync(loader.ModId, install))
+                return;
+        }
 
         await RunModalInstanceOperationAsync(instances => instances.UpdateAsync(item.InstanceId, instance =>
         {

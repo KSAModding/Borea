@@ -1218,8 +1218,8 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Installs the offered loader release beside the installed ones, through the Mod loader row so that the row shows
-    /// the install too. The modal closes first, so the install shows in Tasks and a failure shows as a toast. A good
+    /// Installs the offered loader release beside the installed ones. The modal closes first, so the Mod loader row and
+    /// the install card show the install and a failure shows as a toast. A good
     /// install clears the launch line, because the line names the problem that the install fixed. Play stays live during
     /// the download, so a newer launch can replace the line or the failure before the install ends, and then they stay.
     /// </summary>
@@ -1231,7 +1231,7 @@ public partial class MainViewModel
 
         var line = LaunchMessage;
         IsLaunchFailureOpen = false;
-        if (await InstallLoaderFromRowAsync(offer.LoaderId, offer.Release, replaced: null)
+        if (await UpdateLoaderToAsync(offer.LoaderId, offer.Release)
             && _launchLoaderOffer == offer && ReferenceEquals(LaunchMessage, line))
         {
             ClearLaunchFailure();

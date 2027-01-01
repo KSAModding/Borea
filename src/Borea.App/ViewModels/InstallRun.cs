@@ -44,12 +44,10 @@ public sealed partial class InstallRun : ObservableObject
     /// <summary>True while the running mod is past its download, so a stop waits until that mod is finished.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CancelText))]
-    [NotifyPropertyChangedFor(nameof(IsPlanning))]
     private bool _isFinishingMod;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
-    [NotifyPropertyChangedFor(nameof(IsPlanning))]
     private bool _isDownloading;
 
     [ObservableProperty]
@@ -90,11 +88,9 @@ public sealed partial class InstallRun : ObservableObject
 
     public string PauseText => IsPaused ? _localization.InstallResume : _localization.InstallPause;
 
-    /// <summary>True until the first report, because every report sets downloading or finishing, so nothing can pause yet and no percent exists.</summary>
-    public bool IsPlanning => !IsDownloading && !IsFinishingMod;
-
     /// <summary>What the player started. It stays the same for the whole run, so the lines around it do not move.</summary>
-    public string Name => TaskItem.Kind == TaskKind.ModListImport ? TaskItem.Title
+    public string Name => TaskItem.Kind == TaskKind.LoaderInstall ? TaskItem.NameWithVersion
+        : TaskItem.Kind == TaskKind.ModListImport ? TaskItem.Title
         : TaskItem.Subject ?? TaskItem.Title;
 
     /// <summary>What happens now: the size and the time left of a download, or the state. An install of several mods names the mod instead of the time.</summary>

@@ -118,7 +118,7 @@ public sealed partial class TaskItem : ObservableObject
         TaskKind.LibraryFolderChange => Localization.FormatTaskLibraryFolder(Subject ?? string.Empty),
         TaskKind.BackupRestore => Localization.FormatTaskBackupRestore(Subject ?? string.Empty),
         TaskKind.BackupDelete => Localization.FormatTaskBackupDelete(Subject ?? string.Empty),
-        TaskKind.LoaderInstall => Localization.FormatTaskInstall(LoaderInstallName),
+        TaskKind.LoaderInstall => Localization.FormatTaskInstall(NameWithVersion),
         TaskKind.BoreaUpdate => Localization.FormatTaskSelfUpdate(Version ?? string.Empty),
         TaskKind.GameBuildKeep => Localization.FormatTaskKeepGameBuild(Subject ?? string.Empty),
         TaskKind.SharedModCopy => Localization.TaskSharedModCopy,
@@ -130,7 +130,7 @@ public sealed partial class TaskItem : ObservableObject
     /// name because the toast of a finished install formats the version itself, so the
     /// title is the one place that joins the two.
     /// </summary>
-    private string LoaderInstallName
+    internal string NameWithVersion
     {
         get
         {

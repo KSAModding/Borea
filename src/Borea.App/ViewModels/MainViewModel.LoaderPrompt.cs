@@ -33,7 +33,7 @@ public partial class MainViewModel
 
     /// <summary>The listed loader the launch needs. Null while the modal is closed.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLoaderPromptOpen), nameof(LoaderPromptText))]
+    [NotifyPropertyChangedFor(nameof(IsLoaderPromptOpen), nameof(LoaderPromptText), nameof(LoaderPromptStartsAfterText))]
     private ModMetadata? _promptedLoader;
 
     /// <summary>
@@ -64,6 +64,9 @@ public partial class MainViewModel
 
     /// <summary>True when the pinned version is not installed and the index no longer offers it.</summary>
     public bool ShowUseAutomaticLoaderAction => PromptedLoaderPin is not null && PromptedLoaderUpdate is null;
+
+    /// <summary>What the player waits for while the modal installs the loader.</summary>
+    public string? LoaderPromptStartsAfterText => PromptedLoader is { } prompted ? Localization.FormatLoaderPromptStartsAfter(prompted.Name) : null;
 
     public string? LoaderPromptText => PromptedLoader is not { } loader
         ? null

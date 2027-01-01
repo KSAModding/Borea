@@ -5454,9 +5454,6 @@
   <data name="InstanceLoaderInstallFormat" xml:space="preserve">
     <value>安装 {0}</value>
   </data>
-  <data name="InstanceLoaderInstallingFormat" xml:space="preserve">
-    <value>正在安装 {0}…</value>
-  </data>
   <data name="InstanceLoaderModalHintFormat" xml:space="preserve">
     <value>选择用于启动 {0} 的模组加载器版本。其他实例各自的设置保持不变。</value>
   </data>

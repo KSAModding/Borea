@@ -3,212 +3,206 @@
              xmlns:ui="using:Borea.UI"
              xmlns:vm="using:Borea.App.ViewModels"
              xmlns:core="using:Borea.Core.Game"
+             xmlns:views="using:Borea.App.Views"
              x:Class="Borea.App.Views.Settings.GameSettings"
              x:DataType="vm:MainViewModel">
     <!-- Game: where KSA is, and the installed mod loader versions -->
     <ScrollViewer>
-        <StackPanel Margin="32,32,44,24" Spacing="6" IsEnabled="{Binding !IsSetupBusy}">
-            <TextBlock Classes="heading-md" Text="{Binding Localization.SetupGameDirectory}" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupGameDirectoryHint}" />
-            <Grid ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,6,0,0">
-                <TextBox Classes="small" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
-                <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseGameDirectory" />
-                <Panel Grid.Column="4">
-                    <Button Classes="primary" Content="{Binding Localization.SetupSave}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding !IsGameDirectorySuggested}" />
-                    <Button Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding IsGameDirectorySuggested}" />
+        <StackPanel Margin="32,32,44,24" Spacing="6">
+            <StackPanel Spacing="6" IsEnabled="{Binding !IsSetupBusy}">
+                <TextBlock Classes="heading-md" Text="{Binding Localization.SetupGameDirectory}" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupGameDirectoryHint}" />
+                <Grid ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,6,0,0">
+                    <TextBox Classes="small" Text="{Binding GameDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupGameDirectory}" />
+                    <Button Grid.Column="2" Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseGameDirectory" />
+                    <Panel Grid.Column="4">
+                        <Button Classes="primary" Content="{Binding Localization.SetupSave}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding !IsGameDirectorySuggested}" />
+                        <Button Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding SaveGameDirectoryCommand}" IsVisible="{Binding IsGameDirectorySuggested}" />
+                    </Panel>
+                </Grid>
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundGames}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding HasSeveralDetectedGames}" />
+                <ui:Table IsVisible="{Binding HasSeveralDetectedGames}">
+                    <ListBox Classes="radio-rows" ItemsSource="{Binding DetectedGames}" SelectedItem="{Binding SelectedDetectedGame}" AutomationProperties.Name="{Binding Localization.SetupFoundGames}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:DetectedGame">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="mono-md secondary">
+                                        <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding Version.RawVersion}" />
+                                    </TextBlock>
+                                    <TextBlock Classes="body-sm secondary" Text="{Binding Directory}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ui:Table>
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundGame}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsGameDirectorySuggested}" />
+                <!-- a folder above KSA: say so, and offer the one game below it -->
+                <TextBlock Classes="body-sm danger" Text="{Binding GameFolderProblemText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding GameFolderProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Grid ColumnDefinitions="*,8,Auto" Margin="0,2,0,0" IsVisible="{Binding GameFolderBelowText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Classes="body-sm secondary" Text="{Binding GameFolderBelowText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding UseGameFolderBelowCommand}" VerticalAlignment="Center" />
+                </Grid>
+                <!-- the game's version, or that there is none -->
+                <Panel HorizontalAlignment="Left" Margin="0,6,0,0">
+                    <ui:Chip Text="{Binding InstalledVersionText, StringFormat='KSA {0}'}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:Chip Text="{Binding Localization.HomeNoGameVersion}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" />
                 </Panel>
-            </Grid>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundGames}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding HasSeveralDetectedGames}" />
-            <ui:Table IsVisible="{Binding HasSeveralDetectedGames}">
-                <ListBox Classes="radio-rows" ItemsSource="{Binding DetectedGames}" SelectedItem="{Binding SelectedDetectedGame}" AutomationProperties.Name="{Binding Localization.SetupFoundGames}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="core:DetectedGame">
-                            <StackPanel Spacing="2">
-                                <TextBlock Classes="mono-md secondary">
-                                    <Run Text="KSA" /><Run Text=" " /><Run Text="{Binding Version.RawVersion}" />
-                                </TextBlock>
-                                <TextBlock Classes="body-sm secondary" Text="{Binding Directory}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </ui:Table>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundGame}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsGameDirectorySuggested}" />
-            <!-- a folder above KSA: say so, and offer the one game below it -->
-            <TextBlock Classes="body-sm danger" Text="{Binding GameFolderProblemText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding GameFolderProblemText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Grid ColumnDefinitions="*,8,Auto" Margin="0,2,0,0" IsVisible="{Binding GameFolderBelowText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Classes="body-sm secondary" Text="{Binding GameFolderBelowText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <Button Grid.Column="2" Classes="primary" Content="{Binding Localization.SetupUseThisFolder}" Command="{Binding UseGameFolderBelowCommand}" VerticalAlignment="Center" />
-            </Grid>
-            <!-- the game's version, or that there is none -->
-            <Panel HorizontalAlignment="Left" Margin="0,6,0,0">
-                <ui:Chip Text="{Binding InstalledVersionText, StringFormat='KSA {0}'}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <ui:Chip Text="{Binding Localization.HomeNoGameVersion}" IsVisible="{Binding InstalledVersionText, Converter={x:Static ObjectConverters.IsNull}}" />
-            </Panel>
 
-            <!-- on macOS a chosen folder never holds a build that Borea can start, so the section shows there only while it has rows or the line of a done delete -->
-            <StackPanel Spacing="6">
-                <StackPanel.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                        <Binding Path="ShowsAddGameBuild" />
-                        <Binding Path="ShowsKeptGameBuilds" />
-                        <Binding Path="KeptGameBuildMessage" Converter="{x:Static ObjectConverters.IsNotNull}" />
-                    </MultiBinding>
-                </StackPanel.IsVisible>
-                <Separator />
-                <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsGameBuildsTitle}" />
-                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGameBuildsHint}" TextWrapping="Wrap" />
-                <StackPanel Spacing="6" IsVisible="{Binding ShowsKeptGameBuilds}">
-                    <ItemsControl ItemsSource="{Binding KeptGameBuilds}" Margin="0,12,0,0">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Spacing="8" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:KeptGameBuildItem">
-                                <!-- the progress and a refusal get a row of their own, so a long translation does not squeeze the version -->
-                                <Grid ColumnDefinitions="*,16,Auto" RowDefinitions="Auto,Auto,Auto">
-                                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="16">
-                                            <SelectableTextBlock Classes="heading-sm" Text="{Binding VersionText}" ToolTip.Tip="{Binding Folder}" VerticalAlignment="Center" />
-                                            <TextBlock Classes="mono-md secondary" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                <!-- on macOS a chosen folder never holds a build that Borea can start, so the section shows there only while it has rows or the line of a done delete -->
+                <StackPanel Spacing="6">
+                    <StackPanel.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="ShowsAddGameBuild" />
+                            <Binding Path="ShowsKeptGameBuilds" />
+                            <Binding Path="KeptGameBuildMessage" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        </MultiBinding>
+                    </StackPanel.IsVisible>
+                    <Separator />
+                    <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsGameBuildsTitle}" />
+                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsGameBuildsHint}" TextWrapping="Wrap" />
+                    <StackPanel Spacing="6" IsVisible="{Binding ShowsKeptGameBuilds}">
+                        <ItemsControl ItemsSource="{Binding KeptGameBuilds}" Margin="0,12,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:KeptGameBuildItem">
+                                    <!-- the progress and a refusal get a row of their own, so a long translation does not squeeze the version -->
+                                    <Grid ColumnDefinitions="*,16,Auto" RowDefinitions="Auto,Auto,Auto">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                                <SelectableTextBlock Classes="heading-sm" Text="{Binding VersionText}" ToolTip.Tip="{Binding Folder}" VerticalAlignment="Center" />
+                                                <TextBlock Classes="mono-md secondary" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Classes="body-sm secondary" Text="{Binding UsedByText}" TextWrapping="Wrap" IsVisible="{Binding UsedByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            <SelectableTextBlock Classes="body-sm secondary" Text="{Binding GameFolderText}" TextWrapping="Wrap" IsVisible="{Binding GameFolderText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </StackPanel>
-                                        <TextBlock Classes="body-sm secondary" Text="{Binding UsedByText}" TextWrapping="Wrap" IsVisible="{Binding UsedByText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <SelectableTextBlock Classes="body-sm secondary" Text="{Binding GameFolderText}" TextWrapping="Wrap" IsVisible="{Binding GameFolderText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsRemoving}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" VerticalAlignment="Center">
+                                        <Button Grid.Column="2" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsRemoving}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" VerticalAlignment="Center">
+                                            <Button.Flyout>
+                                                <ui:ConfirmationFlyout Text="{Binding RemoveConfirmText}" Placement="BottomEdgeAlignedRight">
+                                                    <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" />
+                                                    <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding RemoveCommand}" />
+                                                </ui:ConfirmationFlyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="body-sm secondary" Text="{Binding RemovingText}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding IsRemoving}" />
+                                        <ui:Banner Grid.Row="2" Grid.ColumnSpan="3" Classes="compact danger" Margin="0,4,0,0" Message="{Binding RemoveError}" IsVisible="{Binding RemoveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding KeptGameBuildError}" IsVisible="{Binding KeptGameBuildError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <!-- outside the list, because the delete of the last build hides the list -->
+                    <TextBlock Classes="body-md secondary" Text="{Binding KeptGameBuildMessage}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding KeptGameBuildMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel Spacing="6" IsVisible="{Binding ShowsAddGameBuild}">
+                        <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupAddGameBuildHint}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                        <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.SetupAddGameBuild}" Click="BrowseGameBuildFolder" />
+                    </StackPanel>
+                    <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding AddGameBuildError}" IsVisible="{Binding AddGameBuildError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <Separator />
+
+                <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsLoadersTitle}" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLoadersHint}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-md muted" Text="{Binding Localization.InstanceLoaderNotInstalled}" Margin="0,12,0,0" IsVisible="{Binding HasNoLoaderVersions}" />
+                <ItemsControl ItemsSource="{Binding LoaderVersionItems}" Margin="0,12,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LoaderVersionItem">
+                            <Grid ColumnDefinitions="*,16,Auto" Margin="0,0,0,10">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <TextBlock Classes="heading-sm" Text="{Binding Title}" VerticalAlignment="Center" />
+                                        <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" VerticalAlignment="Center" ToolTip.Tip="{Binding CompatibilityToolTip}" AutomationProperties.HelpText="{Binding CompatibilityToolTip}" Text="{Binding CompatibilityText}" />
+                                    </WrapPanel>
+                                    <Panel ToolTip.Tip="{Binding UsedByToolTip}" IsVisible="{Binding UsedByText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <TextBlock Classes="body-sm secondary" Text="{Binding UsedByText}" TextTrimming="CharacterEllipsis" />
+                                    </Panel>
+                                    <SelectableTextBlock Classes="body-sm muted" Text="{Binding Version.DirectoryPath}" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsAdopted}" />
+                                </StackPanel>
+                                <Panel Grid.Column="2" VerticalAlignment="Center">
+                                    <Button Classes="danger" Content="{Binding RemoveText}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsAdopted}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}">
                                         <Button.Flyout>
-                                            <ui:ConfirmationFlyout Text="{Binding RemoveConfirmText}" Placement="BottomEdgeAlignedRight">
+                                            <ui:ConfirmationFlyout Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsLoaderRemoveConfirm}" Placement="BottomEdgeAlignedRight">
                                                 <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" />
-                                                <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding RemoveCommand}" />
+                                                <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" />
                                             </ui:ConfirmationFlyout>
                                         </Button.Flyout>
                                     </Button>
-                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="body-sm secondary" Text="{Binding RemovingText}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding IsRemoving}" />
-                                    <ui:Banner Grid.Row="2" Grid.ColumnSpan="3" Classes="compact danger" Margin="0,4,0,0" Message="{Binding RemoveError}" IsVisible="{Binding RemoveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding KeptGameBuildError}" IsVisible="{Binding KeptGameBuildError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </StackPanel>
-                <!-- outside the list, because the delete of the last build hides the list -->
-                <TextBlock Classes="body-md secondary" Text="{Binding KeptGameBuildMessage}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding KeptGameBuildMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <StackPanel Spacing="6" IsVisible="{Binding ShowsAddGameBuild}">
-                    <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupAddGameBuildHint}" TextWrapping="Wrap" Margin="0,12,0,0" />
-                    <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding Localization.SetupAddGameBuild}" Click="BrowseGameBuildFolder" />
-                </StackPanel>
-                <ui:Banner Classes="compact danger" Margin="0,6,0,0" Message="{Binding AddGameBuildError}" IsVisible="{Binding AddGameBuildError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            </StackPanel>
-
-            <Separator />
-
-            <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsLoadersTitle}" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsLoadersHint}" TextWrapping="Wrap" />
-            <TextBlock Classes="body-md muted" Text="{Binding Localization.InstanceLoaderNotInstalled}" Margin="0,12,0,0" IsVisible="{Binding HasNoLoaderVersions}" />
-            <ItemsControl ItemsSource="{Binding LoaderVersionItems}" Margin="0,12,0,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LoaderVersionItem">
-                        <Grid ColumnDefinitions="*,16,Auto" Margin="0,0,0,10">
-                            <StackPanel Spacing="2" VerticalAlignment="Center">
-                                <WrapPanel ItemSpacing="8" LineSpacing="4">
-                                    <TextBlock Classes="heading-sm" Text="{Binding Title}" VerticalAlignment="Center" />
-                                    <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" VerticalAlignment="Center" ToolTip.Tip="{Binding CompatibilityToolTip}" AutomationProperties.HelpText="{Binding CompatibilityToolTip}" Text="{Binding CompatibilityText}" />
-                                </WrapPanel>
-                                <Panel ToolTip.Tip="{Binding UsedByToolTip}" IsVisible="{Binding UsedByText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <TextBlock Classes="body-sm secondary" Text="{Binding UsedByText}" TextTrimming="CharacterEllipsis" />
+                                    <!-- Forget deletes nothing, so it does not ask -->
+                                    <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding IsAdopted}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" />
                                 </Panel>
-                                <SelectableTextBlock Classes="body-sm muted" Text="{Binding Version.DirectoryPath}" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsAdopted}" />
-                            </StackPanel>
-                            <Panel Grid.Column="2" VerticalAlignment="Center">
-                                <Button Classes="danger" Content="{Binding RemoveText}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding !IsAdopted}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}">
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="heading-sm" Text="{Binding Localization.SettingsLoaderInstallAnother}" Margin="0,12,0,0" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,6,0,0">
+                    <ComboBox Classes="small" ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DiscoverItem">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Classes="small" ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LoaderReleaseChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center" />
+                                    <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" />
+                                    <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" VerticalAlignment="Center" Text="{Binding CompatibilityText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <views:InstallSlot State="{Binding SelectedLoaderInstall}">
+                        <Button Classes="primary" Content="{Binding Localization.SetupInstallLoader}" Command="{Binding InstallLoaderCommand}" IsEnabled="{Binding CanInstallLoader}" VerticalAlignment="Center" />
+                    </views:InstallSlot>
+                </WrapPanel>
+
+                <TextBlock Classes="heading-sm" Text="{Binding Localization.SetupLoaderDirectory}" Margin="0,16,0,0" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupLoaderDirectoryHint}" TextWrapping="Wrap" />
+                <StackPanel Margin="0,6,0,0" Spacing="8">
+                    <TextBox Text="{Binding LoaderDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupLoaderDirectory}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseLoaderDirectory" />
+                        <Button Classes="secondary" Content="{Binding Localization.SetupUseExisting}" Command="{Binding AdoptLoaderCommand}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundLoader}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsLoaderDirectorySuggested}" />
+                <TextBlock Classes="body-md secondary" Text="{Binding SetupMessage}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding SetupMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ui:Banner Classes="compact danger" Margin="0,12,0,0" Message="{Binding SetupError}" IsVisible="{Binding SetupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <Separator />
+
+                <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsPresetsTitle}" />
+                <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsPresetsHint}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-md muted" Text="{Binding Localization.SettingsPresetsEmpty}" Margin="0,12,0,0" IsVisible="{Binding !SavedGameSettingsPresets.Count}" />
+                <ItemsControl ItemsSource="{Binding SavedGameSettingsPresets}" Margin="0,12,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GameSettingsPresetItem">
+                            <Grid ColumnDefinitions="*,16,Auto,16,Auto" Margin="0,0,0,8">
+                                <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="mono-md secondary" Text="{Binding VersionText}" VerticalAlignment="Center" />
+                                <Button Grid.Column="4" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" VerticalAlignment="Center">
                                     <Button.Flyout>
-                                        <ui:ConfirmationFlyout Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsLoaderRemoveConfirm}" Placement="BottomEdgeAlignedRight">
+                                        <ui:ConfirmationFlyout Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsPresetsDeleteConfirm}" Placement="BottomEdgeAlignedRight">
                                             <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" />
-                                            <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" />
+                                            <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding DeleteCommand}" />
                                         </ui:ConfirmationFlyout>
                                     </Button.Flyout>
                                 </Button>
-                                <!-- Forget deletes nothing, so it does not ask -->
-                                <Button Classes="danger" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" IsVisible="{Binding IsAdopted}" ToolTip.Tip="{Binding RemoveToolTip}" ToolTip.ShowOnDisabled="True" AutomationProperties.HelpText="{Binding RemoveToolTip}" />
-                            </Panel>
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <TextBlock Classes="heading-sm" Text="{Binding Localization.SettingsLoaderInstallAnother}" Margin="0,12,0,0" />
-            <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,6,0,0">
-                <ComboBox Classes="small" ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" AutomationProperties.Name="{Binding Localization.SetupLoader}" Width="200" IsVisible="{Binding ShowLoaderChoice}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:DiscoverItem">
-                            <TextBlock Text="{Binding Name}" />
+                            </Grid>
                         </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <ComboBox Classes="small" ItemsSource="{Binding LoaderInstallReleases}" SelectedItem="{Binding SelectedLoaderInstallRelease}" MinWidth="240" MaxDropDownHeight="300" AutomationProperties.Name="{Binding Localization.SettingsLoaderInstallAnother}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LoaderReleaseChoice">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center" />
-                                <ui:Chip VerticalAlignment="Center" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" />
-                                <ui:Chip Classes.positive="{Binding IsCompatible}" Classes.danger="{Binding IsIncompatible}" VerticalAlignment="Center" Text="{Binding CompatibilityText}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <Button Classes="primary" Content="{Binding Localization.SetupInstallLoader}" Command="{Binding InstallLoaderCommand}" IsEnabled="{Binding CanInstallLoader}" VerticalAlignment="Center" />
-            </WrapPanel>
-            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0" IsVisible="{Binding IsSetupBusy}">
-                <ProgressBar VerticalAlignment="Center" Value="{Binding SetupProgress}" Maximum="100" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.PauseText}" Command="{Binding LoaderInstallRun.TogglePauseCommand}" />
-                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.CancelText}" Command="{Binding LoaderInstallRun.StopCommand}" />
-                </StackPanel>
-            </Grid>
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" IsVisible="{Binding SetupProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Classes="body-sm secondary" Text="{Binding SetupProgressStatus}" VerticalAlignment="Center" />
-                <TextBlock Classes="mono-md secondary" Text="{Binding SetupProgressDetail}" VerticalAlignment="Center" IsVisible="{Binding SetupProgressDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding GameSettingsPresetError}" IsVisible="{Binding GameSettingsPresetError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
-
-            <TextBlock Classes="heading-sm" Text="{Binding Localization.SetupLoaderDirectory}" Margin="0,16,0,0" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupLoaderDirectoryHint}" TextWrapping="Wrap" />
-            <StackPanel Margin="0,6,0,0" Spacing="8">
-                <TextBox Text="{Binding LoaderDirectoryInput}" AutomationProperties.Name="{Binding Localization.SetupLoaderDirectory}" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="secondary" Content="{Binding Localization.SetupBrowse}" Click="BrowseLoaderDirectory" />
-                    <Button Classes="secondary" Content="{Binding Localization.SetupUseExisting}" Command="{Binding AdoptLoaderCommand}" />
-                </StackPanel>
-            </StackPanel>
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SetupFoundLoader}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding IsLoaderDirectorySuggested}" />
-            <TextBlock Classes="body-md secondary" Text="{Binding SetupMessage}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding SetupMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <ui:Banner Classes="compact danger" Margin="0,12,0,0" Message="{Binding SetupError}" IsVisible="{Binding SetupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-            <Separator />
-
-            <TextBlock Classes="heading-md" Text="{Binding Localization.SettingsPresetsTitle}" />
-            <TextBlock Classes="body-sm secondary" Text="{Binding Localization.SettingsPresetsHint}" TextWrapping="Wrap" />
-            <TextBlock Classes="body-md muted" Text="{Binding Localization.SettingsPresetsEmpty}" Margin="0,12,0,0" IsVisible="{Binding !SavedGameSettingsPresets.Count}" />
-            <ItemsControl ItemsSource="{Binding SavedGameSettingsPresets}" Margin="0,12,0,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:GameSettingsPresetItem">
-                        <Grid ColumnDefinitions="*,16,Auto,16,Auto" Margin="0,0,0,8">
-                            <TextBlock Classes="heading-sm" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" Classes="mono-md secondary" Text="{Binding VersionText}" VerticalAlignment="Center" />
-                            <Button Grid.Column="4" Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" VerticalAlignment="Center">
-                                <Button.Flyout>
-                                    <ui:ConfirmationFlyout Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.SettingsPresetsDeleteConfirm}" Placement="BottomEdgeAlignedRight">
-                                        <Button Classes="secondary" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryCancel}" />
-                                        <Button Classes="danger" Content="{Binding $parent[Window].((vm:MainViewModel)DataContext).Localization.LibraryDelete}" Command="{Binding DeleteCommand}" />
-                                    </ui:ConfirmationFlyout>
-                                </Button.Flyout>
-                            </Button>
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <ui:Banner Classes="compact danger" Margin="0,8,0,0" Message="{Binding GameSettingsPresetError}" IsVisible="{Binding GameSettingsPresetError, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

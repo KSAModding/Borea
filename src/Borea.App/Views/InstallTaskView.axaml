@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Borea.App.ViewModels"
+             xmlns:views="using:Borea.App.Views"
+             x:Class="Borea.App.Views.InstallTaskView"
+             x:DataType="vm:InstallRun">
+    <!-- the running install inside the dialog that waits for it before the game starts, with the lines and buttons of the install card -->
+    <StackPanel Spacing="12">
+        <StackPanel Spacing="4">
+            <TextBlock Classes="heading-sm" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock Classes="body-md secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
+        </StackPanel>
+        <views:InstallTaskControls />
+    </StackPanel>
+</UserControl>

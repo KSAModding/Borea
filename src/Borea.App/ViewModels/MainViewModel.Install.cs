@@ -17,14 +17,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Borea.App.ViewModels;
 
-/// <summary>What InstallProgressView shows: how far an install is, and the run that Pause and Cancel act on, or null while there is none.</summary>
-internal interface IInstallProgress
-{
-    double Progress { get; }
-
-    InstallRun? Run { get; }
-}
-
 /// <summary>A row, notice or dialog that starts an install. It holds what the install asks and says, and <see cref="Install"/> what it does.</summary>
 internal interface IInstallRow
 {

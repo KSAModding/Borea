@@ -342,6 +342,12 @@ public partial class MainViewModel
         QueuePreferenceSave(preferences => preferences.WithDismissedLoaderUpdate(key));
     }
 
+    /// <summary>Why no loader can be installed now, or null.</summary>
+    private string? LoaderInstallRefusal(BoreaServices services)
+        => IsGameRunning(services) ? Localization.LoaderUpdateGameRunning
+            : IsChangingLibraryFolder ? Localization.LibraryFolderBusy
+            : null;
+
     /// <summary>
     /// Installs <paramref name="release"/> beside the installed versions of the loader,
     /// as the usual loader install task. False when it did not install.
@@ -356,13 +362,13 @@ public partial class MainViewModel
         if (_services is not { } services || IsSetupBusy)
             return false;
 
-        if (IsGameRunning(services))
+        if (LoaderInstallRefusal(services) is { } refusal)
         {
-            SetupError = Localization.LoaderUpdateGameRunning;
+            SetupError = refusal;
 
             // an open modal shows the error itself
-            if (!IsLoaderPromptOpen && !IsLoaderSettingModalOpen)
-                ShowErrorToast(() => Localization.LoaderUpdateGameRunning);
+            if (!IsLoaderPromptOpen)
+                ShowErrorToast(() => refusal);
             return false;
         }
 
@@ -375,6 +381,10 @@ public partial class MainViewModel
                 await RemoveReplacedLoaderVersionAsync(current, loaderId, old, release.Version);
             return message;
         });
+
+        // a failed task has its own toast, so this one is for what went wrong before or after it
+        if (SetupError is { } error && !IsLoaderPromptOpen && Tasks.History.FirstOrDefault()?.FailureReason != error)
+            ShowErrorToast(() => Localization.FormatToastInstallFailed($"{loaderId} {release.Version}"), error);
 
         // the version goes beside the others, and the record moves to it only by the record rule, so the store says whether it is there
         return SetupError is null
