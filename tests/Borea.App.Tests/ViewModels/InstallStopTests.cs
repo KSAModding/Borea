@@ -92,7 +92,7 @@ public sealed class InstallStopTests
         var changed = new List<string?>();
         run.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-        run.Report(phase);
+        run.Report(new InstallProgress("first", ModVersion.Parse("1.0.0"), phase, null), null);
 
         Assert.False(run.IsPlanning);
         Assert.Contains(nameof(InstallRun.IsPlanning), changed);
@@ -134,11 +134,11 @@ public sealed class InstallStopTests
         var (localization, run) = NewRun();
         Assert.False(run.TogglePauseCommand.CanExecute(null));
 
-        run.Report(InstallPhase.Downloading);
+        run.Report(new InstallProgress("first", ModVersion.Parse("1.0.0"), InstallPhase.Downloading, null), null);
         Assert.True(run.TogglePauseCommand.CanExecute(null));
         Assert.Equal(localization.InstallPause, run.PauseText);
 
-        run.Report(InstallPhase.Extracting);
+        run.Report(new InstallProgress("first", ModVersion.Parse("1.0.0"), InstallPhase.Extracting, null), null);
         Assert.False(run.TogglePauseCommand.CanExecute(null));
     }
 

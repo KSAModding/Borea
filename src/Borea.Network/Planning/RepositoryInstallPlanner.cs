@@ -85,7 +85,7 @@ public sealed class RepositoryInstallPlanner : IInstallPlanner
             if (states > SearchLimit)
             {
                 var conflict = new PlanningMessage("planning", PlanningMessageKind.SearchLimit) { Limit = SearchLimit, Value = string.Join(", ", groupRoots.Count > 0 ? ids.Where(groupRoots.ContainsKey) : ids) };
-                return new InstallPlan(request.Instance.InstanceId, InstallPlanningState.Capture(request.Instance), [], [], [], [], [conflict], []);
+                return new InstallPlan(request.Instance.InstanceId, InstallPlanningState.Capture(request.Instance), [], [], [], [], [conflict], []) { Request = request };
             }
             foreach (var pair in bestAssigned) chosen[pair.Key] = pair.Value;
         }
@@ -436,7 +436,7 @@ public sealed class RepositoryInstallPlanner : IInstallPlanner
         var ordered = OrderOperations(request, result.Selected).Where(value => !IsContent(value.Release)).ToList();
         var selections = result.Selected.Values.Where(value => !IsContent(value.Release)).OrderBy(value => value.Release.ModId, ModIds.Comparer).Select(value => new PlannedSelection(value.Release, value.Reason, IsInstalled(request, value.Release))).ToList();
         var operations = ordered.Where(value => !IsInstalled(request, value.Release)).Select(value => new PlannedInstall(value.Release, value.Reason, Compatibility.Evaluate(value.Release, request.GameVersion), request.TargetPlatform is { } target ? Compatibility.EvaluateOs(value.Release.Os, target) : null)).ToList();
-        return new InstallPlan(request.Instance.InstanceId, InstallPlanningState.Capture(request.Instance), selections, operations, result.Warnings, result.Unresolved, result.Conflicts, result.Choices);
+        return new InstallPlan(request.Instance.InstanceId, InstallPlanningState.Capture(request.Instance), selections, operations, result.Warnings, result.Unresolved, result.Conflicts, result.Choices) { Request = request };
     }
 
     private static IReadOnlyList<RequestedMod> OrderOperations(InstallPlanningRequest request, Dictionary<string, RequestedMod> selected)

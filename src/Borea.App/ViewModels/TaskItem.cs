@@ -190,6 +190,13 @@ public sealed partial class TaskItem : ObservableObject
         OnPropertyChanged(nameof(InstanceName));
     }
 
+    /// <summary>A task whose install waits for its turn.</summary>
+    internal void MarkWaiting()
+    {
+        if (State == TaskState.Running)
+            State = TaskState.Waiting;
+    }
+
     internal void MarkRunning()
     {
         if (State == TaskState.Waiting)

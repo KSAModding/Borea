@@ -663,7 +663,7 @@ public partial class MainViewModel
             row.ProgressDetail = text.Detail;
             if (row.Run is { } run)
             {
-                run.Report(value.Phase);
+                run.Report(value, text.HasPercent ? text.Percent : null);
                 run.TaskItem.Report(text);
             }
         }

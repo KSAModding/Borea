@@ -148,7 +148,7 @@ public sealed class UpdateAllModalTests
             var stop = progress.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand);
             var checking = (bar.IsIndeterminate, pause.IsEffectivelyEnabled, stop.IsEffectivelyEnabled, VisibleTexts(window).Contains(localization.UpdateChecking));
 
-            updateAll.Run!.Report(InstallPhase.Downloading);
+            updateAll.Run!.Report(new InstallProgress("alpha", ModVersion.Parse("1.0.0"), InstallPhase.Downloading, null), null);
             await SettleAsync(window);
             var reported = (bar.IsIndeterminate, pause.IsEffectivelyEnabled);
 

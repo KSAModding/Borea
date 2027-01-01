@@ -6105,6 +6105,18 @@
   <data name="InstallDownloadingFormat" xml:space="preserve">
     <value>{0} wird heruntergeladen</value>
   </data>
+  <data name="InstallWordDownloading" xml:space="preserve">
+    <value>Lädt herunter</value>
+  </data>
+  <data name="InstallWordInstalling" xml:space="preserve">
+    <value>Wird installiert</value>
+  </data>
+  <data name="InstallPreparing" xml:space="preserve">
+    <value>Wird vorbereitet</value>
+  </data>
+  <data name="InstallCountFormat" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
   <data name="InstallPausedFormat" xml:space="preserve">
     <value>{0} pausiert</value>
   </data>

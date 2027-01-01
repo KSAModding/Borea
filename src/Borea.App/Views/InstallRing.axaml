@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Borea.UI"
+             xmlns:views="using:Borea.App.Views"
+             x:Class="Borea.App.Views.InstallRing"
+             VerticalAlignment="Center">
+    <ui:ProgressRing Classes.large="{Binding $parent[views:InstallRing].IsLarge}"
+                     Classes.muted="{Binding $parent[views:InstallRing].Mark.IsMuted, FallbackValue={x:False}}"
+                     Value="{Binding $parent[views:InstallRing].Mark.Progress, FallbackValue=0}"
+                     IsIndeterminate="{Binding $parent[views:InstallRing].Mark.IsTurning, FallbackValue={x:True}}"
+                     ToolTip.Tip="{Binding $parent[views:InstallRing].Mark.Word, FallbackValue={x:Null}}"
+                     ToolTip.ShowOnDisabled="True"
+                     AutomationProperties.Name="{Binding $parent[views:InstallRing].Mark.Word, FallbackValue={x:Null}}" />
+</UserControl>

@@ -685,7 +685,7 @@ public partial class MainViewModel
             SetupProgress = text.Percent;
             SetupProgressStatus = text.Status;
             SetupProgressDetail = text.Detail;
-            run.Report(value.Phase);
+            run.Report(value, text.HasPercent ? text.Percent : null);
             run.TaskItem.Report(text);
         }
 

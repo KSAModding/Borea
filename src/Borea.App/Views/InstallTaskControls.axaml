@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Borea.App.ViewModels"
+             x:Class="Borea.App.Views.InstallTaskControls"
+             x:DataType="vm:InstallRun">
+    <!-- the bar of a running install and its buttons, Pause or Resume and Cancel -->
+    <StackPanel Spacing="12">
+        <ProgressBar Value="{Binding Mark.Progress}" Maximum="100" IsIndeterminate="{Binding Mark.IsTurning}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="secondary" Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding TaskItem.CanPause}" />
+            <Button Classes="secondary" Content="{Binding CancelText}" Command="{Binding StopCommand}" IsVisible="{Binding TaskItem.CanStop}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

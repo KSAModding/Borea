@@ -4940,6 +4940,15 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatInstallDownloading(string content)
         => string.Format(CultureInfo.CurrentCulture, Resources.InstallDownloadingFormat, content);
 
+    public string InstallWordDownloading => Resources.InstallWordDownloading;
+
+    public string InstallWordInstalling => Resources.InstallWordInstalling;
+
+    public string InstallPreparing => Resources.InstallPreparing;
+
+    public string FormatInstallCount(int position, int count)
+        => string.Format(CultureInfo.CurrentCulture, Resources.InstallCountFormat, position, count);
+
     public string FormatInstallPaused(string content)
         => string.Format(CultureInfo.CurrentCulture, Resources.InstallPausedFormat, content);
 

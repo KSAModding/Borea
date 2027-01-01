@@ -23,11 +23,14 @@ internal sealed class InstallProgressText
     private readonly TimeProvider _time;
     private readonly Queue<(TimeSpan At, long Bytes)> _samples = new();
     private readonly long _started;
+    private readonly Func<string, string> _nameOf;
     private (int Step, string ModId)? _operation;
 
-    public InstallProgressText(LocalizationService localization, TimeProvider? time = null)
+    /// <param name="nameOf">The name of a mod by its id. Null shows the id.</param>
+    public InstallProgressText(LocalizationService localization, TimeProvider? time = null, Func<string, string>? nameOf = null)
     {
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _nameOf = nameOf ?? (modId => modId);
         _time = time ?? TimeProvider.System;
         _started = _time.GetTimestamp();
     }
@@ -70,7 +73,7 @@ internal sealed class InstallProgressText
 
     private string StatusOf(InstallProgress value)
     {
-        var name = $"{value.ModId} {value.Version}";
+        var name = $"{_nameOf(value.ModId)} {value.Version}";
         var text = value.Phase switch
         {
             InstallPhase.Downloading when IsPaused => _localization.FormatInstallPaused(name),
@@ -85,9 +88,7 @@ internal sealed class InstallProgressText
 
     private string? DetailOf(DownloadProgress bytes)
     {
-        var size = bytes.TotalBytes <= 0
-            ? Megabytes(bytes.BytesDownloaded)
-            : _localization.FormatInstallSize(Number(bytes.BytesDownloaded), Megabytes(bytes.TotalBytes));
+        var size = SizeOf(_localization, bytes);
         if (bytes.IsPaused)
         {
             _samples.Clear();
@@ -102,6 +103,11 @@ internal sealed class InstallProgressText
         var left = bytes.TotalBytes > 0 ? TimeLeft(now, bytes) : null;
         return left is null ? size : $"{size}, {left}";
     }
+
+    /// <summary>"12.4 of 38.0 MB", or what came so far while the total is not known.</summary>
+    internal static string SizeOf(LocalizationService localization, DownloadProgress bytes) => bytes.TotalBytes <= 0
+        ? Megabytes(bytes.BytesDownloaded)
+        : localization.FormatInstallSize(Number(bytes.BytesDownloaded), Megabytes(bytes.TotalBytes));
 
     private string? TimeLeft(TimeSpan now, DownloadProgress bytes)
     {

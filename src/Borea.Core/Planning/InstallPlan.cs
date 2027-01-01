@@ -28,6 +28,10 @@ public sealed class InstallPlan
     public IReadOnlyList<PlanningMessage> UnresolvedChoices { get; }
     public IReadOnlyList<PlanningMessage> Conflicts { get; }
     public IReadOnlyList<PlanningChoice> Choices { get; }
+
+    /// <summary>What the planner was asked, so that the same request can be planned again after the instance changed. Null for a plan that no planner made.</summary>
+    public InstallPlanningRequest? Request { get; init; }
+
     public bool IsReady => UnresolvedChoices.Count == 0 && Conflicts.Count == 0;
 
     public InstallPlan(Guid instanceId, InstallPlanningState instanceState, IReadOnlyList<PlannedSelection> selections, IReadOnlyList<PlannedInstall> operations, IReadOnlyList<PlanningMessage> warnings, IReadOnlyList<PlanningMessage> unresolvedChoices, IReadOnlyList<PlanningMessage> conflicts, IReadOnlyList<PlanningChoice> choices)
@@ -44,9 +48,9 @@ public sealed class InstallPlan
 
     /// <summary>The same plan, guarded against <paramref name="instanceState"/> instead of the state it was planned against.</summary>
     public InstallPlan WithInstanceState(InstallPlanningState instanceState)
-        => new(InstanceId, instanceState, Selections, Operations, Warnings, UnresolvedChoices, Conflicts, Choices);
+        => new(InstanceId, instanceState, Selections, Operations, Warnings, UnresolvedChoices, Conflicts, Choices) { Request = Request };
 
     /// <summary>The same plan with <paramref name="warnings"/> after its own warnings.</summary>
     public InstallPlan WithWarnings(IReadOnlyList<PlanningMessage> warnings)
-        => warnings.Count == 0 ? this : new(InstanceId, InstanceState, Selections, Operations, [.. Warnings, .. warnings], UnresolvedChoices, Conflicts, Choices);
+        => warnings.Count == 0 ? this : new(InstanceId, InstanceState, Selections, Operations, [.. Warnings, .. warnings], UnresolvedChoices, Conflicts, Choices) { Request = Request };
 }
