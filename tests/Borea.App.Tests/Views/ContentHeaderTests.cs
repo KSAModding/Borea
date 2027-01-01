@@ -280,7 +280,7 @@ public sealed class ContentHeaderTests
             var header = page.GetVisualDescendants().OfType<ContentHeaderPanel>().Single();
             var problems = new List<string>();
             var buttons = header.Children[2].GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).ToList();
-            // while an install stops, words take the place of Pause and Stop, and only the menu stays
+            // while an install stops, words take the place of Pause and Cancel, and only the menu stays
             if (buttons.Count < (state == HeaderState.Stopping ? 1 : pack ? 3 : 2))
                 problems.Add($"only {buttons.Count} buttons show in the header");
             if (state == HeaderState.Stopping)

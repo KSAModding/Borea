@@ -70,11 +70,11 @@ public sealed class ToastViewModelTests
         var updates = End(viewModel, TaskKind.UpdateAll, TaskState.Stopped, subject: null, stoppedAfter: (1, 2));
         var nothing = End(viewModel, TaskKind.UpdateAll, TaskState.Stopped, subject: null);
 
-        Assert.Equal("Install of AdvancedFlightComputer stopped", partial.Message);
+        Assert.Equal("Install of AdvancedFlightComputer cancelled", partial.Message);
         Assert.Equal("2 of 3 mods installed", partial.Detail);
         Assert.True(partial.CanShowDetails);
         Assert.Equal("1 of 2 mods updated", updates.Detail);
-        Assert.Equal("Update of the mods in Main stopped", nothing.Message);
+        Assert.Equal("Update of the mods in Main cancelled", nothing.Message);
         Assert.False(nothing.HasDetail);
     }
 
@@ -101,7 +101,7 @@ public sealed class ToastViewModelTests
 
         harness.Localization.TrySetCulture("de");
 
-        Assert.Equal("Installation von Starter Pack gestoppt", toast.Message);
+        Assert.Equal("Installation von Starter Pack abgebrochen", toast.Message);
         Assert.Equal("1 von 2 Mods installiert", toast.Detail);
     }
 

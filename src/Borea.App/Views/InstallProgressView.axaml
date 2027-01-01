@@ -25,9 +25,9 @@
                 <ui:Icon Kind="Play" Size="16" Weight="Fill" IsVisible="{Binding Run.IsPaused, FallbackValue={x:False}}" />
             </Panel>
         </Button>
-        <Button Classes="icon" Command="{Binding Run.StopCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.StopText}" AutomationProperties.Name="{Binding Run.StopText}">
+        <Button Classes="icon" Command="{Binding Run.StopCommand}" IsVisible="{Binding !Run.IsStopping, FallbackValue={x:True}}" ToolTip.Tip="{Binding Run.CancelText}" AutomationProperties.Name="{Binding Run.CancelText}">
             <ui:Icon Kind="X" Size="16" />
         </Button>
-        <TextBlock Classes="body-sm secondary" Text="{Binding Run.StopText}" VerticalAlignment="Center" IsVisible="{Binding Run.IsStopping, FallbackValue={x:False}}" />
+        <TextBlock Classes="body-sm secondary" Text="{Binding Run.CancelText}" VerticalAlignment="Center" IsVisible="{Binding Run.IsStopping, FallbackValue={x:False}}" />
     </StackPanel>
 </UserControl>

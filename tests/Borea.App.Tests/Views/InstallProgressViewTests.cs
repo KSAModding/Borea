@@ -18,7 +18,7 @@ public sealed class InstallProgressViewTests
     private sealed record Shown(double Value, bool Moves, double Line, bool[] Enabled, IconKind?[] Icons, object?[] Commands, object?[] Tips, object?[] Words);
 
     [Fact]
-    public async Task ARow_ShowsItsProgressWithPauseAndStop_AndWhatItsRunDoes()
+    public async Task ARow_ShowsItsProgressWithPauseAndCancel_AndWhatItsRunDoes()
     {
         using var harness = await ViewModelHarness.CreateAsync();
         var text = harness.Localization;
@@ -74,11 +74,11 @@ public sealed class InstallProgressViewTests
         Assert.Equal([true, true], downloading.Enabled);
         Assert.Equal([run.TogglePauseCommand, run.StopCommand], downloading.Commands);
         Assert.Equal([IconKind.Pause, IconKind.X], downloading.Icons);
-        Assert.Equal([text.InstallPause, text.InstallStop], downloading.Tips);
+        Assert.Equal([text.InstallPause, text.LibraryCancel], downloading.Tips);
         Assert.Empty(downloading.Words);
 
         Assert.Equal([IconKind.Play, IconKind.X], paused.Icons);
-        Assert.Equal([text.InstallResume, text.InstallStop], paused.Tips);
+        Assert.Equal([text.InstallResume, text.LibraryCancel], paused.Tips);
 
         Assert.Empty(stopping.Commands);
         Assert.Equal([text.InstallStopping], stopping.Words);

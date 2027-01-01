@@ -1933,7 +1933,7 @@
     <value>已完成</value>
   </data>
   <data name="TaskStopped" xml:space="preserve">
-    <value>已停止</value>
+    <value>已取消</value>
   </data>
   <data name="TaskFailed" xml:space="preserve">
     <value>失败</value>
@@ -1990,19 +1990,19 @@
     <value>已将 KSA {0} 保留在 Game Builds 中</value>
   </data>
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
-    <value>已停止安装 {0}</value>
+    <value>已取消安装 {0}</value>
   </data>
   <data name="ToastLibraryFolderStopped" xml:space="preserve">
-    <value>已停止移动内容库</value>
+    <value>已取消移动内容库</value>
   </data>
   <data name="ToastGameBuildKeepStoppedFormat" xml:space="preserve">
-    <value>已停止复制 KSA {0}</value>
+    <value>已取消复制 KSA {0}</value>
   </data>
   <data name="ToastUpdateStoppedFormat" xml:space="preserve">
-    <value>已停止更新 {0}</value>
+    <value>已取消更新 {0}</value>
   </data>
   <data name="ToastUpdateAllStoppedFormat" xml:space="preserve">
-    <value>已停止更新 {0} 中的模组</value>
+    <value>已取消更新 {0} 中的模组</value>
   </data>
   <data name="ToastStoppedInstalledFormat" xml:space="preserve">
     <value>已安装 {0}/{1} 个模组</value>
@@ -6129,9 +6129,6 @@
   <data name="InstallMinutesLeftFormat" xml:space="preserve">
     <value>约剩 {0} 分钟</value>
   </data>
-  <data name="InstallStop" xml:space="preserve">
-    <value>停止</value>
-  </data>
   <data name="InstallPause" xml:space="preserve">
     <value>暂停</value>
   </data>
@@ -6139,25 +6136,25 @@
     <value>继续</value>
   </data>
   <data name="InstallStopping" xml:space="preserve">
-    <value>正在停止</value>
+    <value>正在取消</value>
   </data>
   <data name="InstallStoppingAfterMod" xml:space="preserve">
-    <value>完成此模组后停止</value>
+    <value>完成此模组后取消</value>
   </data>
   <data name="InstallRecoveryFolderFormat" xml:space="preserve">
     <value>原有文件保留在 {0}。</value>
   </data>
   <data name="InstallStopped" xml:space="preserve">
-    <value>安装已停止。</value>
+    <value>安装已取消。</value>
   </data>
   <data name="InstallStoppedAfterFormat" xml:space="preserve">
-    <value>已停止，已安装 {0}/{1} 个模组。</value>
+    <value>已取消，已安装 {0}/{1} 个模组。</value>
   </data>
   <data name="UpdateStopped" xml:space="preserve">
-    <value>更新已停止。</value>
+    <value>更新已取消。</value>
   </data>
   <data name="UpdateStoppedAfterFormat" xml:space="preserve">
-    <value>已停止，已更新 {0}/{1} 个模组。</value>
+    <value>已取消，已更新 {0}/{1} 个模组。</value>
   </data>
   <data name="InstallClosing" xml:space="preserve">
     <value>Borea 正在停止仍运行的任务，完成后会退出。</value>

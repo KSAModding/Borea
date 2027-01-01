@@ -339,7 +339,7 @@ public sealed class RowClickTests
     }
 
     [Fact]
-    public async Task ContentRow_PauseAndStop_ReachTheRunAndLeaveTheModPageClosed()
+    public async Task ContentRow_PauseAndCancel_ReachTheRunAndLeaveTheModPageClosed()
     {
         using var harness = await InstanceAsync();
         var viewModel = harness.ViewModel;
@@ -829,7 +829,7 @@ public sealed class RowClickTests
     }
 
     [Fact]
-    public async Task DiscoverRow_PauseAndStop_ReachTheRunAndLeaveTheModPageClosed()
+    public async Task DiscoverRow_PauseAndCancel_ReachTheRunAndLeaveTheModPageClosed()
     {
         using var harness = await DiscoverAsync();
         var viewModel = harness.ViewModel;
@@ -855,9 +855,9 @@ public sealed class RowClickTests
         Assert.Null(selected);
     }
 
-    /// <summary>The plan of a vehicle or save has no run, so Pause and Stop have no command and are off, although their IsEnabled stays true.</summary>
+    /// <summary>The plan of a vehicle or save has no run, so Pause and Cancel have no command and are off, although their IsEnabled stays true.</summary>
     [Fact]
-    public async Task DiscoverRow_PauseAndStopWhileTheyAreOff_LeaveTheModPageClosed()
+    public async Task DiscoverRow_PauseAndCancelWhileTheyAreOff_LeaveTheModPageClosed()
     {
         using var harness = await DiscoverAsync();
         var viewModel = harness.ViewModel;
@@ -1038,7 +1038,7 @@ public sealed class RowClickTests
     }
 
     [Fact]
-    public async Task PackRow_PauseAndStop_ReachTheRunAndLeaveThePackPageClosed()
+    public async Task PackRow_PauseAndCancel_ReachTheRunAndLeaveThePackPageClosed()
     {
         using var harness = await PacksAsync();
         var viewModel = harness.ViewModel;

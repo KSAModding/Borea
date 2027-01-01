@@ -1942,7 +1942,7 @@
     <value>Fertig</value>
   </data>
   <data name="TaskStopped" xml:space="preserve">
-    <value>Gestoppt</value>
+    <value>Abgebrochen</value>
   </data>
   <data name="TaskFailed" xml:space="preserve">
     <value>Fehlgeschlagen</value>
@@ -1999,19 +1999,19 @@
     <value>KSA {0} in Game Builds behalten</value>
   </data>
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
-    <value>Installation von {0} gestoppt</value>
+    <value>Installation von {0} abgebrochen</value>
   </data>
   <data name="ToastLibraryFolderStopped" xml:space="preserve">
-    <value>Verschieben der Bibliothek gestoppt</value>
+    <value>Verschieben der Bibliothek abgebrochen</value>
   </data>
   <data name="ToastGameBuildKeepStoppedFormat" xml:space="preserve">
-    <value>Kopie von KSA {0} gestoppt</value>
+    <value>Kopie von KSA {0} abgebrochen</value>
   </data>
   <data name="ToastUpdateStoppedFormat" xml:space="preserve">
-    <value>Aktualisierung von {0} gestoppt</value>
+    <value>Aktualisierung von {0} abgebrochen</value>
   </data>
   <data name="ToastUpdateAllStoppedFormat" xml:space="preserve">
-    <value>Aktualisierung der Mods in {0} gestoppt</value>
+    <value>Aktualisierung der Mods in {0} abgebrochen</value>
   </data>
   <data name="ToastStoppedInstalledFormat" xml:space="preserve">
     <value>{0} von {1} Mods installiert</value>
@@ -6129,9 +6129,6 @@
   <data name="InstallMinutesLeftFormat" xml:space="preserve">
     <value>noch etwa {0} min</value>
   </data>
-  <data name="InstallStop" xml:space="preserve">
-    <value>Stoppen</value>
-  </data>
   <data name="InstallPause" xml:space="preserve">
     <value>Pausieren</value>
   </data>
@@ -6139,25 +6136,25 @@
     <value>Fortsetzen</value>
   </data>
   <data name="InstallStopping" xml:space="preserve">
-    <value>Wird gestoppt</value>
+    <value>Wird abgebrochen</value>
   </data>
   <data name="InstallStoppingAfterMod" xml:space="preserve">
-    <value>Stoppt nach dieser Mod</value>
+    <value>Abbruch nach dieser Mod</value>
   </data>
   <data name="InstallRecoveryFolderFormat" xml:space="preserve">
     <value>Die vorherigen Dateien liegen in {0}.</value>
   </data>
   <data name="InstallStopped" xml:space="preserve">
-    <value>Installation gestoppt.</value>
+    <value>Installation abgebrochen.</value>
   </data>
   <data name="InstallStoppedAfterFormat" xml:space="preserve">
-    <value>Gestoppt. {0} von {1} Mods installiert.</value>
+    <value>Abgebrochen. {0} von {1} Mods installiert.</value>
   </data>
   <data name="UpdateStopped" xml:space="preserve">
-    <value>Aktualisierung gestoppt.</value>
+    <value>Aktualisierung abgebrochen.</value>
   </data>
   <data name="UpdateStoppedAfterFormat" xml:space="preserve">
-    <value>Gestoppt. {0} von {1} Mods aktualisiert.</value>
+    <value>Abgebrochen. {0} von {1} Mods aktualisiert.</value>
   </data>
   <data name="InstallClosing" xml:space="preserve">
     <value>Borea stoppt die laufenden Aufgaben und schließt, wenn sie fertig sind.</value>

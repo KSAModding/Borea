@@ -103,7 +103,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding UpdateAll.IsInstalling, FallbackValue={x:False}}">
                     <ui:BusyIndicator Text="{Binding Localization.UpdateChecking}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                     <!-- the only way out while the plan waits for a slow network -->
-                    <Button Grid.Column="1" Classes="secondary" Content="{Binding UpdateAll.Run.StopText}" Command="{Binding UpdateAll.Run.StopCommand}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="secondary" Content="{Binding UpdateAll.Run.CancelText}" Command="{Binding UpdateAll.Run.StopCommand}" VerticalAlignment="Center" />
                 </Grid>
                 <ScrollViewer MaxHeight="80" IsVisible="{Binding UpdateAll.Choices.BlockedText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue={x:False}}">
                     <ui:Banner Classes="compact danger" Message="{Binding UpdateAll.Choices.BlockedText}" />

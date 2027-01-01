@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Borea.App.ViewModels;
 
 /// <summary>
-/// One running install. Its Stop button and a closing window request the same
+/// One running install. Its Cancel button and a closing window request the same
 /// <see cref="InstallStop"/>, and its Pause button pauses the download there.
 /// </summary>
 public sealed partial class InstallRun : ObservableObject
@@ -21,14 +21,14 @@ public sealed partial class InstallRun : ObservableObject
     private bool _hasEnded;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StopText))]
+    [NotifyPropertyChangedFor(nameof(CancelText))]
     [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     [NotifyCanExecuteChangedFor(nameof(TogglePauseCommand))]
     private bool _isStopping;
 
     /// <summary>True while the running mod is past its download, so a stop waits until that mod is finished.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StopText))]
+    [NotifyPropertyChangedFor(nameof(CancelText))]
     [NotifyPropertyChangedFor(nameof(IsPlanning))]
     private bool _isFinishingMod;
 
@@ -57,7 +57,7 @@ public sealed partial class InstallRun : ObservableObject
     /// <summary>Shows the last report again, because a paused download or a keep that waits for another copy sends no new text after a language change.</summary>
     internal Action? RepeatPausedReport { get; set; }
 
-    public string StopText => !IsStopping ? _localization.InstallStop
+    public string CancelText => !IsStopping ? _localization.LibraryCancel
         : IsFinishingMod ? _localization.InstallStoppingAfterMod
         : _localization.InstallStopping;
 
@@ -102,7 +102,7 @@ public sealed partial class InstallRun : ObservableObject
 
     internal void RefreshText()
     {
-        OnPropertyChanged(nameof(StopText));
+        OnPropertyChanged(nameof(CancelText));
         OnPropertyChanged(nameof(PauseText));
         RepeatPausedReport?.Invoke();
     }

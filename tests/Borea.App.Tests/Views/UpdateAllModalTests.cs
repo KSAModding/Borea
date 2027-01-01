@@ -257,10 +257,11 @@ public sealed class UpdateAllModalTests
             await gate.Reached;
             await SettleAsync(window);
 
-            var cancel = VisibleButton(modal, localization.LibraryCancel);
+            // both say Cancel: this one is for the dialog and the other for the plan that runs
+            var cancel = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.CancelUpdateCommand && button.Name != "PART_CloseButton");
             var close = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "PART_CloseButton");
             var confirm = VisibleButton(modal, confirmText);
-            var stop = VisibleButton(modal, localization.InstallStop);
+            var stop = modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand);
             var offAndBusy = (cancel.IsEffectivelyEnabled, close.IsEffectivelyEnabled, confirm.IsEffectivelyEnabled, Stop: stop.IsEffectivelyEnabled, Busy: VisibleTexts(modal).Contains(localization.UpdateChecking));
 
             Press(window, new Point(100, 100));
@@ -296,7 +297,7 @@ public sealed class UpdateAllModalTests
             await gate.Reached;
             await SettleAsync(window);
 
-            Press(window, CenterOf(VisibleButton(modal, localization.InstallStop), window));
+            Press(window, CenterOf(modal.GetVisualDescendants().OfType<Button>().Single(button => button.Command == updateAll.Run!.StopCommand), window));
 
             // the gate stays closed, so only the stop can end this plan
             await confirming.WaitAsync(TimeSpan.FromSeconds(30));

@@ -1942,7 +1942,7 @@
     <value>Done</value>
   </data>
   <data name="TaskStopped" xml:space="preserve">
-    <value>Stopped</value>
+    <value>Cancelled</value>
   </data>
   <data name="TaskFailed" xml:space="preserve">
     <value>Failed</value>
@@ -1999,19 +1999,19 @@
     <value>KSA {0} kept in Game Builds</value>
   </data>
   <data name="ToastInstallStoppedFormat" xml:space="preserve">
-    <value>Install of {0} stopped</value>
+    <value>Install of {0} cancelled</value>
   </data>
   <data name="ToastLibraryFolderStopped" xml:space="preserve">
-    <value>Library move stopped</value>
+    <value>Library move cancelled</value>
   </data>
   <data name="ToastGameBuildKeepStoppedFormat" xml:space="preserve">
-    <value>Copy of KSA {0} stopped</value>
+    <value>Copy of KSA {0} cancelled</value>
   </data>
   <data name="ToastUpdateStoppedFormat" xml:space="preserve">
-    <value>Update of {0} stopped</value>
+    <value>Update of {0} cancelled</value>
   </data>
   <data name="ToastUpdateAllStoppedFormat" xml:space="preserve">
-    <value>Update of the mods in {0} stopped</value>
+    <value>Update of the mods in {0} cancelled</value>
   </data>
   <data name="ToastStoppedInstalledFormat" xml:space="preserve">
     <value>{0} of {1} mods installed</value>
@@ -6138,9 +6138,6 @@
   <data name="InstallMinutesLeftFormat" xml:space="preserve">
     <value>about {0} min left</value>
   </data>
-  <data name="InstallStop" xml:space="preserve">
-    <value>Stop</value>
-  </data>
   <data name="InstallPause" xml:space="preserve">
     <value>Pause</value>
   </data>
@@ -6148,25 +6145,25 @@
     <value>Resume</value>
   </data>
   <data name="InstallStopping" xml:space="preserve">
-    <value>Stopping</value>
+    <value>Cancelling</value>
   </data>
   <data name="InstallStoppingAfterMod" xml:space="preserve">
-    <value>Stopping after this mod</value>
+    <value>Cancelling after this mod</value>
   </data>
   <data name="InstallRecoveryFolderFormat" xml:space="preserve">
     <value>The previous files stay in {0}.</value>
   </data>
   <data name="InstallStopped" xml:space="preserve">
-    <value>Install stopped.</value>
+    <value>Install cancelled.</value>
   </data>
   <data name="InstallStoppedAfterFormat" xml:space="preserve">
-    <value>Stopped. {0} of {1} mods installed.</value>
+    <value>Cancelled. {0} of {1} mods installed.</value>
   </data>
   <data name="UpdateStopped" xml:space="preserve">
-    <value>Update stopped.</value>
+    <value>Update cancelled.</value>
   </data>
   <data name="UpdateStoppedAfterFormat" xml:space="preserve">
-    <value>Stopped. {0} of {1} mods updated.</value>
+    <value>Cancelled. {0} of {1} mods updated.</value>
   </data>
   <data name="InstallClosing" xml:space="preserve">
     <value>Borea stops the tasks that still run and closes when they are done.</value>

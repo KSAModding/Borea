@@ -15,7 +15,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Borea.App.ViewModels;
 
-/// <summary>What InstallProgressView shows: how far an install is, and the run that Pause and Stop act on, or null while there is none.</summary>
+/// <summary>What InstallProgressView shows: how far an install is, and the run that Pause and Cancel act on, or null while there is none.</summary>
 internal interface IInstallProgress
 {
     double Progress { get; }

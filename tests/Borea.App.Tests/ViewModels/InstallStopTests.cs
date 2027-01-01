@@ -24,14 +24,14 @@ public sealed class InstallStopTests
     public void StopText_AfterTheDownload_SaysThatTheModFinishesFirst()
     {
         var (localization, run) = NewRun();
-        Assert.Equal(localization.InstallStop, run.StopText);
+        Assert.Equal(localization.LibraryCancel, run.CancelText);
 
         run.StopCommand.Execute(null);
-        Assert.Equal(localization.InstallStopping, run.StopText);
+        Assert.Equal(localization.InstallStopping, run.CancelText);
         Assert.False(run.StopCommand.CanExecute(null));
 
         run.IsFinishingMod = true;
-        Assert.Equal(localization.InstallStoppingAfterMod, run.StopText);
+        Assert.Equal(localization.InstallStoppingAfterMod, run.CancelText);
         Assert.True(run.InstallStop.IsRequested);
     }
 
@@ -65,14 +65,14 @@ public sealed class InstallStopTests
         var end = Task.Run(() =>
         {
             run.End();
-            status = "Install stopped.";
+            status = "Install cancelled.";
         });
         await Task.WhenAny(end, Task.Delay(TimeSpan.FromMilliseconds(200)));
         Assert.False(end.IsCompleted);
 
         release.Set();
         await Task.WhenAll(report, end).WaitAsync(Timeout);
-        Assert.Equal("Install stopped.", status);
+        Assert.Equal("Install cancelled.", status);
     }
 
     private static (LocalizationService Localization, InstallRun Run) NewRun()

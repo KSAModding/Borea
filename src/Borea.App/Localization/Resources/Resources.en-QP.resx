@@ -3063,9 +3063,6 @@
   <data name="InstallMinutesLeftFormat" xml:space="preserve">
     <value>give 'er take {0} min</value>
   </data>
-  <data name="InstallStop" xml:space="preserve">
-    <value>Belay</value>
-  </data>
   <data name="InstallPause" xml:space="preserve">
     <value>Drop anchor</value>
   </data>

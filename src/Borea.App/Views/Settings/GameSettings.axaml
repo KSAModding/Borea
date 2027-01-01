@@ -164,7 +164,7 @@
                 <ProgressBar VerticalAlignment="Center" Value="{Binding SetupProgress}" Maximum="100" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding LoaderInstallRun, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Button Classes="secondary" Content="{Binding LoaderInstallRun.PauseText}" Command="{Binding LoaderInstallRun.TogglePauseCommand}" />
-                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.StopText}" Command="{Binding LoaderInstallRun.StopCommand}" />
+                    <Button Classes="secondary" Content="{Binding LoaderInstallRun.CancelText}" Command="{Binding LoaderInstallRun.StopCommand}" />
                 </StackPanel>
             </Grid>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" IsVisible="{Binding SetupProgressStatus, Converter={x:Static ObjectConverters.IsNotNull}}">

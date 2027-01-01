@@ -4964,8 +4964,6 @@ public sealed class LocalizationService : INotifyPropertyChanged
     public string FormatInstallMinutesLeft(int minutes)
         => string.Format(CultureInfo.CurrentCulture, Resources.InstallMinutesLeftFormat, minutes);
 
-    public string InstallStop => Resources.InstallStop;
-
     public string InstallPause => Resources.InstallPause;
 
     public string InstallResume => Resources.InstallResume;

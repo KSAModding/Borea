@@ -155,7 +155,7 @@ public sealed partial class TaskItem : ObservableObject
 
     public bool IsFailed => State == TaskState.Failed;
 
-    /// <summary>The rows that start a mod list import or a replace of a manual install have no Stop.</summary>
+    /// <summary>The rows that start a mod list import or a replace of a manual install have no Cancel.</summary>
     public bool CanStop => Run is not null && Kind is not (TaskKind.ModListImport or TaskKind.ManualReplace);
 
     /// <summary>A build copy downloads nothing, so it has no Pause.</summary>
