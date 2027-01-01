@@ -140,36 +140,72 @@ public sealed class BoreaReleaseFiles : IBoreaReleaseFiles
         return Encoding.UTF8.GetString(text.GetBuffer(), 0, (int)text.Length);
     }
 
-    private Task<string> DownloadFromAsync(string url, string path, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken) =>
-        HttpDeadline.RunAsync(DownloadTimeout, token => DownloadCoreAsync(url, path, progress, token), cancellationToken);
-
-    private async Task<string> DownloadCoreAsync(string url, string path, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken)
+    /// <summary>
+    /// Downloads the file from one address. A <see cref="DownloadPause"/> ends the request and keeps what arrived,
+    /// and the resume asks for the rest, with a timeout of its own.
+    /// </summary>
+    private async Task<string> DownloadFromAsync(string url, string path, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken)
     {
+        var pause = DownloadPause.Current;
         try
         {
-            using var response = await SendAsync(url, cancellationToken).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-
-            var total = response.Content.Headers.ContentLength ?? -1;
-            if (total > MaxArchiveBytes)
-                throw TooLarge($"'{url}' announces {total} bytes, which is more than Borea downloads for an update.");
-
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             await using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: true))
-            await using (var content = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
             {
-                var buffer = new byte[BufferSize];
-                long received = 0;
-                int read;
-                while ((read = await content.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                long total = -1;
+                while (total < 0 || file.Length < total)
                 {
-                    received += read;
-                    if (received > MaxArchiveBytes)
-                        throw TooLarge($"'{url}' sends more than the {MaxArchiveBytes} bytes Borea downloads for an update.");
+                    if (pause is { IsPaused: true })
+                    {
+                        progress?.Report(new DownloadProgress(file.Length, total, IsPaused: true));
+                        await pause.WaitForResumeAsync(cancellationToken).ConfigureAwait(false);
+                        progress?.Report(new DownloadProgress(file.Length, total));
+                    }
 
-                    await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-                    hash.AppendData(buffer.AsSpan(0, read));
-                    progress?.Report(new DownloadProgress(received, total));
+                    var paused = pause?.Token ?? CancellationToken.None;
+                    using var transfer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, paused);
+                    try
+                    {
+                        await HttpDeadline.RunAsync(DownloadTimeout, ReceiveAsync, transfer.Token).ConfigureAwait(false);
+                        break;
+                    }
+                    catch (Exception exception) when (exception is OperationCanceledException or HttpRequestException or HttpIOException
+                        && paused.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                    {
+                    }
+                }
+
+                async Task<long> ReceiveAsync(CancellationToken token)
+                {
+                    using var response = await SendAsync(url, token, from: file.Length).ConfigureAwait(false);
+                    response.EnsureSuccessStatusCode();
+
+                    // an address that sends the whole file again starts it from the beginning
+                    if (file.Length > 0 && response.Content.Headers.ContentRange?.From != file.Length)
+                    {
+                        file.SetLength(0);
+                        hash.GetHashAndReset();
+                    }
+
+                    total = response.Content.Headers.ContentLength is { } rest ? file.Length + rest : -1;
+                    if (total > MaxArchiveBytes)
+                        throw TooLarge($"'{url}' announces {total} bytes, which is more than Borea downloads for an update.");
+
+                    await using var content = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+                    var buffer = new byte[BufferSize];
+                    int read;
+                    while ((read = await content.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
+                    {
+                        if (file.Length + read > MaxArchiveBytes)
+                            throw TooLarge($"'{url}' sends more than the {MaxArchiveBytes} bytes Borea downloads for an update.");
+
+                        // a pause does not stop between the file and the hash, so both hold the same bytes
+                        await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                        hash.AppendData(buffer.AsSpan(0, read));
+                        progress?.Report(new DownloadProgress(file.Length, total));
+                    }
+
+                    return file.Length;
                 }
             }
 
@@ -186,9 +222,13 @@ public sealed class BoreaReleaseFiles : IBoreaReleaseFiles
     /// Sends the request for one address. The API address serves the file itself only when it is
     /// asked for raw bytes, and otherwise answers with the JSON that describes the file.
     /// </summary>
-    private async Task<HttpResponseMessage> SendAsync(string url, CancellationToken cancellationToken)
+    /// <param name="from">How many bytes are here already, so that only the rest is asked for.</param>
+    private async Task<HttpResponseMessage> SendAsync(string url, CancellationToken cancellationToken, long from = 0)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (from > 0)
+            request.Headers.Range = new RangeHeaderValue(from, null);
+
         if (BoreaReleaseCheck.IsAssetApiUrl(url))
         {
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));

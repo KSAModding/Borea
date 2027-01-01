@@ -1,7 +1,7 @@
 namespace Borea.Core.Updates;
 
 /// <summary>What a self-update is doing, and how much of the archive has arrived.</summary>
-public readonly record struct SelfUpdateProgress(SelfUpdatePhase Phase, long BytesDownloaded = 0, long TotalBytes = 0)
+public readonly record struct SelfUpdateProgress(SelfUpdatePhase Phase, long BytesDownloaded = 0, long TotalBytes = 0, bool IsPaused = false)
 {
     public double PercentComplete => TotalBytes > 0 ? (double)BytesDownloaded / TotalBytes * 100 : 0;
 }

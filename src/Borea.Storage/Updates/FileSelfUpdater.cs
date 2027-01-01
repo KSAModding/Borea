@@ -488,7 +488,7 @@ public sealed class FileSelfUpdater : ISelfUpdater
     private sealed class DownloadReport(IProgress<SelfUpdateProgress>? progress) : IProgress<DownloadProgress>
     {
         public void Report(DownloadProgress value)
-            => progress?.Report(new SelfUpdateProgress(SelfUpdatePhase.Downloading, value.BytesDownloaded, value.TotalBytes));
+            => progress?.Report(new SelfUpdateProgress(SelfUpdatePhase.Downloading, value.BytesDownloaded, value.TotalBytes, value.IsPaused));
     }
 
     /// <summary>

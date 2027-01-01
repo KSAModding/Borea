@@ -1,8 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using Borea.Core.Logging;
 using Borea.Core.Mods;
+using Borea.Core.Planning;
 using Borea.Core.Updates;
 using Borea.Network.GitHub;
 
@@ -45,6 +47,14 @@ public sealed class BoreaReleaseFilesTests : IDisposable
 
     private static HttpResponseMessage Text(string text) => new(HttpStatusCode.OK) { Content = new StringContent(text) };
 
+    /// <summary>Announces <paramref name="length"/> bytes and sends only <paramref name="part"/>.</summary>
+    private static HttpResponseMessage FirstPart(byte[] part, long length)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new FirstPartStream(part)) };
+        response.Content.Headers.ContentLength = length;
+        return response;
+    }
+
     [Fact]
     public async Task DownloadAsync_WritesTheFileAndHashesWhatArrived()
     {
@@ -59,6 +69,66 @@ public sealed class BoreaReleaseFilesTests : IDisposable
         Assert.Equal(content.Length, reported[^1]);
         Assert.Equal([ArchiveUrl], RequestedUrls());
         Assert.Contains(_log.Lines, line => line.Contains($"came from {ArchiveUrl}", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DownloadAsync_PausedAndResumed_HoldsTheWholeFile(bool sendsTheRest)
+    {
+        var content = Encoding.UTF8.GetBytes("the archive of the new build");
+        const int part = 5;
+        var files = Files(request =>
+        {
+            if (_requests.Count == 1)
+                return FirstPart(content[..part], content.Length);
+            if (!sendsTheRest)
+                return FakeHttpMessageHandler.ByteResponse(content);
+
+            var rest = new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new ByteArrayContent(content[part..]) };
+            rest.Content.Headers.ContentRange = new ContentRangeHeaderValue(part, content.Length - 1, content.Length);
+            return rest;
+        });
+        var stop = new InstallStop();
+        var paused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reports = new List<DownloadProgress>();
+        var progress = new SynchronousProgress<DownloadProgress>(report =>
+        {
+            reports.Add(report);
+            if (report.IsPaused)
+                paused.TrySetResult();
+            else if (reports.Count == 1)
+                stop.Pause();
+        });
+
+        var download = stop.RunAsync((_, token) => files.DownloadAsync(Archive, _path, progress, token));
+        await paused.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        stop.Resume();
+        var hash = await download.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(content)), hash);
+        Assert.Equal(content, await File.ReadAllBytesAsync(_path));
+        Assert.Contains(new DownloadProgress(part, content.Length, IsPaused: true), reports);
+        Assert.Equal(new DownloadProgress(content.Length, content.Length), reports[^1]);
+        Assert.Equal(part, Assert.Single(_requests[1].Headers.Range!.Ranges).From);
+    }
+
+    [Fact]
+    public async Task DownloadAsync_StoppedWhilePaused_LeavesNoFileBehind()
+    {
+        var files = Files(_ => FirstPart([1, 2, 3], length: 10));
+        var stop = new InstallStop();
+        var progress = new SynchronousProgress<DownloadProgress>(report =>
+        {
+            if (report.IsPaused)
+                stop.Request();
+            else
+                stop.Pause();
+        });
+
+        await Assert.ThrowsAsync<InstallStoppedException>(() => stop.RunAsync((_, token) => files.DownloadAsync(Archive, _path, progress, token)).WaitAsync(TimeSpan.FromSeconds(30)));
+
+        Assert.False(File.Exists(_path));
     }
 
     [Fact]
@@ -245,6 +315,17 @@ public sealed class BoreaReleaseFilesTests : IDisposable
         var files = FilesAnswering(() => Status(HttpStatusCode.GatewayTimeout), () => Text(new string('x', BoreaReleaseFiles.MaxTextBytes + 1)));
 
         Assert.Null(await files.ReadTextAsync(Archive));
+    }
+
+    /// <summary>Sends its bytes and then nothing until the read is canceled.</summary>
+    private sealed class FirstPartStream(byte[] part) : MemoryStream(part)
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (Position == Length)
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            return Read(buffer.Span);
+        }
     }
 
     private sealed class CollectingProgress(List<long> received) : IProgress<DownloadProgress>
