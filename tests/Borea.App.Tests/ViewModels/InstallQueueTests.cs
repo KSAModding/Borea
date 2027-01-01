@@ -131,6 +131,26 @@ public sealed class InstallQueueTests
     }
 
     [Fact]
+    public async Task ModLoader_GoesBeforeTheInstallsThatWait()
+    {
+        using var harness = await CreateAsync();
+        var queue = new InstallQueue(new InstallCard(harness.Localization), new InstallStates());
+        var registry = new TaskRegistry(harness.Localization, () => null, () => null, _ => Task.CompletedTask);
+        InstallRun Run(TaskKind kind) => new(harness.Localization, registry.Start(kind, null, null, null, null, null, TaskState.Waiting));
+        var (running, waiting, loader) = (Run(TaskKind.ModInstall), Run(TaskKind.ModInstall), Run(TaskKind.LoaderInstall));
+        await queue.EnterAsync(running);
+        var waits = queue.EnterAsync(waiting);
+        var next = queue.EnterAsync(loader);
+
+        queue.Leave(running);
+        await next.WaitAsync(Timeout);
+        Assert.False(waiting.Turn.IsCompleted);
+
+        queue.Leave(loader);
+        await waits.WaitAsync(Timeout);
+    }
+
+    [Fact]
     public async Task PackThatWaits_InstallsAfterTheInstallBeforeIt()
     {
         using var harness = await CreateAsync(PackViewModelTests.WithPacks(PackViewModelTests.Pack("tools", "Tools", PackViewModelTests.Version("1.0.0", PackViewModelTests.Pin(Second, "1.1.10")))));

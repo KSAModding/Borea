@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Borea.Core.History;
 using Borea.Core.Planning;
 
 namespace Borea.App.ViewModels;
 
 /// <summary>
-/// One install changes the library at a time, and the others wait in the order they came. An install that only plans
-/// is not in the queue, so its question comes at once.
+/// One install changes the library at a time, and the others wait in the order they came. A mod loader goes before the
+/// installs that wait. An install that only plans is not in the queue, so its question comes at once.
 /// </summary>
 /// <param name="card">Shows the install that has its turn.</param>
 /// <param name="states">Show it on the rows.</param>
@@ -25,7 +26,7 @@ internal sealed class InstallQueue(InstallCard card, InstallStates states)
         run.IsUnderWay = true;
         lock (_gate)
         {
-            _runs.Add(run);
+            _runs.Insert(GoesNext(run) ? Math.Min(1, _runs.Count) : _runs.Count, run);
             card.Add();
             if (_runs.Count == 1)
                 StartTurn(run);
@@ -77,4 +78,6 @@ internal sealed class InstallQueue(InstallCard card, InstallStates states)
         run.StartTurn();
         states.StartTurn(run);
     }
+
+    private static bool GoesNext(InstallRun run) => run.TaskItem.Kind == TaskKind.LoaderInstall;
 }
