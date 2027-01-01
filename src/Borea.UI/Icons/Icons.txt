@@ -6,6 +6,7 @@ Weights: Regular Thin Bold Fill
 
 ArrowClockwise
 ArrowCounterClockwise
+ArrowDown
 ArrowLeft
 ArrowRight
 ArrowUp

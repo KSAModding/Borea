@@ -48,6 +48,7 @@ public partial class GalleryWindow : Window
             ("ConfirmationFlyout", () => new ConfirmationFlyoutSection()),
             ("InfoButton", () => new InfoButtonSection()),
             ("ProgressBar", () => new ProgressBarSection()),
+            ("ProgressRing", () => new ProgressRingSection()),
             ("BusyIndicator", () => new BusyIndicatorSection()),
         ]),
         ("Navigation",
