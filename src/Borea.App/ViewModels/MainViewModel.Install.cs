@@ -78,12 +78,17 @@ public partial class MainViewModel
     /// Stops every running install at its safe point and returns once all of
     /// them ended. An install that starts meanwhile stops at once.
     /// </summary>
-    internal async Task StopInstallsAsync()
+    internal Task StopInstallsAsync()
     {
         IsClosing = true;
-        while (_installRuns.Count > 0)
+        return StopInstallsAsync(_ => true);
+    }
+
+    /// <summary>Stops the running and waiting installs that <paramref name="filter"/> names, and returns once they ended.</summary>
+    private async Task StopInstallsAsync(Func<InstallRun, bool> filter)
+    {
+        while (_installRuns.Where(filter).ToList() is { Count: > 0 } runs)
         {
-            var runs = _installRuns.ToList();
             foreach (var run in runs)
                 run.Stop();
             await Task.WhenAll(runs.Select(run => run.Ended));

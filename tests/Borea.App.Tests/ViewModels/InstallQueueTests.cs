@@ -229,6 +229,42 @@ public sealed class InstallQueueTests
     }
 
     [Fact]
+    public async Task DeletedInstance_StopsItsOwnInstalls_AndLeavesThoseOfAnotherInstance()
+    {
+        using var harness = await CreateAsync();
+        var viewModel = harness.ViewModel;
+        var deleted = await InstalledContent.AddAsync(harness, Third, activate: true, ownership: ModInstallOwnership.Borea);
+        var other = (await harness.Services.Instances.CreateAsync("Other", InstanceSource.Custom.Value)).Instance;
+        await viewModel.LoadAsync();
+        await HeadlessApp.RunAsync(harness, async () =>
+        {
+            var (_, firstInstall) = await StartAsync(harness, First);
+            await _first.Started.Task.WaitAsync(Timeout);
+            var removal = viewModel.RemoveContentAsync(deleted.InstanceId, Third);
+            await viewModel.ActivateInstanceAsync(other.InstanceId);
+            var (second, secondInstall) = await StartAsync(harness, Second);
+            await WaitUntilAsync(() => second.Install.Run is { IsWaiting: true });
+
+            await viewModel.Instances.Single(instance => instance.InstanceId == deleted.InstanceId).OpenCommand.ExecuteAsync(null);
+            viewModel.BeginDeleteInstance(viewModel.SelectedInstance!);
+            await viewModel.ConfirmDeleteModalCommand.ExecuteAsync(null).WaitAsync(Timeout);
+            await firstInstall.WaitAsync(Timeout);
+            Assert.False(await removal.WaitAsync(Timeout));
+
+            _second.Go.SetResult();
+            await secondInstall.WaitAsync(Timeout);
+            return true;
+        });
+
+        Assert.Null(await harness.Services.Instances.GetByIdAsync(deleted.InstanceId));
+        Assert.False(Directory.Exists(harness.Services.Paths.GetInstanceRoot(deleted.InstanceId)));
+        Assert.DoesNotContain(viewModel.Tasks.History, task => task.State == TaskState.Failed);
+        Assert.DoesNotContain(viewModel.Toasts.Items, toast => toast.HasDetail);
+        Assert.True(viewModel.CurrentWindowLibrary);
+        Assert.Equal([Second], await InstalledAsync(harness));
+    }
+
+    [Fact]
     public async Task Removal_SaysSoFromTheStart()
     {
         using var harness = await CreateAsync();

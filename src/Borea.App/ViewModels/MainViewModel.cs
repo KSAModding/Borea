@@ -893,9 +893,6 @@ public partial class MainViewModel : ViewModelBase
     private async Task DeleteInstanceAsync(Guid instanceId, IReadOnlyList<Screenshot> screenshotsToKeep)
     {
         var name = InstanceName(instanceId);
-
-        // a preview that closed can still read the mods of this instance
-        await WhenVehiclePreviewReadsEndedAsync();
         ScreenshotCopyResult? kept = null;
         if (screenshotsToKeep.Count > 0 && _services is { } services)
         {
@@ -904,6 +901,15 @@ public partial class MainViewModel : ViewModelBase
                 return;
         }
 
+        // a stopped install loads the page of its instance again, which would bring back the page of the deleted instance
+        if (CurrentWindowInstance && SelectedInstance?.InstanceId == instanceId)
+            SetMainWindowLibrary();
+
+        // an install that still runs would fail once the instance is gone, and could leave a folder behind
+        await StopInstallsAsync(run => run.TaskItem.InstanceId == instanceId);
+
+        // a preview that closed can still read the mods of this instance
+        await WhenVehiclePreviewReadsEndedAsync();
         if (await TryInstanceOperationAsync(instances => instances.DeleteAsync(instanceId)) is { } error)
             ShowErrorToast(() => Localization.FormatToastDeleteFailed(name), error);
         else if (kept is not null)
